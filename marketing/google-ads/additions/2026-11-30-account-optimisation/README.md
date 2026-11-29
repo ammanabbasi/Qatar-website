@@ -37,8 +37,8 @@ Volumes are small; treat every per-campaign figure as directional.
 
 ## Verified
 
-- Change history lists items 1–5 and two of the six sitelink edits with old → new
-  values; all six sitelinks read back with the new final URLs from the saved assets.
+- Change history lists all 12 entries (01:50–02:02 AST) with old → new values, and
+  all six sitelinks read back with the new final URLs from the saved assets.
 - All destination URLs return 200 from Railway production (`/en`, both PPF pages,
   the five category pages, `/en/b2b/become-a-dealer`).
 - Live tracking check against Railway production (headless Chrome, booking API
