@@ -364,6 +364,14 @@ So after go-live:
 - The repo files remain valuable as the audited baseline and for rebuilding a
   campaign from scratch if one is ever mangled.
 
+Changes made in the live account, with old values for reverting:
+
+- `additions/2026-10-02-ppf-installation/` — the two PPF Installation campaigns,
+  plus the 6 and 17 October fixes.
+- `additions/2026-11-30-account-optimisation/` — Campaign #1 negatives and
+  location option, budget shift to EN PPF, PPF bid limits, sitelink URLs, with the
+  baseline and the review dates.
+
 ## Rebuilding after an edit
 
 The CSVs are generated, not hand-maintained. Edit the JSON under
