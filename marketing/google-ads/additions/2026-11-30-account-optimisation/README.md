@@ -35,6 +35,25 @@ Volumes are small; treat every per-campaign figure as directional.
 | 5 | Both PPF campaigns lose about 40–48% of impression share to rank; several keywords already average $1.14–$1.18 against the $1.20 ceiling. Google gives no bid estimates under Maximize clicks. | Max CPC limit $1.20 (EN, AR) | **$1.60** (EN, AR) | Wins more booking-intent auctions | Keep if average CPC stays ≤ $1.30 and impression share rises. Lower to $1.40 if CPC rises >40% without an impression-share gain. |
 | 6 | All six Campaign #1 sitelinks pointed at `/en/b2b/products?category=…`, which 308-redirects to the retail listing; `tint` and `ppf` are not category keys there, so two of them opened the unfiltered catalogue. | b2b listing URLs | Polish → `/en/b2c/categories/polish` · Car Shampoo → `…/shampoo` · Ceramic → `…/ceramic` · Tire Cleaner → `…/tyre` · Window Tint → `…/film` · PPF → `/en/b2c/ppf-installation` | No redirect hop; each sitelink opens the matching page | Sitelink edits go through review (Pending at time of change). Revert by editing the final URL back. |
 
+### Added in the same-day review (2026-11-30, ~03:30 AST)
+
+| # | Problem → evidence | Before | After | Expected benefit | Evaluate / roll back |
+|---|---|---|---|---|---|
+| 7 | Both PPF campaigns had **no advertiser sitelinks**. EN showed Google-AI sitelinks on a handful of impressions (0–6 each in the baseline); AR had none. Both campaigns lose 38–48% of impression share to rank, and assets count towards Ad Rank. | none | **Six campaign-level sitelinks each**, EN and AR: Matte (`?film=matte#quote`), Colour/PRISM (`?film=prism#quote`), Gloss PRO 10-year (`?film=pro#quote`), Instant quote (`#quote`), PPF cost guide (`/b2c/blog/ppf-cost-qatar`), brand comparison guide (`/b2c/blog/best-ppf-brands-qatar`). Descriptions repeat only what the site states (MATTE/PRISM 5 years, PRO 10 years, fixed installed prices, published warranty terms); no brand names in sitelink text. | Bigger ads and a direct path to the film the searcher wants | At 14 days: all 12 approved; sitelink-level clicks in Assets. Remove any sitelink with a policy issue. |
+
+A headless check on Railway confirmed each deep link opens the quote sheet. It also
+caught two wrong first drafts, fixed before review: `#quote-custom` opens the
+"custom car type" path, and `#quote` goes straight to film choice with Full Body
+preselected (panels only via "Change"). So the sixth sitelink is now worded as an
+instant quote rather than "pick your own panels".
+
+Reviewed, not changed: the account also serves Google-AI sitelinks and images.
+The six images are genuine product pack shots of items ABK sells, and the dynamic
+sitelinks are built from site pages, so they stay on. The AR callout
+"فيلم VTEK أصلي" is **disapproved (copyrighted content)** and does not serve; only
+VTEK can authorise the use. Billing runs on automatic payments with a $200
+threshold; there is no account-level spending limit beyond the daily budgets.
+
 ## Verified
 
 - Change history lists all 12 entries (01:50–02:02 AST) with old → new values, and
