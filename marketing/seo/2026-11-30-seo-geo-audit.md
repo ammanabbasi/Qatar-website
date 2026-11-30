@@ -45,6 +45,32 @@ The `?_rsc=` crawl waste found on 3 Nov is gone: recent "other file type" reques
 links on the owner's own sites**. Bing's only recommendation is the same: too few inbound links
 from quality domains. This, not code, is the ceiling.
 
+**GA4 (`abk`, 554936266), 1 Sep – 29 Nov, by session primary channel group:**
+
+| Channel | Sessions | Engagement rate | Key events | Key event rate |
+|---|---|---|---|---|
+| Direct | 870 | 30.8% | 28 | 2.07% |
+| Organic Search | 764 | 68.9% | 51 | 4.71% |
+| Paid Search | 710 | 51.7% | 30 | 3.66% |
+| **AI Assistant** | **222** | 66.2% | **24** | **8.56%** |
+| Organic Social | 71 | 73.2% | 1 | 1.41% |
+| Other (unassigned, referral, cross-network) | 86 | — | 5 | — |
+| **Total** | **2,719** | 50.9% | **139** | 3.75% |
+
+- AI Assistant traffic is almost entirely ChatGPT (`chatgpt.com`: 221 sessions, 24 key events);
+  Perplexity, Gemini and Copilot are not in the top ten sources.
+- Key events by channel: WhatsApp enquiries organic 28, paid 22, AI 15, direct 10; checkouts
+  organic 9, direct 6, AI 3; PPF booking requests paid 4, organic 2, AI 1.
+- Last 28 days vs the 28 before: AI Assistant sessions +29% (110 vs 85, key event rate 10%);
+  organic sessions flat in GA4 (351 vs 354) while Search Console clicks rose, so GA4 under-counts
+  search (consent, blockers, the tag loading after the page settles); paid +16%; direct sessions
+  flat but engaged direct sessions −56%.
+- Already in place, no change needed: the four event-scoped custom dimensions (`traffic_channel`,
+  `ai_platform`, `search_engine`, `landing_page`, registered 16 Nov) and GA4's default channel group,
+  which now has its own **AI Assistant** channel, so no custom channel group is needed.
+- Reporting currency is GBP (revenue shows as £) while the site sends QAR; setting the property
+  currency to QAR would make value reports readable. Not changed (account setting).
+
 ## 2. Live technical check (Railway, 30 Nov)
 
 All 190 sitemap URLs: 200, self-canonical, one H1, valid JSON-LD (0 parse errors), five hreflang
@@ -99,10 +125,8 @@ the tint update is also the clearest GEO lever, because AI answers already cite 
 
 ## 5. Access blockers
 
-- **GA4:** the link supplied (`a17317435p559518058`) opens a different business's property, not
-  ABK's. ABK's property `abk (554936266)` was not reachable from the signed-in Chrome profile, so
-  AI-referral sessions and organic conversions were not read, and the custom dimensions from the
-  16 Nov plan are still unregistered.
+- **GA4:** resolved the same day. The first link supplied opened a different business's property;
+  the owner then shared ABK's property link, and the GA4 figures in section 1 come from it.
 - **Google Business Profile:** still owned by another Google account (unchanged since October).
 
 ## 6. Verification
