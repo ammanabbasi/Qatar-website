@@ -157,3 +157,58 @@ the tint update is also the clearest GEO lever, because AI answers already cite 
 3. **When the Executive Regulation for Law 19 of 2026 is published:** update the tint guide's
    "which windows" table the same day. Re-read Search Console and AI answers for the guide after
    19 Dec, when searches about the new law should peak.
+
+## 8. Same-day follow-up: full checklist, competitors, AI citations, funnel
+
+Run against a 6-phase SEO/GEO/CRO checklist. Commit d0fd3fe; live checks after deploy.
+
+**Already in place (verified live, no change needed):** robots.txt names every search and AI
+agent on the list (Googlebot, Bingbot, Applebot, DuckDuckBot, GPTBot, OAI-SearchBot, ChatGPT-User,
+Google-Extended, PerplexityBot, Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User,
+Applebot-Extended, meta-externalagent and more) and declares the sitemap. `Host:` stays out on
+purpose: it is not part of the robots standard, Google ignores it and Yandex retired it. Sitemap:
+190 URLs, all 200 and self-canonical, `lastmod` from the data files, image entries, five hreflang
+alternates each. Every page: absolute canonical, hreflang, `max-image-preview:large` robots, Open
+Graph 1200×630 and `summary_large_image` cards, `geo.region`/`geo.placename`/`geo.position`/`ICBM`.
+Filters (`?category=`, `?brand=`, `?film=`) canonicalise to static, prerendered hubs. Prices
+appear in titles, descriptions and above the fold, all from `src/data/ppfInstall.ts`. All 10 guides
+have visible FAQs with `FAQPage` JSON-LD and a mid-article call to action. Entity graph with shared
+`@id`s: Organization, WebSite, `AutoPartsStore` (the closest schema type to the profile's *Car
+accessories store*) with `geo`, `hasMap`, opening hours, `areaServed`, `knowsAbout` and a
+multi-part `hasOfferCatalog`; Service, Product, CollectionPage, ItemList, BreadcrumbList.
+Live HTML: **226 Offer prices on 102 pages, every one also visible on the page** (three Arabic
+masking-tape prices only differ in numeral formatting), **264 FAQ questions**, 0 JSON-LD parse
+errors. `llms.txt` / `llms-full.txt` are generated from the data. IndexNow key and
+`npm run indexnow` exist and returned 200 for this pass's 27 URLs.
+
+**Competitors and AI citations (30 Nov, Qatar settings):** ABK is the #1 web result for
+"ppf price qatar", "best ppf in qatar", "ppf installation doha", "car care products qatar" and the
+Arabic PPF-price and tinting searches, and #4 for "ceramic coating qatar"; it is absent for
+"ppf near me". The map pack and Google AI Mode's "best place to get PPF installed in Doha" answer
+list only installers with strong profiles: Concours Automotive (5.0★, 343 reviews), Marakkar Car
+Care (4.9★, 574) and Titanium VIP (4.9★, 241). AI Mode names ABK first for "where to buy car care
+products and ceramic coating kits in Doha", using its Maps card (4.9★, 12 reviews). Bing shows no
+local card for ABK. Details and fixes: `PPF-LOCAL-AUTHORITY-AND-OUTREACH.md` section 2.
+**Root cause:** not on-site. Pricing is visible, no pages are trapped behind parameters, the schema
+is complete, claims are sourced and comparison tables exist. The gap is the local entity: a
+profile ABK does not control, a store category that does not match installation searches, and 12
+reviews against 240–570.
+
+**Funnel (GA4, 90 days):** 124 `ppf_quote_start` → 36 `ppf_quote_complete` → 9
+`ppf_booking_request` and 9 `ppf_whatsapp_handoff`; 29 `begin_checkout`, 8 `add_payment_info`,
+1 `purchase`; 59 `ai_referral_visit` since 16 Nov. Quote starts could not be read by intent:
+sheets auto-opened by `#quote` links (ad sitelinks, product pages), the car finder and the phone
+sticky bar were all labelled `hero_launcher`. **Fixed** (d0fd3fe): each entry point now has its
+own `entry_point` value. Live headless check: a `#quote` link reports `deep_link`, the hero button
+`hero_primary_cta`. GA4 now also has **PPF Quote Entry Point, PPF Coverage, PPF Film and PPF
+Vehicle Size** registered as event dimensions (eight custom dimensions in all).
+
+**Open claim for the owner:** the Solar Armor ICONIC product page says "98% infrared heat
+rejection" and "15-year e-warranty"; other pages say Solar Armor rejects "up to 95%". VTEK's Solar
+Armor page lists only APEX and VUE and publishes no percentages or warranty years. Send the VTEK
+spec sheet for ICONIC, or the figures should be softened to what VTEK publishes.
+
+**Not done, and why:** programmatic car-model or per-package pages (Qatar search demand for them
+is near zero, Oct 2026 research); IndexNow on every deploy (the script covers content releases);
+Google Business Profile and Bing Places (owner access needed); GA4 reporting currency (account
+setting, owner's call).
