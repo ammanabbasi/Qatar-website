@@ -7,7 +7,7 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-11-16 (58 products, 10 guides)  
+> **Last Synchronized:** 2026-11-30 (58 products, 10 guides)  
 > **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK does not perform window tinting, ceramic coating application or detailing services.
 
 ---
@@ -989,15 +989,15 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-cost-qatar
 - **Published:** 2026-10-02 (Updated: 2026-11-16)
-- **Summary:** PPF prices in Qatar for 2026: installed VTEK film from QAR 899 (front-end), QAR 1,599 (full front) and QAR 3,999 (full body) — what drives the cost and how to compare quotes in Doha.
+- **Summary:** PPF prices in Qatar for 2026: installed VTEK film from QAR 899 (front end), QAR 1,599 (full front) and QAR 3,999 (full body), and how to compare Doha quotes.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
 ### 2. Window Tinting in Qatar: Rules, Metrash Permits & Choosing the Right Film (2026 Guide)
 - **Arabic Title:** تظليل النوافذ في قطر: القوانين وتصاريح مطراش واختيار الفيلم المناسب (دليل 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/window-tinting-rules-qatar-guide
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/window-tinting-rules-qatar-guide
-- **Published:** 2026-06-12 (Updated: 2026-11-03)
-- **Summary:** What Qatar's traffic regulation says about car tint: rear side doors with a QR 20 permit, no reflective film, and why quoted percentages don't match the law.
+- **Published:** 2026-06-12 (Updated: 2026-11-30)
+- **Summary:** From 19 Dec 2026, Qatar's new Traffic Law keeps the written tint permit and sets a QR 2,000 settlement. Which windows may be tinted, the permit and fines.
 - **Related Product SKUs:** `vtek-window-tints`, `vtek-solar-armor-apex`, `vtek-solar-armor-iconic`, `briller-glass-cleaner`
 
 ### 3. How Much Does Ceramic Coating Cost in Qatar? (2026 Price Guide for Sedans & SUVs)
@@ -1005,7 +1005,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ceramic-coating-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ceramic-coating-cost-qatar
 - **Published:** 2026-06-11 (Updated: 2026-11-16)
-- **Summary:** 2026 ceramic coating prices in Qatar for sedans, medium SUVs and large 4x4s — estimated Doha studio ranges (QAR 800–3,200), Autotriz 9H kit prices (QAR 250–280), and how to compare quotes.
+- **Summary:** 2026 ceramic coating prices in Qatar: Doha studio estimates of QAR 800–3,200 from sedans to large 4x4s, Autotriz 9H kits at QAR 250–280, and how to compare.
 - **Related Product SKUs:** `autotriz-revo-ceramic-coating`, `autotriz-ion-plus-ceramic-coating`, `autotriz-3d-matrix-ultra`, `autotriz-3d-matrix-hybrid`
 
 ### 4. Hard Water Spots on Your Car in Qatar: How to Remove & Prevent Them (2026 Guide)
@@ -1013,7 +1013,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/remove-hard-water-spots-car-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/remove-hard-water-spots-car-qatar
 - **Published:** 2026-06-10 (Updated: 2026-11-16)
-- **Summary:** Why Doha's desalinated water leaves white mineral spots on car paint and glass, how to remove fresh and etched water spots in Qatar, and how ceramic coating stops them.
+- **Summary:** Why Doha's desalinated water leaves white mineral spots on paint and glass, how to remove fresh and etched spots, and how ceramic coating prevents them.
 - **Related Product SKUs:** `autotriz-rich-foam-shampoo`, `briller-glass-cleaner`, `autotriz-ultimate-polish-302`, `autotriz-revo-ceramic-coating`
 
 ### 5. How to Protect Your Car from Qatar's Extreme Heat
@@ -1021,7 +1021,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/how-to-protect-car-from-qatar-heat
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/how-to-protect-car-from-qatar-heat
 - **Published:** 2026-05-10 (Updated: 2026-11-16)
-- **Summary:** Practical tips for protecting your car's paint, interior and tyres from Doha's 50°C summers. Covers PPF, ceramic coating, window tinting and daily care routines.
+- **Summary:** Protect your car's paint, interior and tyres from Doha's 50°C summers: PPF, ceramic coating, window tinting and a daily care routine that works in Qatar.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-ultimate`, `autotriz-3d-matrix-ultra`, `vtek-window-tints`, `briller-wash-and-wax`
 
 ### 6. PPF vs Ceramic Coating: Which is Right for Your Car in Qatar?
@@ -1029,7 +1029,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-vs-ceramic-coating-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-vs-ceramic-coating-qatar
 - **Published:** 2026-05-08 (Updated: 2026-11-16)
-- **Summary:** A detailed comparison of paint protection film and ceramic coating for cars in Qatar. Learn which option protects best against sand, UV, and water spots in Doha's climate.
+- **Summary:** PPF or ceramic coating for a car in Qatar? How each protects against sand, UV and water spots in Doha's climate, and what each costs.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-ultimate`, `autotriz-3d-matrix-ultra`, `autotriz-3d-matrix-hybrid`, `autotriz-ppf-refresh-1l`
 
 ### 7. The Complete Guide to Car Care & Detailing Products in Qatar (Retail & Wholesale)
@@ -1037,7 +1037,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/complete-guide-car-care-products-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/complete-guide-car-care-products-qatar
 - **Published:** 2026-05-05 (Updated: 2026-11-16)
-- **Summary:** Where to buy car care and detailing materials in Qatar — from pH-balanced 20L car wash drums and German polishing compounds to VTEK PPF and Autotriz 9H ceramic coatings in Doha.
+- **Summary:** Where to buy car care and detailing supplies in Qatar: pH-balanced 20L car wash drums, German polishing compounds, VTEK PPF and Autotriz 9H ceramic coatings.
 - **Related Product SKUs:** `autotriz-rich-foam-shampoo`, `briller-wash-and-wax`, `autotriz-heavy-cut-901`, `briller-quick-tyre-shine`
 
 ### 8. Choosing the Best PPF Installer in Doha, Qatar: 2026 Standards & Price Guide
@@ -1045,7 +1045,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/best-ppf-installers-doha-qatar-guide
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/best-ppf-installers-doha-qatar-guide
 - **Published:** 2026-10-04 (Updated: 2026-11-03)
-- **Summary:** How to evaluate PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers actually publish in 2026.
+- **Summary:** How to judge PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers publish in 2026.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
 ### 9. Matte & Colored PPF in Qatar: Prices, Finishes and Care (2026 Guide)
@@ -1053,7 +1053,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/matte-colored-ppf-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/matte-colored-ppf-qatar
 - **Published:** 2026-10-20 (Updated: 2026-11-16)
-- **Summary:** Matte (satin) and colored PPF in Qatar: installed VTEK MATTE from QAR 1,099 (front end) to QAR 4,799 (full-body sedan), PRISM colour film priced per car, care and warranty.
+- **Summary:** Matte (satin) and colored PPF in Qatar: installed VTEK MATTE from QAR 1,099 (front end) to QAR 4,799 (full-body sedan), PRISM priced per car, and warranty.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`, `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`
 
 ### 10. Best PPF Brands in Qatar (2026): XPEL, 3M, STEK, SunTek, LLumar and VTEK Compared
@@ -1061,7 +1061,7 @@ If something goes wrong:
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/best-ppf-brands-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/best-ppf-brands-qatar
 - **Published:** 2026-10-20 (Updated: 2026-11-16)
-- **Summary:** How the leading PPF brands compare for buyers in Qatar: warranty terms, installer requirements and what to ask — XPEL, 3M, STEK, SunTek, LLumar and VTEK, sourced from each manufacturer.
+- **Summary:** PPF brands compared for Qatar buyers: warranty terms, installer rules and what to ask about XPEL, 3M, STEK, SunTek, LLumar and VTEK, sourced from each maker.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-ultimate`, `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
 ---
@@ -1075,7 +1075,7 @@ Premium paint protection films like VTEK Weather Armor typically last 5–15 yea
 Yes. ABK supplies wholesale VTEK PPF, Autotriz and Briller products to detailing shops, body shops and car-wash businesses across Qatar and the GCC. Volume pricing is quoted per request on WhatsApp.
 
 ### Q3: Do your window films meet Qatar tint regulations?
-Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. Our heat-rejecting films come in several VLT (visible light transmission) grades. Tell us your vehicle and what your permit covers and we will help you pick a grade.
+Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. The new Traffic Law (Law No. 19 of 2026, in force from 19 December 2026) keeps the permit requirement, and the Ministry of Interior puts the settlement for tinting without one at QR 2,000. Our heat-rejecting films come in several VLT (visible light transmission) grades. Tell us your vehicle and what your permit covers and we will help you pick a grade.
 
 ### Q4: What is the difference between PPF and ceramic coating?
 PPF is a thick urethane film that physically blocks rock chips, scratches and impacts. Ceramic coating is a thin chemical layer that bonds to factory paint for gloss and water-repellency, but it does not stop stone chips. Many drivers in Qatar fit PPF on high-impact front panels and ceramic-coat the remaining unfilmed paint, while maintaining PPF with a film-specific product such as Autotriz PPF Refresh.

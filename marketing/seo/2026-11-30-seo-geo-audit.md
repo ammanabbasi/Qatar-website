@@ -1,0 +1,121 @@
+# SEO / GEO audit — 30 November 2026
+
+Follow-up to `2026-11-16-seo-geo-audit.md`, and the first pass since production moved from Vercel to
+Railway (19–20 Nov). Sources: Search Console (Domain property `sc-domain:abktradingservice.com`),
+Bing Webmaster Tools, a live crawl of all 190 sitemap URLs on Railway, and Google AI Mode answers
+checked from Qatar settings. The repository is public: no costs or margins here.
+
+## 1. Where search stands (data, not changes)
+
+**Google, 90 days to 28 Nov:** 633 clicks, 13.4k impressions, CTR 4.7%, average position 6.5.
+Qatar is 530 clicks (84%) and 9,886 impressions. Weekly impressions rose from 1,006 (week to
+31 Oct) to 1,290, 1,802, 1,988 and 2,325 (week to 28 Nov); clicks from 54 to 93. Nothing dropped
+after the move to Railway.
+
+- Named queries account for 152 of the 633 clicks: brand 113, non-brand 39 across 657 queries.
+  The rest is long-tail Google does not show.
+- Biggest pages: `/en` 209 clicks / 2,759 impressions; tint guide EN 91 / 3,515 (position 6.1);
+  tint guide AR 52 / 1,067; PPF cost guide 28 / 784; ceramic cost guide 15 / 689; PPF installation
+  page 7 / 332. `http://abktradingservice.com/` (49 / 808) is history: URL Inspection shows it as a
+  redirect with Google's canonical on `/en` since 16 Nov.
+- Non-brand openings: "car window tinting rules in qatar" (127 impressions, position 16),
+  "ppf qatar" (90, 7.0; Google shows the guides, rarely the PPF page), "ceramic coating qatar"
+  (60, 9.5), "xpel qatar" (40, 7.2). Wholesale/supplier queries total only 96 impressions in 90 days.
+
+**Generative AI features (Search Console beta report):** 4,060 impressions in 90 days, rising
+from 210 a week in early October to 1,002 in the week to 28 Nov (43% of web impressions that week).
+Top pages: tint guide EN 1,189, `/en` 541, tint guide AR 407, PPF cost 372, ceramic cost 316.
+
+**Bing:** 16 clicks / 228 impressions since 24 Sep (Bing is small in Qatar). 225 URLs indexed,
+0 errors; sitemap read 27 Nov (190 URLs); IndexNow 872 URLs submitted. **Copilot cited the site 63
+times in 3 months:** ceramic cost 20, tint guide 17, PPF cost 9, ABK brand page 3, About 3, matte
+PPF 3, PPF vs ceramic 2.
+
+**Indexing (Google, 26 Nov):** 123 indexed. Not indexed: 70 "Discovered – currently not indexed"
+(61 product pages, 38 of them Arabic, plus 6 Arabic hubs/guides, About/Contact AR and both Terms),
+16 redirects and 6 alternate canonicals (expected), 3 not found (the retired Sitrett MX5 page and
+two legacy `opengraph-image` URLs), 2 old `www` privacy URLs from August, 1 old filter URL.
+Product snippets 10 valid / 0 invalid; merchant listings 7 valid (warnings only).
+Core Web Vitals: not enough Chrome field data on either device.
+
+**Crawl (Google, 90 days):** 5.92k requests, 228 ms average response, host status "no problems".
+The `?_rsc=` crawl waste found on 3 Nov is gone: recent "other file type" requests are fonts.
+
+**Authority:** Search Console lists 176 external links from **three domains, all sponsored footer
+links on the owner's own sites**. Bing's only recommendation is the same: too few inbound links
+from quality domains. This, not code, is the ceiling.
+
+## 2. Live technical check (Railway, 30 Nov)
+
+All 190 sitemap URLs: 200, self-canonical, one H1, valid JSON-LD (0 parse errors), five hreflang
+links matching the sitemap alternates (en, en-QA, ar, ar-QA, x-default), correct `lang`/`dir`,
+no image without `alt`, no duplicate titles or descriptions. TTFB p50 113 ms (from a US edge).
+Redirects: http → https 301, www → apex 308, `/` → `/en` 308 (Arabic browsers 307 → `/ar`),
+trailing slash 308; unknown URLs 404 with `noindex`. robots.txt admits every named search and AI
+crawler, and each of them gets a 200. `llms.txt` is served as text/plain.
+
+Found and fixed (section 3): `/favicon.ico` returned 404; 20 meta descriptions were longer than
+158 characters and were cut with "…". Noted, not changed: public images are sent with
+`max-age=0`; the product listing HTML is about 0.9–1.0 MB raw (76–89 KB compressed); Railway
+serves gzip, not Brotli.
+
+## 3. Changes in this pass
+
+1. **Tint guide (EN + AR), the site's biggest page in Google, AI Mode and Copilot.** Qatar's new
+   Traffic Law, **Law No. 19 of 2026**, was published in the Official Gazette (Issue 22) on
+   18 Nov and takes effect on **19 Dec 2026** (Ministry of Interior), repealing Decree-Law 19 of
+   2007. The guide still cited only the 2007 law, while Google AI Mode was already quoting the new
+   Article 76 and the QR 2,000 settlement from an MOI post. Read in the Gazette text:
+   - Article 76(2): no means may be used to conceal vehicle glass without a written permit from the
+     licensing authority, under the Executive Regulation's conditions and fee.
+   - Article 99(16): the Director General of Traffic may hold the vehicle for up to 90 days.
+   - Article 111: up to one year in prison, a fine of up to QR 10,000, or either.
+   - Issuing law Art. 2 (old permits valid until expiry), Art. 3 (current regulations stay in force
+     until a new Executive Regulation, so the 2010 rear-side-doors rule still applies), Art. 4 (repeal).
+   - Settlement amount QR 2,000: Ministry of Interior, reported by The Peninsula on 23 Nov.
+   The guide now opens with the new law and an old-vs-new table; the regulation, permit and penalty
+   sections and four FAQs were rewritten (one new); the Gazette, The Peninsula and Gulf Times were
+   added as sources and the 2007 law is labelled as repealed from 19 Dec. The Arabic SEO title no
+   longer promises "permitted percentages" (none is published). The site-wide tint FAQ mentions the
+   new law too.
+2. **20 meta descriptions rewritten to 158 characters or fewer** (14 guides EN/AR, 4 categories,
+   2 brands) so they no longer end in "…". The PPF and matte guides still build their prices from
+   the pricing data.
+3. **`/favicon.ico`** now exists (16/32/48 px from the app icon).
+4. **Sitrett MX5 product page** (retired 3 Sep, still searched and crawled, 404) now 308-redirects
+   in one hop to the cleaners category, like the retired Sitrett brand page.
+5. **Privacy policy**: the hosting provider for server logs and order records is Railway, not
+   Vercel (three mentions, EN and AR).
+6. `llms.txt` / `llms-full.txt` regenerated from the data.
+
+## 4. Established practice vs experimental GEO
+
+Established (Google Search Central, Bing guidelines): crawlable, canonical, hreflang'd pages;
+accurate content that answers the query, with primary sources; freshness on time-sensitive topics
+(a law that changes on a known date); consistent entity data and structured data; real links and
+reviews. Experimental: `llms.txt` (no major engine says it uses it; Google says AI features need
+nothing special), and any AI-only formatting. This pass spent its effort on the established side;
+the tint update is also the clearest GEO lever, because AI answers already cite that page.
+
+## 5. Access blockers
+
+- **GA4:** the link supplied (`a17317435p559518058`) opens a different business's property, not
+  ABK's. ABK's property `abk (554936266)` was not reachable from the signed-in Chrome profile, so
+  AI-referral sessions and organic conversions were not read, and the custom dimensions from the
+  16 Nov plan are still unregistered.
+- **Google Business Profile:** still owned by another Google account (unchanged since October).
+
+## 6. Verification
+
+See the commit for this pass and section 7 of the session report: live crawl after deploy,
+redirect and favicon checks, and Search Console indexing requests for the two tint guides.
+
+## 7. Next actions, by impact
+
+1. **Owner: Google Business Profile access and reviews.** Local-pack results decide "PPF near me"
+   and "best PPF in Qatar"; ABK's profile (4.9★, 11 reviews) is outside the owner's account.
+2. **Authority:** links or listings from VTEK and the other brands ABK distributes, Qatar
+   directories and press. Today every external link comes from the owner's own sites.
+3. **When the Executive Regulation for Law 19 of 2026 is published:** update the tint guide's
+   "which windows" table the same day. Re-read Search Console and AI answers for the guide after
+   19 Dec, when searches about the new law should peak.

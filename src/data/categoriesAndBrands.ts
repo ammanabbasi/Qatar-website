@@ -65,7 +65,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "أفلام حماية الطلاء PPF وتظليل النوافذ في الدوحة، قطر | ABK",
     },
     description: {
-      en: "Buy genuine VTEK TPU Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls, and Autotriz installation gel in Doha, Qatar. Retail & wholesale.",
+      en: "Genuine VTEK TPU Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls and Autotriz installation gel in Doha, Qatar. Retail and wholesale.",
       ar: "اشترِ أفلام حماية الطلاء الأصلية VTEK وتظليل النوافذ النانو سيراميك Solar Armor وجل التركيب الألماني Autotriz في الدوحة، قطر. تجزئة وجملة في مسيمير.",
     },
     keywords: {
@@ -238,7 +238,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "شامبو غسيل السيارات ورغوة الثلج 20 لتر في الدوحة، قطر | ABK",
     },
     description: {
-      en: "Buy pH-balanced car wash shampoos & 20L commercial snow foam drums in Doha, Qatar: Briller Wash & Wax (QAR 350), Autotriz Rich Foam (QAR 450) & Insta Finish (QAR 45).",
+      en: "pH-balanced car wash shampoos and 20L snow foam drums in Doha, Qatar: Briller Wash & Wax (QAR 350), Autotriz Rich Foam (QAR 450) and Insta Finish (QAR 45).",
       ar: "اشترِ شامبو غسيل السيارات وبراميل الرغوة الغنية 20 لتر في الدوحة، قطر: Briller Wash & Wax (350 ر.ق)، Autotriz Rich Foam (450 ر.ق) وInsta Finish (45 ر.ق).",
     },
     keywords: {
@@ -497,7 +497,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "منظف الجنوط وملمع الإطارات في الدوحة، قطر — تجزئة و20 لتر",
     },
     description: {
-      en: "Shop alloy wheel cleaners, non-sling tyre shine, tyre foam (QAR 15) & contoured sponges (QAR 8) in Doha, Qatar. Briller 20L drums, Autotriz, Getsun & Smart Car.",
+      en: "Alloy wheel cleaners, non-sling tyre shine, tyre foam (QAR 15) & contoured sponges (QAR 8) in Doha, Qatar. Briller 20L drums, Autotriz, Getsun and Smart Car.",
       ar: "تسوّق منظفات الجنوط وملمعات ورغوة الإطارات (15 ر.ق) وإسفنجات التلميع (8 ر.ق) في الدوحة، قطر. براميل 20 لتر للمغاسل من Briller وAutotriz وعبوات فردية.",
     },
     keywords: {
@@ -583,7 +583,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "منظفات مقصورة السيارة، حماية الجلد وتنظيف الزجاج في الدوحة، قطر",
     },
     description: {
-      en: "Buy Autotriz Leather & Vinyl Ceramic Coating (QAR 280), Fabric & Textile Guard (QAR 280), and Briller 20L Crystal Clear Glass Cleaner (QAR 265) in Doha, Qatar.",
+      en: "Autotriz Leather & Vinyl Ceramic Coating (QAR 280), Fabric & Textile Guard (QAR 280) and Briller 20L Crystal Clear Glass Cleaner (QAR 265) in Doha, Qatar.",
       ar: "اشترِ نانو سيراميك الجلد Autotriz Leather & Vinyl (280 ر.ق)، وحماية الأقمشة والمخمل (280 ر.ق)، ومنظف الزجاج Briller سعة 20 لتر (265 ر.ق) في الدوحة، قطر.",
     },
     keywords: {
@@ -936,7 +936,7 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية VTEK وتظليل Solar Armor في قطر | الموزع المعتمد",
     },
     description: {
-      en: "ABK Trading is the authorised Qatar distributor for VTEK (Vertek) Weather Armor TPU PPF & Solar Armor nano-ceramic window tint. Buy rolls or book Doha installation.",
+      en: "ABK Trading is the authorised Qatar distributor of VTEK (Vertek) Weather Armor PPF and Solar Armor nano-ceramic window tint. Buy rolls or book installation.",
       ar: "شركة ABK هي الموزع المعتمد لأفلام حماية الطلاء VTEK Weather Armor وتظليل النوافذ Solar Armor في قطر. اشترِ الرولات أو احجز التركيب في الدوحة.",
     },
     keywords: {
@@ -1122,7 +1122,7 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "منتجات بريلر الكندية Briller سعة 20 لتر في قطر | ABK",
     },
     description: {
-      en: "Buy Briller Car Care (Canada) 20L commercial drums in Doha, Qatar: Wash & Wax Shampoo (QAR 350), APC (QAR 350), Tyre Shine (QAR 280), Degreaser (QAR 300) & Glass Cleaner.",
+      en: "Briller Car Care (Canada) 20L drums in Doha, Qatar: Wash & Wax Shampoo (QAR 350), APC (QAR 350), Tyre Shine (QAR 280), Degreaser (QAR 300) and Glass Cleaner.",
       ar: "اشترِ براميل ومنتجات Briller Car Care الكندية سعة 20 لتر في الدوحة، قطر: شامبو وواكس (350 ر.ق)، منظف شامل APC (350 ر.ق)، ملمع إطارات (280 ر.ق) ومزيل شحوم.",
     },
     keywords: {

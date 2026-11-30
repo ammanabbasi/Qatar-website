@@ -73,8 +73,8 @@ export const FAQ: FaqEntry[] = [
       ar: "هل أفلام التظليل لديكم متوافقة مع قوانين قطر؟",
     },
     a: {
-      en: "Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. Our heat-rejecting films come in several VLT (visible light transmission) grades. Tell us your vehicle and what your permit covers and we will help you pick a grade.",
-      ar: "تجيز اللائحة المنشورة في قطر فيلماً مظللاً غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور (20 ريالاً عبر مطراش) ولا تذكر نسبة محددة. وتتوفر أفلامنا العازلة للحرارة بدرجات نفاذية ضوئية متعددة. أخبرنا بسيارتك وما يشمله تصريحك وسنساعدك في اختيار الدرجة.",
+      en: "Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. The new Traffic Law (Law No. 19 of 2026, in force from 19 December 2026) keeps the permit requirement, and the Ministry of Interior puts the settlement for tinting without one at QR 2,000. Our heat-rejecting films come in several VLT (visible light transmission) grades. Tell us your vehicle and what your permit covers and we will help you pick a grade.",
+      ar: "تجيز اللائحة المنشورة في قطر فيلماً مظللاً غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور (20 ريالاً عبر مطراش) ولا تذكر نسبة محددة. ويُبقي قانون المرور الجديد (القانون رقم 19 لسنة 2026، النافذ من 19 ديسمبر 2026) اشتراط التصريح، وتحدد وزارة الداخلية مبلغ التصالح عن التظليل دونه بـ 2,000 ريال. وتتوفر أفلامنا العازلة للحرارة بدرجات نفاذية ضوئية متعددة. أخبرنا بسيارتك وما يشمله تصريحك وسنساعدك في اختيار الدرجة.",
     },
   },
   {

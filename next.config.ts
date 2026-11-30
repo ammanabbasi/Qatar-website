@@ -143,6 +143,20 @@ const nextConfig: NextConfig = {
         destination: "/en/b2c/products/vtek-window-tints",
         permanent: true,
       },
+      // Sitrett MX5 (discontinued in dbd75b2) still drew searches and Googlebot
+      // visits in Nov 2026 and answered 404. Send its product page, in one hop,
+      // to the category that holds the heavy-duty cleaners ABK still sells, the
+      // same destination as the retired Sitrett brand hub below.
+      {
+        source: "/:locale(en|ar)/:audience(b2c|b2b)/products/sitrett-mx5-heavy-duty-cleaner",
+        destination: "/:locale/b2c/categories/cleaners",
+        permanent: true,
+      },
+      {
+        source: "/:audience(b2c|b2b)/products/sitrett-mx5-heavy-duty-cleaner",
+        destination: "/en/b2c/categories/cleaners",
+        permanent: true,
+      },
       // Unified catalogue: redirect B2B wholesale routes to the main offerings
       // catalogue. `:slug+` (one or more) for detail pages and a separate exact
       // rule for the listing: with `:slug*` an empty slug produced

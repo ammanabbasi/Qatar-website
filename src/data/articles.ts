@@ -148,8 +148,8 @@ export const ARTICLES: Article[] = [
       ar: "كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)",
     },
     description: {
-      en: `PPF prices in Qatar for 2026: installed VTEK film from ${q(fromPrice("front-end"), "en")} (front-end), ${q(fromPrice("full-front"), "en")} (full front) and ${q(fromPrice("full-body"), "en")} (full body) — what drives the cost and how to compare quotes in Doha.`,
-      ar: `أسعار فيلم حماية الطلاء في قطر لعام 2026: تركيب فيلم VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الأساسية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل بالكامل — ما الذي يحدد التكلفة وكيف تقارن العروض في الدوحة.`,
+      en: `PPF prices in Qatar for 2026: installed VTEK film from ${q(fromPrice("front-end"), "en")} (front end), ${q(fromPrice("full-front"), "en")} (full front) and ${q(fromPrice("full-body"), "en")} (full body), and how to compare Doha quotes.`,
+      ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الأساسية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
     updated: "2026-11-16",
@@ -331,21 +331,23 @@ export const ARTICLES: Article[] = [
       ar: "تظليل النوافذ في قطر: القوانين وتصاريح مطراش واختيار الفيلم المناسب (دليل 2026)",
     },
     seoTitle: {
-      en: "Car Window Tinting Rules in Qatar (2026): Limits & Permits",
-      ar: "قوانين تظليل السيارات في قطر 2026: النسب المسموحة والتصاريح",
+      en: "Car Window Tinting Rules in Qatar (2026): New Law & Permits",
+      ar: "قوانين تظليل السيارات في قطر 2026: القانون الجديد والتصاريح",
     },
     description: {
-      en: "What Qatar's traffic regulation says about car tint: rear side doors with a QR 20 permit, no reflective film, and why quoted percentages don't match the law.",
-      ar: "ما تنص عليه لائحة المرور في قطر عن تظليل السيارات: الأبواب الخلفية الجانبية بتصريح رسومه 20 ريالاً، دون أفلام عاكسة، ولماذا لا تطابق النسب المتداولة النص.",
+      en: "From 19 Dec 2026, Qatar's new Traffic Law keeps the written tint permit and sets a QR 2,000 settlement. Which windows may be tinted, the permit and fines.",
+      ar: "من 19 ديسمبر 2026 يشترط قانون المرور الجديد في قطر تصريحاً كتابياً للتظليل، ومبلغ التصالح 2,000 ريال. النوافذ التي يجوز تظليلها والتصريح والعقوبات.",
     },
     date: "2026-06-12",
-    updated: "2026-11-03",
-    readingTime: 7,
+    updated: "2026-11-30",
+    readingTime: 8,
     category: "guide",
     topics: ["film", "interior"],
     keywords: {
       en: [
         "window tinting Qatar",
+        "Qatar new traffic law tint",
+        "Law 19 of 2026 window tint",
         "car tint law Qatar",
         "tint percentage Qatar",
         "tint allowed in Qatar",
@@ -356,6 +358,7 @@ export const ARTICLES: Article[] = [
       ],
       ar: [
         "تظليل النوافذ قطر",
+        "قانون المرور الجديد قطر التظليل",
         "قانون تظليل السيارات قطر",
         "نسبة التظليل المسموحة قطر",
         "تصريح تظليل مطراش قطر",
@@ -366,12 +369,59 @@ export const ARTICLES: Article[] = [
     sections: [
       {
         heading: {
-          en: "Why Window Tint is Essential in Qatar",
-          ar: "لماذا يعد تظليل النوافذ ضرورياً في قطر",
+          en: "Qatar's New Traffic Law and Window Tint (From 19 December 2026)",
+          ar: "قانون المرور الجديد في قطر والتظليل (اعتباراً من 19 ديسمبر 2026)",
         },
         body: {
-          en: "In a country where summer cabin temperatures can exceed 70°C in direct sun, window tint is not cosmetic — it is functional protection. A quality film rejects a large share of solar heat before it enters the cabin, which means cooler seats and steering wheel, less strain on your air conditioning, lower fuel consumption, and slower fading of leather and dashboard plastics. Tint also blocks more than 99% of UV radiation, protecting both your skin on long commutes and your car's interior trim. The difference between a cheap dyed film and a quality ceramic or carbon film is dramatic in Qatar: cheap films fade to purple, bubble in the heat, and reject far less infrared energy.",
-          ar: "في بلد تتجاوز فيه حرارة مقصورة السيارة 70 درجة مئوية تحت الشمس المباشرة صيفاً، ليس تظليل النوافذ أمراً تجميلياً — بل حماية وظيفية. يحجب الفيلم عالي الجودة نسبة كبيرة من الحرارة الشمسية قبل دخولها المقصورة، ما يعني مقاعد ومقود أبرد، وضغطاً أقل على المكيف، واستهلاكاً أقل للوقود، وبهتاناً أبطأ للجلد والبلاستيك الداخلي. كما يحجب التظليل أكثر من 99% من الأشعة فوق البنفسجية، فيحمي بشرتك في الرحلات الطويلة والتجهيزات الداخلية لسيارتك. الفرق بين الفيلم المصبوغ الرخيص والفيلم السيراميكي أو الكربوني عالي الجودة هائل في قطر: الأفلام الرخيصة يتحول لونها إلى البنفسجي وتتكون فيها فقاعات بفعل الحرارة وتعزل حرارة أقل بكثير.",
+          en: "Qatar has a new Traffic Law. Law No. 19 of 2026 was issued on 4 November 2026 and published in the Official Gazette (Issue 22) on 18 November, and the Ministry of Interior says it comes into force on 19 December 2026, when it repeals the 2007 Traffic Law (Decree-Law 19 of 2007). For tint, the core rule does not change: Article 76, paragraph 2 says no means may be used to conceal a vehicle's glass without a written permit from the licensing authority, under the conditions set by the Executive Regulation and on payment of the set fee. The penalties are new: the Ministry of Interior says the settlement amount for tinting without a permit is QR 2,000; if a case goes to court, Article 111 allows up to one year in prison, a fine of up to QR 10,000, or either; and Article 99 lets the Director General of Traffic order the vehicle held for up to 90 days. The new law states no tint percentage. Until the Council of Ministers issues a new Executive Regulation, Article 3 of the issuing law keeps the current regulations in force where they do not conflict with the new law, so the 2010 rules on which windows may carry film still apply.",
+          ar: "لدى قطر قانون مرور جديد. صدر القانون رقم 19 لسنة 2026 في 4 نوفمبر 2026 ونُشر في الجريدة الرسمية (العدد 22) في 18 نوفمبر، وتقول وزارة الداخلية إنه يدخل حيز التنفيذ في 19 ديسمبر 2026، وعندها يُلغى قانون المرور الصادر بالمرسوم بقانون رقم 19 لسنة 2007. أما التظليل فالقاعدة الأساسية لم تتغير: تنص الفقرة الثانية من المادة 76 على أنه لا يجوز استعمال أي وسيلة لإخفاء زجاج المركبة دون تصريح كتابي تصدره السلطة المرخصة، وفقاً للضوابط التي تحددها اللائحة، وسداد الرسوم المقررة. والجديد هو العقوبات: تقول وزارة الداخلية إن مبلغ التصالح عن التظليل دون تصريح 2,000 ريال، وإذا أُحيلت المخالفة إلى المحكمة تجيز المادة 111 الحبس مدة لا تجاوز سنة والغرامة التي لا تزيد على 10,000 ريال أو إحداهما، وتجيز المادة 99 للمدير العام لإدارة المرور حجز المركبة مدة لا تجاوز 90 يوماً. ولا يذكر القانون الجديد أي نسبة للتظليل. وإلى حين صدور لائحة تنفيذية جديدة من مجلس الوزراء، تُبقي المادة 3 من قانون الإصدار اللوائح والقرارات الحالية سارية بما لا يتعارض مع القانون الجديد، لذا ما زالت قواعد 2010 بشأن النوافذ التي يجوز تركيب الفيلم عليها مطبقة.",
+        },
+        table: {
+          caption: {
+            en: "Window tint under the 2007 law and the new law.",
+            ar: "التظليل في قانون 2007 والقانون الجديد.",
+          },
+          head: [
+            { en: "Topic", ar: "الموضوع" },
+            { en: "2007 Traffic Law (until 18 December 2026)", ar: "قانون المرور لسنة 2007 (حتى 18 ديسمبر 2026)" },
+            { en: "Law No. 19 of 2026 (from 19 December 2026)", ar: "القانون رقم 19 لسنة 2026 (من 19 ديسمبر 2026)" },
+          ],
+          rows: [
+            [
+              { en: "Permit", ar: "التصريح" },
+              { en: "Art. 69: no concealing glass without a written permit", ar: "المادة 69: لا يجوز إخفاء الزجاج دون تصريح كتابي" },
+              { en: "Art. 76(2): the same, under the Executive Regulation's conditions and fee", ar: "المادة 76 (فقرة 2): الحكم نفسه، وفق ضوابط اللائحة وسداد الرسوم" },
+            ],
+            [
+              { en: "Settlement amount", ar: "مبلغ التصالح" },
+              { en: "Not verified (guides quote QR 500 to 1,000)", ar: "غير مؤكد (تذكر الأدلة 500 إلى 1,000 ريال)" },
+              { en: "QR 2,000 (Ministry of Interior)", ar: "2,000 ريال (وزارة الداخلية)" },
+            ],
+            [
+              { en: "Court penalty", ar: "العقوبة القضائية" },
+              { en: "Art. 95: one week to one year in prison, QR 3,000 to 10,000, or either", ar: "المادة 95: الحبس من أسبوع إلى سنة، والغرامة من 3,000 إلى 10,000 ريال، أو إحداهما" },
+              { en: "Art. 111: up to one year in prison, up to QR 10,000, or either", ar: "المادة 111: الحبس حتى سنة، والغرامة حتى 10,000 ريال، أو إحداهما" },
+            ],
+            [
+              { en: "Vehicle held", ar: "حجز المركبة" },
+              { en: "Art. 88: up to 90 days", ar: "المادة 88: حتى 90 يوماً" },
+              { en: "Art. 99: up to 90 days", ar: "المادة 99: حتى 90 يوماً" },
+            ],
+            [
+              { en: "Which windows", ar: "النوافذ المسموحة" },
+              { en: "Decision 6/2010, Art. 75 and 76", ar: "القرار 6/2010، المادتان 75 و76" },
+              { en: "The same 2010 rules until a new regulation is issued (issuing law, Art. 3)", ar: "قواعد 2010 نفسها حتى صدور لائحة جديدة (قانون الإصدار، المادة 3)" },
+            ],
+            [
+              { en: "Tint percentage", ar: "نسبة التظليل" },
+              { en: "None published", ar: "لا توجد نسبة منشورة" },
+              { en: "None published", ar: "لا توجد نسبة منشورة" },
+            ],
+          ],
+          source: {
+            en: "Official Gazette text read 30 November 2026; settlement amount from the Ministry of Interior as reported by The Peninsula, 23 November 2026.",
+            ar: "نص الجريدة الرسمية قُرئ في 30 نوفمبر 2026؛ مبلغ التصالح من وزارة الداخلية كما نشرته ذا بينينسولا في 23 نوفمبر 2026.",
+          },
         },
       },
       {
@@ -380,13 +430,13 @@ export const ARTICLES: Article[] = [
           ar: "ما الذي تنص عليه لائحة المرور في قطر فعلاً",
         },
         body: {
-          en: "Two published texts govern window tint, and both are on Al Meezan, Qatar's official legal portal. Article 69 of the Traffic Law (Decree-Law 19 of 2007) bans any means of concealing a vehicle's glass without a written permit from the licensing authority. Article 75 of the law's Executive Regulations (Minister of Interior Decision 6 of 2010) sets the rule: the Traffic Department may permit an owner to fit tint film once the fee is paid, the film must be the shaded type and not reflective, and it is limited to the glass of the rear side doors. The front side doors, the windscreen and the rear screen are excluded. Article 76 allows film on all of a vehicle's glass, again with a written permit, in only two cases: a medical report from the competent medical authority (for the period it sets, and personal to the applicant), or vehicles of certain ministries, government bodies and diplomatic missions. Neither text states a percentage or a VLT figure.",
-          ar: "ينظم تظليل زجاج المركبات نصان منشوران، وكلاهما متاح على بوابة الميزان القانونية القطرية الرسمية. تحظر المادة 69 من قانون المرور (المرسوم بقانون رقم 19 لسنة 2007) استعمال أي وسيلة لإخفاء زجاج المركبة دون تصريح كتابي من السلطة المرخصة. وتحدد المادة 75 من اللائحة التنفيذية للقانون (قرار وزير الداخلية رقم 6 لسنة 2010) القاعدة: يجوز لإدارة المرور التصريح كتابةً لمالك المركبة بتركيب المخفي بعد سداد الرسم المقرر، على أن يكون من النوع المظلل وليس العاكس، وأن يقتصر التركيب على زجاج الأبواب الخلفية الجانبية، دون زجاج الأبواب الجانبية الأمامية والزجاج الأمامي والخلفي. وتجيز المادة 76، بتصريح مكتوب أيضاً، تركيب المخفي على كامل زجاج المركبة في حالتين فقط: تقرير طبي من الجهة الطبية المختصة (في حدود المدة المقررة طبياً، ويكون التصريح شخصياً لطالبه)، أو مركبات بعض الوزارات والجهات الحكومية والهيئات الدبلوماسية. ولا يذكر أي من النصين نسبة مئوية أو رقماً لنفاذية الضوء.",
+          en: "The law sets the permit requirement; the Executive Regulation sets where film may go. Until a regulation is issued under the new law, the 2010 Executive Regulations (Minister of Interior Decision 6 of 2010, published on Al Meezan, Qatar's official legal portal) stay in force where they do not conflict with it. Article 75 of that regulation sets the rule: the Traffic Department may permit an owner to fit tint film once the fee is paid, the film must be the shaded type and not reflective, and it is limited to the glass of the rear side doors. The front side doors, the windscreen and the rear screen are excluded. Article 76 of the same regulation (not to be confused with Article 76 of the new law) allows film on all of a vehicle's glass, again with a written permit, in only two cases: a medical report from the competent medical authority (for the period it sets, and personal to the applicant), or vehicles of certain ministries, government bodies and diplomatic missions. Neither the new law nor the 2010 regulation states a percentage or a VLT figure. When the new Executive Regulation is published, these rules may change, and we will update this guide.",
+          ar: "يحدد القانون اشتراط التصريح، وتحدد اللائحة التنفيذية أين يجوز تركيب الفيلم. وإلى حين صدور لائحة بموجب القانون الجديد، تظل اللائحة التنفيذية لسنة 2010 (قرار وزير الداخلية رقم 6 لسنة 2010، المنشور على بوابة الميزان القانونية القطرية الرسمية) سارية بما لا يتعارض معه. وتحدد المادة 75 من تلك اللائحة القاعدة: يجوز لإدارة المرور التصريح كتابةً لمالك المركبة بتركيب المخفي بعد سداد الرسم المقرر، على أن يكون من النوع المظلل وليس العاكس، وأن يقتصر التركيب على زجاج الأبواب الخلفية الجانبية، دون زجاج الأبواب الجانبية الأمامية والزجاج الأمامي والخلفي. وتجيز المادة 76 من اللائحة نفسها (وهي غير المادة 76 من القانون الجديد)، بتصريح مكتوب أيضاً، تركيب المخفي على كامل زجاج المركبة في حالتين فقط: تقرير طبي من الجهة الطبية المختصة (في حدود المدة المقررة طبياً، ويكون التصريح شخصياً لطالبه)، أو مركبات بعض الوزارات والجهات الحكومية والهيئات الدبلوماسية. ولا يذكر القانون الجديد ولا لائحة 2010 أي نسبة مئوية أو رقماً لنفاذية الضوء. وعند نشر اللائحة التنفيذية الجديدة قد تتغير هذه القواعد، وسنحدّث هذا الدليل.",
         },
         table: {
           caption: {
-            en: "Where film may go under the published text.",
-            ar: "أين يجوز تركيب الفيلم وفق النص المنشور.",
+            en: "Where film may go under the 2010 Executive Regulation, kept in force by Article 3 of the issuing law until a new regulation is published.",
+            ar: "أين يجوز تركيب الفيلم وفق اللائحة التنفيذية لسنة 2010، السارية بموجب المادة 3 من قانون الإصدار حتى نشر لائحة جديدة.",
           },
           head: [
             { en: "Glass", ar: "الزجاج" },
@@ -397,27 +447,27 @@ export const ARTICLES: Article[] = [
             [
               { en: "Rear side doors", ar: "الأبواب الخلفية الجانبية" },
               { en: "Allowed with a written permit; shaded film, not reflective", ar: "مسموح بتصريح كتابي؛ فيلم مظلل وليس عاكساً" },
-              { en: "Decision 6/2010, Art. 75", ar: "قرار 6/2010، المادة 75" },
+              { en: "Regulation (Decision 6/2010), Art. 75", ar: "اللائحة (القرار 6/2010)، المادة 75" },
             ],
             [
               { en: "Front side doors", ar: "الأبواب الأمامية الجانبية" },
-              { en: "Excluded, unless an Article 76 exception applies", ar: "مستثناة، ما لم تنطبق إحدى حالتي المادة 76" },
-              { en: "Art. 75 and 76", ar: "المادتان 75 و76" },
+              { en: "Excluded, unless an exception in Article 76 of the regulation applies", ar: "مستثناة، ما لم تنطبق إحدى حالتي المادة 76 من اللائحة" },
+              { en: "Regulation, Art. 75 and 76", ar: "اللائحة، المادتان 75 و76" },
             ],
             [
               { en: "Windscreen", ar: "الزجاج الأمامي" },
-              { en: "Excluded, unless an Article 76 exception applies", ar: "مستثنى، ما لم تنطبق إحدى حالتي المادة 76" },
-              { en: "Art. 75 and 76", ar: "المادتان 75 و76" },
+              { en: "Excluded, unless an exception in Article 76 of the regulation applies", ar: "مستثنى، ما لم تنطبق إحدى حالتي المادة 76 من اللائحة" },
+              { en: "Regulation, Art. 75 and 76", ar: "اللائحة، المادتان 75 و76" },
             ],
             [
               { en: "Rear screen", ar: "الزجاج الخلفي" },
-              { en: "Excluded, unless an Article 76 exception applies", ar: "مستثنى، ما لم تنطبق إحدى حالتي المادة 76" },
-              { en: "Art. 75 and 76", ar: "المادتان 75 و76" },
+              { en: "Excluded, unless an exception in Article 76 of the regulation applies", ar: "مستثنى، ما لم تنطبق إحدى حالتي المادة 76 من اللائحة" },
+              { en: "Regulation, Art. 75 and 76", ar: "اللائحة، المادتان 75 و76" },
             ],
           ],
           source: {
-            en: "Read on almeezan.qa, 3 November 2026.",
-            ar: "قُرئ على almeezan.qa في 3 نوفمبر 2026.",
+            en: "Regulation read on almeezan.qa, 3 November 2026; the transition rule (Article 3 of Law 19 of 2026) read in the Official Gazette, 30 November 2026.",
+            ar: "اللائحة قُرئت على almeezan.qa في 3 نوفمبر 2026؛ وحكم الانتقال (المادة 3 من القانون رقم 19 لسنة 2026) قُرئ في الجريدة الرسمية في 30 نوفمبر 2026.",
           },
         },
       },
@@ -427,8 +477,8 @@ export const ARTICLES: Article[] = [
           ar: "لماذا تختلف النسب التي يذكرها الجميع",
         },
         body: {
-          en: "Ask around Doha and you will hear 10%, 20%, 30% or 50%. Those numbers are not in the published regulation, and the guides that quote them disagree with each other. Some mean darkness and others mean light passing through (VLT), so the same number can describe opposite films. We found no Ministry of Interior page that publishes a percentage, although enforcement practice or a later instruction may exist that is not published. So treat any figure, including one from a tint shop, as unverified until the Traffic Department or Metrash confirms it for your vehicle. An earlier version of this guide quoted 20% (80% VLT) for front windows and fines of QR 1,000 to 3,000; we removed both on 3 November 2026 because we could not trace them to a published text.",
-          ar: "إذا سألت في الدوحة فستسمع 10% أو 20% أو 30% أو 50%. هذه الأرقام غير موجودة في اللائحة المنشورة، والأدلة التي تذكرها تختلف فيما بينها. بعضها يقصد درجة القتامة وبعضها نفاذية الضوء (VLT)، فقد يصف الرقم نفسه فيلمين متعاكسين. لم نجد صفحة لوزارة الداخلية تنشر نسبة محددة، وقد توجد ممارسة ميدانية أو تعليمات لاحقة غير منشورة. لذلك تعامل مع أي رقم، حتى لو جاء من مركز تظليل، على أنه غير مؤكد حتى تؤكده إدارة المرور أو تطبيق مطراش لسيارتك. وكانت نسخة سابقة من هذا الدليل تذكر 20% (نفاذية ضوء 80%) للنوافذ الأمامية وغرامة من 1,000 إلى 3,000 ريال؛ وقد حذفناهما في 3 نوفمبر 2026 لأننا لم نجد لهما أصلاً في نص منشور.",
+          en: "Ask around Doha and you will hear 10%, 20%, 30% or 50%. Those numbers are not in the published regulation or in the new Traffic Law, and the guides that quote them disagree with each other. Some mean darkness and others mean light passing through (VLT), so the same number can describe opposite films. We found no Ministry of Interior page that publishes a percentage, although enforcement practice or a later instruction may exist that is not published. So treat any figure, including one from a tint shop, as unverified until the Traffic Department or Metrash confirms it for your vehicle. An earlier version of this guide quoted 20% (80% VLT) for front windows and fines of QR 1,000 to 3,000; we removed both on 3 November 2026 because we could not trace them to a published text.",
+          ar: "إذا سألت في الدوحة فستسمع 10% أو 20% أو 30% أو 50%. هذه الأرقام غير موجودة في اللائحة المنشورة ولا في قانون المرور الجديد، والأدلة التي تذكرها تختلف فيما بينها. بعضها يقصد درجة القتامة وبعضها نفاذية الضوء (VLT)، فقد يصف الرقم نفسه فيلمين متعاكسين. لم نجد صفحة لوزارة الداخلية تنشر نسبة محددة، وقد توجد ممارسة ميدانية أو تعليمات لاحقة غير منشورة. لذلك تعامل مع أي رقم، حتى لو جاء من مركز تظليل، على أنه غير مؤكد حتى تؤكده إدارة المرور أو تطبيق مطراش لسيارتك. وكانت نسخة سابقة من هذا الدليل تذكر 20% (نفاذية ضوء 80%) للنوافذ الأمامية وغرامة من 1,000 إلى 3,000 ريال؛ وقد حذفناهما في 3 نوفمبر 2026 لأننا لم نجد لهما أصلاً في نص منشور.",
         },
         table: {
           caption: {
@@ -473,8 +523,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف تستخرج التصريح (20 ريالاً عبر وزارة الداخلية أو مطراش)",
         },
         body: {
-          en: "Hukoomi, the government services portal, lists this as the Glass Tinting Permit for Vehicles. On the Ministry of Interior e-services portal: log in with your smart card, choose a personal or company transaction, then open Traffic Services, Vehicles, Glass Tinting Permit. Pick your vehicle from the list or enter the plate number and vehicle type, choose collection from the Traffic Department or delivery by Qatar Post, then pay by card. The service fee is QR 20, Qatar Post delivery costs extra, and Hukoomi says the service runs immediately and is also available in the Metrash app (page last updated January 2021). The permit comes as a new vehicle permit that includes the tint permission. If you need film beyond the rear side doors on medical grounds, Article 76 asks for a report from the competent medical authority; ask the Traffic Department how to submit it before fitting anything.",
-          ar: "تدرج بوابة حكومي خدمة طلب تصريح تظليل زجاج المركبات. عبر بوابة الخدمات الإلكترونية لوزارة الداخلية: سجّل الدخول بالبطاقة الذكية، واختر نوع المعاملة (شخصية أو باسم الشركة)، ثم افتح خدمات المرور ← المركبات ← تصريح تظليل الزجاج. اختر مركبتك من القائمة أو أدخل رقم اللوحة ونوع المركبة، وحدد الاستلام من إدارة المرور أو التوصيل عبر بريد قطر، ثم ادفع بالبطاقة. رسوم الخدمة 20 ريالاً، والتوصيل عبر بريد قطر برسوم إضافية، وتذكر بوابة حكومي أن الخدمة فورية ومتاحة أيضاً في تطبيق مطراش (آخر تحديث للصفحة يناير 2021). ويصدر التصريح ضمن رخصة مركبة جديدة تتضمن تصريح التظليل. وإذا احتجت إلى فيلم خارج الأبواب الخلفية الجانبية لأسباب طبية، فالمادة 76 تشترط تقريراً من الجهة الطبية المختصة؛ اسأل إدارة المرور عن طريقة تقديمه قبل تركيب أي فيلم.",
+          en: "Hukoomi, the government services portal, lists this as the Glass Tinting Permit for Vehicles. On the Ministry of Interior e-services portal: log in with your smart card, choose a personal or company transaction, then open Traffic Services, Vehicles, Glass Tinting Permit. Pick your vehicle from the list or enter the plate number and vehicle type, choose collection from the Traffic Department or delivery by Qatar Post, then pay by card. The service fee is QR 20, Qatar Post delivery costs extra, and Hukoomi says the service runs immediately and is also available in the Metrash app (page last updated January 2021). The permit comes as a new vehicle permit that includes the tint permission. Permits issued before the new law takes effect stay valid until they expire, and renewals follow the new law (Article 2 of Law 19 of 2026). Hukoomi's QR 20 figure dates from 2021, so check the fee shown in Metrash when you apply. If you need film beyond the rear side doors on medical grounds, Article 76 of the 2010 regulation asks for a report from the competent medical authority; ask the Traffic Department how to submit it before fitting anything.",
+          ar: "تدرج بوابة حكومي خدمة طلب تصريح تظليل زجاج المركبات. عبر بوابة الخدمات الإلكترونية لوزارة الداخلية: سجّل الدخول بالبطاقة الذكية، واختر نوع المعاملة (شخصية أو باسم الشركة)، ثم افتح خدمات المرور ← المركبات ← تصريح تظليل الزجاج. اختر مركبتك من القائمة أو أدخل رقم اللوحة ونوع المركبة، وحدد الاستلام من إدارة المرور أو التوصيل عبر بريد قطر، ثم ادفع بالبطاقة. رسوم الخدمة 20 ريالاً، والتوصيل عبر بريد قطر برسوم إضافية، وتذكر بوابة حكومي أن الخدمة فورية ومتاحة أيضاً في تطبيق مطراش (آخر تحديث للصفحة يناير 2021). ويصدر التصريح ضمن رخصة مركبة جديدة تتضمن تصريح التظليل. وتظل التصاريح الممنوحة قبل العمل بالقانون الجديد سارية حتى انتهاء مدتها، ويكون تجديدها وفق القانون الجديد (المادة 2 من القانون رقم 19 لسنة 2026). ورقم 20 ريالاً على بوابة حكومي يعود إلى 2021، لذا تحقق من الرسوم الظاهرة في مطراش عند التقديم. وإذا احتجت إلى فيلم خارج الأبواب الخلفية الجانبية لأسباب طبية، فالمادة 76 من لائحة 2010 تشترط تقريراً من الجهة الطبية المختصة؛ اسأل إدارة المرور عن طريقة تقديمه قبل تركيب أي فيلم.",
         },
       },
       {
@@ -483,8 +533,18 @@ export const ARTICLES: Article[] = [
           ar: "العقوبات: ما ينص عليه القانون",
         },
         body: {
-          en: "Article 95 of the Traffic Law (amended in 2015) sets imprisonment of one week to one year, a fine of QR 3,000 to QR 10,000, or either, for breaches of the articles it lists, and Article 69 is on that list. Article 88 lets the Director of Traffic order a vehicle held for up to 90 days when any means is used to conceal its glass without a written permit. Some guides quote lower fines (QR 500 to QR 1,000), which may reflect what is applied in practice; we could not verify them. A FAHES official said in 2016 that tinting the windscreen and the rear screen is not allowed (The Peninsula). This is a summary by a car care supplier, not legal advice: check Metrash or the Traffic Department before you fit film.",
-          ar: "تنص المادة 95 من قانون المرور (المعدلة في 2015) على الحبس من أسبوع إلى سنة، والغرامة من 3,000 إلى 10,000 ريال، أو إحدى هاتين العقوبتين، لمخالفة المواد التي تعددها ومنها المادة 69. وتجيز المادة 88 لمدير إدارة المرور حجز المركبة مدة لا تتجاوز 90 يوماً عند استعمال أي وسيلة لإخفاء زجاجها دون تصريح كتابي. وتذكر بعض الأدلة غرامات أقل (من 500 إلى 1,000 ريال) قد تعكس ما يُطبَّق عملياً، لكننا لم نتمكن من التحقق منها. وقال مسؤول في فاحص عام 2016 إن تظليل الزجاج الأمامي والخلفي غير مسموح (ذا بينينسولا). هذا ملخص من مورّد منتجات عناية بالسيارات وليس استشارة قانونية: تحقق عبر مطراش أو إدارة المرور قبل تركيب الفيلم.",
+          en: "From 19 December 2026 the new law applies. The Ministry of Interior says the settlement amount for tinting without a written permit is QR 2,000. If the case goes to court, Article 111 sets imprisonment of up to one year, a fine of up to QR 10,000, or either, for breaching Article 76, and Article 99 lets the Director General of Traffic order the vehicle held for up to 90 days. Until then the 2007 law still applies: Article 95 (amended in 2015) sets imprisonment of one week to one year, a fine of QR 3,000 to QR 10,000, or either, for breaching Article 69, and Article 88 lets the Director of Traffic order the vehicle held for up to 90 days. Older guides quote fines of QR 500 to QR 1,000; we could not verify them, and they predate the new law. A FAHES official said in 2016 that tinting the windscreen and the rear screen is not allowed (The Peninsula). This is a summary by a car care supplier, not legal advice: check Metrash or the Traffic Department before you fit film.",
+          ar: "اعتباراً من 19 ديسمبر 2026 يُطبَّق القانون الجديد. تقول وزارة الداخلية إن مبلغ التصالح عن التظليل دون تصريح كتابي 2,000 ريال. وإذا أُحيلت المخالفة إلى المحكمة، تنص المادة 111 على الحبس مدة لا تجاوز سنة والغرامة التي لا تزيد على 10,000 ريال أو إحدى هاتين العقوبتين لمخالفة المادة 76، وتجيز المادة 99 للمدير العام لإدارة المرور حجز المركبة مدة لا تجاوز 90 يوماً. وحتى ذلك التاريخ يظل قانون 2007 مطبقاً: تنص المادة 95 (المعدلة في 2015) على الحبس من أسبوع إلى سنة، والغرامة من 3,000 إلى 10,000 ريال، أو إحداهما، لمخالفة المادة 69، وتجيز المادة 88 لمدير إدارة المرور حجز المركبة مدة لا تتجاوز 90 يوماً. وتذكر أدلة أقدم غرامات من 500 إلى 1,000 ريال لم نتمكن من التحقق منها، وهي سابقة للقانون الجديد. وقال مسؤول في فاحص عام 2016 إن تظليل الزجاج الأمامي والخلفي غير مسموح (ذا بينينسولا). هذا ملخص من مورّد منتجات عناية بالسيارات وليس استشارة قانونية: تحقق عبر مطراش أو إدارة المرور قبل تركيب الفيلم.",
+        },
+      },
+      {
+        heading: {
+          en: "Why Window Tint is Essential in Qatar",
+          ar: "لماذا يعد تظليل النوافذ ضرورياً في قطر",
+        },
+        body: {
+          en: "In a country where summer cabin temperatures can exceed 70°C in direct sun, window tint is not cosmetic — it is functional protection. A quality film rejects a large share of solar heat before it enters the cabin, which means cooler seats and steering wheel, less strain on your air conditioning, lower fuel consumption, and slower fading of leather and dashboard plastics. Tint also blocks more than 99% of UV radiation, protecting both your skin on long commutes and your car's interior trim. The difference between a cheap dyed film and a quality ceramic or carbon film is dramatic in Qatar: cheap films fade to purple, bubble in the heat, and reject far less infrared energy.",
+          ar: "في بلد تتجاوز فيه حرارة مقصورة السيارة 70 درجة مئوية تحت الشمس المباشرة صيفاً، ليس تظليل النوافذ أمراً تجميلياً — بل حماية وظيفية. يحجب الفيلم عالي الجودة نسبة كبيرة من الحرارة الشمسية قبل دخولها المقصورة، ما يعني مقاعد ومقود أبرد، وضغطاً أقل على المكيف، واستهلاكاً أقل للوقود، وبهتاناً أبطأ للجلد والبلاستيك الداخلي. كما يحجب التظليل أكثر من 99% من الأشعة فوق البنفسجية، فيحمي بشرتك في الرحلات الطويلة والتجهيزات الداخلية لسيارتك. الفرق بين الفيلم المصبوغ الرخيص والفيلم السيراميكي أو الكربوني عالي الجودة هائل في قطر: الأفلام الرخيصة يتحول لونها إلى البنفسجي وتتكون فيها فقاعات بفعل الحرارة وتعزل حرارة أقل بكثير.",
         },
       },
       {
@@ -534,12 +594,22 @@ export const ARTICLES: Article[] = [
     faqs: [
       {
         q: {
+          en: "Does Qatar's new traffic law change the window tint rules?",
+          ar: "هل يغيّر قانون المرور الجديد في قطر قواعد التظليل؟",
+        },
+        a: {
+          en: "The new Traffic Law (Law No. 19 of 2026) takes effect on 19 December 2026 and keeps the core rule: Article 76 bans concealing a vehicle's glass without a written permit from the licensing authority. The Ministry of Interior puts the settlement amount at QR 2,000, and the 2010 rules on which windows may be tinted stay in force until a new Executive Regulation is issued. Permits issued before the law takes effect remain valid until they expire.",
+          ar: "يدخل قانون المرور الجديد (القانون رقم 19 لسنة 2026) حيز التنفيذ في 19 ديسمبر 2026 ويُبقي القاعدة الأساسية: تحظر المادة 76 إخفاء زجاج المركبة دون تصريح كتابي من السلطة المرخصة. وتحدد وزارة الداخلية مبلغ التصالح بـ 2,000 ريال، وتظل قواعد 2010 بشأن النوافذ التي يجوز تظليلها سارية حتى صدور لائحة تنفيذية جديدة. وتبقى التصاريح الممنوحة قبل العمل بالقانون سارية حتى انتهاء مدتها.",
+        },
+      },
+      {
+        q: {
           en: "What percentage of car window tint is allowed in Qatar?",
           ar: "ما هي نسبة تظليل السيارات المسموح بها في قطر؟",
         },
         a: {
-          en: "The published regulation gives no percentage. Article 75 of Minister of Interior Decision 6 of 2010 allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit, and excludes the front side doors, windscreen and rear screen. Figures of 10%, 20%, 30% or 50% come from shops and guides and disagree with each other, so confirm with the Traffic Department or Metrash for your vehicle.",
-          ar: "لا تذكر اللائحة المنشورة أي نسبة. تجيز المادة 75 من قرار وزير الداخلية رقم 6 لسنة 2010 تركيب فيلم مظلل غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور، وتستثني الأبواب الأمامية الجانبية والزجاج الأمامي والخلفي. أما نسب 10% أو 20% أو 30% أو 50% فمصدرها المراكز والأدلة وهي تختلف فيما بينها، لذا تأكد من إدارة المرور أو مطراش لسيارتك.",
+          en: "Neither the new Traffic Law nor the published regulation gives a percentage. Article 75 of Minister of Interior Decision 6 of 2010, which stays in force until a new regulation is issued, allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit, and excludes the front side doors, windscreen and rear screen. Figures of 10%, 20%, 30% or 50% come from shops and guides and disagree with each other, so confirm with the Traffic Department or Metrash for your vehicle.",
+          ar: "لا يذكر قانون المرور الجديد ولا اللائحة المنشورة أي نسبة. تجيز المادة 75 من قرار وزير الداخلية رقم 6 لسنة 2010، السارية حتى صدور لائحة جديدة، تركيب فيلم مظلل غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور، وتستثني الأبواب الأمامية الجانبية والزجاج الأمامي والخلفي. أما نسب 10% أو 20% أو 30% أو 50% فمصدرها المراكز والأدلة وهي تختلف فيما بينها، لذا تأكد من إدارة المرور أو مطراش لسيارتك.",
         },
       },
       {
@@ -548,8 +618,8 @@ export const ARTICLES: Article[] = [
           ar: "هل يمكنني تظليل النوافذ الأمامية في قطر؟",
         },
         a: {
-          en: "Under the published text, only with an Article 76 exception: a medical report from the competent medical authority, or certain government and diplomatic vehicles, and always with a written Traffic Department permit. If a shop tells you light film on front windows is fine, ask the Traffic Department to confirm it before you fit it.",
-          ar: "وفق النص المنشور، فقط ضمن استثناء المادة 76: تقرير طبي من الجهة الطبية المختصة، أو مركبات حكومية ودبلوماسية معينة، وبتصريح كتابي من إدارة المرور دائماً. وإذا أخبرك مركز بأن الفيلم الخفيف على النوافذ الأمامية مسموح، فاطلب تأكيد ذلك من إدارة المرور قبل التركيب.",
+          en: "Under the published text, only with an exception in Article 76 of the 2010 regulation: a medical report from the competent medical authority, or certain government and diplomatic vehicles, and always with a written Traffic Department permit. If a shop tells you light film on front windows is fine, ask the Traffic Department to confirm it before you fit it.",
+          ar: "وفق النص المنشور، فقط ضمن أحد استثناءي المادة 76 من لائحة 2010: تقرير طبي من الجهة الطبية المختصة، أو مركبات حكومية ودبلوماسية معينة، وبتصريح كتابي من إدارة المرور دائماً. وإذا أخبرك مركز بأن الفيلم الخفيف على النوافذ الأمامية مسموح، فاطلب تأكيد ذلك من إدارة المرور قبل التركيب.",
         },
       },
       {
@@ -568,18 +638,30 @@ export const ARTICLES: Article[] = [
           ar: "كم مخالفة وغرامة التظليل غير القانوني في قطر؟",
         },
         a: {
-          en: "Article 95 of the Traffic Law sets one week to one year in prison, a fine of QR 3,000 to QR 10,000, or either, for breaching Article 69 (concealing glass without a written permit). Article 88 also allows the vehicle to be held for up to 90 days. Some guides quote lower fines of QR 500 to QR 1,000, which we could not verify.",
-          ar: "تنص المادة 95 من قانون المرور على الحبس من أسبوع إلى سنة، والغرامة من 3,000 إلى 10,000 ريال، أو إحداهما، لمخالفة المادة 69 (إخفاء الزجاج دون تصريح كتابي). كما تجيز المادة 88 حجز المركبة مدة تصل إلى 90 يوماً. وتذكر بعض الأدلة غرامات أقل من 500 إلى 1,000 ريال لم نتمكن من التحقق منها.",
+          en: "From 19 December 2026 the Ministry of Interior says the settlement amount for tinting without a permit is QR 2,000. In court, Article 111 of the new Traffic Law allows up to one year in prison, a fine of up to QR 10,000, or either, and Article 99 allows the vehicle to be held for up to 90 days. Until 18 December the 2007 law applies: Article 95 sets one week to one year in prison, a fine of QR 3,000 to QR 10,000, or either, and Article 88 allows the vehicle to be held for up to 90 days.",
+          ar: "اعتباراً من 19 ديسمبر 2026 تقول وزارة الداخلية إن مبلغ التصالح عن التظليل دون تصريح 2,000 ريال. وأمام المحكمة تجيز المادة 111 من قانون المرور الجديد الحبس حتى سنة والغرامة حتى 10,000 ريال أو إحداهما، وتجيز المادة 99 حجز المركبة مدة تصل إلى 90 يوماً. وحتى 18 ديسمبر يُطبَّق قانون 2007: تنص المادة 95 على الحبس من أسبوع إلى سنة والغرامة من 3,000 إلى 10,000 ريال أو إحداهما، وتجيز المادة 88 حجز المركبة مدة تصل إلى 90 يوماً.",
         },
       },
     ],
     sources: [
       {
-        label: { en: "Al Meezan: Minister of Interior Decision 6 of 2010 (Articles 74–76)", ar: "الميزان: قرار وزير الداخلية رقم 6 لسنة 2010 (المواد 74–76)" },
+        label: { en: "Official Gazette: Law No. 19 of 2026 promulgating the Traffic Law (issuing articles 2–4; Articles 76, 99, 111)", ar: "الجريدة الرسمية: القانون رقم 19 لسنة 2026 بإصدار قانون المرور (مواد الإصدار 2–4؛ المواد 76 و99 و111)" },
+        url: "https://officialgazette.gov.qa/legislations/84bbc496-bb03-4aca-b0d7-f2e884a332e8",
+      },
+      {
+        label: { en: "The Peninsula: QR2,000 fine for unauthorised car window tinting, MoI reminds (23 November 2026)", ar: "ذا بينينسولا: غرامة 2,000 ريال للتظليل دون تصريح، تذكير من وزارة الداخلية (23 نوفمبر 2026)" },
+        url: "https://thepeninsulaqatar.com/article/23/11/2026/qr2000-fine-for-unauthorised-car-window-tinting-moi-reminds",
+      },
+      {
+        label: { en: "Gulf Times: New traffic law takes effect on December 19 (19 November 2026)", ar: "جلف تايمز: قانون المرور الجديد يدخل حيز التنفيذ في 19 ديسمبر (19 نوفمبر 2026)" },
+        url: "https://www.gulf-times.com/article/738569/qatar/new-traffic-law-takes-effect-on-december-19",
+      },
+      {
+        label: { en: "Al Meezan: Minister of Interior Decision 6 of 2010 (Articles 74–76), in force until a new Executive Regulation", ar: "الميزان: قرار وزير الداخلية رقم 6 لسنة 2010 (المواد 74–76)، سارٍ حتى صدور لائحة تنفيذية جديدة" },
         url: "https://almeezan.qa/legislations/ministerial-decision/2010/6/general",
       },
       {
-        label: { en: "Al Meezan: Traffic Law, Decree-Law 19 of 2007 (Articles 69, 88, 95)", ar: "الميزان: قانون المرور، المرسوم بقانون رقم 19 لسنة 2007 (المواد 69 و88 و95)" },
+        label: { en: "Al Meezan: Traffic Law, Decree-Law 19 of 2007 (Articles 69, 88, 95), repealed from 19 December 2026", ar: "الميزان: قانون المرور، المرسوم بقانون رقم 19 لسنة 2007 (المواد 69 و88 و95)، يُلغى اعتباراً من 19 ديسمبر 2026" },
         url: "https://almeezan.qa/legislations/decree-law/2007/19/general",
       },
       {
@@ -615,7 +697,7 @@ export const ARTICLES: Article[] = [
       ar: "كم تكلفة الطلاء السيراميكي في قطر؟ (دليل أسعار 2026)",
     },
     description: {
-      en: "2026 ceramic coating prices in Qatar for sedans, medium SUVs and large 4x4s — estimated Doha studio ranges (QAR 800–3,200), Autotriz 9H kit prices (QAR 250–280), and how to compare quotes.",
+      en: "2026 ceramic coating prices in Qatar: Doha studio estimates of QAR 800–3,200 from sedans to large 4x4s, Autotriz 9H kits at QAR 250–280, and how to compare.",
       ar: "أسعار الطلاء السيراميكي في قطر لعام 2026 للسيدان وسيارات SUV المتوسطة والكبيرة — نطاقات الأسعار في الدوحة وأسعار أطقم Autotriz 9H الأصلية.",
     },
     date: "2026-06-11",
@@ -818,7 +900,7 @@ export const ARTICLES: Article[] = [
       ar: "إزالة بقع الماء العسر من سيارتك في قطر (دليل 2026)",
     },
     description: {
-      en: "Why Doha's desalinated water leaves white mineral spots on car paint and glass, how to remove fresh and etched water spots in Qatar, and how ceramic coating stops them.",
+      en: "Why Doha's desalinated water leaves white mineral spots on paint and glass, how to remove fresh and etched spots, and how ceramic coating prevents them.",
       ar: "لماذا يترك ماء الدوحة بقعاً كلسية بيضاء على طلاء السيارة وزجاجها، وكيف تزيل البقع الجديدة والمحفورة بأمان في قطر، وكيف تمنع عودتها.",
     },
     date: "2026-06-10",
@@ -951,7 +1033,7 @@ export const ARTICLES: Article[] = [
       ar: "كيف تحمي سيارتك من حرارة قطر الشديدة",
     },
     description: {
-      en: "Practical tips for protecting your car's paint, interior and tyres from Doha's 50°C summers. Covers PPF, ceramic coating, window tinting and daily care routines.",
+      en: "Protect your car's paint, interior and tyres from Doha's 50°C summers: PPF, ceramic coating, window tinting and a daily care routine that works in Qatar.",
       ar: "نصائح عملية لحماية طلاء سيارتك والمقصورة الداخلية والإطارات من صيف الدوحة بدرجات حرارة تصل إلى 50 درجة مئوية.",
     },
     date: "2026-05-10",
@@ -1081,8 +1163,8 @@ export const ARTICLES: Article[] = [
       ar: "PPF مقابل الطلاء السيراميكي: أيهما يناسب سيارتك في قطر؟",
     },
     description: {
-      en: "A detailed comparison of paint protection film and ceramic coating for cars in Qatar. Learn which option protects best against sand, UV, and water spots in Doha's climate.",
-      ar: "مقارنة تفصيلية بين فيلم حماية الطلاء PPF والطلاء السيراميكي في قطر: أيهما يحمي أفضل من الرمل والأشعة فوق البنفسجية وبقع الماء في مناخ الدوحة، وكم يكلف كل منهما.",
+      en: "PPF or ceramic coating for a car in Qatar? How each protects against sand, UV and water spots in Doha's climate, and what each costs.",
+      ar: "مقارنة بين فيلم حماية الطلاء PPF والطلاء السيراميكي في قطر: أيهما يحمي أفضل من الرمل والأشعة فوق البنفسجية وبقع الماء في مناخ الدوحة، وكم يكلف كل منهما.",
     },
     date: "2026-05-08",
     readingTime: 5,
@@ -1248,7 +1330,7 @@ export const ARTICLES: Article[] = [
       ar: "دليل منتجات العناية بالسيارات والتلميع في قطر 2026",
     },
     description: {
-      en: "Where to buy car care and detailing materials in Qatar — from pH-balanced 20L car wash drums and German polishing compounds to VTEK PPF and Autotriz 9H ceramic coatings in Doha.",
+      en: "Where to buy car care and detailing supplies in Qatar: pH-balanced 20L car wash drums, German polishing compounds, VTEK PPF and Autotriz 9H ceramic coatings.",
       ar: "كل ما تحتاج معرفته عن منتجات ومواد العناية وتلميع السيارات في قطر — من شامبوهات الغسيل وبراميل 20 لتر للمغاسل إلى أفلام VTEK PPF وسيراميك Autotriz في الدوحة.",
     },
     date: "2026-05-05",
@@ -1372,8 +1454,8 @@ export const ARTICLES: Article[] = [
       ar: "كيف تختار أفضل مركز تركيب PPF في الدوحة (دليل 2026)",
     },
     description: {
-      en: "How to evaluate PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers actually publish in 2026.",
-      ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف مقابل القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز فعلياً في 2026.",
+      en: "How to judge PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers publish in 2026.",
+      ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف أم القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز في 2026.",
     },
     date: "2026-10-04",
     updated: "2026-11-03",
@@ -1516,8 +1598,8 @@ export const ARTICLES: Article[] = [
       ar: "PPF مطفي وملوّن في قطر: الأسعار والتشطيبات (2026)",
     },
     description: {
-      en: `Matte (satin) and colored PPF in Qatar: installed VTEK MATTE from ${q(M["front-end"].sedan, "en")} (front end) to ${q(M["full-body"].sedan, "en")} (full-body sedan), PRISM colour film priced per car, care and warranty.`,
-      ar: `فيلم حماية الطلاء المطفي والملوّن في قطر: تركيب VTEK MATTE من ${q(M["front-end"].sedan, "ar")} للواجهة الأساسية إلى ${q(M["full-body"].sedan, "ar")} للهيكل بالكامل (سيدان)، وفيلم PRISM الملوّن بسعر لكل سيارة، مع العناية والضمان.`,
+      en: `Matte (satin) and colored PPF in Qatar: installed VTEK MATTE from ${q(M["front-end"].sedan, "en")} (front end) to ${q(M["full-body"].sedan, "en")} (full-body sedan), PRISM priced per car, and warranty.`,
+      ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من ${q(M["front-end"].sedan, "ar")} للواجهة الأساسية إلى ${q(M["full-body"].sedan, "ar")} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
     },
     date: "2026-10-20",
     updated: "2026-11-16",
@@ -1722,8 +1804,8 @@ export const ARTICLES: Article[] = [
       ar: "أفضل علامات PPF في قطر 2026: XPEL و3M وSTEK وVTEK",
     },
     description: {
-      en: "How the leading PPF brands compare for buyers in Qatar: warranty terms, installer requirements and what to ask — XPEL, 3M, STEK, SunTek, LLumar and VTEK, sourced from each manufacturer.",
-      ar: "كيف تقارن أبرز علامات فيلم حماية الطلاء لمشتري قطر: شروط الضمان واشتراطات المُركّب وما تسأل عنه — XPEL و3M وSTEK وSunTek وLLumar وVTEK، بالاستناد إلى كل شركة مصنِّعة.",
+      en: "PPF brands compared for Qatar buyers: warranty terms, installer rules and what to ask about XPEL, 3M, STEK, SunTek, LLumar and VTEK, sourced from each maker.",
+      ar: "مقارنة علامات فيلم حماية الطلاء لمشتري قطر: شروط الضمان واشتراطات المُركّب وما تسأل عنه، لـ XPEL و3M وSTEK وSunTek وLLumar وVTEK من مصادر الشركات المصنِّعة.",
     },
     date: "2026-10-20",
     updated: "2026-11-16",
