@@ -107,8 +107,22 @@ the tint update is also the clearest GEO lever, because AI answers already cite 
 
 ## 6. Verification
 
-See the commit for this pass and section 7 of the session report: live crawl after deploy,
-redirect and favicon checks, and Search Console indexing requests for the two tint guides.
+- Gates before shipping: `tsc --noEmit` clean, ESLint clean, `next build` 346/346 static pages,
+  `npm run seo:verify` PASS with 0 failures (190 pages, 848 JSON-LD blocks, llms files in sync).
+- Live on Railway (commit 5c4bf98), checked from outside: both tint guides serve the new-law
+  content, titles and descriptions; `/favicon.ico` 200 `image/x-icon` and linked from every page;
+  all four Sitrett MX5 URL forms 308 to the cleaners category; privacy pages (EN/AR) name Railway;
+  `llms.txt` carries the new descriptions.
+- Re-crawl of all 190 sitemap URLs after deploy: 190 × 200, 0 canonical mismatches, 0 H1 issues,
+  0 JSON-LD errors, five hreflang links each, **0 descriptions ending in "…" (was 20)**, longest
+  158 characters, no duplicates. Sitemap `lastmod` for both tint guides is 2026-11-30.
+- IndexNow: 27 changed URLs accepted (HTTP 200).
+- Search Console: indexing requested and accepted ("added to a priority crawl queue") for both tint
+  guides and four Arabic pages stuck in "Discovered": `/ar/about`, `/ar/contact`,
+  `/ar/b2c/blog/ppf-vs-ceramic-coating-qatar`, `/ar/b2c/blog/how-to-protect-car-from-qatar-heat`.
+- Not yet verifiable: Google's re-crawl and any change in rankings, CTR or AI answers. A one-time
+  read-only check (`abk-seo-recheck-2026-12-22`, 22 Dec, after the law takes effect) will compare
+  against section 1 and write `2026-12-22-recheck.md` here.
 
 ## 7. Next actions, by impact
 
