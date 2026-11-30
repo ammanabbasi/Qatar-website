@@ -464,8 +464,10 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     if (!isFilm(wanted) && !deepLink) return;
     const id = window.setTimeout(() => {
       if (isFilm(wanted)) setFilm(wanted);
-      if (hash === "#quote-custom") openSheet("custom", 0);
-      else if (deepLink) openSheet();
+      // Auto-opened sheets (ad sitelinks, product pages) are tagged apart from
+      // clicks, so ppf_quote_start counts can be read per intent.
+      if (hash === "#quote-custom") openSheet("custom", 0, undefined, "deep_link_custom");
+      else if (deepLink) openSheet(undefined, undefined, undefined, "deep_link");
     }, 350);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -562,7 +564,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       setDir(1);
       setStep(1);
     } else {
-      openSheet(entry.body, 1);
+      openSheet(entry.body, 1, undefined, "car_search");
     }
   }
 
@@ -581,7 +583,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       setDir(1);
       setStep(hasCar ? 1 : 0);
     } else {
-      openSheet("custom", hasCar ? 1 : 0);
+      openSheet("custom", hasCar ? 1 : 0, undefined, "car_search_custom");
     }
   }
 
@@ -2337,14 +2339,14 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           </div>
           <button
             type="button"
-            onClick={() => openSheet("custom", 0)}
+            onClick={() => openSheet("custom", 0, undefined, "sticky_custom")}
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-bg) px-3.5 text-caption font-semibold text-(--color-text) transition-colors active:bg-(--color-fill)"
           >
             {t("stickyCtaCustom")}
           </button>
           <button
             type="button"
-            onClick={() => openSheet()}
+            onClick={() => openSheet(undefined, undefined, undefined, "sticky_quote")}
             className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-pill bg-(--color-brand) px-4 text-caption font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover) active:scale-95"
           >
             {startedQuote ? t("launchResume") : t("stickyCtaQuote")}

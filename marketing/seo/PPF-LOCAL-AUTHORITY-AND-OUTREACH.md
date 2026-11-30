@@ -30,6 +30,28 @@ and compare them, so one inflated directory entry can come back as a wrong answe
 | Bing | 170 URLs indexed, 24 AI citations in 39 days, **no backlinks known to Bing**. | Section 4. |
 | VTEK contact page | Lists ABK's address and phone in its Qatar block and links ABK's Facebook and Instagram. Does not name ABK or use "distributor". | Section 5. |
 | Equipment10 directory | Lists "Street 1306, Building 70" (the two numbers are swapped). | Ask them to correct it. |
+| autoyas.com directory (added 30 Nov) | Lists "Zone 56, Street 1306, Building 70, Dawodia" (numbers swapped, and the wrong area). | Ask them to change it to the address in section 1. |
+| Bing Places (added 30 Nov) | No business card for ABK on Bing (search "ABK Trading and Service Mesaimeer Doha"). | Create the listing in Bing Places for Business (it can import from the Google profile once you control it). |
+
+### Update, 30 November 2026 (checked from Qatar settings)
+
+| Search | Google organic | Map pack / AI answer |
+|---|---|---|
+| ppf price qatar | ABK #1 (and #4) | No map pack |
+| best ppf in qatar | ABK #1 | Concours Automotive 5.0★ (343), Marakkar Car Care 4.9★ (574), Titanium VIP 4.9★ (241) |
+| ppf installation doha | ABK #1 | Concours Automotive, Titanium VIP |
+| ppf near me | ABK not in the top 10 | — |
+| ceramic coating qatar | ABK #4 | — |
+| car care products qatar | ABK #1 | Detailer Car Care 4.6★ (27, *Car accessories store*), C4C 5.0★ (9, *Auto care products store*); ABK's profile not shown |
+| سعر حماية الطلاء قطر / تظليل سيارات قطر | ABK #1 for both | — |
+| AI Mode: "best place to get PPF installed in Doha" | — | Recommends Concours, Titanium and Marakkar from Maps; ABK only cited for advice |
+| AI Mode: "where to buy car care products and ceramic coating kits in Doha" | — | **Names ABK first**, with its Maps card (4.9★, 12 reviews) |
+
+Reading: ABK already wins the web results; it loses the map pack and AI Mode's "where to go" lists,
+which are built from Google Business Profiles (review count, category, completeness). Once the
+profile is in ABK's hands, add *Auto care products store* as a secondary category (the category of
+the shop that outranks ABK on "car care products qatar" with 9 reviews), add the services in
+section 3, and ask recent buyers for reviews.
 
 ## 3. Google Business Profile, once you have access
 
