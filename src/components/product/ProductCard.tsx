@@ -3,7 +3,9 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
-import { buildWhatsAppUrl, type Audience } from "@/lib/whatsapp";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { type Audience } from "@/lib/whatsapp";
+import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
 import type { Product } from "@/data/products";
 
@@ -37,14 +39,6 @@ export function ProductCard({
 }: Props) {
   const t = useTranslations();
   const name = product.name[locale];
-
-  const wholesaleWaUrl = buildWhatsAppUrl({
-    audience: "b2b",
-    locale,
-    productName: name,
-    productPrice: product.price ? product.price[locale] : undefined,
-    productUrl: `${SITE.url}/${locale}/b2c/products/${product.slug}`,
-  });
 
   return (
     <div className={`group relative flex min-w-0 flex-col ${className}`}>
@@ -112,11 +106,17 @@ export function ProductCard({
 
           {/* No aria-label: the accessible name is the visible label plus the
               sr-only product name, so "label in name" holds at every width
-              (on phones the priced button's label is sr-only, icon only). */}
-          <a
-            href={wholesaleWaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+              (on phones the priced button's label is sr-only, icon only).
+              Opens the wholesale form (company, address, quantity) first. */}
+          <WholesaleInquiryButton
+            subject={{
+              name,
+              url: `${SITE.url}/${locale}/b2c/products/${product.slug}`,
+              slug: product.slug,
+            }}
+            defaultUnit={defaultWholesaleUnit(product.category)}
+            retail={product.price ? { href: `/b2c/products/${product.slug}` } : undefined}
+            placement="wholesale_card"
             className={`relative inline-flex items-center justify-center gap-1.5 rounded-pill font-semibold transition-colors duration-150 ease-soft text-footnote ${
               product.price
                 ? "h-11 w-11 shrink-0 border border-black/10 bg-(--color-surface) text-(--color-text) hover:border-(--color-brand) hover:bg-(--color-brand)/10 dark:border-white/15 dark:hover:border-(--color-brand) sm:h-9 sm:w-full"
@@ -133,7 +133,7 @@ export function ProductCard({
               </>
             )}
             <span className="sr-only"> — {name}</span>
-          </a>
+          </WholesaleInquiryButton>
         </div>
       </div>
     </div>

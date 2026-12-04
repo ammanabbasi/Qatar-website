@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
-import { WhatsAppButton } from "@/components/cta/WhatsAppButton";
-import type { WALocale } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
+import { buttonClasses } from "@/components/ui/Button";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
 
 /** Wholesale pitch — a wide black promo tile. */
-export function DealerPitch({ locale }: { locale: WALocale }) {
+export function DealerPitch() {
   const t = useTranslations();
   const bullets = [
     t("Home.dealerBullet1"),
@@ -26,15 +27,16 @@ export function DealerPitch({ locale }: { locale: WALocale }) {
             </h2>
             <p className="mt-4 max-w-lg text-body text-white/70">{t("Home.dealerSubtitle")}</p>
             <div className="mt-6">
-              {/* Gold on the ink tile — same pairing as the hero CTAs. */}
-              <WhatsAppButton
-                audience="b2b"
-                locale={locale}
-                label={t("Cta.wholesaleInquiry")}
-                emailFallbackLabel={t("Cta.preferEmail")}
-                size="lg"
-                showEmailFallback={false}
-              />
+              {/* Gold on the ink tile — same pairing as the hero CTAs. Opens
+                  the wholesale form (company, address, quantities) first. */}
+              <WholesaleInquiryButton
+                retail={{ href: "/b2c/products" }}
+                placement="wholesale_home_pitch"
+                className={buttonClasses("primary", "lg")}
+              >
+                <WhatsAppIcon className="h-5 w-5" />
+                <span>{t("Cta.wholesaleInquiry")}</span>
+              </WholesaleInquiryButton>
             </div>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">

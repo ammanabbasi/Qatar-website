@@ -8,7 +8,9 @@ import { Container } from "@/components/ui/Container";
 import { ChevronIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
-import { buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { type Audience, type WALocale } from "@/lib/whatsapp";
+import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
 import type { Product } from "@/data/products";
 
@@ -40,14 +42,6 @@ export function BestSellerCard({ products, locale }: Props) {
       prevIdx === products.length - 1 ? 0 : prevIdx + 1,
     );
   };
-
-  const wholesaleWaHref = buildWhatsAppUrl({
-    audience: "b2b",
-    locale,
-    productName: name,
-    productPrice: current.price ? current.price[l] : undefined,
-    productUrl: `${SITE.url}/${locale}/b2c/products/${current.slug}`,
-  });
 
   return (
     <section className="bg-(--color-bg) py-8 sm:py-12 border-b border-(--color-border-soft)">
@@ -86,15 +80,21 @@ export function BestSellerCard({ products, locale }: Props) {
                 {current.price ? (
                   <AddToCartButton key={current.slug} slug={current.slug} variant="primary" />
                 ) : null}
-                <a
-                  href={wholesaleWaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`plausible-event-name=whatsapp_wholesale_click plausible-event-audience=b2b plausible-event-product=${current.slug} inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-(--color-brand) bg-(--color-brand)/10 px-5 text-footnote font-bold text-(--color-text) hover:bg-(--color-brand) hover:text-black transition-colors`}
+                {/* Opens the wholesale form (company, address, quantity) first. */}
+                <WholesaleInquiryButton
+                  subject={{
+                    name,
+                    url: `${SITE.url}/${locale}/b2c/products/${current.slug}`,
+                    slug: current.slug,
+                  }}
+                  defaultUnit={defaultWholesaleUnit(current.category)}
+                  retail={current.price ? { href: `/b2c/products/${current.slug}` } : undefined}
+                  placement="wholesale_best_seller"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-(--color-brand) bg-(--color-brand)/10 px-5 text-footnote font-bold text-(--color-text) hover:bg-(--color-brand) hover:text-black transition-colors"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-emerald-600" />
                   <span>{t("Products.inquireWholesale")}</span>
-                </a>
+                </WholesaleInquiryButton>
                 <Link
                   href={`/b2c/products/${current.slug}`}
                   className="inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-(--color-text-muted) hover:text-(--color-text)"

@@ -335,3 +335,25 @@ export function trackDealerEnquiry(opts: {
   });
 }
 
+
+/**
+ * A wholesale inquiry form was opened. The send itself is the wa.me anchor
+ * in the form, reported by the delegated listener in instrumentation-client
+ * (`whatsapp_enquiry` + the Ads conversion), so opens vs sends shows how many
+ * buyers stop at the company / address / quantity questions.
+ */
+export function trackWholesaleFormOpen(opts: { placement: string; product?: string }) {
+  if (typeof window === "undefined") return;
+  const locale = window.location.pathname.split("/")[1] || "";
+  const props: Record<string, string> = {
+    placement: opts.placement,
+    audience: "b2b",
+    ...(opts.product ? { product: opts.product } : {}),
+    ...(locale === "en" || locale === "ar" ? { locale } : {}),
+  };
+  const gtag = (window as WindowWithGtag).gtag;
+  if (typeof gtag === "function") {
+    gtag("event", "wholesale_form_open", { ...attributionEventParams(), ...props, page_path: window.location.pathname });
+  }
+  (window as WindowWithPlausible).plausible?.("wholesale_form_open", { props });
+}

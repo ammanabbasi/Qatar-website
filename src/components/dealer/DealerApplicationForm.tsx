@@ -9,6 +9,7 @@ import {
   type WALocale,
 } from "@/lib/whatsapp";
 import { trackDealerEnquiry } from "@/lib/analytics";
+import { ADDRESS_MAX, ADDRESS_MIN, isFullAddress } from "@/lib/wholesale";
 
 type Props = {
   locale: WALocale;
@@ -38,6 +39,9 @@ export function DealerApplicationForm({ locale }: Props) {
     "VTEK PPF",
     "Autotriz Ceramic",
   ]);
+  // Required like every wholesale inquiry (owner 2026-12-04): a city alone
+  // ("Doha, Qatar" above) is not enough to qualify a trade buyer.
+  const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
 
@@ -49,12 +53,8 @@ export function DealerApplicationForm({ locale }: Props) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!companyName.trim() || !phone.trim() || !contactName.trim()) {
-      setError(
-        locale === "ar"
-          ? "يرجى تعبئة اسم الشركة واسم المسؤول ورقم الجوال للمتابعة."
-          : "Please provide your company name, contact person, and mobile number.",
-      );
+    if (!companyName.trim() || !phone.trim() || !contactName.trim() || !isFullAddress(address)) {
+      setError(t("formRequiredError"));
       return;
     }
     setError("");
@@ -75,6 +75,7 @@ export function DealerApplicationForm({ locale }: Props) {
       phone,
       businessType,
       location,
+      address,
       estimatedVolume,
       priorityBrands: selectedBrands,
       notes,
@@ -185,6 +186,28 @@ export function DealerApplicationForm({ locale }: Props) {
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder={t("formLocationPlaceholder")}
                   className="mt-2 w-full rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-white/5"
+                />
+              </div>
+
+              {/* Full Business Address */}
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="dealer-address"
+                  className="text-caption font-bold uppercase tracking-wider text-(--color-text)"
+                >
+                  {t("formAddress")} <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="dealer-address"
+                  rows={2}
+                  required
+                  minLength={ADDRESS_MIN}
+                  maxLength={ADDRESS_MAX}
+                  autoComplete="street-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder={t("formAddressPlaceholder")}
+                  className="mt-2 w-full resize-y rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-white/5"
                 />
               </div>
 

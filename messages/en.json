@@ -469,7 +469,49 @@
     "open": "Open order tray, {count, plural, =0 {empty} one {# unit} other {# units}}",
     "units": "{count, plural, one {# unit} other {# units}}",
     "companyNameExample": "e.g. Al Rayyan Detailing Studio",
-    "notesExampleB2b": "Specify roll counts or delivery requests…"
+    "notesExampleB2b": "Specify roll counts or delivery requests…",
+    "companyRequired": "Company / Workshop Name",
+    "addressLabel": "Full business address",
+    "addressExample": "Building, street, zone, area, city",
+    "companyError": "Enter your company or business name.",
+    "addressError": "Enter the full address: building, street, zone and city.",
+    "fixErrors": "Fill in the highlighted fields to continue."
+  },
+  "Wholesale": {
+    "title": "Wholesale inquiry",
+    "intro": "Wholesale prices are for trade orders. Tell us about your business and how much you need; your answers go into the WhatsApp message.",
+    "companyLabel": "Company / business name",
+    "companyPlaceholder": "e.g. Al Rayyan Detailing Studio",
+    "companyError": "Enter your company or business name.",
+    "addressLabel": "Full business address",
+    "addressPlaceholder": "Building, street, zone, area, city",
+    "addressError": "Enter the full address: building, street, zone and city.",
+    "quantityLabel": "Quantity you need",
+    "quantityPlaceholder": "e.g. 20",
+    "quantityError": "Enter how many you need, as a number.",
+    "unitLabel": "Unit",
+    "unit": {
+      "cartons": "Cartons",
+      "rolls": "Rolls",
+      "drums": "Drums",
+      "pieces": "Pieces"
+    },
+    "unitCount": {
+      "cartons": "{count, plural, one {# carton} other {# cartons}}",
+      "rolls": "{count, plural, one {# roll} other {# rolls}}",
+      "drums": "{count, plural, one {# drum} other {# drums}}",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}"
+    },
+    "itemsLabel": "Products and quantities",
+    "itemsPlaceholder": "e.g. 20 cartons Briller shampoo, 5 rolls VTEK PPF",
+    "itemsError": "List the products and how many of each you need.",
+    "retailHint": "Only need a few units?",
+    "retailLink": "Buy at the shop price",
+    "retailCart": "Add it to your cart at the shop price instead.",
+    "fixErrors": "Fill in the highlighted fields to continue.",
+    "send": "Continue on WhatsApp",
+    "sendHint": "WhatsApp opens with your details filled in. Just press send.",
+    "close": "Close"
   },
   "Cart": {
     "label": "Cart",
@@ -872,7 +914,10 @@
     "formBrands": "Priority Brands",
     "formNotes": "Additional Requirements / Notes",
     "formNotesPlaceholder": "Tell us about specific products, roll requirements, or timeline...",
-    "formSubmit": "Submit Dealer Application via WhatsApp"
+    "formSubmit": "Submit Dealer Application via WhatsApp",
+    "formAddress": "Full Business Address",
+    "formAddressPlaceholder": "Building, street, zone, area, city",
+    "formRequiredError": "Please provide your company name, contact person, mobile number and full business address."
   },
   "Promo": {
     "label": "Current offer",

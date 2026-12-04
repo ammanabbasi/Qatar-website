@@ -167,6 +167,7 @@ export default async function LocaleLayout({
     "PpfPromo",
     "Shelf",
     "Tray",
+    "Wholesale",
     "Cart",
     "Products",
     "Categories",

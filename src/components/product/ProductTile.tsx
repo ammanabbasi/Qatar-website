@@ -3,7 +3,9 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
-import { buildWhatsAppUrl, type Audience } from "@/lib/whatsapp";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { type Audience } from "@/lib/whatsapp";
+import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
 import type { Product } from "@/data/products";
 
@@ -23,14 +25,6 @@ type Props = {
 export function ProductTile({ product, locale, eager = false }: Props) {
   const t = useTranslations();
   const name = product.name[locale];
-
-  const wholesaleWaUrl = buildWhatsAppUrl({
-    audience: "b2b",
-    locale,
-    productName: name,
-    productPrice: product.price ? product.price[locale] : undefined,
-    productUrl: `${SITE.url}/${locale}/b2c/products/${product.slug}`,
-  });
 
   return (
     <div className="tile group relative block aspect-[4/5] w-[300px] overflow-hidden transition-shadow duration-300 ease-soft hover:shadow-tile-hover sm:w-[340px] lg:w-[405px]">
@@ -90,16 +84,22 @@ export function ProductTile({ product, locale, eager = false }: Props) {
         {product.price ? (
           <AddToCartButton slug={product.slug} variant="compact" className="shadow-tile" />
         ) : null}
-        <a
-          href={wholesaleWaUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${t("Products.inquireWholesale")} — ${name}`}
+        {/* Opens the wholesale form (company, address, quantity) first. */}
+        <WholesaleInquiryButton
+          subject={{
+            name,
+            url: `${SITE.url}/${locale}/b2c/products/${product.slug}`,
+            slug: product.slug,
+          }}
+          defaultUnit={defaultWholesaleUnit(product.category)}
+          retail={product.price ? { href: `/b2c/products/${product.slug}` } : undefined}
+          placement="wholesale_tile"
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-pill border border-black/10 bg-white/95 px-3.5 text-footnote font-semibold text-black transition-colors hover:border-(--color-brand) hover:bg-(--color-brand)/15 shadow-tile backdrop-blur-xs"
         >
           <WhatsAppIcon className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>{t("Products.inquireWholesale")}</span>
-        </a>
+          <span className="sr-only"> — {name}</span>
+        </WholesaleInquiryButton>
       </div>
     </div>
   );

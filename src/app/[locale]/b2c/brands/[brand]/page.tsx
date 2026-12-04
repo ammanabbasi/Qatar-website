@@ -17,7 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/jsonld";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
 import {
   BRAND_LANDING_PAGES,
   CATEGORY_LANDING_PAGES,
@@ -239,16 +239,14 @@ export default async function BrandLandingPage({
                       : "ABK Trading & Service supplies Grizzly films and car care products to workshops, detailing studios, and car owners from our Mesaimeer showroom in Doha. Message our sales desk on WhatsApp to confirm current showroom availability and trade or retail pricing."}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <a
-                      href={buildWhatsAppUrl({
-                        audience: "b2b",
-                        locale: l,
-                        productName: brandLabel,
-                        productUrl: pageUrl,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="plausible-event-name=whatsapp_click plausible-event-audience=b2b inline-flex h-11 items-center justify-center gap-2 rounded-pill bg-(--color-brand) px-6 text-footnote font-bold text-black transition-colors hover:bg-(--color-brand-hover)"
+                    {/* A trade-pricing inquiry: opens the wholesale form
+                        (company, address, products and quantities) first. */}
+                    <WholesaleInquiryButton
+                      subject={{ name: brandLabel, url: pageUrl }}
+                      quantityMode="list"
+                      retail={{ href: "/b2c/categories/film" }}
+                      placement="wholesale_brand_page"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-pill bg-(--color-brand) px-6 text-footnote font-bold text-black transition-colors hover:bg-(--color-brand-hover)"
                     >
                       <WhatsAppIcon className="h-4 w-4 text-black" />
                       <span>
@@ -256,7 +254,7 @@ export default async function BrandLandingPage({
                           ? `استفسر عن ${brandLabel} عبر واتساب`
                           : `Enquire About ${brandLabel} on WhatsApp`}
                       </span>
-                    </a>
+                    </WholesaleInquiryButton>
                     <Link
                       href="/b2c/categories/film"
                       className="inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors hover:bg-(--color-fill)"

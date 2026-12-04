@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonClasses } from "@/components/ui/Button";
@@ -24,6 +24,7 @@ import {
   resolveCartLines,
 } from "@/lib/pricing";
 import { buildQuoteTrayWhatsAppUrl } from "@/lib/whatsapp";
+import { ADDRESS_MAX, COMPANY_MAX, isCompanyName, isFullAddress } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
 import { useCartUi } from "./CartProvider";
 import { CartLineItem } from "./CartLineItem";
@@ -333,12 +334,28 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
   const t = useTranslations("Tray");
   const { catalogue, locale } = useCartUi();
   const cart = useCart("b2b");
-  // Stored, so closing the tray to change a quantity doesn't wipe them.
-  const { companyName, notes } = useQuoteDetails();
+  // Stored (and shared with the wholesale inquiry form), so closing the tray
+  // to change a quantity doesn't wipe them.
+  const { companyName, address, notes } = useQuoteDetails();
   const { removed, remove, undo, setPaused } = useRemoveWithUndo("b2b");
   const lines = resolveCartLines(cart.lines, catalogue);
   const units = lines.reduce((sum, l) => sum + l.qty, 0);
   const removedName = removed ? findProduct(catalogue, removed.slug)?.name[locale] : undefined;
+  // Like every wholesale inquiry: company and full address before WhatsApp
+  // opens (each line already carries its quantity).
+  const [touched, setTouched] = useState<{ company?: boolean; address?: boolean }>({});
+  const [attempted, setAttempted] = useState(false);
+  const companyRef = useRef<HTMLInputElement>(null);
+  const addressRef = useRef<HTMLTextAreaElement>(null);
+  const companyInvalid = !isCompanyName(companyName);
+  const addressInvalid = !isFullAddress(address);
+  const valid = !companyInvalid && !addressInvalid;
+  const showCompanyError = companyInvalid && (touched.company || attempted);
+  const showAddressError = addressInvalid && (touched.address || attempted);
+  const onInvalidSend = () => {
+    setAttempted(true);
+    (companyInvalid ? companyRef : addressRef).current?.focus();
+  };
 
   const whatsappUrl = buildQuoteTrayWhatsAppUrl({
     items: lines.map((l) => ({
@@ -348,11 +365,14 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
     })),
     locale,
     companyName,
+    address,
     notes,
   });
 
   const field =
-    "mt-1.5 w-full rounded-xl bg-(--color-surface) px-3.5 py-2.5 text-footnote text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] placeholder:text-(--color-text-subtle) focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-(--color-brand-deep)";
+    "mt-1.5 w-full rounded-xl bg-(--color-surface) px-3.5 py-2.5 text-footnote text-(--color-text) placeholder:text-(--color-text-subtle) focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-(--color-brand-deep)";
+  const ring = (error: boolean) =>
+    error ? "shadow-[0_0_0_2px_var(--color-danger)]" : "shadow-[0_0_0_1px_var(--color-border)]";
 
   return (
     <>
@@ -404,16 +424,44 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
             </ul>
             <div className="mb-5 flex flex-col gap-3 rounded-tile bg-(--color-surface) p-4 shadow-[0_0_0_1px_var(--color-border-soft)]">
               <label className="block text-caption font-semibold text-(--color-text)">
-                {t("companyNamePlaceholder")}
+                {t("companyRequired")} <span aria-hidden className="text-(--color-danger)">*</span>
                 <input
+                  ref={companyRef}
                   type="text"
                   value={companyName}
-                  maxLength={120}
+                  maxLength={COMPANY_MAX}
+                  required
+                  aria-required
+                  aria-invalid={showCompanyError || undefined}
                   onChange={(e) => updateQuoteDetails({ companyName: e.target.value })}
+                  onBlur={() => setTouched((s) => ({ ...s, company: true }))}
                   placeholder={t("companyNameExample")}
                   autoComplete="organization"
-                  className={field}
+                  className={`${field} ${ring(showCompanyError)}`}
                 />
+                {showCompanyError ? (
+                  <span className="mt-1.5 block font-medium text-(--color-danger)">{t("companyError")}</span>
+                ) : null}
+              </label>
+              <label className="block text-caption font-semibold text-(--color-text)">
+                {t("addressLabel")} <span aria-hidden className="text-(--color-danger)">*</span>
+                <textarea
+                  ref={addressRef}
+                  rows={2}
+                  value={address}
+                  maxLength={ADDRESS_MAX}
+                  required
+                  aria-required
+                  aria-invalid={showAddressError || undefined}
+                  onChange={(e) => updateQuoteDetails({ address: e.target.value })}
+                  onBlur={() => setTouched((s) => ({ ...s, address: true }))}
+                  placeholder={t("addressExample")}
+                  autoComplete="street-address"
+                  className={`${field} resize-y ${ring(showAddressError)}`}
+                />
+                {showAddressError ? (
+                  <span className="mt-1.5 block font-medium text-(--color-danger)">{t("addressError")}</span>
+                ) : null}
               </label>
               <label className="block text-caption font-semibold text-(--color-text)">
                 {t("notesPlaceholderB2b")}
@@ -423,7 +471,7 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
                   maxLength={300}
                   onChange={(e) => updateQuoteDetails({ notes: e.target.value })}
                   placeholder={t("notesExampleB2b")}
-                  className={field}
+                  className={`${field} ${ring(false)}`}
                 />
               </label>
             </div>
@@ -437,17 +485,39 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
             <span>{t("totalItems")}</span>
             <span className="text-(--color-brand-deep)">{t("units", { count: units })}</span>
           </div>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-item-count={units}
-            data-placement="quote-tray"
-            className={`plausible-event-name=cart_whatsapp_send plausible-event-audience=b2b ${buttonClasses("primary", "lg")} w-full font-semibold`}
-          >
-            <WhatsAppIcon className="h-5 w-5" />
-            {t("sendQuoteB2b")}
-          </a>
+          {attempted && !valid ? (
+            <p
+              role="alert"
+              className="flex items-center gap-2 rounded-xl bg-(--color-danger)/10 px-3.5 py-2.5 text-caption font-medium text-(--color-danger)"
+            >
+              <AlertIcon className="h-4 w-4 shrink-0" />
+              {t("fixErrors")}
+            </p>
+          ) : null}
+          {/* A real wa.me anchor only while valid: the analytics listener
+              counts anchor clicks, so an incomplete tray must not be one. */}
+          {valid ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-item-count={units}
+              data-placement="quote-tray"
+              className={`plausible-event-name=cart_whatsapp_send plausible-event-audience=b2b ${buttonClasses("primary", "lg")} w-full font-semibold`}
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              {t("sendQuoteB2b")}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={onInvalidSend}
+              className={`${buttonClasses("primary", "lg")} w-full font-semibold`}
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              {t("sendQuoteB2b")}
+            </button>
+          )}
           <button
             type="button"
             onClick={clearQuoteTray}

@@ -49,9 +49,14 @@ export type CheckoutDetails = {
   address: string;
 };
 
-/** Wholesale quote tray fields — kept across closing the tray and page loads. */
+/**
+ * Wholesale buyer details — kept across closing the tray and page loads, and
+ * shared with the wholesale inquiry form, so a trade buyer types them once.
+ */
 export type QuoteDetails = {
   companyName: string;
+  /** Full business address, required before a wholesale inquiry opens WhatsApp. */
+  address: string;
   notes: string;
 };
 
@@ -93,7 +98,7 @@ const DEFAULT_DETAILS: CheckoutDetails = {
   email: "",
   address: "",
 };
-const DEFAULT_QUOTE: QuoteDetails = { companyName: "", notes: "" };
+const DEFAULT_QUOTE: QuoteDetails = { companyName: "", address: "", notes: "" };
 
 // ───── Storage, with an in-memory fallback ─────────────────────────────────
 
@@ -196,6 +201,7 @@ function parseQuote(raw: string | null): QuoteDetails {
     return {
       companyName:
         typeof d?.companyName === "string" ? d.companyName.slice(0, COMPANY_MAX) : "",
+      address: typeof d?.address === "string" ? d.address.slice(0, ADDRESS_MAX) : "",
       notes: typeof d?.notes === "string" ? d.notes.slice(0, NOTES_MAX) : "",
     };
   } catch {

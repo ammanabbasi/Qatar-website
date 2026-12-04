@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
+import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { BagIcon, CheckIcon, SparkleIcon } from "@/components/ui/Icons";
 import { buttonClasses } from "@/components/ui/Button";
 import { useCartUi } from "@/components/cart/CartProvider";
@@ -164,15 +166,6 @@ export function ProductPurchasePanel({
   });
   const retailWaTag = `plausible-event-name=whatsapp_click plausible-event-product=${currentSlug}`;
 
-  const wholesaleWaUrl = buildWhatsAppUrl({
-    audience: "b2b",
-    locale,
-    productName: currentName,
-    productPrice: currentPriceDisplay,
-    productUrl: `${productUrl}${selectedVariant ? `?size=${selectedVariant.id}` : ""}`,
-    quantity,
-  });
-  const wholesaleWaTag = `plausible-event-name=whatsapp_wholesale_click plausible-event-product=${currentSlug}`;
 
   const diyTip = getDiyTip(product.category, product.use, locale);
 
@@ -404,15 +397,22 @@ export function ProductPurchasePanel({
           <p className="text-caption leading-relaxed text-(--color-text-muted)">
             {t("wholesaleTradeDesc")}
           </p>
-          <a
-            href={wholesaleWaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${wholesaleWaTag} flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-6 py-3.5 text-body font-bold text-black shadow-md transition-all hover:bg-(--color-brand-hover) active:scale-[0.99]`}
+          {/* Opens the wholesale form (company, address, quantity) first; the
+              retail quantity stepper above is not a wholesale quantity. */}
+          <WholesaleInquiryButton
+            subject={{
+              name: currentName,
+              url: `${productUrl}${selectedVariant ? `?size=${selectedVariant.id}` : ""}`,
+              slug: currentSlug,
+            }}
+            defaultUnit={defaultWholesaleUnit(product.category)}
+            retail={!isB2b && currentPriceDisplay ? {} : undefined}
+            placement="wholesale_product_page"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-6 py-3.5 text-body font-bold text-black shadow-md transition-all hover:bg-(--color-brand-hover) active:scale-[0.99]"
           >
             <WhatsAppIcon className="h-5 w-5 text-black" />
             <span>{t("inquireWholesale")}</span>
-          </a>
+          </WholesaleInquiryButton>
         </div>
       </div>
     </div>

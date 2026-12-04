@@ -40,6 +40,8 @@ export type QuoteTrayContext = {
   items: QuoteTrayItem[];
   locale: WALocale;
   companyName?: string;
+  /** Full business address — required by the tray before it sends. */
+  address?: string;
   notes?: string;
 };
 
@@ -78,6 +80,8 @@ export type DealerApplicationContext = {
   phone: string;
   businessType: string;
   location: string;
+  /** Full business address (required by the form). */
+  address?: string;
   estimatedVolume: string;
   priorityBrands: string[];
   notes?: string;
@@ -303,13 +307,15 @@ export function buildCartWhatsAppUrl(ctx: CartMessageContext): string {
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildCartWhatsAppMessage(ctx))}`;
 }
 
-/** Wholesale quote tray — message text unchanged from the original tray. */
+/** Wholesale quote tray — the original tray message plus the full business address. */
 export function buildQuoteTrayWhatsAppMessage({
   items,
   locale,
   companyName,
+  address,
   notes,
 }: QuoteTrayContext): string {
+  const addr = address?.trim().replace(/\s+/g, " ");
   if (items.length === 0) {
     return buildWhatsAppMessage({ audience: "b2b", locale });
   }
@@ -323,7 +329,7 @@ export function buildQuoteTrayWhatsAppMessage({
       .join("\n");
     return `السلام عليكم ABK للتجارة والخدمات،\nنود طلب عرض أسعار جملة تجاري للمنتجات التالية لمركزنا:\n\n${list}\n\nاسم الشركة / الورشة: ${
       companyName || "____"
-    }\nالكمية الكلية: ${items.reduce((s, i) => s + i.quantity, 0)} وحدة${
+    }${addr ? `\n‏العنوان الكامل: ${addr}` : ""}\nالكمية الكلية: ${items.reduce((s, i) => s + i.quantity, 0)} وحدة${
       notes ? `\nملاحظات إضافية: ${notes}` : ""
     }\nيرجى إرسال عرض الأسعار المعتمد وشروط التوريد وسرعة التجهيز من مستودع الدوحة. شكراً.`;
   }
@@ -336,7 +342,7 @@ export function buildQuoteTrayWhatsAppMessage({
     .join("\n");
   return `Hi ABK Trading & Service,\nWe would like to request a wholesale trade quote for our business:\n\n${list}\n\nCompany / Workshop Name: ${
     companyName || "____"
-  }\nTotal Units Requested: ${items.reduce((s, i) => s + i.quantity, 0)}${
+  }${addr ? `\nFull address: ${addr}` : ""}\nTotal Units Requested: ${items.reduce((s, i) => s + i.quantity, 0)}${
     notes ? `\nAdditional requirements: ${notes}` : ""
   }\nPlease provide tiered wholesale trade pricing and dispatch timeframe from your Doha warehouse. Thank you!`;
 }
@@ -350,14 +356,15 @@ export function buildDealerApplicationWhatsAppMessage(
   data: DealerApplicationContext,
 ): string {
   const brandsList = data.priorityBrands.length > 0 ? data.priorityBrands.join(", ") : "All Brands";
+  const address = data.address?.trim().replace(/\s+/g, " ");
 
   if (data.locale === "ar") {
-    return `السلام عليكم ABK للتجارة والخدمات،\nأود التقدم بطلب اعتماد موزع / حساب تجاري بالجملة لمركزنا في قطر والخليج:\n\n• اسم الشركة / المركز: ${data.companyName}\n• الشخص المسؤول: ${data.contactName}\n• رقم التواصل: ${data.phone}\n• نوع النشاط: ${data.businessType}\n• المدينة / الدولة: ${data.location}\n• الحجم الشهري المتوقع: ${data.estimatedVolume}\n• العلامات التجارية المطلوبة: ${brandsList}${
+    return `السلام عليكم ABK للتجارة والخدمات،\nأود التقدم بطلب اعتماد موزع / حساب تجاري بالجملة لمركزنا في قطر والخليج:\n\n• اسم الشركة / المركز: ${data.companyName}\n• الشخص المسؤول: ${data.contactName}\n• رقم التواصل: ${data.phone}\n• نوع النشاط: ${data.businessType}\n• المدينة / الدولة: ${data.location}${address ? `\n• العنوان الكامل: ${address}` : ""}\n• الحجم الشهري المتوقع: ${data.estimatedVolume}\n• العلامات التجارية المطلوبة: ${brandsList}${
       data.notes ? `\n• تفاصيل إضافية: ${data.notes}` : ""
     }\n\nنرجو التواصل معنا لتزويدنا بأسعار الموزعين المعتمدة وتفعيل الحساب التجاري. شكراً لكم.`;
   }
 
-  return `Hi ABK Trading & Service,\nI would like to apply for an Authorized Dealer / Wholesale Commercial Account:\n\n• Company / Center Name: ${data.companyName}\n• Contact Person: ${data.contactName}\n• Phone Number: ${data.phone}\n• Business Type: ${data.businessType}\n• Location / City: ${data.location}\n• Estimated Monthly Volume: ${data.estimatedVolume}\n• Brands of Interest: ${brandsList}${
+  return `Hi ABK Trading & Service,\nI would like to apply for an Authorized Dealer / Wholesale Commercial Account:\n\n• Company / Center Name: ${data.companyName}\n• Contact Person: ${data.contactName}\n• Phone Number: ${data.phone}\n• Business Type: ${data.businessType}\n• Location / City: ${data.location}${address ? `\n• Full Address: ${address}` : ""}\n• Estimated Monthly Volume: ${data.estimatedVolume}\n• Brands of Interest: ${brandsList}${
     data.notes ? `\n• Additional Notes: ${data.notes}` : ""
   }\n\nPlease get in touch to discuss wholesale tier pricing, dealer terms, and account onboarding. Thank you!`;
 }
