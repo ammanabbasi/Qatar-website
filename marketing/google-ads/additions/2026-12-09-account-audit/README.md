@@ -115,6 +115,30 @@ Pacing over the after-window was about $43.50 a week, within the cap (VERIFIED).
    - a budget increase exceeds the cap;
    - search partners and Display were the source of the earlier placement waste.
 
+## 3a. Coverage
+
+| Area | Outcome | Why |
+|---|---|---|
+| Account identity, campaigns, change history | Checked | Right account confirmed. No edits between 30 Nov 02:44 and this audit. |
+| Conversion actions and tag | Checked, left alone | The tag and labels work. Changing windows or attribution would distort the review comparison. |
+| Conversion outcome (sale) | Could not check | No offline data exists (owner item 2). |
+| Budgets and pacing | Checked, left alone | Total is $6.18/day. A second budget move before 11 Jan would break the one-change-at-a-time rule. |
+| Bidding (Maximize clicks, $1.60 cap) | Checked, left alone | Too few qualified leads for conversion bidding. The cap is under review on 14 Dec. |
+| Keywords, match types, QS | Checked | 1 keyword paused (change 2). The QS-1 EN keywords are queued for after 11 Jan. |
+| Search terms and negatives | Checked | 8 negatives added (change 1). |
+| Ads (6 RSAs) | Checked, left alone | All eligible. Strength is Good on 4 and Average on 2. Edits would distort the review. |
+| Assets | Checked, left alone | The 12 PPF sitelinks are eligible. 1 AR callout is disapproved (queued). |
+| Landing pages | Checked | All 36 URLs return 200. Mobile PageSpeed could not be checked (API quota). |
+| Locations | Checked | 100% Qatar. Presence is under review. |
+| Devices | Checked, left alone | 93% phone. No device adjustment is justified on 5 qualified leads. |
+| Ad schedule, day × hour | Checked, left alone | Too little data. |
+| Networks and placements | Checked | Search only. No Display spend since 30 Nov. |
+| Audiences | Not checked this pass | No remarketing campaign exists and no audience is targeted. Low priority at this budget. |
+| Auction insights | Checked | whitecrowncare.com 19.4%, rabbitstudioqa.com 13.3%, ABK 11.1%. |
+| Recommendations, auto-apply | Checked, left alone | Auto-apply is off. None applied (section 3, item 8). |
+| Ads ↔ GA4 link, Merchant Center, billing | Not checked this pass | Not needed for any change made. Billing was checked on 30 Nov. |
+| Same period last year | Not possible | Spend started in Aug 2026. |
+
 ## 4. Change log
 
 | # | Date (account time) | Problem | Evidence | Old | New | Measure | Review | Keep / adjust / undo rule |
