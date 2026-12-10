@@ -4,6 +4,7 @@ import {
   CUSTOM_MINIMUM_QAR,
   FILMS,
   FILM_PRESET_PRICES_QAR,
+  PPF_ONLINE_DISCOUNT_PERCENT,
   PRESET_PRICES_QAR,
   PRICES_UPDATED_AT,
   fromPrice,
@@ -126,6 +127,18 @@ const pricesAsOf = (l: "en" | "ar") =>
     month: "long",
   });
 
+// Film warranty range of what ABK installs (the quote builder's films). ULTIMATE
+// (15 years) is a special roll order and is not installed from the builder, so a
+// "5–15 years" line about an ABK installation overstates the term.
+const installedYears = FILMS.map((f) => f.warrantyYears);
+const INSTALLED_FILM_YEARS = { min: Math.min(...installedYears), max: Math.max(...installedYears) };
+
+/** Same terms as PpfInstall.payBody (messages/*.json) and the installation terms. */
+const PPF_PAYMENT_TERMS = {
+  en: `For a fixed-price package you can pay online when you book (through SADAD) and get ${PPF_ONLINE_DISCOUNT_PERCENT}% off, or pay the full price at handover by bank transfer, Fawran or cash, with a full refund if you cancel at least 48 hours before the confirmed slot.`,
+  ar: `في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز (عبر SADAD) مع خصم ${PPF_ONLINE_DISCOUNT_PERCENT}%، أو دفع السعر كاملاً عند التسليم بتحويل بنكي أو فوران أو نقداً، مع استرداد كامل عند الإلغاء قبل 48 ساعة على الأقل من الموعد المؤكد.`,
+};
+
 /** Shared by every article that talks about having PPF fitted. */
 const PPF_INSTALL_CTA: NonNullable<Article["cta"]> = {
   href: "/b2c/ppf-installation",
@@ -152,7 +165,7 @@ export const ARTICLES: Article[] = [
       ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الأساسية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
-    updated: "2026-11-16",
+    updated: "2026-12-10",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -250,8 +263,8 @@ export const ARTICLES: Article[] = [
           ar: "احصل على السعر الدقيق لسيارتك",
         },
         body: {
-          en: "Use the quote builder on the PPF installation page: choose your car, the coverage and the film and the installed price appears instantly. Send it to us on WhatsApp (+974 3083 8355) and we confirm the slot. Payment is in full by bank transfer or cash once the slot is confirmed, with a full refund if you cancel at least 48 hours before.",
-          ar: "استخدم أداة التسعير في صفحة تركيب أفلام الحماية: اختر سيارتك والتغطية والفيلم ليظهر سعر التركيب فوراً. أرسله إلينا عبر واتساب (+974 3083 8355) ونؤكد لك الموعد. يتم الدفع كاملاً بتحويل بنكي أو نقداً بعد تأكيد الموعد، مع استرداد كامل عند الإلغاء قبل 48 ساعة على الأقل.",
+          en: `Use the quote builder on the PPF installation page: choose your car, the coverage and the film and the installed price appears instantly. Send it to us on WhatsApp (+974 3083 8355) and we confirm the slot. ${PPF_PAYMENT_TERMS.en}`,
+          ar: `استخدم أداة التسعير في صفحة تركيب أفلام الحماية: اختر سيارتك والتغطية والفيلم ليظهر سعر التركيب فوراً. أرسله إلينا عبر واتساب (+974 3083 8355) ونؤكد لك الموعد. ${PPF_PAYMENT_TERMS.ar}`,
         },
       },
     ],
@@ -269,8 +282,8 @@ export const ARTICLES: Article[] = [
         ar: "احسب سعر تركيب فيلم VTEK الأصلي لسيارتك خلال 30 ثانية",
       },
       body: {
-        en: "Select your vehicle body type (Sedan, SUV, or Large 4x4), coverage tier, and VTEK film grade to see your fixed installed price in Doha with a 5–15 year film warranty.",
-        ar: "اختر حجم سيارتك (سيدان، SUV، أو دفع رباعي كبير) ومستوى التغطية وفئة فيلم VTEK لمعرفة سعر التركيب الثابت في الدوحة مع ضمان للفيلم من 5 إلى 15 سنة.",
+        en: `Select your vehicle body type (Sedan, SUV, or Large 4x4), coverage tier, and VTEK film grade to see your fixed installed price in Doha with a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty.`,
+        ar: `اختر حجم سيارتك (سيدان، SUV، أو دفع رباعي كبير) ومستوى التغطية وفئة فيلم VTEK لمعرفة سعر التركيب الثابت في الدوحة مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} سنوات.`,
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "Open PPF Price Calculator", ar: "افتح حاسبة أسعار PPF" },
@@ -339,7 +352,7 @@ export const ARTICLES: Article[] = [
       ar: "من 19 ديسمبر 2026 يشترط قانون المرور الجديد في قطر تصريحاً كتابياً للتظليل، ومبلغ التصالح 2,000 ريال. النوافذ التي يجوز تظليلها والتصريح والعقوبات.",
     },
     date: "2026-06-12",
-    updated: "2026-11-30",
+    updated: "2026-12-10",
     readingTime: 8,
     category: "guide",
     topics: ["film", "interior"],
@@ -553,8 +566,8 @@ export const ARTICLES: Article[] = [
           ar: "شرح نفاذية الضوء وعزل الأشعة تحت الحمراء وبقية الأرقام",
         },
         body: {
-          en: "Tint shopping comes with jargon. VLT (visible light transmission) is the percentage of visible light that passes through: a 70%–80% VLT film is nearly clear, whereas a 5% VLT film is limousine-dark. Heat rejection numbers split into TSER (total solar energy rejected) and IR rejection (the infrared portion you feel as burning skin heat). Because ceramic particles target infrared rather than visible light, a lighter ceramic film can still reject a lot of heat, so a darker film is not automatically a cooler one. VTEK Solar Armor window films, available at ABK as Solar Armor VUE, APEX and ICONIC, are listed with 99%+ UV protection and up to 95% infrared heat rejection.",
-          ar: "يأتي شراء التظليل مصحوباً بمصطلحات تقنية. نفاذية الضوء المرئي (VLT) هي نسبة الضوء المرئي الذي يمر عبر الفيلم: فيلم بنفاذية 70%–80% يكاد يكون شفافاً، بينما فيلم 5% غامق كزجاج الليموزين. أما أرقام العزل الحراري فتنقسم إلى إجمالي الطاقة الشمسية المرفوضة (TSER) وعزل الأشعة تحت الحمراء (IRR). ولأن حبيبات السيراميك تستهدف الأشعة تحت الحمراء لا الضوء المرئي، يمكن لفيلم سيراميكي أفتح أن يعزل حرارة كبيرة، فالفيلم الأغمق ليس بالضرورة أبرد. وتُدرج أفلام VTEK Solar Armor المتوفرة لدى ABK (فئات VUE وAPEX وICONIC) بحجب +99% من الأشعة فوق البنفسجية وعزل يصل إلى 95% من الأشعة تحت الحمراء.",
+          en: "Tint shopping comes with jargon. VLT (visible light transmission) is the percentage of visible light that passes through: a 70%–80% VLT film is nearly clear, whereas a 5% VLT film is limousine-dark. Heat rejection numbers split into TSER (total solar energy rejected) and IR rejection (the infrared portion you feel as burning skin heat). Because ceramic particles target infrared rather than visible light, a lighter ceramic film can still reject a lot of heat, so a darker film is not automatically a cooler one. VTEK describes its Solar Armor nano-ceramic films (ABK stocks VUE, APEX and ICONIC) as metal-free with no signal interference, but it publishes no heat-rejection percentage; its only published figure is 99% UV blocking for the entry-level CORE film. Ask for the spec sheet of the exact film before you compare heat claims between quotes.",
+          ar: "يأتي شراء التظليل مصحوباً بمصطلحات تقنية. نفاذية الضوء المرئي (VLT) هي نسبة الضوء المرئي الذي يمر عبر الفيلم: فيلم بنفاذية 70%–80% يكاد يكون شفافاً، بينما فيلم 5% غامق كزجاج الليموزين. أما أرقام العزل الحراري فتنقسم إلى إجمالي الطاقة الشمسية المرفوضة (TSER) وعزل الأشعة تحت الحمراء (IRR). ولأن حبيبات السيراميك تستهدف الأشعة تحت الحمراء لا الضوء المرئي، يمكن لفيلم سيراميكي أفتح أن يعزل حرارة كبيرة، فالفيلم الأغمق ليس بالضرورة أبرد. وتصف VTEK أفلام Solar Armor النانو سيراميكية (وتوفر ABK منها فئات VUE وAPEX وICONIC) بأنها خالية من المعادن ولا تشوّش على الإشارات، لكنها لا تنشر أي نسبة لعزل الحرارة؛ والرقم الوحيد المنشور هو حجب 99% من الأشعة فوق البنفسجية لفيلم CORE الأساسي. اطلب ورقة المواصفات للفيلم نفسه قبل مقارنة وعود العزل الحراري بين العروض.",
         },
       },
       {
@@ -1102,7 +1115,7 @@ export const ARTICLES: Article[] = [
       "vtek-window-tints",
       "briller-wash-and-wax",
     ],
-    updated: "2026-11-16",
+    updated: "2026-12-10",
     cta: PPF_INSTALL_CTA,
     inlineCta: {
       badge: { en: "Gulf Summer Protection Bundle", ar: "باقة الحماية الكاملة لصيف قطر" },
@@ -1126,8 +1139,8 @@ export const ARTICLES: Article[] = [
           ar: "ما أفضل طريقة لحماية سيارة جديدة من حرارة صيف قطر التي تتجاوز 50°م؟",
         },
         a: {
-          en: "A three-layer defence works best in Doha: (1) VTEK Weather Armor TPU PPF on the front end (from QAR 899) or full body (from QAR 3,999) to stop highway stone chips and sand abrasion; (2) Autotriz 9H nano-ceramic coating (kits from QAR 250) to prevent hard-water spots and UV oxidation; and (3) VTEK Solar Armor nano-ceramic window film on the rear side doors, with the QR 20 Traffic Department permit, to block up to 95% of infrared cabin heat.",
-          ar: "أفضل حماية في الدوحة تعتمد على ثلاث طبقات: (1) تركيب فيلم VTEK PPF على الواجهة (من 899 ر.ق) أو الهيكل الكامل (من 3,999 ر.ق) لمنع ضربات الحصى وسافي الرمل؛ (2) تطبيق النانو سيراميك الألماني Autotriz 9H (من 250 ر.ق للطقم) لمنع بقع الماء الكلسية؛ (3) فيلم VTEK Solar Armor على الأبواب الخلفية الجانبية بتصريح إدارة المرور (20 ريالاً) لعزل حتى 95% من الأشعة تحت الحمراء.",
+          en: "A three-layer defence works best in Doha: (1) VTEK Weather Armor TPU PPF on the front end (from QAR 899) or full body (from QAR 3,999) to stop highway stone chips and sand abrasion; (2) Autotriz 9H nano-ceramic coating (kits from QAR 250) to prevent hard-water spots and UV oxidation; and (3) VTEK Solar Armor nano-ceramic window film on the rear side doors, with the QR 20 Traffic Department permit, to cut infrared cabin heat without signal interference.",
+          ar: "أفضل حماية في الدوحة تعتمد على ثلاث طبقات: (1) تركيب فيلم VTEK PPF على الواجهة (من 899 ر.ق) أو الهيكل الكامل (من 3,999 ر.ق) لمنع ضربات الحصى وسافي الرمل؛ (2) تطبيق النانو سيراميك الألماني Autotriz 9H (من 250 ر.ق للطقم) لمنع بقع الماء الكلسية؛ (3) فيلم VTEK Solar Armor على الأبواب الخلفية الجانبية بتصريح إدارة المرور (20 ريالاً) لتقليل حرارة الأشعة تحت الحمراء داخل المقصورة دون التأثير على الإشارات.",
         },
       },
       {
@@ -1458,7 +1471,7 @@ export const ARTICLES: Article[] = [
       ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف أم القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز في 2026.",
     },
     date: "2026-10-04",
-    updated: "2026-11-03",
+    updated: "2026-12-10",
     readingTime: 6,
     category: "buying-guide",
     topics: ["film"],
@@ -1532,8 +1545,8 @@ export const ARTICLES: Article[] = [
         ar: "احجز تركيب VTEK PPF بسعر ثابت (من 899 ر.ق)",
       },
       body: {
-        en: "Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, backed by a 5–15 year VTEK NFC e-Warranty (by film) and a 12-month fitting guarantee.",
-        ar: "يتم كل تركيب لدى ABK بفيلم VTEK Weather Armor الأصلي من مخزوننا المباشر، مع ضمان VTEK الإلكتروني NFC من 5 إلى 15 سنة حسب الفيلم وضمان تركيب لمدة 12 شهراً.",
+        en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, backed by a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year VTEK NFC e-Warranty (by film) and a 12-month fitting guarantee.`,
+        ar: `يتم كل تركيب لدى ABK بفيلم VTEK Weather Armor الأصلي من مخزوننا المباشر، مع ضمان VTEK الإلكتروني NFC من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} سنوات حسب الفيلم وضمان تركيب لمدة 12 شهراً.`,
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "See Fixed Prices & Book Online", ar: "اعرف السعر الثابت واحجز أونلاين" },
@@ -1567,8 +1580,8 @@ export const ARTICLES: Article[] = [
           ar: "ماذا يحدث إذا ارتفعت حافة الفيلم بعد التركيب؟",
         },
         a: {
-          en: "Every ABK PPF installation includes an ABK inspection at handover and a written 12-month ABK fitting guarantee on top of VTEK's 5 to 15-year film warranty (by film). Any edge lifting or slip-solution bubble is rectified free of charge.",
-          ar: "يشمل كل تركيب لدى ABK فحصاً من ABK عند التسليم وضمان تركيب كتابي لمدة 12 شهراً بالإضافة إلى ضمان المصنع (من 5 إلى 15 سنة حسب الفيلم)، وتُعالج أي ملاحظة في الحواف مجاناً.",
+          en: `Every ABK PPF installation includes an ABK inspection at handover and a written 12-month ABK fitting guarantee on top of VTEK's ${INSTALLED_FILM_YEARS.min} to ${INSTALLED_FILM_YEARS.max}-year film warranty (by film). Any edge lifting or slip-solution bubble is rectified free of charge.`,
+          ar: `يشمل كل تركيب لدى ABK فحصاً من ABK عند التسليم وضمان تركيب كتابي لمدة 12 شهراً بالإضافة إلى ضمان المصنع (من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} سنوات حسب الفيلم)، وتُعالج أي ملاحظة في الحواف مجاناً.`,
         },
       },
     ],
@@ -1602,7 +1615,7 @@ export const ARTICLES: Article[] = [
       ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من ${q(M["front-end"].sedan, "ar")} للواجهة الأساسية إلى ${q(M["full-body"].sedan, "ar")} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
     },
     date: "2026-10-20",
-    updated: "2026-11-16",
+    updated: "2026-12-10",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -1688,8 +1701,8 @@ export const ARTICLES: Article[] = [
           ar: "احصل على سعر ثابت للفيلم المطفي لسيارتك",
         },
         body: {
-          en: "Use the quote builder on the PPF installation page, choose the MATTE film and your car size, and the installed price appears instantly. Or send the car and the finish you want on WhatsApp (+974 3083 8355). Payment is in full by bank transfer or cash once the slot is confirmed, with a full refund if you cancel at least 48 hours before.",
-          ar: "استخدم أداة التسعير في صفحة تركيب أفلام الحماية، واختر فيلم MATTE وحجم سيارتك ليظهر سعر التركيب فوراً. أو أرسل سيارتك والتشطيب المطلوب عبر واتساب (+974 3083 8355). يتم الدفع كاملاً بتحويل بنكي أو نقداً بعد تأكيد الموعد، مع استرداد كامل عند الإلغاء قبل 48 ساعة على الأقل.",
+          en: `Use the quote builder on the PPF installation page, choose the MATTE film and your car size, and the installed price appears instantly. Or send the car and the finish you want on WhatsApp (+974 3083 8355). ${PPF_PAYMENT_TERMS.en}`,
+          ar: `استخدم أداة التسعير في صفحة تركيب أفلام الحماية، واختر فيلم MATTE وحجم سيارتك ليظهر سعر التركيب فوراً. أو أرسل سيارتك والتشطيب المطلوب عبر واتساب (+974 3083 8355). ${PPF_PAYMENT_TERMS.ar}`,
         },
       },
     ],

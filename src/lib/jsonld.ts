@@ -112,6 +112,9 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
       "@type": "ImageObject",
       url: `${SITE.url}/logo.webp`,
     },
+    // Google reads this node as a local business too (it has an address) and
+    // flags a missing `image` in the Rich Results Test: same images as the store.
+    image: [defaultSocialImage(locale).url, `${SITE.url}/og/abk-hero-1x1.jpg`],
     // This node is on every page, the store node only on two: keep the identity
     // facts here too, so a page fetched on its own still says who ABK is. "ABK"
     // alone is ambiguous (Google's AI Mode raises a Qatari produce trader).
@@ -155,6 +158,10 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
       returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
       merchantReturnDays: 7,
       itemCondition: "https://schema.org/NewCondition",
+      // Terms §10: money back to the card or by transfer/cash. returnFees and
+      // returnMethod stay out: the terms say neither who pays return delivery
+      // nor how the item comes back ("message us on WhatsApp to arrange it").
+      refundType: "https://schema.org/FullRefund",
       merchantReturnLink: `${SITE.url}/${locale}/terms#returns`,
     },
   };

@@ -346,7 +346,7 @@ Every chemical and film distributed by ABK is selected to withstand the extreme 
 1. **Extreme Ambient Heat (45°C–50°C+):** Cheap PVC/TPH films can yellow, crack, and harden rapidly in Doha summer heat. TPU films such as VTEK Weather Armor carry a written manufacturer warranty of 5 to ${ULTIMATE_WARRANTY_YEARS} years by film.
 2. **Desert Sandstorm Abrasion:** Airborne sand acts as an abrasive grit on highways such as Al Shamal Road and Salwa Road. VTEK Weather Armor self-healing top layers close light swirl marks under heat.
 3. **Hard Tap Water & Mineral Etching:** Doha desalinated tap water carries dissolved minerals. Autotriz polysilazane and graphene-hybrid ceramic coatings create hydrophobic surfaces so rinse water beads and rolls off before baking into mineral rings.
-4. **Intense Solar UV Radiation:** High UV exposure fades exterior plastics and heats vehicle cabins. VTEK Solar Armor window films reject 99%+ UV and up to 95%–98% infrared heat (permitted on rear side doors with a QR 20 Traffic Department permit), while French-made ABK Rejuvenate restores sun-faded exterior trims for up to 6 months.
+4. **Intense Solar UV Radiation:** High UV exposure fades exterior plastics and heats vehicle cabins. VTEK Solar Armor nano-ceramic window films cut infrared heat and block UV without signal interference (permitted on rear side doors with a QR 20 Traffic Department permit), while French-made ABK Rejuvenate restores sun-faded exterior trims for up to 6 months.
 
 ---
 

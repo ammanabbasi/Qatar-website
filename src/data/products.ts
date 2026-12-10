@@ -421,12 +421,12 @@ export const PRODUCTS: Product[] = [
       ar: "VTEK Solar Armor APEX — فيلم تظليل النوافذ الترا نانو سيراميك",
     },
     shortDesc: {
-      en: "Flagship multi-layer ceramic solar film delivering industry-leading 98% infrared heat rejection, maximum UV block, and 15-year e-warranty.",
-      ar: "فيلم تظليل النوافذ السيراميكي الرائد متعدد الطبقات بعزل حراري استثنائي 98% للأشعة تحت الحمراء، حماية قصوى من الأشعة فوق البنفسجية وضمان إلكتروني 15 سنة.",
+      en: "VTEK's flagship Solar Armor film: its highest concentration of GRX® nano-ceramic for maximum infrared heat rejection, metal-free for zero signal interference, with a 15-year VTEK e-warranty.",
+      ar: "فيلم Solar Armor الرائد من VTEK: أعلى تركيز من نانو سيراميك GRX® لأقصى عزل للأشعة تحت الحمراء، خالٍ من المعادن فلا يشوّش على الإشارات، مع ضمان VTEK إلكتروني لمدة 15 سنة.",
     },
     longDesc: {
-      en: "VTEK® Solar Armor™ APEX is the ultimate high-performance window film engineered specifically for extreme Middle Eastern summers. Utilizing proprietary multi-layer ceramic sputtering technology, APEX repels up to 98% of infrared heat without interfering with GPS, cell signals, or keyless entry. Its optical-grade crystal matrix maintains pure clarity day and night while protecting occupants and vehicle interiors from damaging solar radiation. Backed by a comprehensive 15-year e-warranty.",
-      ar: "يمثل VTEK® Solar Armor™ APEX قمة الأداء في أفلام تظليل النوافذ المصممة خصيصاً لمواجهة صيف الخليج القاسي. بفضل تقنية الرش السيراميكي متعدد الطبقات الحصرية، يعزل APEX ما يصل إلى 98% من الأشعة تحت الحمراء المسببة للحرارة دون أي تأثير على إشارات الملاحة أو الهواتف. تضمن طبقته الكريستالية رؤية ليلية ونهارية نقية مع حماية داخلية مقصورة السيارة، ومدعوم بضمان إلكتروني لمدة 15 سنة.",
+      en: "VTEK® Solar Armor™ APEX is the top film in VTEK's Solar Armor range (APEX, VUE, CORE). It layers VTEK's highest concentration of its proprietary GRX® nano-ceramic formula into a thermal barrier built to repel maximum infrared heat, so a car parked in the midday Doha sun stays cooler and the AC works less. It contains no dyes or metals, so GPS, phone signals and keyless entry are unaffected, and its scratch-resistant coat guards against peeling, bubbling and fading. VTEK describes the performance but publishes no heat-rejection percentage. Backed by VTEK's 15-year NFC e-warranty.",
+      ar: "VTEK® Solar Armor™ APEX هو الفيلم الأعلى في سلسلة Solar Armor من VTEK (APEX وVUE وCORE). يجمع أعلى تركيز من تركيبة النانو سيراميك GRX® الخاصة بـ VTEK في طبقات تشكّل حاجزاً حرارياً لصد أقصى قدر من الأشعة تحت الحمراء، فتبقى السيارة المتوقفة تحت شمس الدوحة أبرد ويعمل المكيّف أقل. لا يحتوي على أصباغ أو معادن، فلا يؤثر على الملاحة أو إشارات الهاتف أو المفتاح الذكي، وطبقته المقاومة للخدش تحميه من التقشر والفقاعات والبهتان. تصف VTEK الأداء لكنها لا تنشر نسبة مئوية لعزل الحرارة. مدعوم بضمان VTEK الإلكتروني NFC لمدة 15 سنة.",
     },
     images: [
       "/products/vtek/vtek-solar-armor-apex.webp",
@@ -439,11 +439,11 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Heat Rejection", ar: "العزل الحراري" },
-        value: { en: "Up to 98% Infrared Rejection (IRR)", ar: "عزل حراري يصل إلى ٩٨٪ للأشعة تحت الحمراء" },
+        value: { en: "Maximum in the Solar Armor range (VTEK publishes no percentage)", ar: "الأعلى في سلسلة Solar Armor (لا تنشر VTEK نسبة مئوية)" },
       },
       {
         label: { en: "UV Defense", ar: "حماية الأشعة" },
-        value: { en: "99.9% Ultraviolet (UV) Block", ar: "حجب ٩٩.٩٪ من الأشعة فوق البنفسجية" },
+        value: { en: "Blocks UV (VTEK publishes 99% for its entry CORE film)", ar: "يحجب الأشعة فوق البنفسجية (تنشر VTEK نسبة 99% لفيلم CORE الأساسي)" },
       },
       {
         label: { en: "Signal Friendly", ar: "الإشارات اللاسلكية" },
@@ -457,7 +457,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-10",
   },
   {
     slug: "vtek-solar-armor-iconic",
@@ -2100,7 +2100,7 @@ export const PRODUCTS: Product[] = [
     use: "pad",
     name: {
       en: "GrünesAuto 3rd Step Dual Action Finishing Pad (6 Inch)",
-      ar: "GrünesAuto — وسادة التلميع النهائي والفينش الخطوة الثالثة لأجهزة DA (٦ إنش)",
+      ar: "GrünesAuto — وسادة الفينش النهائي، الخطوة 3 لأجهزة DA (٦ إنش)",
     },
     shortDesc: {
       en: "Ultra-soft 6-inch Dual Action finishing foam pad. Engineered in Germany for maximum gloss reflection, hologram elimination, and wax/sealant application. Made in Germany.",
