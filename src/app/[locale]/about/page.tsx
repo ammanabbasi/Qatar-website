@@ -76,6 +76,7 @@ export default async function AboutPage({
             <div className="flex flex-col gap-5">
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph1")}</p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph2")}</p>
+              <p className="text-body-lg text-(--color-text-muted)">{t("paragraph3")}</p>
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-md">
                   <Image

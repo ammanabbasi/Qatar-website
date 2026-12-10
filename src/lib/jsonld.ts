@@ -120,8 +120,8 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
     // alone is ambiguous (Google's AI Mode raises a Qatari produce trader).
     description:
       locale === "ar"
-        ? "مورّد وموزع منتجات العناية بالسيارات وأفلام حماية الطلاء (PPF) في مسيمير، الدوحة، قطر: بيع بالتجزئة والجملة، مع باقات تركيب VTEK PPF بأسعار ثابتة لدى مراكز معتمدة من VTEK."
-        : "Car care and paint protection film supplier in Mesaimeer, Doha, Qatar: retail and wholesale, plus installed VTEK PPF at fixed prices, fitted at VTEK-authorised centres.",
+        ? "مورّد وموزع منتجات العناية بالسيارات وأفلام حماية الطلاء (PPF) في مسيمير، الدوحة، قطر: بيع بالتجزئة والجملة، مع باقات تركيب VTEK PPF بأسعار ثابتة لدى مراكز معتمدة من VTEK. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
+        : "Car care and paint protection film supplier in Mesaimeer, Doha, Qatar: retail and wholesale, plus installed VTEK PPF at fixed prices, fitted at VTEK-authorised centres. Window tint and ceramic coatings are sold as products only.",
     email: SITE.email,
     telephone: SITE.phoneE164,
     address: postalAddress(),
@@ -221,8 +221,8 @@ export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
     slogan: SITE.tagline,
     description:
       locale === "ar"
-        ? "الموزع والبائع للمنتجات الفاخرة للعناية بالسيارات في قطر — أفلام حماية الطلاء، الطلاءات السيراميكية، شامبو السيارات، التلميع والمزيد — مع باقات تركيب أفلام حماية الطلاء VTEK بأسعار ثابتة لدى مراكز معتمدة من VTEK."
-        : "Qatar's distributor and retailer of premium automotive care — PPF, ceramic coatings, car shampoos, detailing compounds and more — plus installed VTEK PPF packages at fixed prices, fitted at VTEK-authorised centres.",
+        ? "الموزع والبائع للمنتجات الفاخرة للعناية بالسيارات في قطر — أفلام حماية الطلاء، الطلاءات السيراميكية، شامبو السيارات، التلميع والمزيد — مع باقات تركيب أفلام حماية الطلاء VTEK بأسعار ثابتة لدى مراكز معتمدة من VTEK. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
+        : "Qatar's distributor and retailer of premium automotive care — PPF, ceramic coatings, car shampoos, detailing compounds and more — plus installed VTEK PPF packages at fixed prices, fitted at VTEK-authorised centres. Window tint and ceramic coatings are sold as products only.",
     telephone: [SITE.phoneE164, SITE.phoneSecondaryE164, SITE.phoneLandlineE164],
     email: SITE.email,
     address: postalAddress(),
