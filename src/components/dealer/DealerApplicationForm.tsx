@@ -8,7 +8,7 @@ import {
   buildDealerApplicationWhatsAppUrl,
   type WALocale,
 } from "@/lib/whatsapp";
-import { trackDealerEnquiry } from "@/lib/analytics";
+import { setAdsUserData, trackDealerEnquiry } from "@/lib/analytics";
 import { ADDRESS_MAX, ADDRESS_MIN, isFullAddress } from "@/lib/wholesale";
 
 type Props = {
@@ -59,6 +59,7 @@ export function DealerApplicationForm({ locale }: Props) {
     }
     setError("");
 
+    setAdsUserData({ mobile: phone });
     trackDealerEnquiry({
       companyName,
       businessType,

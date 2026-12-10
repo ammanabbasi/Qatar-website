@@ -33,7 +33,7 @@ import {
   type ResolvedLine,
 } from "@/lib/pricing";
 import { buildCartWhatsAppUrl, type CartMessageLine } from "@/lib/whatsapp";
-import { gaItem, trackCartEvent } from "@/lib/analytics";
+import { gaItem, setAdsUserData, trackCartEvent } from "@/lib/analytics";
 import { readBookingAttribution } from "@/lib/attribution";
 import { SITE } from "@/lib/constants";
 import type { PaymentsVisibility } from "@/lib/payments/config";
@@ -148,6 +148,15 @@ export function CheckoutPanel({
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
+
+  // Enhanced conversions: the WhatsApp order's Ads conversion fires in the
+  // click listener's capture phase, before any handler on the send link, so
+  // the customer's email/mobile are handed to the tag ahead of time (hashed
+  // by the tag; nothing is sent until a conversion fires).
+  useEffect(() => {
+    const id = window.setTimeout(() => setAdsUserData({ email: details.email, mobile: details.mobile }), 500);
+    return () => window.clearTimeout(id);
+  }, [details.email, details.mobile]);
 
   const areas = useMemo(
     () => [...QATAR_AREAS].sort((a, b) => a.name[locale].localeCompare(b.name[locale], locale)),

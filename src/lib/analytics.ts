@@ -1,5 +1,6 @@
 import type { CartProduct } from "@/data/cartCatalogue";
 import { CONVERSION_EVENT_NAMES, sendTo } from "@/lib/ads-conversions";
+import { adsUserData } from "@/lib/ads-user-data";
 import { attributionEventParams } from "@/lib/attribution";
 
 /**
@@ -108,6 +109,47 @@ export function trackPpfBooking(opts: {
         resolve();
       },
     });
+  });
+}
+
+/**
+ * Google Ads enhanced conversions (owner approved 2026-12-10). Hands the
+ * customer's own email and mobile, from a lead form they are submitting, to
+ * the Google tag, which hashes them (SHA-256) in the browser and attaches them
+ * to the next Ads conversion on this page so Google can match it to the ad
+ * click across devices. Sends nothing by itself. Disclosed in Privacy (b).
+ */
+export function setAdsUserData(opts: { email?: string; mobile?: string }) {
+  if (typeof window === "undefined") return;
+  const gtag = (window as WindowWithGtag).gtag;
+  if (typeof gtag !== "function") return;
+  const data = adsUserData(opts);
+  if (data) gtag("set", "user_data", data);
+}
+
+/**
+ * Every press of the PPF booking button and how it ended, so a booking that
+ * never arrives can be traced to the field or the error that stopped it.
+ * No personal data: only the outcome and, for a form error, the field name.
+ */
+export type PpfBookingAttemptOutcome =
+  | "invalid"
+  | "price_changed"
+  | "invalid_fields"
+  | "saved"
+  | "not_saved"
+  | "network_error";
+
+export function trackPpfBookingAttempt(opts: { outcome: PpfBookingAttemptOutcome; field?: string; payment: string }) {
+  if (typeof window === "undefined") return;
+  const gtag = (window as WindowWithGtag).gtag;
+  if (typeof gtag !== "function") return;
+  gtag("event", "ppf_booking_attempt", {
+    ...attributionEventParams(),
+    outcome: opts.outcome,
+    ...(opts.field ? { field: opts.field } : {}),
+    payment: opts.payment,
+    locale: window.location.pathname.split("/")[1] || "",
   });
 }
 

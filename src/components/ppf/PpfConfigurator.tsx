@@ -55,7 +55,9 @@ import {
   buildPpfEnquiryWhatsAppUrl,
 } from "@/lib/whatsapp";
 import {
+  setAdsUserData,
   trackPpfBooking,
+  trackPpfBookingAttempt,
   trackPpfQuoteComplete,
   trackPpfQuoteStart,
   trackPpfWhatsAppHandoff,
@@ -737,8 +739,10 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     // A booking already on its way (or leaving for SADAD) must not go twice.
     if (sendingRef.current) return;
     setSubmitted(true);
+    const paymentLabel = payNow ? "online" : "handover";
     const firstBad = FORM_FIELDS.find((k) => errorFor(k));
     if (firstBad) {
+      trackPpfBookingAttempt({ outcome: "invalid", field: firstBad, payment: paymentLabel });
       if (firstBad === "email" || firstBad === "preferredDate") {
         setShowOptionalDetails(true);
       }
@@ -753,6 +757,9 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     sendingRef.current = true;
     setSending(true);
     setSubmitError(null);
+    // Before any conversion can fire: the saved booking below, or a WhatsApp
+    // hand-off from the confirmation or error screen.
+    setAdsUserData({ email: form.email, mobile: form.mobile });
     const payload = {
       body,
       coverage,
@@ -790,6 +797,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       };
       // Fixable on this form: keep the customer's answers instead of failing the booking.
       if (out.error === "price_changed" || out.error === "invalid_fields") {
+        trackPpfBookingAttempt({ outcome: out.error, payment: paymentLabel });
         sendingRef.current = false;
         setSending(false);
         setSubmitError({ message: out.error === "price_changed" ? t("priceChanged") : t("errForm"), ref: makeBookingRef() });
@@ -802,8 +810,15 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         paymentUnavailable: Boolean(out.paymentUnavailable),
       };
       if (out.ok && out.payment === "online" && out.sadad) sadad = out.sadad;
+      trackPpfBookingAttempt({
+        outcome: next.saved ? "saved" : "not_saved",
+        // The server's error code (or HTTP status) says why a booking wasn't saved.
+        ...(next.saved ? {} : { field: out.error ?? `http_${res.status}` }),
+        payment: paymentLabel,
+      });
     } catch {
       next = { saved: false, ref: makeBookingRef() };
+      trackPpfBookingAttempt({ outcome: "network_error", payment: paymentLabel });
     }
     if (next.saved) {
       const reported = trackPpfBooking({ ref: next.ref, priceQar: payNow ? onlinePriceQar : quote.priceQar, coverage, film, body });

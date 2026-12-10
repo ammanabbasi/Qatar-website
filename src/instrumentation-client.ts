@@ -107,7 +107,9 @@ function bootstrapGtag(): boolean {
   }
 
   if (ADS_CONVERSION_ID) {
-    w.gtag("config", ADS_CONVERSION_ID);
+    // Enhanced conversions (manual code setup): lead forms call
+    // setAdsUserData() before their conversion fires (src/lib/analytics.ts).
+    w.gtag("config", ADS_CONVERSION_ID, { allow_enhanced_conversions: true });
   }
 
   // Google Tag Assistant expects immediate load when debugging.
