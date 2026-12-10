@@ -1,0 +1,28 @@
+Read from the Google Ads grids on 2026-12-10 (account time), date range 1 Sep - 9 Dec 2026, all campaigns.
+
+AUCTION INSIGHTS (account level)
+Display URL domain | Impression share | Overlap rate | Position above rate | Top of page rate | Abs. top of page rate | Outranking share
+whitecrowncare.com | 19.44% | 32.24% | 62.85% | 71.16% | 31.23% | 8.87%
+rabbitstudioqa.com | 13.26% | 28.08% | 76.09% | 75.83% | 36.21% | 8.75%
+You | 11.13% | - | - | 63.11% | 20.38% | -
+temu.com | < 10% | 11.92% | 60.00% | 62.70% | 31.09% | 10.33%
+
+WHERE ADS SHOWED (Display placements, all Campaign #1 / Ad group 1; none in 30 Nov - 9 Dec)
+Placement | Type | Clicks | Impr | CTR | Avg CPC | Cost | Conv rate | Conversions
+uaeautomotive.com | Site | 44 | 551 | 7.99% | 0.09 | 4.16 | 0% | 0
+X-VPN: Fast VPN & Secure Proxy (Google Play) | App | 28 | 248 | 11.29% | 0.04 | 1.02 | 0% | 0
+proboxin.com | Site | 22 | 171 | 12.87% | 0.05 | 1.16 | 0% | 0
+autovaza.com | Site | 17 | 313 | 5.43% | 0.25 | 4.18 | 0% | 0
+cinemaqatar.com | Site | 10 | 422 | 2.37% | 0.07 | 0.71 | 0% | 0
+thebikejunction.com | Site | 10 | 18 | 55.56% | 0.07 | 0.73 | 0% | 0
+qataridiscounts.com | Site | 9 | 195 | 4.62% | 0.14 | 1.25 | 0% | 0
+ikman.lk | Site | 9 | 546 | 1.65% | 0.08 | 0.76 | 0% | 0
+taboolanews.com | Site | 7 | 33 | 21.21% | 0.27 | 1.87 | 14.29% | 1
+designingaround.com | Site | 7 | 56 | 12.50% | 0.06 | 0.39 | 0% | 0
+Total: Where ads showed | | 312 | 8,433 | 3.70% | 0.11 | 35.56 | 0.64% | 2
+Total: Other (Search) | | 773 | 17,383 | | | 460.27 | |
+Total: Account | | 1,085 | 25,816 | 4.20% | 0.46 | 495.82 | 3.87% | 42
+
+MATCHED LOCATIONS: Qatar 1,085 clicks / $495.82 (100%). The UI offers no physical-vs-interest split.
+
+DAY x HOUR (top 10 cells by clicks, all Campaign #1): the busiest cell is Saturday 00-01 with 18 clicks in 100 days; too thin for a schedule decision.

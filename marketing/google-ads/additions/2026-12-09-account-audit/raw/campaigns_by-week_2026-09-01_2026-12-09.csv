@@ -1,0 +1,114 @@
+Campaign report
+1 September 2026 - 9 December 2026
+Week,Campaign status,Campaign,Budget,Budget name,Budget type,Currency code,Status,Status reasons,Optimisation score,Campaign type,Conversions,Conv. rate,Cost / conv.,Impr.,Clicks,CTR,Cost,Avg. CPC,Bid strategy type,Search impr. share,Search lost IS (rank),Search lost IS (budget),Search top IS
+2026-08-31,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-07,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-14,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-21,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-28,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-10-05,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,3,0,0.00%,0.00,0,Maximise clicks,11.11%,40.74%,48.15%,< 10%
+2026-10-12,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,7,2,28.57%,1.64,0.82,Maximise clicks,< 10%,9.52%,83.33%,< 10%
+2026-10-19,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,108,7,6.48%,6.89,0.98,Maximise clicks,52.00%,44.00%,4.00%,31.33%
+2026-10-26,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,94,5,5.32%,5.83,1.17,Maximise clicks,46.85%,48.25%,4.90%,34.97%
+2026-11-02,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00,100.00%,1.15,82,1,1.22%,1.15,1.15,Maximise clicks,45.38%,54.62%,0.00%,30.00%
+2026-11-09,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00,20.00%,5.36,67,5,7.46%,5.36,1.07,Maximise clicks,52.33%,40.70%,6.98%,40.70%
+2026-11-16,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00,20.00%,5.35,62,5,8.06%,5.35,1.07,Maximise clicks,48.94%,50.00%,1.06%,35.11%
+2026-11-23,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,0.00,0.00%,0.00,63,8,12.70%,7.46,0.93,Maximise clicks,51.61%,39.78%,8.60%,45.16%
+2026-11-30,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00,16.67%,6.21,68,6,8.82%,6.21,1.04,Maximise clicks,40.87%,45.22%,13.91%,34.78%
+2026-12-07,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,2.00,66.67%,2.34,30,3,10.00%,4.68,1.56,Maximise clicks,47.92%,33.33%,18.75%,43.75%
+2026-08-31,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-07,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-14,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-21,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-09-28,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,0,0, --,0.00,0,Maximise clicks, --, --, --, --
+2026-10-05,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,2.00,13.33%,12.88,258,15,5.81%,25.75,1.72,Maximise clicks,51.68%,29.97%,18.35%,35.28%
+2026-10-12,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,2.00,10.53%,12.59,246,19,7.72%,25.17,1.32,Maximise clicks,54.98%,32.48%,12.54%,34.41%
+2026-10-19,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,2.00,11.11%,9.40,293,18,6.14%,18.80,1.04,Maximise clicks,44.03%,41.15%,14.81%,26.95%
+2026-10-26,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,142,8,5.63%,7.75,0.97,Maximise clicks,35.40%,52.80%,11.80%,21.12%
+2026-11-02,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,1.00,14.29%,6.89,180,7,3.89%,6.89,0.98,Maximise clicks,41.44%,41.71%,16.84%,25.74%
+2026-11-09,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,1.00,10.00%,8.04,111,10,9.01%,8.04,0.80,Maximise clicks,31.65%,40.74%,27.61%,20.54%
+2026-11-16,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,1.00,12.50%,5.98,163,8,4.91%,5.98,0.75,Maximise clicks,43.43%,33.94%,22.63%,35.04%
+2026-11-23,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,154,10,6.49%,8.12,0.81,Maximise clicks,40.83%,31.49%,27.68%,36.33%
+2026-11-30,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,0.00,0.00%,0.00,247,16,6.48%,14.92,0.93,Maximise clicks,47.73%,27.27%,25.00%,34.93%
+2026-12-07,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,1.00,11.11%,5.59,74,9,12.16%,5.59,0.62,Maximise clicks,45.31%,11.72%,42.97%,36.22%
+2026-08-31,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,430,16,3.72%,7.79,0.49,Maximise clicks,< 10%,12.73%,83.27%,< 10%
+2026-09-07,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,"3,193",90,2.82%,15.08,0.17,Maximise clicks,< 10%,68.51%,27.12%,< 10%
+2026-09-14,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,"3,677",77,2.09%,16.17,0.21,Maximise clicks,< 10%,71.91%,23.50%,< 10%
+2026-09-21,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,"3,325",77,2.32%,11.05,0.14,Maximise clicks,< 10%,75.43%,21.25%,< 10%
+2026-09-28,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,"1,348",48,3.56%,5.90,0.12,Maximise clicks,< 10%,83.80%,12.90%,< 10%
+2026-10-05,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,1.00,1.05%,22.83,"2,279",95,4.17%,22.83,0.24,Maximise clicks,< 10%,45.06%,46.13%,< 10%
+2026-10-12,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,3.00,5.08%,9.57,"2,789",59,2.12%,28.70,0.49,Maximise clicks,20.31%,56.71%,22.98%,11.39%
+2026-10-19,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,3.00,5.26%,10.79,687,57,8.30%,32.36,0.57,Maximise clicks,10.10%,47.03%,42.88%,< 10%
+2026-10-26,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,1.00,1.82%,32.44,920,55,5.98%,32.44,0.59,Maximise clicks,10.40%,66.11%,23.49%,< 10%
+2026-11-02,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,4.00,6.45%,7.57,551,62,11.25%,30.27,0.49,Maximise clicks,< 10%,67.44%,25.71%,< 10%
+2026-11-09,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,6.00,9.23%,5.30,923,65,7.04%,31.80,0.49,Maximise clicks,10.41%,65.84%,23.76%,< 10%
+2026-11-16,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,0.00,0.00%,0.00,975,73,7.49%,29.34,0.40,Maximise clicks,11.21%,66.74%,22.05%,< 10%
+2026-11-23,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,5.00,7.04%,5.58,"1,023",71,6.94%,27.88,0.39,Maximise clicks,10.86%,67.57%,21.57%,< 10%
+2026-11-30,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,1.00,1.92%,22.39,956,52,5.44%,22.39,0.43,Maximise clicks,12.78%,64.24%,22.98%,< 10%
+2026-12-07,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,2.00,7.69%,5.12,288,26,9.03%,10.23,0.39,Maximise clicks,< 10%,66.53%,23.71%,< 10%
+ --,Total: Campaigns, --, --, --, --,USD, --,, --, --,42.00,3.87%,11.81,"25,816","1,085",4.20%,495.82,0.46, --,11.10%,62.03%,26.87%,< 10%
+ --,Total: Campaigns, --, --, --, --,USD, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ --,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-08-31,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-09-07,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-09-14,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-09-21,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-09-28,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-10-05,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-10-12,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-10-19,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-10-26,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-11-02,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-11-09,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-11-16,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-11-23,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-11-30,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-12-07,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ --,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+2026-08-31,Total: Campaigns, --, --, --, --,USD, --,, --, --,0.00,0.00%,0.00,430,16,3.72%,7.79,0.49, --,< 10%,12.73%,83.27%,< 10%
+2026-09-07,Total: Campaigns, --, --, --, --,USD, --,, --, --,0.00,0.00%,0.00,"3,193",90,2.82%,15.08,0.17, --,< 10%,68.51%,27.12%,< 10%
+2026-09-14,Total: Campaigns, --, --, --, --,USD, --,, --, --,0.00,0.00%,0.00,"3,677",77,2.09%,16.17,0.21, --,< 10%,71.91%,23.50%,< 10%
+2026-09-21,Total: Campaigns, --, --, --, --,USD, --,, --, --,0.00,0.00%,0.00,"3,325",77,2.32%,11.05,0.14, --,< 10%,75.43%,21.25%,< 10%
+2026-09-28,Total: Campaigns, --, --, --, --,USD, --,, --, --,0.00,0.00%,0.00,"1,348",48,3.56%,5.90,0.12, --,< 10%,83.80%,12.90%,< 10%
+2026-10-05,Total: Campaigns, --, --, --, --,USD, --,, --, --,3.00,2.73%,16.19,"2,540",110,4.33%,48.58,0.44, --,12.89%,43.60%,43.51%,< 10%
+2026-10-12,Total: Campaigns, --, --, --, --,USD, --,, --, --,5.00,6.25%,11.10,"3,042",80,2.63%,55.51,0.69, --,25.32%,50.75%,23.93%,14.81%
+2026-10-19,Total: Campaigns, --, --, --, --,USD, --,, --, --,5.00,6.10%,11.61,"1,088",82,7.54%,58.05,0.71, --,13.46%,46.54%,40.00%,< 10%
+2026-10-26,Total: Campaigns, --, --, --, --,USD, --,, --, --,1.00,1.47%,46.02,"1,156",68,5.88%,46.02,0.68, --,12.14%,65.21%,22.64%,< 10%
+2026-11-02,Total: Campaigns, --, --, --, --,USD, --,, --, --,6.00,8.57%,6.39,813,70,8.61%,38.31,0.55, --,< 10%,65.85%,24.77%,< 10%
+2026-11-09,Total: Campaigns, --, --, --, --,USD, --,, --, --,8.00,10.00%,5.65,"1,101",80,7.27%,45.20,0.57, --,11.63%,64.65%,23.72%,< 10%
+2026-11-16,Total: Campaigns, --, --, --, --,USD, --,, --, --,2.00,2.33%,20.34,"1,200",86,7.17%,40.67,0.47, --,12.81%,65.38%,21.81%,< 10%
+2026-11-23,Total: Campaigns, --, --, --, --,USD, --,, --, --,5.00,5.62%,8.69,"1,240",89,7.18%,43.46,0.49, --,12.40%,65.95%,21.64%,< 10%
+2026-11-30,Total: Campaigns, --, --, --, --,USD, --,, --, --,2.00,2.70%,21.76,"1,271",74,5.82%,43.52,0.59, --,15.23%,61.84%,22.93%,10.10%
+2026-12-07,Total: Campaigns, --, --, --, --,USD, --,, --, --,5.00,13.16%,4.10,392,38,9.69%,20.50,0.54, --,12.14%,63.33%,24.53%,< 10%
+,Total: Account,,,,,USD,,,,,42.00,3.87%,11.81,"25,816","1,085",4.20%,495.82,0.46,,11.10%,62.03%,26.87%,< 10%
+2026-08-31,Total: Account,,,,,USD,,,,,0.00,0.00%,0.00,430,16,3.72%,7.79,0.49,,< 10%,12.73%,83.27%,< 10%
+2026-09-07,Total: Account,,,,,USD,,,,,0.00,0.00%,0.00,"3,193",90,2.82%,15.08,0.17,,< 10%,68.51%,27.12%,< 10%
+2026-11-02,Total: Account,,,,,USD,,,,,6.00,8.57%,6.39,813,70,8.61%,38.31,0.55,,< 10%,65.85%,24.77%,< 10%
+2026-12-07,Total: Account,,,,,USD,,,,,5.00,13.16%,4.10,392,38,9.69%,20.50,0.54,,12.14%,63.33%,24.53%,< 10%
+2026-09-14,Total: Account,,,,,USD,,,,,0.00,0.00%,0.00,"3,677",77,2.09%,16.17,0.21,,< 10%,71.91%,23.50%,< 10%
+2026-09-21,Total: Account,,,,,USD,,,,,0.00,0.00%,0.00,"3,325",77,2.32%,11.05,0.14,,< 10%,75.43%,21.25%,< 10%
+2026-09-28,Total: Account,,,,,USD,,,,,0.00,0.00%,0.00,"1,348",48,3.56%,5.90,0.12,,< 10%,83.80%,12.90%,< 10%
+2026-11-16,Total: Account,,,,,USD,,,,,2.00,2.33%,20.34,"1,200",86,7.17%,40.67,0.47,,12.81%,65.38%,21.81%,< 10%
+2026-11-09,Total: Account,,,,,USD,,,,,8.00,10.00%,5.65,"1,101",80,7.27%,45.20,0.57,,11.63%,64.65%,23.72%,< 10%
+2026-10-05,Total: Account,,,,,USD,,,,,3.00,2.73%,16.19,"2,540",110,4.33%,48.58,0.44,,12.89%,43.60%,43.51%,< 10%
+2026-10-19,Total: Account,,,,,USD,,,,,5.00,6.10%,11.61,"1,088",82,7.54%,58.05,0.71,,13.46%,46.54%,40.00%,< 10%
+2026-11-23,Total: Account,,,,,USD,,,,,5.00,5.62%,8.69,"1,240",89,7.18%,43.46,0.49,,12.40%,65.95%,21.64%,< 10%
+2026-10-26,Total: Account,,,,,USD,,,,,1.00,1.47%,46.02,"1,156",68,5.88%,46.02,0.68,,12.14%,65.21%,22.64%,< 10%
+2026-10-12,Total: Account,,,,,USD,,,,,5.00,6.25%,11.10,"3,042",80,2.63%,55.51,0.69,,25.32%,50.75%,23.93%,14.81%
+2026-11-30,Total: Account,,,,,USD,,,,,2.00,2.70%,21.76,"1,271",74,5.82%,43.52,0.59,,15.23%,61.84%,22.93%,10.10%
+,Total: Search,,,,,USD,,,,Search,42.00,3.87%,11.81,"25,816","1,085",4.20%,495.82,0.46,,11.10%,62.03%,26.87%,< 10%
+2026-09-14,Total: Search,,,,,USD,,,,Search,0.00,0.00%,0.00,"3,677",77,2.09%,16.17,0.21,,< 10%,71.91%,23.50%,< 10%
+2026-12-07,Total: Search,,,,,USD,,,,Search,5.00,13.16%,4.10,392,38,9.69%,20.50,0.54,,12.14%,63.33%,24.53%,< 10%
+2026-11-02,Total: Search,,,,,USD,,,,Search,6.00,8.57%,6.39,813,70,8.61%,38.31,0.55,,< 10%,65.85%,24.77%,< 10%
+2026-09-28,Total: Search,,,,,USD,,,,Search,0.00,0.00%,0.00,"1,348",48,3.56%,5.90,0.12,,< 10%,83.80%,12.90%,< 10%
+2026-09-21,Total: Search,,,,,USD,,,,Search,0.00,0.00%,0.00,"3,325",77,2.32%,11.05,0.14,,< 10%,75.43%,21.25%,< 10%
+2026-11-09,Total: Search,,,,,USD,,,,Search,8.00,10.00%,5.65,"1,101",80,7.27%,45.20,0.57,,11.63%,64.65%,23.72%,< 10%
+2026-08-31,Total: Search,,,,,USD,,,,Search,0.00,0.00%,0.00,430,16,3.72%,7.79,0.49,,< 10%,12.73%,83.27%,< 10%
+2026-10-05,Total: Search,,,,,USD,,,,Search,3.00,2.73%,16.19,"2,540",110,4.33%,48.58,0.44,,12.89%,43.60%,43.51%,< 10%
+2026-10-26,Total: Search,,,,,USD,,,,Search,1.00,1.47%,46.02,"1,156",68,5.88%,46.02,0.68,,12.14%,65.21%,22.64%,< 10%
+2026-10-12,Total: Search,,,,,USD,,,,Search,5.00,6.25%,11.10,"3,042",80,2.63%,55.51,0.69,,25.32%,50.75%,23.93%,14.81%
+2026-10-19,Total: Search,,,,,USD,,,,Search,5.00,6.10%,11.61,"1,088",82,7.54%,58.05,0.71,,13.46%,46.54%,40.00%,< 10%
+2026-09-07,Total: Search,,,,,USD,,,,Search,0.00,0.00%,0.00,"3,193",90,2.82%,15.08,0.17,,< 10%,68.51%,27.12%,< 10%
+2026-11-30,Total: Search,,,,,USD,,,,Search,2.00,2.70%,21.76,"1,271",74,5.82%,43.52,0.59,,15.23%,61.84%,22.93%,10.10%
+2026-11-16,Total: Search,,,,,USD,,,,Search,2.00,2.33%,20.34,"1,200",86,7.17%,40.67,0.47,,12.81%,65.38%,21.81%,< 10%
+2026-11-23,Total: Search,,,,,USD,,,,Search,5.00,5.62%,8.69,"1,240",89,7.18%,43.46,0.49,,12.40%,65.95%,21.64%,< 10%

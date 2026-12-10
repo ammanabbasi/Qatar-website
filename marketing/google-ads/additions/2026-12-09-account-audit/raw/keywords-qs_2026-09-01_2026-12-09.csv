@@ -1,0 +1,79 @@
+Search keyword report
+1 September 2026 - 9 December 2026
+Keyword status,Keyword,Match type,Campaign,Ad group,Status,Status reasons,Final URL,Impr.,CTR,Currency code,Cost,Converted currency code,Est. first page bid,Est. top of page bid,Est. first position bid,Quality Score,Exp. CTR,Landing page exp.,Ad relevance,Clicks,Conv. rate,Conversions,Avg. CPC,Cost / conv.
+Enabled,"""full front ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,2,0.00%,USD,0.00,USD, --, --, --,3,Below average,Below average,Above average,0,0.00%,0.00,0,0.00
+Enabled,"""bonnet ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,11,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""partial ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,2,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""front end ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""front ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,9,22.22%,USD,3.73,USD, --, --, --, --, --, --, --,2,0.00%,0.00,1.87,0.00
+Enabled,"""front bumper ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,2,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""hood ppf""",Phrase match,ABK | Search | EN | PPF Installation,Front PPF,Eligible,,,3,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""ppf installation doha""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,2,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""paint protection film qatar price""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,338,9.17%,USD,30.31,USD, --, --, --,5,Average,Average,Below average,31,9.68%,3.00,0.98,10.10
+Enabled,"""ppf for car doha""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""ppf installation cost""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,112,8.93%,USD,10.51,USD, --, --, --, --, --, --, --,10,10.00%,1.00,1.05,10.51
+Enabled,"""ppf installation qatar""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,132,4.55%,USD,6.38,USD, --, --, --, --, --, --, --,6,33.33%,2.00,1.06,3.19
+Enabled,"""car ppf doha""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,88,3.41%,USD,1.93,USD, --, --, --, --, --, --, --,3,0.00%,0.00,0.64,0.00
+Enabled,"""ppf price doha""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""vertek ppf installation""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""ppf shop doha""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""ppf installation price""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,14,7.14%,USD,1.92,USD, --, --, --, --, --, --, --,1,0.00%,0.00,1.92,0.00
+Enabled,"""car ppf qatar""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Limited,low quality,,169,4.14%,USD,7.56,USD, --, --, --,1,Below average,Below average,Below average,7,0.00%,0.00,1.08,0.00
+Enabled,"""paint protection film installation""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,133,3.76%,USD,6.43,USD, --, --, --,5,Below average,Average,Above average,5,0.00%,0.00,1.29,0.00
+Enabled,"""ppf price qatar""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Limited,low quality,,114,17.54%,USD,19.09,USD, --, --, --,1,Below average,Below average,Below average,20,5.00%,1.00,0.95,19.09
+Enabled,"""ppf near me""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Eligible,,,29,6.90%,USD,1.66,USD, --, --, --,3,Below average,Average,Below average,2,0.00%,0.00,0.83,0.00
+Enabled,"""vtek ppf installation""",Phrase match,ABK | Search | EN | PPF Installation,PPF Installation Doha,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""full body paint protection film""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,206,5.34%,USD,13.29,USD, --, --, --, --, --, --, --,11,9.09%,1.00,1.21,13.29
+Enabled,"""full car ppf""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,287,4.53%,USD,13.17,USD, --, --, --, --, --, --, --,13,0.00%,0.00,1.01,0.00
+Enabled,"""ppf whole car""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,79,3.80%,USD,3.53,USD, --, --, --, --, --, --, --,3,33.33%,1.00,1.18,3.53
+Enabled,"""full body ppf qatar""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""full body ppf price""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,51,5.88%,USD,3.92,USD, --, --, --,3,Below average,Below average,Above average,3,33.33%,1.00,1.31,3.92
+Enabled,"""full body ppf""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,7,0.00%,USD,0.00,USD, --, --, --,5,Below average,Average,Above average,0,0.00%,0.00,0,0.00
+Enabled,"""full ppf for car""",Phrase match,ABK | Search | EN | PPF Installation,Full Body PPF,Eligible,,,78,3.85%,USD,3.58,USD, --, --, --, --, --, --, --,3,0.00%,0.00,1.19,0.00
+Enabled,"""تركيب vtek""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""تركيب فيلم حماية""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,5,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""تركيب ppf""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""حماية ppf قطر""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,50,10.00%,USD,6.07,USD, --, --, --, --, --, --, --,5,20.00%,1.00,1.21,6.07
+Enabled,"""سعر حماية ppf""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,4,75.00%,USD,1.36,USD, --, --, --, --, --, --, --,3,0.00%,0.00,0.45,0.00
+Enabled,"""تركيب حماية السيارة""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,431,6.26%,USD,30.24,USD, --, --, --, --, --, --, --,27,18.52%,5.00,1.12,6.05
+Enabled,"""حماية ppf الدوحة""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""تركيب حماية الطلاء""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""سعر تركيب ppf""",Phrase match,ABK | Search | AR | PPF Installation,تركيب حماية الطلاء,Eligible,,,19,15.79%,USD,2.25,USD, --, --, --, --, --, --, --,3,0.00%,0.00,0.75,0.00
+Enabled,"""سعر حماية كاملة للسيارة""",Phrase match,ABK | Search | AR | PPF Installation,حماية كاملة للسيارة,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""حماية ppf كاملة""",Phrase match,ABK | Search | AR | PPF Installation,حماية كاملة للسيارة,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""حماية كاملة للسيارة""",Phrase match,ABK | Search | AR | PPF Installation,حماية كاملة للسيارة,Eligible,,,74,5.41%,USD,4.65,USD, --, --, --,5,Average,Average,Below average,4,0.00%,0.00,1.16,0.00
+Enabled,"""ppf كامل للسيارة""",Phrase match,ABK | Search | AR | PPF Installation,حماية كاملة للسيارة,Eligible,,,1,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,"""تغليف حماية كامل""",Phrase match,ABK | Search | AR | PPF Installation,حماية كاملة للسيارة,Not eligible,rarely served,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,ceramic paint protection,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,ppf film,Broad match,Campaign #1,Ad group 1,Eligible,,,110,0.91%,USD,0.53,USD, --, --, --,3,Below average,Below average,Above average,1,0.00%,0.00,0.53,0.00
+Enabled,paint protection,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,paint protection film,Broad match,Campaign #1,Ad group 1,Eligible,,,350,8.57%,USD,16.17,USD, --, --, --,5,Below average,Average,Above average,30,3.33%,1.00,0.54,16.17
+Enabled,ppf and ceramic coating,Broad match,Campaign #1,Ad group 1,Eligible,,,1,0.00%,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,car protection film,Broad match,Campaign #1,Ad group 1,Eligible,,,532,6.77%,USD,18.53,USD, --, --, --, --, --, --, --,36,0.00%,0.00,0.51,0.00
+Enabled,ppf coating,Broad match,Campaign #1,Ad group 1,Eligible,,,19,5.26%,USD,0.55,USD, --, --, --,4,Below average,Average,Average,1,0.00%,0.00,0.55,0.00
+Enabled,car paint protection near me,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,paint protection film near me,Broad match,Campaign #1,Ad group 1,Eligible,,,"8,701",4.77%,USD,188.76,USD, --, --, --,6,Average,Average,Average,415,4.58%,19.00,0.45,9.93
+Enabled,ceramic coating cost,Broad match,Campaign #1,Ad group 1,Eligible,,,604,6.29%,USD,18.50,USD, --, --, --, --, --, --, --,38,2.63%,1.00,0.49,18.50
+Enabled,car paint protection film,Broad match,Campaign #1,Ad group 1,Eligible,,,8,0.00%,USD,0.00,USD, --, --, --,5,Below average,Average,Above average,0,0.00%,0.00,0,0.00
+Enabled,ppf installation,Broad match,Campaign #1,Ad group 1,Eligible,,,7,0.00%,USD,0.00,USD, --, --, --,5,Below average,Average,Above average,0,0.00%,0.00,0,0.00
+Enabled,ceramic coating,Broad match,Campaign #1,Ad group 1,Limited,low quality,,824,4.25%,USD,19.12,USD, --, --, --,2,Below average,Below average,Average,35,2.86%,1.00,0.55,19.12
+Enabled,ppf protection film,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,car paint protection coating,Broad match,Campaign #1,Ad group 1,Eligible,,,3,0.00%,USD,0.00,USD, --, --, --,3,Below average,Average,Below average,0,0.00%,0.00,0,0.00
+Enabled,ppf car protection,Broad match,Campaign #1,Ad group 1,Eligible,,,195,0.00%,USD,0.00,USD, --, --, --,3,Below average,Average,Below average,0,0.00%,0.00,0,0.00
+Enabled,car coating,Broad match,Campaign #1,Ad group 1,Eligible,,,177,2.82%,USD,2.20,USD, --, --, --, --, --, --, --,5,0.00%,0.00,0.44,0.00
+Enabled,ppf car,Broad match,Campaign #1,Ad group 1,Eligible,,,22,0.00%,USD,0.00,USD, --, --, --,4,Below average,Average,Average,0,0.00%,0.00,0,0.00
+Enabled,car paint protection,Broad match,Campaign #1,Ad group 1,Eligible,,,572,8.74%,USD,24.22,USD, --, --, --,7,Below average,Above average,Above average,50,4.00%,2.00,0.48,12.11
+Enabled,ppf film for car,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,ppf paint protection film,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Enabled,ceramic coating price,Broad match,Campaign #1,Ad group 1,Eligible,,,3,0.00%,USD,0.00,USD, --, --, --,3,Below average,Below average,Above average,0,0.00%,0.00,0,0.00
+Enabled,best car paint protection,Broad match,Campaign #1,Ad group 1,Eligible,,,2,0.00%,USD,0.00,USD, --, --, --,3,Average,Below average,Below average,0,0.00%,0.00,0,0.00
+Enabled,ceramic coating car,Broad match,Campaign #1,Ad group 1,Eligible,,,46,0.00%,USD,0.00,USD, --, --, --,5,Below average,Average,Above average,0,0.00%,0.00,0,0.00
+Enabled,car paint protection film near me,Broad match,Campaign #1,Ad group 1,Eligible,,,0, --,USD,0.00,USD, --, --, --, --, --, --, --,0,0.00%,0.00,0,0.00
+Total: All but removed keywords,, --, --, --, --,,,"14,628",5.28%,USD,460.16,USD, --, --, --, --, --, --, --,773,5.17%,40.00,0.60,11.50
+Total: Keywords in your account,,,,,,,,"25,816",4.20%,USD,495.82,,,,,,,,,"1,085",3.87%,42.00,0.46,11.81
+Total: Your keywords,,,,,,,,"14,628",5.28%,USD,460.16,,,,,,,,,773,5.17%,40.00,0.60,11.50
+Total: AI Max expanded matches,,,,,,,,0, --,USD,0.00,,,,,,,,,0,0.00%,0.00,0,0.00
+Total: AI Max landing page matches in your account,,,,,,,,0, --,USD,0.00,,,,,,,,,0,0.00%,0.00,0,0.00
+Total: URL inclusions in your account,,,,,,,,0, --,USD,0.00,,,,,,,,,0,0.00%,0.00,0,0.00
+Total: Account,,,,,,,,"25,816",4.20%,USD,495.82,,,,,,,,,"1,085",3.87%,42.00,0.46,11.81
+Total: Search,,,,,,,,"25,816",4.20%,USD,495.82,,,,,,,,,"1,085",3.87%,42.00,0.46,11.81

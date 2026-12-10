@@ -1,0 +1,33 @@
+Campaign report
+1 September 2026 - 9 December 2026
+Conversion action,Campaign status,Campaign,Budget,Budget name,Budget type,Currency code,Status,Status reasons,Optimisation score,Campaign type,Conversions,Conv. rate,Cost / conv.,Impr.,Clicks,CTR,Cost,Avg. CPC,Bid strategy type,Search impr. share,Search lost IS (rank),Search lost IS (budget),Search top IS
+PPF booking request,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+Phone click,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,1.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+WhatsApp enquiry,Enabled,ABK | Search | AR | PPF Installation,1.00, --,Daily,USD,Eligible,,67.37,Search,4.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+PPF booking request,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,2.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+WhatsApp enquiry,Enabled,ABK | Search | EN | PPF Installation,2.00, --,Daily,USD,Eligible,,74.89,Search,8.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+PPF booking request,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,1.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+WhatsApp enquiry,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,24.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+ABK — WhatsApp Cart Order,Enabled,Campaign #1,3.18, --,Daily,USD,Eligible (Limited),limited by budget,53.75,Search,1.00, --,0,0,0, --,0,0,Maximise clicks, --, --, --, --
+ --,Total: Campaigns, --, --, --, --,USD, --,, --, --,42.00, --,0,0,0, --,0,0, --, --, --, --, --
+ --,Total: Campaigns, --, --, --, --,USD, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ --,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ABK — WhatsApp Cart Order,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+Phone click,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+PPF booking request,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+WhatsApp enquiry,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ --,Total: Campaigns, --, --, --, --, --, --,, --, --,0, --,0,0,0, --,0,0, --, --, --, --, --
+ABK — WhatsApp Cart Order,Total: Campaigns, --, --, --, --,USD, --,, --, --,1.00, --,0,0,0, --,0,0, --, --, --, --, --
+Phone click,Total: Campaigns, --, --, --, --,USD, --,, --, --,1.00, --,0,0,0, --,0,0, --, --, --, --, --
+PPF booking request,Total: Campaigns, --, --, --, --,USD, --,, --, --,4.00, --,0,0,0, --,0,0, --, --, --, --, --
+WhatsApp enquiry,Total: Campaigns, --, --, --, --,USD, --,, --, --,36.00, --,0,0,0, --,0,0, --, --, --, --, --
+,Total: Account,,,,,USD,,,,,42.00,3.87%,11.81,"25,816","1,085",4.20%,495.82,0.46,,11.10%,62.01%,26.89%,< 10%
+PPF booking request,Total: Account,,,,,,,,,,4.00, --,0,0,0, --,0,0,, --, --, --, --
+ABK — WhatsApp Cart Order,Total: Account,,,,,,,,,,1.00, --,0,0,0, --,0,0,, --, --, --, --
+WhatsApp enquiry,Total: Account,,,,,,,,,,36.00, --,0,0,0, --,0,0,, --, --, --, --
+Phone click,Total: Account,,,,,,,,,,1.00, --,0,0,0, --,0,0,, --, --, --, --
+,Total: Search,,,,,USD,,,,Search,42.00,3.87%,11.81,"25,816","1,085",4.20%,495.82,0.46,,11.10%,62.01%,26.89%,< 10%
+WhatsApp enquiry,Total: Search,,,,,,,,,Search,36.00, --,0,0,0, --,0,0,, --, --, --, --
+ABK — WhatsApp Cart Order,Total: Search,,,,,,,,,Search,1.00, --,0,0,0, --,0,0,, --, --, --, --
+PPF booking request,Total: Search,,,,,,,,,Search,4.00, --,0,0,0, --,0,0,, --, --, --, --
+Phone click,Total: Search,,,,,,,,,Search,1.00, --,0,0,0, --,0,0,, --, --, --, --

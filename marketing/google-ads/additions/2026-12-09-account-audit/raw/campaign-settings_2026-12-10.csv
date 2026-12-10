@@ -1,0 +1,6 @@
+Campaign settings report
+All time
+Campaign status,Campaign,Budget name,Currency code,Budget,Budget type,Status,Status reasons,Campaign type,Bid strategy type,Networks,Ad rotation,Campaign start date,Campaign end date,Language,Location,Exclusion,Ad schedule,Active bid adj.,Devices
+Enabled,ABK | Search | EN | PPF Installation, --,USD,2.00,Daily,Eligible,,Search,Maximise clicks,Google Search,Optimise (clicks),2 Oct 2026, --, --,Qatar,,All day, --,All
+Enabled,Campaign #1, --,USD,3.18,Daily,Eligible (Limited),limited by budget,Search,Maximise clicks,Google Search,Optimise (clicks),31 May 2026, --, --,Qatar,,All day, --,All
+Enabled,ABK | Search | AR | PPF Installation, --,USD,1.00,Daily,Eligible,,Search,Maximise clicks,Google Search,Optimise (clicks),2 Oct 2026, --, --,Qatar,,All day, --,All
