@@ -1,0 +1,10 @@
+PageSpeed Insights (pagespeed.web.dev), mobile, read 10 Dec 2026. Field data = Chrome UX Report, latest 28 days,
+"This URL" tab. The PageSpeed API returned 429 (daily quota) the same morning, so the web UI was used.
+
+URL                                   CWV      LCP     INP     CLS   FCP     TTFB    Lab: Perf / A11y / BP / SEO
+https://abktradingservice.com/en      Passed   2.4 s   n/a     0     2.3 s   1.1 s   95 / 100 / 96 / 100
+/en/b2c/ppf-installation              Passed   2.0 s   96 ms   0     1.9 s   1.0 s   97 / 100 / 96 / 100
+
+TTFB is above Google's 0.8 s "good" line on both (needs improvement). Server-side time is about 100 ms (Next prerender
+cache HIT); the rest is distance: Railway service and Postgres both run in europe-west4 (Amsterdam), no CDN in front,
+gzip only. Railway region read with `railway status --json` the same day.

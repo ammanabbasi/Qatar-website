@@ -1,0 +1,14 @@
+GA4 property 554936266 ("abk"), Traffic acquisition: Session primary channel group (Default channel group).
+Read 10 Dec 2026 from the report page (get_page_text). Current = 12 Nov - 9 Dec 2026; previous = 15 Oct - 11 Nov 2026.
+Key events = all key events (WhatsApp/phone taps, checkout, PPF booking request, dealer enquiry, ...). Revenue shown in GBP (property currency).
+
+Channel          Sessions (cur / prev / %)   Engaged sessions   Engagement rate   Key events (cur / prev)   Session key event rate (cur / prev)
+Total            1,274 / 1,022 / +24.7%      583 / 536          45.8% / 52.5%     104 / 68                  5.97% / 5.19%
+Direct             426 / 333 / +27.9%         70 / 110          16.4% / 33.0%      19 / 16                  3.52% / 2.70%
+Organic Search     359 / 260 / +38.1%        218 / 181          60.7% / 69.6%      35 / 26                  6.13% / 8.08%
+Paid Search        324 / 284 / +14.1%        194 / 157          59.9% / 55.3%      24 / 15                  5.86% / 4.93%
+AI Assistant       121 / 104 / +16.4%         83 / 66           68.6% / 63.5%      20 / 10                 14.05% / 7.69%
+Unassigned          30 / 12                    3 / 3            10% / 25%           4 / 0
+Organic Social      19 / 16                   14 / 12           73.7% / 75%          2 / 0
+Referral             2 / 7                     1 / 3                                0 / 1
+Cross-network        1 / 6                     1 / 4                                0 / 0

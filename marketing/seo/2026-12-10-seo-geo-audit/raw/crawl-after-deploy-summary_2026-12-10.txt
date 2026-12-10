@@ -1,0 +1,20 @@
+crawled 234 URLs (sitemap 190); status counts: {"200":234}
+internal links pointing at redirects: 0
+redirect chains (>1 hop): 0
+broken (4xx/5xx/error): 0
+sitemap URLs with no internal inlinks (orphans): 0
+200 + self-canonical + indexable but not in sitemap: 0
+sitemap URLs not 200/self-canonical/indexable: 0
+click depth from /en or /ar (200 pages): {"0":2,"1":82,"2":142,"3":8}
+pages without exactly one H1: 0
+pages with JSON-LD parse errors: 0
+200 pages without meta description: 0
+duplicate titles among sitemap pages: 0
+sitemap titles over 65 chars: 0
+sitemap descriptions over 160 chars: 0
+sitemap pages with <250 words in server HTML: 0
+pages with <img> lacking alt: 0
+hreflang problems (sitemap pages): 0
+lang/dir mismatches: 0
+response time ms p50 678 p90 879 max 1670
+HTML over 600 KB: 38 833KB /en/b2c/products, 833KB /en/b2c/products?pack=trade, 880KB /ar/b2c/products, 880KB /ar/b2c/products?pack=trade, 833KB /en/b2c/products?category=film

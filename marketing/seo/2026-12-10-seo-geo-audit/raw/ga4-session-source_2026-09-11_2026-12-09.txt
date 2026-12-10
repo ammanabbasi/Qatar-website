@@ -1,0 +1,24 @@
+GA4 property 554936266, Traffic acquisition by Session source, 11 Sep - 9 Dec 2026 (90 days), read 10 Dec 2026.
+Columns: sessions, engaged sessions, engagement rate, key events, session key event rate. Revenue is GBP (property currency).
+
+Total              3,067  1,567  51.09%  172  4.21%   (revenue £3.13)
+google             1,665  1,006  60.42%  100  4.56%   (organic + paid together)
+(direct)           1,008    287  28.47%   35  2.38%
+chatgpt.com          272    179  65.81%   30  9.19%
+ig                    57     42  73.68%    2  3.51%
+(not set)             41      0  0%        0
+gcccardeals           31      8  25.81%    4  3.23%
+bing                  17     14  82.35%    0
+l.wl.co               12      5  41.67%    1  8.33%
+(data not available)  10      7  70%       0
+facebook.com           8      7  87.5%     0
+l.instagram.com        6      5            0
+m.facebook.com         4      1            0
+l.facebook.com         2      2            0
+web.telegram.org       2      1            0
+copilot.com            1      1            0
+gipkd.com              1      0            0
+home.xsale.cn          1      1            0
+
+AI tools: chatgpt.com 272 sessions / 30 key events; copilot.com 1; no perplexity.ai, gemini.google.com or
+claude.ai sessions in 90 days.

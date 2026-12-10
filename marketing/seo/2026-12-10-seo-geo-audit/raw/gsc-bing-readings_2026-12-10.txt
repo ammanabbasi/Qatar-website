@@ -1,0 +1,56 @@
+Search Console (sc-domain:abktradingservice.com) and Bing Webmaster readings, 10 Dec 2026, read in Chrome as
+the owner's Google account. CSV exports for 12 and 3 months are in gsc_12m/ and gsc_3m/.
+
+== Totals
+12 months (data from ~25 Jun): 770 clicks / 17.8k impressions / CTR 4.3% / position 6.9
+3 months (8 Sep - 7 Dec):      674 / 15.6k / 4.3% / 6.5   Qatar 562 / 11,633   mobile 494 / 10,892
+14 days, 24 Nov - 7 Dec vs 10 - 23 Nov: clicks 130 vs 162, impressions 4.26k vs 4.24k, CTR 3.0% vs 3.8%,
+  position 6.7 vs 5.7. Most of the click drop is the EN tint guide (16 vs 29 clicks, position 5.3 vs 4.7),
+  the Sitrett brand page (0 vs 5, redirected on purpose) and the shampoo category (1 vs 6).
+
+== Query -> page splits (3 months, exact query filter)
+"ppf qatar" (107 impr, pos 7.0): /en/b2c/blog/ppf-cost-qatar 1 click / 37 impr / pos 7.6;
+  best-ppf-installers guide 1 / 33 / 7.3; best-ppf-brands guide 0 / 23 / 6.7; /en 0 / 7 / 5.7;
+  ppf-vs-ceramic 0 / 7 / 10.0; http root 0 / 6; film category 0 / 3 / 7.0; /en/b2c/ppf-installation 0 / 2 / 1.5
+"ceramic coating qatar" (75 impr): ppf-vs-ceramic guide 0 / 52 / 9.2; ceramic category 0 / 14 / 16.5;
+  /en 0 / 14 / 31.8; ceramic-coating-cost guide 0 / 12 / 9.8; /en/b2c/products 0 / 7 / 33.0
+"car window tinting rules in qatar" (139 impr for the query; page rows overlap): EN tint guide 2 / 125 / 13.2; /en/b2c/blog 0 / 24 / 18.8
+Queries containing "ppf" (all pages): 19 clicks / 477 impressions / CTR 4% / position 6
+
+== Indexing (Pages report, last updated 6 Dec)
+Indexed 129 (123 on 26 Nov). Not indexed 93: Discovered - currently not indexed 63 (70 on 26 Nov);
+page with redirect 17; alternate page with proper canonical 6; 404 3 (AR Sitrett MX5 and two old
+/en/opengraph-image URLs, all now 308); blocked by robots.txt 1 (/en/b2c/products?category=polish, intended);
+other 4xx 2 (old www privacy URLs, www now 308s to the apex); crawled - currently not indexed 1
+(/en/b2b/products?category=shampoo).
+URL Inspection 10 Dec: /en/b2c/products/vtek-solar-armor-apex = "Discovered - currently not indexed".
+Sitemap: https://abktradingservice.com/sitemap.xml read 9 Dec, Success, 190 URLs; resubmitted 10 Dec.
+Settings: "AI controls - Search generative AI: Include"; robots.txt "All files are valid";
+crawl stats 5.64k requests in 90 days.
+
+== Generative AI features report (90 days)
+179 clicks / 4.96k impressions / CTR 3.6%. EN tint guide 37 / 1,445; AR tint guide 30 / 588; /en 21 / 589;
+PPF cost guide 9 / 493.
+
+== Rich Results Test, /en/b2c/ppf-installation
+Before (10 Dec 01:22): 6 valid items; non-critical: Local business "image" missing (Organization node),
+Organisation "postalCode" missing, Return policy "returnFees", "refundType", "returnMethod" missing.
+After the deploy (10 Dec 01:55): 6 valid items; Local businesses clean; Organisation postalCode (Qatar has no
+postcodes - left out); Return policy returnFees + returnMethod (terms do not state them - left out).
+
+== Bing Webmaster Tools
+Search performance since 24 Sep: 17 clicks / 263 impressions.
+AI Performance (Copilot citations, 3 months): 63 citations in total, last one 28 Nov; grounding queries empty.
+Bing Maps search "ABK Trading & Service Mesaimeer Doha": no business result (map only) -> no Bing Places listing
+found. Bing web search: abktradingservice.com /en/about and /en/contact rank first; no local card.
+Apple Maps (maps.apple.com search "ABK Trading & Service Mesaimeer"): no business result, falls back to
+Mesaimeer Road -> no Apple Business Connect listing found.
+
+== Links report (Search Console, 10 Dec)
+External links 176, all to /en/b2c/products. Top linking sites: qatar-cardeals.com 125, dealersgpt.com 49,
+gcccardeals.com 2. Top linking text begins "sponsored abk trading service car care that keeps it showroom fresh ..."
+(an ad card). Internal links 1,692 (top: /en 77, /en/b2c/products 71, /en/privacy 71, /en/contact 70,
+/en/b2c/ppf-installation 58, film category 51).
+Live check 10 Dec: qatar-cardeals.com 308-redirects to gcccardeals.com/en-qa; no link to abktradingservice.com
+found on 12 sampled gcccardeals.com pages (qa-core sitemap) or 10 sampled dealersgpt.com pages. LIKELY historical
+links that Google still lists. No independent editorial links appear in the report.

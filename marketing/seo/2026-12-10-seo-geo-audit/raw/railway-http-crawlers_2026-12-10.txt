@@ -1,0 +1,26 @@
+Railway HTTP logs, service "website", deployment bc4de083 (the only one whose logs are still kept: logs of removed deployments are not retained).
+Window: 2026-12-10 05:31:46Z -> 06:18:17Z (607 requests). Grouped by user agent, with HTTP status counts.
+
+ 548 browsers/other   {"200":535,"308":1,"404":12}
+  13 facebookexternalhit {"308":13}
+  13 curl (this audit)  {"200":10,"308":3}
+   7 Googlebot          {"200":7}
+   7 Baiduspider        {"200":7}
+   5 Bytespider         {"200":5}
+   4 SemrushBot         {"200":4}
+   2 MJ12bot            {"200":2}
+   2 ChatGPT-User       {"200":1,"308":1}
+   1 GPTBot             {"200":1}
+   1 PerplexityBot      {"200":1}
+   1 OAI-SearchBot      {"200":1}
+   1 ClaudeBot          {"200":1}
+   1 bingbot            {"200":1}
+   1 RobotsTxtFetcher   {"200":1}
+
+404s in the window (12): 8 are malformed URLs with Google Ads CSV columns glued on
+(e.g. "/en/b2c/ppf-installation,Sitelink,Ad"), all from UA "Mozilla/5.0 (compatible)" - something parsing a CSV
+export as text; the real URLs all return 200. 4 are browser requests for /.well-known/ard.json and
+/.well-known/ai-catalog.json (agent-discovery probes; no adopted standard, left as 404).
+
+Separate check with forged user agents (curl, 10 Dec): Googlebot, bingbot, GPTBot, OAI-SearchBot, PerplexityBot,
+ClaudeBot all get 200 on /en/b2c/ppf-installation. No firewall or CDN bot blocking in front of Railway.
