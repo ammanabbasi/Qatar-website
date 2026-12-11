@@ -1,0 +1,51 @@
+# VORQN LABS on ABK, 10 Dec 2026
+
+Owner decision (10 Dec): ABK's site names VORQN LABS and links to vorqnlabs.com. ABK is an
+appointed Qatar distributor of VORQN; Google and the AI engines could not find vorqnlabs.com
+(no site linked to it, and Google corrected "vorqn labs" to "brown labs"). The VORQN side of the
+work is logged in the vorqn-labs repo, `docs/06-search-growth.md`.
+
+Labels: **VERIFIED** (read from the source), **LIKELY**, **UNKNOWN**. No gains are claimed: a
+change counts as working only when the review data shows it.
+
+## What changed
+
+| Change | Where |
+|---|---|
+| New brand hub `/en` and `/ar` `/b2c/brands/vorqn`: the range, warranty terms, 4 FAQs, "Official site: vorqnlabs.com" (a plain followed link), Brand `url` in the CollectionPage JSON-LD | `src/data/categoriesAndBrands.ts`, brand page template |
+| Six quote-only products (ARMOR, ARMOR X, MATTE, COLOR, NANO, NANO X), each linking to its vorqnlabs.com page; images copied from vorqnlabs.com; share cards rendered | `src/data/products.ts`, `public/products/vorqn/`, `public/og/products/vorqn-*.jpg` |
+| About: one sentence naming VORQN, linking to the hub and to vorqnlabs.com | `messages/*.json` `About.paragraph4` |
+| Footer brand link, `knowsAbout` entry, llms.txt / llms-full.txt (hub, products, official URLs) | Footer, `src/lib/jsonld.ts`, `scripts/generate-llms.mjs` |
+| Brand `origin` is now optional (VORQN publishes no manufacturing origin, so its hub prints no Origin line); products can carry `officialUrl` and a `packaging` line (the film default "1.52m × 15m" is wrong for NANO's 30 m rolls) | types and templates |
+| Sitemap lastmod 2026-12-10 for the VORQN hub, the film category and About | `src/app/sitemap.ts` |
+
+Wording rules carried over from vorqnlabs.com: every fact is one it publishes; "an appointed
+distributor" / "موزّع معتمد", never exclusive and never "وكيل"; no origin, no "manufacturer";
+COLOR has no published warranty term, so none is given. VORQN is not added to the "best PPF
+brands" guide: a distributor ranking its own brand there would read as self-promotion.
+
+## Checks
+
+- Before release: tsc, eslint (changed files), `test:payments` 78/78, `next build` 372 pages,
+  `seo:verify` PASS (204 pages, 908 JSON-LD blocks, 0 failures); hub and product pages viewed in
+  EN and AR, desktop and mobile, no overflow.
+- Live (commit aa93c43, Railway deployment a46d6af4; rollback target 30111aed): 16 new URLs
+  return 200, links to vorqnlabs.com have no `nofollow`, sitemap lists the 14 VORQN URLs. Google
+  Rich Results Test on the hub: crawled, 4 valid items. IndexNow: HTTP 200 for the 12 product
+  URLs, both hubs, the film category, About and the llms files.
+- Not done: request indexing in Search Console. The Google account in this PC's Chrome has no
+  access to the abktradingservice.com property.
+
+## Note for anyone checking the live site from this PC
+
+`C:\Windows\System32\drivers\etc\hosts` maps abktradingservice.com and www to `64.29.17.65`, an
+old Vercel address, so this PC is shown a stale Vercel copy (3 weeks old on 10 Dec). Public DNS
+points to Railway. Use `curl --resolve abktradingservice.com:443:153.52.255.97 …`, or remove the
+line, and run `npm run indexnow -- --local …` so the script reads the built sitemap.
+
+## Review
+
+- **7 January 2027:** vorqnlabs.com Search Console → Links: does abktradingservice.com appear as a
+  linking site? Both VORQN hubs indexed in ABK's Search Console? Re-run the brand searches
+  ("vorqn labs", "vorqn ppf qatar") and the AI answer test for VORQN.
+- **4 February 2027:** the same, plus whether any VORQN query sends clicks to either site.
