@@ -33,8 +33,11 @@ brands" guide: a distributor ranking its own brand there would read as self-prom
   return 200, links to vorqnlabs.com have no `nofollow`, sitemap lists the 14 VORQN URLs. Google
   Rich Results Test on the hub: crawled, 4 valid items. IndexNow: HTTP 200 for the 12 product
   URLs, both hubs, the film category, About and the llms files.
-- Not done: request indexing in Search Console. The Google account in this PC's Chrome has no
-  access to the abktradingservice.com property.
+- Search Console, 11 Dec (after the coming-soon release, commit bba52c6): sitemap resubmitted,
+  Google now lists 204 discovered pages (190 on 10 Dec). Indexing requested for
+  `/en/b2c/brands/vorqn` (was "URL is unknown to Google"), `/ar/b2c/brands/vorqn` (was
+  "Discovered – currently not indexed") and `/en/about` (indexed; recrawl for the new sentence).
+  IndexNow: HTTP 200 for the 18 pages dated 11 Dec and both llms files.
 
 ## 11 Dec: coming soon, fitted at a partner centre
 
