@@ -43,6 +43,8 @@ brands" guide: a distributor ranking its own brand there would read as self-prom
 
 Owner, 11 Dec: ABK stocks and fits VORQN films; the fitting is done at a partner centre in Doha,
 and for now everything VORQN on this site is shown as coming soon.
+Owner, 11 Dec: ABK's VTEK distribution agreement allows a second film brand, so listing VORQN
+next to VTEK conflicts with no agreement.
 
 - Products gain a `comingSoon` flag. On a flagged product page the price header reads "Coming
   soon" ("Not in stock yet. Ask about it on WhatsApp."), the "In Stock at Mesaimeer Showroom" line
