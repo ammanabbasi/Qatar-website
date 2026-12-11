@@ -77,7 +77,7 @@ export function ProductCard({
             </div>
           ) : (
             <span className="shrink-0 whitespace-nowrap rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-              {t("Cart.priceOnRequest")}
+              {product.comingSoon ? t("Products.comingSoon") : t("Cart.priceOnRequest")}
             </span>
           )}
         </div>

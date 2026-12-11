@@ -32,7 +32,8 @@ const STATIC_PAGES_UPDATED_AT = "2026-10-20";
 const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   "": "2026-11-16",
   // 2026-12-10: VORQN LABS distributor sentence, and tint/ceramic sold as products.
-  "/about": "2026-12-10",
+  // 2026-12-11: VORQN marked coming soon, fitted at a partner centre in Doha.
+  "/about": "2026-12-11",
   "/b2c/ppf-installation": "2026-11-03",
   "/b2b/become-a-dealer": "2026-11-16",
 };
@@ -42,9 +43,10 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
 // 2026-11-16: all active category and brand hubs audited and aligned with live SKU/price data; discontinued Sitrett hub removed (308-redirected).
 const HUB_PAGES_UPDATED_AT = "2026-11-16";
 // 2026-12-10: VORQN LABS hub added; its six films joined the film category.
+// 2026-12-11: VORQN hub and its six film cards marked coming soon.
 const HUB_PAGE_OVERRIDES: Record<string, string> = {
-  vorqn: "2026-12-10",
-  film: "2026-12-10",
+  vorqn: "2026-12-11",
+  film: "2026-12-11",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -110,6 +110,10 @@ export type Product = {
   // "Master Roll: 1.52m × 15m"), for a product whose roll differs or whose
   // brand publishes no roll size.
   packaging?: LocalizedText;
+  // Announced but not stocked yet (VORQN, owner 2026-12-11): the product page
+  // says "Coming soon" in place of a stock line and price, and cards show it
+  // in place of "Price on request".
+  comingSoon?: boolean;
   // ISO date (YYYY-MM-DD). Bump when product copy/images change so the sitemap
   // signals a real update to crawlers. Sites that lie with `lastmod=now` on
   // every URL get demoted by Google's freshness heuristic.
@@ -534,8 +538,8 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء شفاف ذاتي الإصلاح للقيادة اليومية، بضمان مكتوب مدته 8 سنوات تلتزم به VORQN LABS LLC.",
     },
     longDesc: {
-      en: "VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ABK supplies ARMOR in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.",
-      ar: "فيلم VORQN LABS ARMOR فيلم شفاف لامع لحماية الطلاء لمن يقود يوميًا. يقي الدهان من ضربات الحصى والخدوش والبقع مع احتفاظه بلمعانه ولونه الأصليين، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء. ويطرد المياه ويقاوم الاصفرار. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وتوفّر ABK فيلم ARMOR في قطر بصفتها موزّعًا معتمدًا لـ VORQN: اسأل عبر واتساب عن التوفر والسعر.",
+      en: "VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ARMOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
+      ar: "فيلم VORQN LABS ARMOR فيلم شفاف لامع لحماية الطلاء لمن يقود يوميًا. يقي الدهان من ضربات الحصى والخدوش والبقع مع احتفاظه بلمعانه ولونه الأصليين، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء. ويطرد المياه ويقاوم الاصفرار. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. ويتوفر فيلم ARMOR قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
     },
     images: ["/products/vorqn/vorqn-armor-box.webp"],
     specs: [
@@ -554,7 +558,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
   {
     slug: "vorqn-armor-x-ppf",
@@ -570,8 +575,8 @@ export const PRODUCTS: Product[] = [
       ar: "أرقى أفلام VORQN الشفافة لحماية الطلاء، بطبقة علوية ذاتية الإصلاح وضمان مكتوب مدته 10 سنوات تلتزم به VORQN LABS LLC.",
     },
     longDesc: {
-      en: "VORQN LABS ARMOR\u00A0X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ABK supplies ARMOR\u00A0X in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.",
-      ar: "فيلم VORQN LABS ARMOR\u00A0X هو أعلى درجة في أفلام VORQN الشفافة لحماية الطلاء. يقي الدهان من ضربات الحصى والخدوش والبقع، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء، ويطرد المياه ويقاوم الاصفرار. ويتمدّد أكثر من ARMOR قبل أن يتمزّق (لا يقل عن 340% مقابل 295%) ويحمل ضمانًا أطول: 10 سنوات، تصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وتوفّر ABK فيلم ARMOR\u00A0X في قطر بصفتها موزّعًا معتمدًا لـ VORQN: اسأل عبر واتساب عن التوفر والسعر.",
+      en: "VORQN LABS ARMOR\u00A0X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ARMOR\u00A0X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
+      ar: "فيلم VORQN LABS ARMOR\u00A0X هو أعلى درجة في أفلام VORQN الشفافة لحماية الطلاء. يقي الدهان من ضربات الحصى والخدوش والبقع، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء، ويطرد المياه ويقاوم الاصفرار. ويتمدّد أكثر من ARMOR قبل أن يتمزّق (لا يقل عن 340% مقابل 295%) ويحمل ضمانًا أطول: 10 سنوات، تصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. ويتوفر فيلم ARMOR\u00A0X قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
     },
     images: ["/products/vorqn/vorqn-armor-x-box.webp"],
     specs: [
@@ -590,7 +595,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor-x",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor-x",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
   {
     slug: "vorqn-matte-ppf",
@@ -606,8 +612,8 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء بلمسة مطفية ناعمة للدهان المطفي، أو لمنح الدهان اللامع مظهرًا مطفيًا، بضمان مكتوب مدته 8 سنوات.",
     },
     longDesc: {
-      en: "VORQN LABS MATTE is a satin matte paint protection film. It protects paint that is already matte, or gives gloss paint a refined matte look, and shields it against stone chips, scratches and stains. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ABK supplies MATTE in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.",
-      ar: "فيلم VORQN LABS MATTE فيلم لحماية الطلاء بلمسة نهائية مطفية ناعمة. يحمي الدهان المطفي أصلًا، أو يمنح الدهان اللامع مظهرًا مطفيًا أنيقًا، ويقيه من ضربات الحصى والخدوش والبقع. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وتوفّر ABK فيلم MATTE في قطر بصفتها موزّعًا معتمدًا لـ VORQN: اسأل عبر واتساب عن التوفر والسعر.",
+      en: "VORQN LABS MATTE is a satin matte paint protection film. It protects paint that is already matte, or gives gloss paint a refined matte look, and shields it against stone chips, scratches and stains. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. MATTE is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
+      ar: "فيلم VORQN LABS MATTE فيلم لحماية الطلاء بلمسة نهائية مطفية ناعمة. يحمي الدهان المطفي أصلًا، أو يمنح الدهان اللامع مظهرًا مطفيًا أنيقًا، ويقيه من ضربات الحصى والخدوش والبقع. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. ويتوفر فيلم MATTE قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
     },
     images: ["/products/vorqn/vorqn-matte-box.webp"],
     specs: [
@@ -621,7 +627,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/matte",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/matte",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
   {
     slug: "vorqn-color-ppf",
@@ -637,8 +644,8 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء لتغيير اللون: لون جديد للسيارة دون إعادة دهانها، مع حماية الدهان الأصلي تحته.",
     },
     longDesc: {
-      en: "VORQN LABS COLOR is a colour-change paint protection film. It gives the car a new colour without a repaint, protects the original paint underneath and shields it against stone chips, scratches and stains. VORQN LABS does not publish a warranty term for COLOR, so ask ABK for it, and for availability and pricing, on WhatsApp before you order.",
-      ar: "فيلم VORQN LABS COLOR فيلم لحماية الطلاء وتغيير اللون. يمنح السيارة لونًا جديدًا دون إعادة دهانها، ويحمي الدهان الأصلي تحته ويقيه من ضربات الحصى والخدوش والبقع. ولا تنشر VORQN LABS مدة ضمان لفيلم COLOR، فاسأل ABK عنها وعن التوفر والسعر عبر واتساب قبل الطلب.",
+      en: "VORQN LABS COLOR is a colour-change paint protection film. It gives the car a new colour without a repaint, protects the original paint underneath and shields it against stone chips, scratches and stains. VORQN LABS does not publish a warranty term for COLOR, so ask ABK about it on WhatsApp. COLOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha.",
+      ar: "فيلم VORQN LABS COLOR فيلم لحماية الطلاء وتغيير اللون. يمنح السيارة لونًا جديدًا دون إعادة دهانها، ويحمي الدهان الأصلي تحته ويقيه من ضربات الحصى والخدوش والبقع. ولا تنشر VORQN LABS مدة ضمان لفيلم COLOR، فاسأل ABK عنها عبر واتساب. ويتوفر فيلم COLOR قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة.",
     },
     images: ["/products/vorqn/vorqn-color-box.webp"],
     specs: [
@@ -651,7 +658,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/color",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/color",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
   {
     slug: "vorqn-nano-window-tint",
@@ -667,8 +675,8 @@ export const PRODUCTS: Product[] = [
       ar: "تظليل نوافذ نانو سيراميك بست درجات: يحجب 99% من الأشعة فوق البنفسجية و95% من الأشعة تحت الحمراء، بضمان مكتوب مدته 8 سنوات.",
     },
     longDesc: {
-      en: "VORQN LABS NANO is a nano ceramic window tint for a cooler, more comfortable cabin. It blocks 99% of UV and 95% of infrared in every shade, and keeps out 55% to 92% of the sun's total energy depending on the shade, so the car need not go dark to stay cool. It comes in six shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. ABK supplies NANO as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.",
-      ar: "تظليل VORQN LABS NANO تظليل نوافذ نانو سيراميك لمقصورة أبرد وأكثر راحة. يحجب 99% من الأشعة فوق البنفسجية و95% من الأشعة تحت الحمراء في كل الدرجات، ويحجب من 55% إلى 92% من إجمالي طاقة الشمس حسب الدرجة، فلا حاجة إلى تظليل داكن لتبقى السيارة باردة. ويتوفر بست درجات من الداكن جدًا إلى الفاتح، وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وفي قطر يُسمح بفيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور. وتوفّر ABK تظليل NANO بصفتها موزّعًا معتمدًا لـ VORQN: اسأل عبر واتساب عن التوفر والسعر.",
+      en: "VORQN LABS NANO is a nano ceramic window tint for a cooler, more comfortable cabin. It blocks 99% of UV and 95% of infrared in every shade, and keeps out 55% to 92% of the sun's total energy depending on the shade, so the car need not go dark to stay cool. It comes in six shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. NANO is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
+      ar: "تظليل VORQN LABS NANO تظليل نوافذ نانو سيراميك لمقصورة أبرد وأكثر راحة. يحجب 99% من الأشعة فوق البنفسجية و95% من الأشعة تحت الحمراء في كل الدرجات، ويحجب من 55% إلى 92% من إجمالي طاقة الشمس حسب الدرجة، فلا حاجة إلى تظليل داكن لتبقى السيارة باردة. ويتوفر بست درجات من الداكن جدًا إلى الفاتح، وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وفي قطر يُسمح بفيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور. ويتوفر تظليل NANO قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
     },
     images: ["/products/vorqn/vorqn-nano-box.webp"],
     specs: [
@@ -688,7 +696,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/window-film/nano",
       ar: "https://vorqnlabs.com/ar/products/window-film/nano",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
   {
     slug: "vorqn-nano-x-window-tint",
@@ -704,8 +713,8 @@ export const PRODUCTS: Product[] = [
       ar: "أرقى تظليل نانو سيراميك من VORQN بسبع درجات: يحجب 99% من الأشعة فوق البنفسجية و99% من الأشعة تحت الحمراء، بضمان مكتوب مدته 10 سنوات.",
     },
     longDesc: {
-      en: "VORQN LABS NANO\u00A0X is the highest grade of VORQN's nano ceramic window tint. It blocks 99% of UV and 99% of infrared in every shade, and keeps out 55% to 85% of the sun's total energy depending on the shade. It comes in seven shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. Its warranty is longer than NANO's: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. ABK supplies NANO\u00A0X as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.",
-      ar: "تظليل VORQN LABS NANO\u00A0X هو أعلى درجة في تظليل النانو سيراميك من VORQN. يحجب 99% من الأشعة فوق البنفسجية و99% من الأشعة تحت الحمراء في كل الدرجات، ويحجب من 55% إلى 85% من إجمالي طاقة الشمس حسب الدرجة. ويتوفر بسبع درجات من الداكن جدًا إلى الفاتح، وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق. وضمانه أطول من ضمان NANO، إذ تبلغ مدته 10 سنوات، وتصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وفي قطر يُسمح بفيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور. وتوفّر ABK تظليل NANO\u00A0X بصفتها موزّعًا معتمدًا لـ VORQN: اسأل عبر واتساب عن التوفر والسعر.",
+      en: "VORQN LABS NANO\u00A0X is the highest grade of VORQN's nano ceramic window tint. It blocks 99% of UV and 99% of infrared in every shade, and keeps out 55% to 85% of the sun's total energy depending on the shade. It comes in seven shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. Its warranty is longer than NANO's: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. NANO\u00A0X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
+      ar: "تظليل VORQN LABS NANO\u00A0X هو أعلى درجة في تظليل النانو سيراميك من VORQN. يحجب 99% من الأشعة فوق البنفسجية و99% من الأشعة تحت الحمراء في كل الدرجات، ويحجب من 55% إلى 85% من إجمالي طاقة الشمس حسب الدرجة. ويتوفر بسبع درجات من الداكن جدًا إلى الفاتح، وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق. وضمانه أطول من ضمان NANO، إذ تبلغ مدته 10 سنوات، وتصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وفي قطر يُسمح بفيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور. ويتوفر تظليل NANO\u00A0X قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
     },
     images: ["/products/vorqn/vorqn-nano-x-box.webp"],
     specs: [
@@ -725,7 +734,8 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/window-film/nano-x",
       ar: "https://vorqnlabs.com/ar/products/window-film/nano-x",
     },
-    updatedAt: "2026-12-10",
+    comingSoon: true,
+    updatedAt: "2026-12-11",
   },
 
   // ───── Briller Car Care (STAR — line of colored car-wash products)

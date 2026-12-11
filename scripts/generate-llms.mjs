@@ -87,6 +87,9 @@ const BRAND_LABELS = {
 };
 
 function formatPrice(p) {
+  if (p.comingSoon) {
+    return `Coming soon to ABK, not in stock yet; ask on WhatsApp (${SITE.phone})`;
+  }
   if (p.variants && p.variants.length > 0) {
     return p.variants.map((v) => `${v.size.en}: QAR ${v.priceQar}`).join(" | ");
   }

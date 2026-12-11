@@ -97,6 +97,9 @@ export function ProductPurchasePanel({
   }, [justAdded]);
 
   const isB2b = audience === "b2b";
+  // Announced but not stocked yet: no stock line, no quantity, "Coming soon"
+  // in place of the price. The WhatsApp inquiry stays, to ask about it.
+  const comingSoon = Boolean(product.comingSoon);
   const name = product.name[locale];
   const priceDisplay = product.price ? product.price[locale] : undefined;
   const originalPriceDisplay = product.originalPrice ? product.originalPrice[locale] : undefined;
@@ -203,6 +206,15 @@ export function ProductPurchasePanel({
             )}
           </div>
         </div>
+      ) : comingSoon ? (
+        <div className="flex flex-col gap-1.5 border-b border-(--color-border-soft) pb-4">
+          <span className="inline-flex w-fit items-center rounded-md bg-amber-500/12 px-2 py-0.5 text-title-sm font-bold text-amber-900 dark:text-amber-300">
+            {t("comingSoon")}
+          </span>
+          <span className="text-footnote text-(--color-text-muted)">
+            {t("comingSoonHint")}
+          </span>
+        </div>
       ) : (
         <div className="flex flex-col gap-1 border-b border-(--color-border-soft) pb-4">
           <span className="text-title-sm font-bold text-(--color-text)">
@@ -215,10 +227,12 @@ export function ProductPurchasePanel({
       )}
 
       {/* Stock & Delivery Status */}
-      <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-footnote font-medium text-emerald-800 dark:text-emerald-300">
-        <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
-        <span>{t("stockAvailable")}</span>
-      </div>
+      {comingSoon ? null : (
+        <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-footnote font-medium text-emerald-800 dark:text-emerald-300">
+          <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+          <span>{t("stockAvailable")}</span>
+        </div>
+      )}
 
       {/* Retail order discount — the cart applies it, so only priced items show it */}
       {!isB2b && currentPriceDisplay ? (
@@ -337,15 +351,17 @@ export function ProductPurchasePanel({
       )}
 
       {/* ── QUANTITY SELECTOR ── */}
-      <div className="flex items-center justify-between gap-3 pt-1">
-        <span className="text-footnote font-semibold text-(--color-text)">{t("quantity")}</span>
-        <QuantityStepper
-          value={quantity}
-          onChange={changeQuantity}
-          name={currentName}
-          max={MAX_QTY[audience]}
-        />
-      </div>
+      {comingSoon ? null : (
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <span className="text-footnote font-semibold text-(--color-text)">{t("quantity")}</span>
+          <QuantityStepper
+            value={quantity}
+            onChange={changeQuantity}
+            name={currentName}
+            max={MAX_QTY[audience]}
+          />
+        </div>
+      )}
 
       {/* ── ACTION CTAS ── */}
       <div className="flex flex-col gap-3 pt-2">
@@ -395,9 +411,13 @@ export function ProductPurchasePanel({
               B2B / Trade
             </span>
           </div>
-          <p className="text-caption leading-relaxed text-(--color-text-muted)">
-            {t("wholesaleTradeDesc")}
-          </p>
+          {/* "Direct commercial trade supply from our Doha warehouse" implies
+              stock, so a coming-soon product leaves it out. */}
+          {comingSoon ? null : (
+            <p className="text-caption leading-relaxed text-(--color-text-muted)">
+              {t("wholesaleTradeDesc")}
+            </p>
+          )}
           {/* Opens the wholesale form (company, address, quantity) first; the
               retail quantity stepper above is not a wholesale quantity. */}
           <WholesaleInquiryButton

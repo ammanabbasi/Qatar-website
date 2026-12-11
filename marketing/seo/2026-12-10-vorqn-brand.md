@@ -36,6 +36,22 @@ brands" guide: a distributor ranking its own brand there would read as self-prom
 - Not done: request indexing in Search Console. The Google account in this PC's Chrome has no
   access to the abktradingservice.com property.
 
+## 11 Dec: coming soon, fitted at a partner centre
+
+Owner, 11 Dec: ABK stocks and fits VORQN films; the fitting is done at a partner centre in Doha,
+and for now everything VORQN on this site is shown as coming soon.
+
+- Products gain a `comingSoon` flag. On a flagged product page the price header reads "Coming
+  soon" ("Not in stock yet. Ask about it on WhatsApp."), the "In Stock at Mesaimeer Showroom" line
+  and the quantity stepper are hidden, and the WhatsApp inquiry stays. Cards and tiles say
+  "Coming soon" in place of "Price on request". llms files list the six as coming soon.
+- The six VORQN descriptions, the hub (eyebrow, meta description, subtitle, guide, a new FAQ
+  "When can I buy VORQN film or have it fitted at ABK?", the pricing FAQ) and the About sentence
+  say coming soon, with fitting at a partner centre in Doha.
+- Unchanged on purpose: About and the business markup still say ABK does not install window tint
+  and that nothing is fitted at the Mesaimeer address. Both stay true while VORQN is coming soon;
+  change them when VORQN fitting starts, and remove the `comingSoon` flags then.
+
 ## Note for anyone checking the live site from this PC
 
 `C:\Windows\System32\drivers\etc\hosts` maps abktradingservice.com and www to `64.29.17.65`, an

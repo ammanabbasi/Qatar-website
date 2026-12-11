@@ -1665,6 +1665,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
   // "manufacturer"), ABK is "an appointed distributor" / "موزّع معتمد", never
   // exclusive and never "وكيل", and no price, figure or "best" it does not
   // publish. COLOR has no published warranty term, so none is given.
+  // Owner, 2026-12-11: ABK will stock and fit VORQN films, fitted at a partner
+  // centre in Doha; for now everything VORQN is shown as coming soon.
   {
     slug: "vorqn",
     brandKey: "VORQN",
@@ -1679,8 +1681,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية الطلاء وتظليل النانو سيراميك VORQN LABS في قطر",
     },
     description: {
-      en: "ABK is an appointed Qatar distributor of VORQN LABS: ARMOR, ARMOR\u00A0X, MATTE and COLOR paint protection film, and NANO and NANO\u00A0X nano ceramic tint.",
-      ar: "ABK موزّع معتمد في قطر لأفلام VORQN LABS: أفلام حماية الطلاء ARMOR وARMOR\u00A0X وMATTE وCOLOR، وتظليل النانو سيراميك NANO وNANO\u00A0X.",
+      en: "Coming soon to ABK, an appointed Qatar distributor of VORQN LABS: ARMOR, ARMOR\u00A0X, MATTE and COLOR PPF, and NANO and NANO\u00A0X nano ceramic tint.",
+      ar: "قريبًا لدى ABK، وهي موزّع معتمد في قطر لأفلام VORQN LABS: أفلام حماية الطلاء ARMOR وARMOR\u00A0X وMATTE وCOLOR، وتظليل النانو سيراميك NANO وNANO\u00A0X.",
     },
     keywords: {
       en: [
@@ -1698,29 +1700,29 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ],
     },
     eyebrow: {
-      en: "Appointed Qatar Distributor",
-      ar: "موزّع معتمد في قطر",
+      en: "Appointed Qatar Distributor · Coming Soon",
+      ar: "موزّع معتمد في قطر · قريبًا",
     },
     h1: {
       en: "VORQN LABS Paint Protection Film & Nano Ceramic Window Tint in Qatar",
       ar: "أفلام حماية الطلاء وتظليل النوافذ النانو سيراميك من VORQN LABS في قطر",
     },
     subtitle: {
-      en: "Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Supplied in Qatar by ABK.",
-      ar: "أفلام حماية الطلاء الشفافة والمطفية وأفلام تغيير اللون، وتظليل النوافذ النانو سيراميك، بضمان مكتوب تلتزم به VORQN LABS LLC بنفسها. توفّرها ABK في قطر.",
+      en: "Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Coming soon to ABK in Qatar, with fitting at a partner centre in Doha.",
+      ar: "أفلام حماية الطلاء الشفافة والمطفية وأفلام تغيير اللون، وتظليل النوافذ النانو سيراميك، بضمان مكتوب تلتزم به VORQN LABS LLC بنفسها. تتوفر قريبًا لدى ABK في قطر، مع التركيب في مركز شريك في الدوحة.",
     },
     guideTitle: {
-      en: "The VORQN LABS Range at ABK",
-      ar: "تشكيلة VORQN LABS لدى ABK",
+      en: "The VORQN LABS Range, Coming Soon to ABK",
+      ar: "تشكيلة VORQN LABS، قريبًا لدى ABK",
     },
     guideParagraphs: {
       en: [
         "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film for everyday driving; ARMOR\u00A0X, its flagship clear film; MATTE, a satin matte film for matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
-        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar: message our trade desk on WhatsApp for rolls, trade pricing and where to have the film fitted. Full specifications are on the brand's official site, vorqnlabs.com.",
+        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar. The films are coming soon to ABK: we will stock them and have them fitted at a partner centre in Doha. Until then, ask about them on WhatsApp. Full specifications are on the brand's official site, vorqnlabs.com.",
       ],
       ar: [
         "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة، وMATTE فيلم بلمسة مطفية ناعمة للدهان المطفي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الدهان الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
-        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر: راسل قسم مبيعات الجملة عبر واتساب لطلب الرولات وأسعار الجملة ومعرفة مكان تركيب الفيلم. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
+        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر. والأفلام قادمة قريبًا إلى ABK: سنوفّرها من مخزوننا ونتولى تركيبها في مركز شريك في الدوحة، وحتى ذلك الحين اسألنا عنها عبر واتساب. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
       ],
     },
     faqs: [
@@ -1732,6 +1734,16 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
         a: {
           en: "Yes. ABK Trading & Service is an appointed distributor of VORQN LABS films in Qatar, and vorqnlabs.com lists our WhatsApp number (+974 3083 8355) for its Qatar distributor. The appointment is not exclusive.",
           ar: "نعم. شركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN LABS في قطر، ويُدرج موقع vorqnlabs.com رقم واتساب الخاص بنا (+974 3083 8355) لموزّعه في قطر. والتعيين غير حصري.",
+        },
+      },
+      {
+        q: {
+          en: "When can I buy VORQN film or have it fitted at ABK?",
+          ar: "متى يمكنني شراء أفلام VORQN أو تركيبها لدى ABK؟",
+        },
+        a: {
+          en: "Coming soon. ABK will stock VORQN films and have them fitted at a partner centre in Doha. Until then, message us on WhatsApp (+974 3083 8355) to ask about a film.",
+          ar: "قريبًا. ستوفّر ABK أفلام VORQN من مخزونها وتتولى تركيبها في مركز شريك في الدوحة. وحتى ذلك الحين، راسلنا عبر واتساب (+974 3083 8355) للسؤال عن أي فيلم.",
         },
       },
       {
@@ -1750,8 +1762,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "كيف تُسعَّر رولات أفلام VORQN في قطر؟",
         },
         a: {
-          en: "VORQN LABS publishes no price list. Message ABK's trade desk on WhatsApp (+974 3083 8355) for roll availability and trade pricing, given in writing before you order.",
-          ar: "لا تنشر VORQN LABS قائمة أسعار. راسل قسم مبيعات الجملة لدى ABK عبر واتساب (+974 3083 8355) لمعرفة توفر الرولات وأسعار الجملة، وتصلك مكتوبة قبل الطلب.",
+          en: "VORQN films are coming soon to ABK, and VORQN LABS publishes no price list. Message ABK on WhatsApp (+974 3083 8355) to ask about prices; they are given in writing before you order.",
+          ar: "أفلام VORQN قادمة قريبًا إلى ABK، ولا تنشر VORQN LABS قائمة أسعار. راسل ABK عبر واتساب (+974 3083 8355) للسؤال عن الأسعار، وتصلك مكتوبة قبل الطلب.",
         },
       },
       {
