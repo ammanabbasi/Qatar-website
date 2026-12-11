@@ -81,6 +81,8 @@ const BRAND_LABELS = {
   InstaFinish: "Insta Finish (USA)",
   Getsun: "Getsun",
   SmartCar: "Smart Car",
+  // No origin in brackets: VORQN publishes no manufacturing origin.
+  VORQN: "VORQN LABS",
   Other: "Workshop Consumables",
 };
 
@@ -279,7 +281,7 @@ const productSections = categoriesOrder
 - **SKU:** \`${p.slug}\`
 - **URL (EN):** ${SITE.url}/en/b2c/products/${p.slug}
 - **URL (AR):** ${SITE.url}/ar/b2c/products/${p.slug}
-- **Brand:** ${BRAND_LABELS[p.brand] || p.brand}
+- **Brand:** ${BRAND_LABELS[p.brand] || p.brand}${p.officialUrl ? `\n- **Official product page:** ${p.officialUrl.en}` : ""}
 - **Pack Tier:** ${trade ? "Trade / Workshop Bulk (also available for individual purchase)" : "Retail & Professional"}
 - **Price:** ${formatPrice(p)}
 - **Summary:** ${p.shortDesc.en}
@@ -298,7 +300,7 @@ const brandPortfolioSections = BRAND_LANDING_PAGES.map((b) => {
       ? items.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")
       : `Batch-stocked via Mesaimeer showroom & trade desk (${SITE.phone})`;
   return `### ${b.h1.en}
-- **Origin:** ${b.origin.en} | **Role:** ${b.roleBadge.en}
+- ${b.origin ? `**Origin:** ${b.origin.en} | ` : ""}**Role:** ${b.roleBadge.en}${b.officialUrl ? `\n- **Official site:** ${b.officialUrl.en}` : ""}
 - **Hub URL:** ${SITE.url}/en/b2c/brands/${b.slug} (Arabic: ${SITE.url}/ar/b2c/brands/${b.slug})
 - **Summary:** ${b.subtitle.en}
 - **Active SKUs (${items.length}):** ${skuList}`;

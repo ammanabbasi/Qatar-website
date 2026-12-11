@@ -293,6 +293,7 @@ export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
       "Insta Finish",
       "Getsun",
       "ABK Rejuvenate",
+      "VORQN LABS",
     ],
     paymentAccepted: ["Cash", "Credit Card", "Debit Card", "Bank Transfer", "Apple Pay", "Google Pay"],
     // Price range indicator for Google Knowledge Panel
@@ -313,6 +314,8 @@ export function productJsonLd(opts: {
   name: string;
   description: string;
   brand: string;
+  /** The brand's own website, when ABK's brand hub names one. */
+  brandUrl?: string;
   category: string;
   sku: string;
   images: string[];
@@ -341,6 +344,7 @@ export function productJsonLd(opts: {
       about: {
         "@type": "Brand",
         name: opts.brand,
+        ...(opts.brandUrl ? { url: opts.brandUrl } : {}),
       },
     };
   }
@@ -353,7 +357,7 @@ export function productJsonLd(opts: {
     description: opts.description,
     sku: opts.sku,
     category: opts.category,
-    brand: { "@type": "Brand", name: opts.brand },
+    brand: { "@type": "Brand", name: opts.brand, ...(opts.brandUrl ? { url: opts.brandUrl } : {}) },
     image: opts.images,
     url: opts.url,
     itemCondition: "https://schema.org/NewCondition",

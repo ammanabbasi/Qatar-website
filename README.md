@@ -153,7 +153,7 @@ public/
 ├── googlee3ff2df0d5447778.html, abktrading8f255517ef109a16b63bca.txt
 ├── og/                       # 1200×630 brand & per-SKU social cards
 └── products/
-    ├── vtek/ · vertek/ · autotriz/ · briller/ · instafinish/ · abk/ · getsun/ · misc/
+    ├── vtek/ · vertek/ · vorqn/ · autotriz/ · briller/ · instafinish/ · abk/ · getsun/ · misc/
 ```
 
 ## Editing products

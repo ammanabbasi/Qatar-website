@@ -77,6 +77,25 @@ export default async function AboutPage({
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph1")}</p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph2")}</p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph3")}</p>
+              <p className="text-body-lg text-(--color-text-muted)">
+                {t.rich("paragraph4", {
+                  brand: (chunks) => (
+                    <TextLink href="/b2c/brands/vorqn" icon="none" size="body-lg">
+                      {chunks}
+                    </TextLink>
+                  ),
+                  site: (chunks) => (
+                    <TextLink
+                      href={`https://vorqnlabs.com/${l}`}
+                      external
+                      icon="none"
+                      size="body-lg"
+                    >
+                      <bdi dir="ltr">{chunks}</bdi>
+                    </TextLink>
+                  ),
+                })}
+              </p>
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-md">
                   <Image

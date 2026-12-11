@@ -136,6 +136,9 @@ export function Footer(_props: { audience: Audience }) {
             <Link className={linkCls} href="/b2c/brands/getsun">
               Getsun
             </Link>
+            <Link className={linkCls} href="/b2c/brands/vorqn">
+              VORQN LABS PPF & Tint
+            </Link>
           </div>
 
           {/* Visit Us + Map Column */}

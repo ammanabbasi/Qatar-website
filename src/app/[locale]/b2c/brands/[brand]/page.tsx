@@ -93,6 +93,7 @@ export default async function BrandLandingPage({
     about: {
       "@type": "Brand",
       name: brandLabel,
+      ...(data.officialUrl ? { url: data.officialUrl[l] } : {}),
     },
     ...(itemListLd ? { mainEntity: { "@id": `${pageUrl}#itemlist` } } : {}),
   };
@@ -278,9 +279,17 @@ export default async function BrandLandingPage({
                 <span className="inline-flex items-center rounded-pill bg-(--color-fill) px-3 py-1 text-caption font-semibold text-(--color-text)">
                   {data.roleBadge[l]}
                 </span>
-                <span className="text-caption text-(--color-text-muted)">
-                  {l === "ar" ? `المنشأ: ${data.origin.ar}` : `Origin: ${data.origin.en}`}
-                </span>
+                {data.origin ? (
+                  <span className="text-caption text-(--color-text-muted)">
+                    {l === "ar" ? `المنشأ: ${data.origin.ar}` : `Origin: ${data.origin.en}`}
+                  </span>
+                ) : null}
+                {data.officialUrl ? (
+                  <a href={data.officialUrl[l]} className="text-caption font-medium text-link">
+                    {l === "ar" ? "الموقع الرسمي: " : "Official site: "}
+                    <bdi dir="ltr">{new URL(data.officialUrl[l]).host}</bdi>
+                  </a>
+                ) : null}
               </div>
               <h2 className="text-title-sm font-semibold lg:text-title">
                 {data.guideTitle[l]}

@@ -169,8 +169,9 @@ export function ProductPurchasePanel({
 
   const diyTip = getDiyTip(product.category, product.use, locale);
 
-  const packagingInfo =
-    product.category === "film"
+  const packagingInfo = product.packaging
+    ? product.packaging[locale]
+    : product.category === "film"
       ? t("commercialPackagingRoll")
       : product.category === "shampoo" || product.category === "cleaners"
         ? t("commercialPackagingDrum")

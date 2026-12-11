@@ -10,7 +10,7 @@ import { ProductGallery } from "./ProductGallery";
 import { ProductPurchasePanel } from "./ProductPurchasePanel";
 import { PpfInstallBanner } from "@/components/ppf/PpfInstallBanner";
 import { Link } from "@/i18n/navigation";
-import { getBrandSlugForKey } from "@/data/categoriesAndBrands";
+import { getBrandLanding, getBrandSlugForKey } from "@/data/categoriesAndBrands";
 import { relatedGuides } from "@/data/articles";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import type { Product } from "@/data/products";
@@ -33,12 +33,15 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
   const brandLabel = t(`Brands.${product.brand}`);
   const categoryLabel = t(`Categories.${product.category}`);
   const brandSlug = getBrandSlugForKey(product.brand);
+  // The brand's own site, when its hub names one (VORQN: vorqnlabs.com).
+  const brandSite = brandSlug ? getBrandLanding(brandSlug)?.officialUrl?.[locale] : undefined;
   const productUrl = `${SITE.url}/${locale}/b2c/products/${product.slug}`;
 
   const productLd = productJsonLd({
     name,
     description: longDesc || shortDesc,
     brand: brandLabel,
+    brandUrl: brandSite,
     category: categoryLabel,
     sku: product.slug,
     images: product.images.map((src) => `${SITE.url}${src}`),
@@ -142,6 +145,15 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                   </Link>
                 ) : null}
               </div>
+
+              {product.officialUrl ? (
+                <p className="text-footnote">
+                  <a href={product.officialUrl[locale]} className="text-link font-medium">
+                    {locale === "ar" ? "صفحة المنتج الرسمية على " : "Official product page on "}
+                    <bdi dir="ltr">{new URL(product.officialUrl[locale]).host}</bdi>
+                  </a>
+                </p>
+              ) : null}
 
               <ul className="flex flex-col gap-2 text-footnote text-(--color-text)">
                 <li className="flex items-center gap-2.5">

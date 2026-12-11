@@ -37,14 +37,20 @@ export type BrandSlug =
   | "grunes-auto"
   | "abk"
   | "instafinish"
-  | "getsun";
+  | "getsun"
+  | "vorqn";
 
 export type BrandLandingData = {
   slug: BrandSlug;
   brandKey: BrandKey;
   /** Additional BrandKey values that belong to this brand page (e.g. Vertek -> VTEK). */
   matchBrandKeys: BrandKey[];
-  origin: LocalizedText;
+  /** Shown as "Origin: …". Omitted for a brand that publishes no
+   *  manufacturing origin (VORQN), so the page never states one for it. */
+  origin?: LocalizedText;
+  /** The brand's own website in each language, shown on its hub as "Official
+   *  site" and given as the Brand's `url` in the page's structured data. */
+  officialUrl?: LocalizedText;
   roleBadge: LocalizedText;
   title: LocalizedText;
   description: LocalizedText;
@@ -1653,6 +1659,113 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       },
     ],
   },
+  // VORQN LABS (owner, 2026-12-10). Every fact below is one vorqnlabs.com
+  // publishes: product names, specs and warranty terms. Rules carried over from
+  // that site: no manufacturing origin (so no `origin`, and never "makes" or
+  // "manufacturer"), ABK is "an appointed distributor" / "موزّع معتمد", never
+  // exclusive and never "وكيل", and no price, figure or "best" it does not
+  // publish. COLOR has no published warranty term, so none is given.
+  {
+    slug: "vorqn",
+    brandKey: "VORQN",
+    matchBrandKeys: ["VORQN"],
+    officialUrl: { en: "https://vorqnlabs.com/en", ar: "https://vorqnlabs.com/ar" },
+    roleBadge: {
+      en: "Appointed Qatar Distributor",
+      ar: "موزّع معتمد في قطر",
+    },
+    title: {
+      en: "VORQN LABS PPF & Nano Ceramic Window Tint in Qatar",
+      ar: "أفلام حماية الطلاء وتظليل النانو سيراميك VORQN LABS في قطر",
+    },
+    description: {
+      en: "ABK is an appointed Qatar distributor of VORQN LABS: ARMOR, ARMOR\u00A0X, MATTE and COLOR paint protection film, and NANO and NANO\u00A0X nano ceramic tint.",
+      ar: "ABK موزّع معتمد في قطر لأفلام VORQN LABS: أفلام حماية الطلاء ARMOR وARMOR\u00A0X وMATTE وCOLOR، وتظليل النانو سيراميك NANO وNANO\u00A0X.",
+    },
+    keywords: {
+      en: [
+        "VORQN LABS Qatar",
+        "VORQN PPF Qatar",
+        "VORQN ARMOR\u00A0X Qatar",
+        "VORQN NANO window tint Qatar",
+        "VORQN distributor Qatar",
+      ],
+      ar: [
+        "أفلام VORQN قطر",
+        "حماية الطلاء VORQN الدوحة",
+        "تظليل VORQN نانو سيراميك قطر",
+        "موزّع VORQN في قطر",
+      ],
+    },
+    eyebrow: {
+      en: "Appointed Qatar Distributor",
+      ar: "موزّع معتمد في قطر",
+    },
+    h1: {
+      en: "VORQN LABS Paint Protection Film & Nano Ceramic Window Tint in Qatar",
+      ar: "أفلام حماية الطلاء وتظليل النوافذ النانو سيراميك من VORQN LABS في قطر",
+    },
+    subtitle: {
+      en: "Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Supplied in Qatar by ABK.",
+      ar: "أفلام حماية الطلاء الشفافة والمطفية وأفلام تغيير اللون، وتظليل النوافذ النانو سيراميك، بضمان مكتوب تلتزم به VORQN LABS LLC بنفسها. توفّرها ABK في قطر.",
+    },
+    guideTitle: {
+      en: "The VORQN LABS Range at ABK",
+      ar: "تشكيلة VORQN LABS لدى ABK",
+    },
+    guideParagraphs: {
+      en: [
+        "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film for everyday driving; ARMOR\u00A0X, its flagship clear film; MATTE, a satin matte film for matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
+        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar: message our trade desk on WhatsApp for rolls, trade pricing and where to have the film fitted. Full specifications are on the brand's official site, vorqnlabs.com.",
+      ],
+      ar: [
+        "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة، وMATTE فيلم بلمسة مطفية ناعمة للدهان المطفي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الدهان الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
+        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر: راسل قسم مبيعات الجملة عبر واتساب لطلب الرولات وأسعار الجملة ومعرفة مكان تركيب الفيلم. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
+      ],
+    },
+    faqs: [
+      {
+        q: {
+          en: "Is ABK an appointed VORQN LABS distributor?",
+          ar: "هل ABK موزّع معتمد لأفلام VORQN LABS؟",
+        },
+        a: {
+          en: "Yes. ABK Trading & Service is an appointed distributor of VORQN LABS films in Qatar, and vorqnlabs.com lists our WhatsApp number (+974 3083 8355) for its Qatar distributor. The appointment is not exclusive.",
+          ar: "نعم. شركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN LABS في قطر، ويُدرج موقع vorqnlabs.com رقم واتساب الخاص بنا (+974 3083 8355) لموزّعه في قطر. والتعيين غير حصري.",
+        },
+      },
+      {
+        q: {
+          en: "What warranty do VORQN films carry?",
+          ar: "ما مدة ضمان أفلام VORQN؟",
+        },
+        a: {
+          en: "ARMOR, MATTE and NANO: 8 years. ARMOR\u00A0X and NANO\u00A0X: 10 years. VORQN LABS LLC issues and backs the written warranty for film fitted by an approved installer, who registers each installation and gives the owner a record. VORQN LABS publishes no warranty term for COLOR, so ask us before you order it.",
+          ar: "يحمل ARMOR وMATTE وNANO ضمانًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المكتوب وتلتزم به للفيلم الذي يركّبه مُركّب معتمد، يسجّل كل تركيب ويعطي المالك سجلًا به. ولا تنشر VORQN LABS مدة ضمان لفيلم COLOR، فاسألنا قبل طلبه.",
+        },
+      },
+      {
+        q: {
+          en: "How are VORQN film rolls priced in Qatar?",
+          ar: "كيف تُسعَّر رولات أفلام VORQN في قطر؟",
+        },
+        a: {
+          en: "VORQN LABS publishes no price list. Message ABK's trade desk on WhatsApp (+974 3083 8355) for roll availability and trade pricing, given in writing before you order.",
+          ar: "لا تنشر VORQN LABS قائمة أسعار. راسل قسم مبيعات الجملة لدى ABK عبر واتساب (+974 3083 8355) لمعرفة توفر الرولات وأسعار الجملة، وتصلك مكتوبة قبل الطلب.",
+        },
+      },
+      {
+        q: {
+          en: "Can NANO or NANO\u00A0X tint go on every window in Qatar?",
+          ar: "هل يمكن تركيب تظليل NANO أو NANO\u00A0X على كل نوافذ السيارة في قطر؟",
+        },
+        a: {
+          en: "Not without a special permit. Qatar's published regulation allows tint film on the glass of the rear side doors, with a Traffic Department permit; film on all the glass needs a medical report or is limited to certain official vehicles. Read our window tinting rules guide before fitting.",
+          ar: "ليس دون تصريح خاص. تسمح اللائحة المنشورة في قطر بفيلم التظليل على زجاج الأبواب الخلفية الجانبية بتصريح من إدارة المرور، ولا يُسمح به على كل الزجاج إلا بتقرير طبي أو لمركبات جهات رسمية معيّنة. اقرأ دليل قوانين التظليل قبل التركيب.",
+        },
+      },
+    ],
+  },
 ];
 
 const BRAND_SLUG_BY_KEY: Record<BrandKey, BrandSlug | undefined> = {
@@ -1665,6 +1778,7 @@ const BRAND_SLUG_BY_KEY: Record<BrandKey, BrandSlug | undefined> = {
   ABK: "abk",
   InstaFinish: "instafinish",
   Getsun: "getsun",
+  VORQN: "vorqn",
   SmartCar: undefined,
   Other: undefined,
 };

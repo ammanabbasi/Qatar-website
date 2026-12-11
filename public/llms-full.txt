@@ -7,7 +7,7 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-12-10 (58 products, 10 guides)  
+> **Last Synchronized:** 2026-12-10 (64 products, 10 guides)  
 > **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK does not perform window tinting, ceramic coating application or detailing services.
 
 ---
@@ -62,18 +62,25 @@
 - **Summary:** Fast-acting QAR 15 maintenance aerosols stocked in Mesaimeer, Doha: no-wipe high-gloss Tyre Shine, deep-lifting Interior Foam Cleaner, and Engine Cleaner Foam Spray.
 - **Active SKUs (3):** `Getsun Tyre Shine` (QAR 15); `Getsun Foam Spray Interior Cleaner` (QAR 15); `Getsun Engine Cleaner Foam Spray` (QAR 15)
 
+### VORQN LABS Paint Protection Film & Nano Ceramic Window Tint in Qatar
+- **Role:** Appointed Qatar Distributor
+- **Official site:** https://vorqnlabs.com/en
+- **Hub URL:** https://abktradingservice.com/en/b2c/brands/vorqn (Arabic: https://abktradingservice.com/ar/b2c/brands/vorqn)
+- **Summary:** Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Supplied in Qatar by ABK.
+- **Active SKUs (6):** `VORQN LABS ARMOR — Clear Self-Healing PPF` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VORQN LABS ARMOR X — Flagship Clear PPF` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VORQN LABS MATTE — Satin Matte PPF` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VORQN LABS COLOR — Colour-Change PPF` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VORQN LABS NANO — Nano Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VORQN LABS NANO X — Flagship Nano Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355))
+
 ### Smart Car & Workshop Consumables (7 SKUs)
 - **Active SKUs:** `Smart Car Tyre Foam` (QAR 15); `Detainer Sticker Remover` (QAR 15); `Masking Tape — PPF / Paint Prep` (1 Inch (24 mm): QAR 2.5 | 2 Inch (48 mm): QAR 3.5); `Premium Microfibre Towel (60×40 cm)` (QAR 8); `Premium Chamois & Leather Towel (64×43 cm)` (QAR 18); `Car Washing Sponge (Large Size)` (QAR 10); `Tyre Polish & Dressing Applicator Sponge` (QAR 8)
 
 ---
 
-## 2. Exhaustive Product Catalog & Technical Specifications (58 SKUs)
+## 2. Exhaustive Product Catalog & Technical Specifications (64 SKUs)
 
 - **Main Catalogue (EN):** https://abktradingservice.com/en/b2c/products
 - **Main Catalogue (AR):** https://abktradingservice.com/ar/b2c/products
 - **Wholesale & Dealer Program:** https://abktradingservice.com/en/b2b/become-a-dealer
 
-### Category 1: Paint Protection Films (PPF), Window Tint & Installation Aids (11 SKUs)
+### Category 1: Paint Protection Films (PPF), Window Tint & Installation Aids (17 SKUs)
 
 #### 1. VTEK PPF — Weather Armor ULTIMATE (VTEK — فيلم حماية الطلاء Weather Armor ULTIMATE)
 - **SKU:** `vtek-ppf-weather-armor-ultimate`
@@ -169,7 +176,79 @@ Key Features:
 - **Description:** VTEK® Solar Armor™ ICONIC combines advanced carbon particles with nano-ceramic technology to produce a rich, non-fading charcoal finish that never turns purple. Engineered to handle intense Gulf solar exposure, ICONIC provides substantial heat dissipation, glare minimization, and passenger privacy while maintaining pristine interior clarity. Backed by a 10-year e-warranty.
 - **Technical Specs:** Series: ICONIC Hybrid Series (Solar Armor) | Technology: Carbon-Ceramic Hybrid Matrix | Color Stability: Fade-Resistant Deep Charcoal / Never Turns Purple | Fitting in Qatar: Rear side doors, with a Traffic Department permit | Warranty: 10-Year e-Warranty
 
-#### 9. Autotriz PPF Gel — Installation Aid (Autotriz PPF Gel — مساعد تركيب أفلام الحماية والتظليل)
+#### 9. VORQN LABS ARMOR — Clear Self-Healing PPF (VORQN LABS ARMOR — فيلم حماية طلاء شفاف ذاتي الإصلاح)
+- **SKU:** `vorqn-armor-ppf`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-armor-ppf
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-armor-ppf
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/armor
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** Clear, self-healing paint protection film for everyday driving, with an 8-year written warranty backed by VORQN LABS LLC.
+- **Description:** VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ABK supplies ARMOR in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.
+- **Technical Specs:** Finish: Clear gloss | Material: TPU | Technology: Self-healing top layer | Thickness: 7.5 mil (about 190.5 µm) | Elongation at break: At least 295% | Weathering test (QUV, 2,000 hours): Delta under 1.5 | Roll size: 1.52 m × 15 m | Warranty: 8 years, backed by VORQN LABS LLC
+
+#### 10. VORQN LABS ARMOR X — Flagship Clear PPF (VORQN LABS ARMOR X — أرقى أفلام حماية الطلاء الشفافة)
+- **SKU:** `vorqn-armor-x-ppf`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-armor-x-ppf
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-armor-x-ppf
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/armor-x
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** VORQN's flagship clear paint protection film, with a self-healing top layer and a 10-year written warranty backed by VORQN LABS LLC.
+- **Description:** VORQN LABS ARMOR X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ABK supplies ARMOR X in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.
+- **Technical Specs:** Finish: Clear gloss | Material: TPU | Technology: Self-healing top layer | Thickness: 7.5 mil (about 190.5 µm) | Elongation at break: At least 340% | Weathering test (QUV, 2,000 hours): Delta under 1.5 | Roll size: 1.52 m × 15 m | Warranty: 10 years, backed by VORQN LABS LLC
+
+#### 11. VORQN LABS MATTE — Satin Matte PPF (VORQN LABS MATTE — فيلم حماية طلاء مطفي)
+- **SKU:** `vorqn-matte-ppf`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-matte-ppf
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-matte-ppf
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/matte
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** Satin matte paint protection film for matte paint, or to give gloss paint a matte look, with an 8-year written warranty.
+- **Description:** VORQN LABS MATTE is a satin matte paint protection film. It protects paint that is already matte, or gives gloss paint a refined matte look, and shields it against stone chips, scratches and stains. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ABK supplies MATTE in Qatar as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.
+- **Technical Specs:** Finish: Satin matte | Use: Matte paint, or a matte look on gloss paint | Warranty: 8 years, backed by VORQN LABS LLC
+
+#### 12. VORQN LABS COLOR — Colour-Change PPF (VORQN LABS COLOR — فيلم حماية طلاء لتغيير اللون)
+- **SKU:** `vorqn-color-ppf`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-color-ppf
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-color-ppf
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/color
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** Colour-change paint protection film: a new colour for the car without a repaint, while the original paint stays protected underneath.
+- **Description:** VORQN LABS COLOR is a colour-change paint protection film. It gives the car a new colour without a repaint, protects the original paint underneath and shields it against stone chips, scratches and stains. VORQN LABS does not publish a warranty term for COLOR, so ask ABK for it, and for availability and pricing, on WhatsApp before you order.
+- **Technical Specs:** Finish: Colour change | Use: A new colour without a repaint
+
+#### 13. VORQN LABS NANO — Nano Ceramic Window Tint (VORQN LABS NANO — تظليل نوافذ نانو سيراميك)
+- **SKU:** `vorqn-nano-window-tint`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-nano-window-tint
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-nano-window-tint
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/window-film/nano
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** Nano ceramic window tint in six shades: blocks 99% of UV and 95% of infrared, with an 8-year written warranty.
+- **Description:** VORQN LABS NANO is a nano ceramic window tint for a cooler, more comfortable cabin. It blocks 99% of UV and 95% of infrared in every shade, and keeps out 55% to 92% of the sun's total energy depending on the shade, so the car need not go dark to stay cool. It comes in six shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. ABK supplies NANO as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.
+- **Technical Specs:** Construction: Nano ceramic | Shades (light let through, VLT): 1%, 5%, 20%, 35%, 50%, 70% | Infrared rejected (IRR): 95%, every shade | UV rejected (UVR): 99%, every shade | Total solar energy rejected (TSER): 55% to 92%, by shade | Thickness: 2 mil (about 50.8 µm) | Roll size: 1.52 m × 30 m | Fitting in Qatar: Rear side doors, with a Traffic Department permit | Warranty: 8 years, backed by VORQN LABS LLC
+
+#### 14. VORQN LABS NANO X — Flagship Nano Ceramic Window Tint (VORQN LABS NANO X — أرقى تظليل نوافذ نانو سيراميك)
+- **SKU:** `vorqn-nano-x-window-tint`
+- **URL (EN):** https://abktradingservice.com/en/b2c/products/vorqn-nano-x-window-tint
+- **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-nano-x-window-tint
+- **Brand:** VORQN LABS
+- **Official product page:** https://vorqnlabs.com/en/products/window-film/nano-x
+- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Summary:** VORQN's flagship nano ceramic window tint in seven shades: blocks 99% of UV and 99% of infrared, with a 10-year written warranty.
+- **Description:** VORQN LABS NANO X is the highest grade of VORQN's nano ceramic window tint. It blocks 99% of UV and 99% of infrared in every shade, and keeps out 55% to 85% of the sun's total energy depending on the shade. It comes in seven shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. Its warranty is longer than NANO's: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. ABK supplies NANO X as an appointed VORQN distributor: ask on WhatsApp for availability and pricing.
+- **Technical Specs:** Construction: Nano ceramic | Shades (light let through, VLT): 5%, 15%, 20%, 35%, 50%, 60%, 70% | Infrared rejected (IRR): 99%, every shade | UV rejected (UVR): 99%, every shade | Total solar energy rejected (TSER): 55% to 85%, by shade | Thickness: 2 mil (about 50.8 µm) | Roll size: 1.52 m × 30 m | Fitting in Qatar: Rear side doors, with a Traffic Department permit | Warranty: 10 years, backed by VORQN LABS LLC
+
+#### 15. Autotriz PPF Gel — Installation Aid (Autotriz PPF Gel — مساعد تركيب أفلام الحماية والتظليل)
 - **SKU:** `autotriz-ppf-gel`
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-ppf-gel
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-ppf-gel
@@ -186,7 +265,7 @@ Key Highlights:
 • Origin: Made in Germany
 - **Technical Specs:** Price: 4 L: QAR 150 | 20 L: QAR 500 | Sizes: 4 L (Bottle) · 20 L (Drum) | Dilution: 1:1 with water | Application: Suitable for tints & PPF application | Origin: Made in Germany
 
-#### 10. Autotriz PPF Refresh (Autotriz — ملمع ومجدد أفلام الحماية PPF)
+#### 16. Autotriz PPF Refresh (Autotriz — ملمع ومجدد أفلام الحماية PPF)
 - **SKU:** `autotriz-ppf-refresh-1l`
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-ppf-refresh-1l
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-ppf-refresh-1l
@@ -206,7 +285,7 @@ Key Highlights:
 • Origin: Made in Germany (Autotriz Worldwide, Saarbrücken, Germany)
 - **Technical Specs:** Price: QAR 130 | Volume: 1 Liter (1000 ml) | Application: Paint Protection Film (PPF) & Vinyl Wraps | Function: Refreshes Top Coat · Removes Scratches & Fading | Safety: Body Shop Safe · Non-Yellowing | Origin: Made in Germany
 
-#### 11. Masking Tape — PPF / Paint Prep (شريط لاصق — لتركيب PPF والطلاء)
+#### 17. Masking Tape — PPF / Paint Prep (شريط لاصق — لتركيب PPF والطلاء)
 - **SKU:** `fast-masking-tape`
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/fast-masking-tape
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/fast-masking-tape
