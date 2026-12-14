@@ -121,12 +121,12 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
     faqs: [
       {
         q: {
-          en: "Can I buy PPF and window tint rolls directly, or book installation in Doha?",
-          ar: "هل يمكنني شراء رولات PPF والتظليل مباشرة أم حجز التركيب في الدوحة؟",
+          en: "Can I buy rolls of film and book PPF installation in Doha?",
+          ar: "هل يمكنني شراء رولات الأفلام وحجز تركيب حماية الطلاء في الدوحة؟",
         },
         a: {
-          en: "Both. Detailing studios, tint shops, and car owners can buy master rolls (1.52m × 15m) and Autotriz PPF installation gel/refresh directly from our Mesaimeer showroom or via WhatsApp (+974 3083 8355). Car owners who want turnkey fitting can book VTEK PPF installation at fixed published prices starting from QAR 899.",
-          ar: "كلاهما متاح. يمكن لمراكز التلميع ومحلات التظليل والأفراد شراء الرولات الرئيسية (1.52م × 15م) وجل التركيب مباشرة من معرضنا في مسيمير أو عبر واتساب (+974 3083 8355). كما يمكن لملاك السيارات حجز تركيب VTEK PPF بأسعار ثابتة تبدأ من 899 ر.ق.",
+          en: "Yes. Buy PPF and window tint rolls from ABK in Mesaimeer, or ask about trade pricing on WhatsApp at +974 3083 8355. We also arrange VTEK PPF fitting at an authorised partner centre in Doha from QAR 899. We supply window tint as a product only.",
+          ar: "نعم. تتوفر رولات حماية الطلاء وتظليل النوافذ في معرض ABK بمسيمير، ويمكنك الاستفسار عن أسعار الجملة عبر واتساب على ‎+974 3083 8355. نرتّب تركيب أفلام حماية الطلاء VTEK لدى مركز شريك معتمد في الدوحة من 899 ر.ق. نبيع أفلام التظليل دون خدمة التركيب.",
         },
       },
       {
@@ -942,8 +942,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية VTEK وتظليل Solar Armor في قطر | الموزع المعتمد",
     },
     description: {
-      en: "ABK Trading is the authorised Qatar distributor of VTEK (Vertek) Weather Armor PPF and Solar Armor nano-ceramic window tint. Buy rolls or book installation.",
-      ar: "شركة ABK هي الموزع المعتمد لأفلام حماية الطلاء VTEK Weather Armor وتظليل النوافذ Solar Armor في قطر. اشترِ الرولات أو احجز التركيب في الدوحة.",
+      en: "ABK is VTEK’s authorised distributor in Qatar. Buy Weather Armor PPF and Solar Armor window tint rolls, or book PPF fitting at a partner centre in Doha.",
+      ar: "ABK موزّع VTEK المعتمد في قطر. اشترِ رولات حماية الطلاء Weather Armor وتظليل النوافذ Solar Armor أو احجز تركيب حماية الطلاء لدى مركز شريك في الدوحة.",
     },
     keywords: {
       en: [
@@ -971,8 +971,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية الطلاء VTEK Weather Armor وتظليل النوافذ Solar Armor في قطر",
     },
     subtitle: {
-      en: "TPU paint protection films with VTEK warranties of 5 to 15 years by film, and nano-ceramic solar window films — distributed and installed by ABK in Doha.",
-      ar: "أفلام حماية الطلاء من البولي يوريثان الحراري TPU بضمان VTEK من 5 إلى 15 سنة حسب الفيلم، وأفلام العزل الحراري النانو سيراميك — توزيع وتركيب معتمد لدى ABK في الدوحة.",
+      en: "Buy Weather Armor paint protection film and Solar Armor window tint from ABK in Doha. We arrange PPF fitting at a VTEK-authorised partner centre. Window tint is available as film only.",
+      ar: "اشترِ أفلام حماية الطلاء Weather Armor وتظليل النوافذ Solar Armor من ABK في الدوحة. نحجز لك تركيب حماية الطلاء لدى مركز شريك معتمد من VTEK. تتوفر أفلام التظليل للبيع دون تركيب.",
     },
     guideTitle: {
       en: "VTEK Weather Armor PPF & Solar Armor Window Tint Lineup in Qatar",

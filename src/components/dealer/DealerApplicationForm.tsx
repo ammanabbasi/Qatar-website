@@ -61,9 +61,7 @@ export function DealerApplicationForm({ locale }: Props) {
 
     setAdsUserData({ mobile: phone });
     trackDealerEnquiry({
-      companyName,
       businessType,
-      location,
       estimatedVolume,
       priorityBrands: selectedBrands,
       locale,

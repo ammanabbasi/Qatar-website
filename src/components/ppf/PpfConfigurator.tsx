@@ -762,6 +762,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     };
     let next: Result;
     let sadad: SadadFormPayload | null = null;
+    let bookingConfirmed = false;
     try {
       const res = await fetch("/api/ppf-booking", {
         method: "POST",
@@ -773,6 +774,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       const out = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         ref?: string;
+        priceQar?: number | null;
         error?: string;
         payment?: PayChoice;
         sadad?: SadadFormPayload;
@@ -793,18 +795,22 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         paymentUnavailable: Boolean(out.paymentUnavailable),
       };
       if (out.ok && out.payment === "online" && out.sadad) sadad = out.sadad;
-      trackPpfBookingAttempt({
-        outcome: next.saved ? "saved" : "not_saved",
-        // The server's error code (or HTTP status) says why a booking wasn't saved.
-        ...(next.saved ? {} : { field: out.error ?? `http_${res.status}` }),
-        payment: paymentLabel,
-      });
+      // Real saves return the server quote (null for a custom offer).
+      // The anti-spam acknowledgement deliberately has no quote.
+      bookingConfirmed = next.saved && Boolean(out.ref) && out.priceQar !== undefined;
+      if (bookingConfirmed || !next.saved) {
+        trackPpfBookingAttempt({
+          outcome: next.saved ? "saved" : "not_saved",
+          ...(next.saved ? {} : { field: out.error ?? `http_${res.status}` }),
+          payment: paymentLabel,
+        });
+      }
     } catch {
       next = { saved: false, ref: makeBookingRef() };
       trackPpfBookingAttempt({ outcome: "network_error", payment: paymentLabel });
     }
-    if (next.saved) {
-      const reported = trackPpfBooking({ ref: next.ref, priceQar: payNow ? onlinePriceQar : quote.priceQar, coverage, film, body });
+    if (bookingConfirmed) {
+      const reported = trackPpfBooking({ ref: next.ref, priceQar: sadad ? onlinePriceQar : quote.priceQar, coverage, film, body });
       // Leaving for SADAD at once can cancel the Ads conversion ping: let it go out first (1.2 s at most).
       if (sadad) await reported;
     }
@@ -2003,7 +2009,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                     coverage,
                     film,
                     priceQar: quote.priceQar,
-                    placement: "ppf_booking_confirmed",
+                    placement: result.saved ? "ppf_booking_confirmed" : "ppf_booking_not_saved",
                     ref: result.ref,
                   })
                 }

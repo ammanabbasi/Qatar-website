@@ -114,6 +114,8 @@ export type Product = {
   // says "Coming soon" in place of a stock line and price, and cards show it
   // in place of "Price on request".
   comingSoon?: boolean;
+  // Available by special order. Keep the quote controls, omit showroom stock claims.
+  specialOrder?: boolean;
   // ISO date (YYYY-MM-DD). Bump when product copy/images change so the sitemap
   // signals a real update to crawlers. Sites that lie with `lastmod=now` on
   // every URL get demoted by Google's freshness heuristic.
@@ -129,6 +131,7 @@ export const PRODUCTS: Product[] = [
   // ───── VTEK (formerly Vertek) — Paint Protection Film (STAR)
   {
     slug: "vtek-ppf-weather-armor-ultimate",
+    specialOrder: true,
     brand: "VTEK",
     category: "film",
     use: "ppf-film",
@@ -176,7 +179,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-10-20",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vtek-ppf-weather-armor-pro",
@@ -559,7 +562,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vorqn-armor-x-ppf",
@@ -596,7 +599,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor-x",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vorqn-matte-ppf",
@@ -628,7 +631,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/matte",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vorqn-color-ppf",
@@ -659,7 +662,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/color",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vorqn-nano-window-tint",
@@ -697,7 +700,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/window-film/nano",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vorqn-nano-x-window-tint",
@@ -735,7 +738,7 @@ export const PRODUCTS: Product[] = [
       ar: "https://vorqnlabs.com/ar/products/window-film/nano-x",
     },
     comingSoon: true,
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-14",
   },
 
   // ───── Briller Car Care (STAR — line of colored car-wash products)

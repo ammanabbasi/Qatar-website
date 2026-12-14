@@ -166,9 +166,14 @@ function track(key: ConversionKey, params: TrackParams) {
     ...params,
   };
 
-  // Always emit the named event, so the interaction is measurable even before
-  // the conversion labels have been issued in the Google Ads UI.
-  gtag("event", CONVERSION_EVENT_NAMES[key], enriched);
+  // Only a successful save emits ppf_booking_request (trackPpfBooking).
+  // Quote links already emit ppf_whatsapp_handoff from the configurator.
+  // The order page's failed-payment link has no separate click handler.
+  if (key !== "ppf_booking") {
+    gtag("event", CONVERSION_EVENT_NAMES[key], enriched);
+  } else if (params.placement === "ppf_payment_fallback") {
+    gtag("event", "ppf_whatsapp_handoff", enriched);
+  }
 
   const target = sendTo(key);
   if (target) {
@@ -245,11 +250,12 @@ function onClick(event: MouseEvent) {
     return;
   }
 
-  // The PPF booking hand-off IS the booking whenever the Sheet save failed, so
-  // it reports as ppf_booking, not a generic WhatsApp click. Its order_ref is
-  // the same booking ref trackPpfBooking sends as transaction_id, so a booking
-  // that was saved AND sent still counts once.
-  if (key === "whatsapp" && anchor.dataset.placement === "ppf_booking") {
+  // Retain the Ads fallback conversion with the original transaction ID.
+  // A WhatsApp tap alone cannot confirm a saved booking in GA4.
+  if (
+    key === "whatsapp" &&
+    (anchor.dataset.placement === "ppf_booking" || anchor.dataset.placement === "ppf_payment_fallback")
+  ) {
     key = "ppf_booking";
   } else if (
     key === "whatsapp" &&
@@ -261,7 +267,9 @@ function onClick(event: MouseEvent) {
   }
 
   const params: TrackParams = {
-    link_url: href.slice(0, 500),
+    // WhatsApp text can contain customer details. Keep the destination
+    // without message parameters or fragments in both analytics payloads.
+    link_url: href.split(/[?#]/, 1)[0].slice(0, 500),
     page_path: window.location.pathname,
     ...orderParams(anchor),
   };
@@ -296,6 +304,7 @@ if (typeof window !== "undefined") {
       markAiVisitReported();
       const locale = window.location.pathname.split("/")[1];
       const aiProps: Record<string, string> = {
+        traffic_channel: sessionAttr.trafficChannel,
         ai_platform: sessionAttr.aiPlatform,
         landing_page: sessionAttr.landingPage.slice(0, 160),
         ...(sessionAttr.referrerHost ? { referrer_host: sessionAttr.referrerHost } : {}),

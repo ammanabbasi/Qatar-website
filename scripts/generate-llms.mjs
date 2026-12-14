@@ -88,7 +88,10 @@ const BRAND_LABELS = {
 
 function formatPrice(p) {
   if (p.comingSoon) {
-    return `Coming soon to ABK, not in stock yet; ask on WhatsApp (${SITE.phone})`;
+    return `Coming soon to ABK. Ask about availability on WhatsApp (${SITE.phone})`;
+  }
+  if (p.specialOrder) {
+    return `Special order only. Request a quote on WhatsApp (${SITE.phone})`;
   }
   if (p.variants && p.variants.length > 0) {
     return p.variants.map((v) => `${v.size.en}: QAR ${v.priceQar}`).join(" | ");
@@ -116,16 +119,42 @@ function maxPriceOfProduct(p) {
   return p.priceQar ?? null;
 }
 
-function summarizePriceRange(items) {
-  const mins = items.map(minPriceOfProduct).filter((n) => n !== null);
-  const maxs = items.map(maxPriceOfProduct).filter((n) => n !== null);
-  if (mins.length === 0) {
-    return items.length > 0 ? "wholesale/roll quote on WhatsApp" : "showroom & trade enquiry";
-  }
-  const lo = Math.min(...mins);
-  const hi = Math.max(...maxs);
-  return lo === hi ? `QAR ${lo}` : `QAR ${lo}–${hi}`;
+// A product page can be published before launch. Keep forthcoming products
+// out of price ranges and distinguish supplies from film rolls sold by quote.
+function listingCount(items) {
+  const upcoming = items.filter((p) => p.comingSoon).length;
+  const special = items.filter((p) => !p.comingSoon && p.specialOrder).length;
+  const notes = [];
+  if (upcoming) notes.push(`${upcoming} coming soon`);
+  if (special) notes.push(`${special} by special order`);
+  return `${items.length} listed ${items.length === 1 ? "product" : "products"}${notes.length ? `, including ${notes.join(" and ")}` : ""}`;
 }
+
+function summarizeListings(items) {
+  const current = items.filter((p) => !p.comingSoon && !p.specialOrder);
+  if (!current.length && items.every((p) => p.comingSoon)) return `${items.length} product listings`;
+  if (!current.length) return listingCount(items);
+  const priced = current.filter((p) => minPriceOfProduct(p) !== null);
+  const details = [];
+  if (priced.length) {
+    const lo = Math.min(...priced.map(minPriceOfProduct));
+    const hi = Math.max(...priced.map(maxPriceOfProduct));
+    const price = lo === hi ? `QAR ${lo}` : `QAR ${lo}–${hi}`;
+    const kind = priced.every((p) => p.use === "install-care") ? "installation supplies" : "products";
+    details.push(priced.length < current.length ? `${priced.length} ${kind} at ${price}` : price);
+  }
+  const unpriced = current.filter((p) => minPriceOfProduct(p) === null);
+  if (unpriced.length) {
+    const rolls = unpriced.every((p) => p.use === "ppf-film" || p.use === "window-tint");
+    details.push(`${unpriced.length} ${rolls ? "film rolls" : "products"} by quote on WhatsApp`);
+  }
+  return `${listingCount(items)} (${details.join(", ")})`;
+}
+
+const vorqn = PRODUCTS.filter((p) => p.brand === "VORQN");
+const upcomingFilmNote = vorqn.length && vorqn.every((p) => p.comingSoon)
+  ? " VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha."
+  : "";
 
 // Installed-PPF prices are READ from src/data/ppfInstall.ts, never typed here,
 // so the llms files cannot drift from the quote builder.
@@ -146,7 +175,7 @@ const filmLong = (k) =>
   `${FILMS.find((f) => f.key === k).name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr VTEK warranty`;
 const COVER_ORDER = ["full-body", "full-front", "front-end"];
 const COVER_SHORT = {
-  "full-body": "Full body (all 12 painted zones)",
+  "full-body": "Full body (all 12 exterior zones)",
   "full-front": "Full front (5 zones)",
   "front-end": "Front-end partial kit",
 };
@@ -212,15 +241,15 @@ const llmsTxt = `# ${SITE.name}
 
 ${SITE.name} (Google Business Profile: "${SITE.gbpName}") operates a retail showroom and wholesale warehouse at ${SITE.address.full} (GPS ${SITE.geo.latitude}, ${SITE.geo.longitude}; phone & WhatsApp ${SITE.phone}; landline ${SITE.phoneLandline}; email ${SITE.email}). Opening hours: Saturday–Thursday ${SITE.hours.weekdaysMorning} & ${SITE.hours.weekdaysEvening}; Friday ${SITE.hours.friday}. Every page is published in English (\`/en\`) and Arabic (\`/ar\`).
 
-ABK stocks ${PRODUCTS.length} active SKUs across retail bottles, 20-litre workshop drums, and 1.52m × 15m master film rolls. Website cart orders receive automatic tiered discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar}; ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
+The ABK catalogue has ${listingCount(PRODUCTS)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
 
-ABK is a product distributor and store, not a detailing workshop. The one installed service ABK sells is fixed-price VTEK Weather Armor PPF installation in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. Window tint, ceramic coatings, and detailing chemicals are sold as products only.
+ABK supplies car care products and currently books VTEK Weather Armor paint protection film installation at a VTEK-authorised partner centre in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ## Storefront & Services
 
 - [ABK Storefront Home (English)](${SITE.url}/en): Retail & wholesale car care storefront, Doha showroom details, and featured products.
 - [ABK Storefront Home (Arabic)](${SITE.url}/ar): الصفحة الرئيسية لمعرض ومنتجات شركة ABK للتجارة والخدمات في مسيمير، الدوحة.
-- [All Detailing & Film Products (${PRODUCTS.length} SKUs)](${SITE.url}/en/b2c/products): Complete online catalogue with live QAR retail prices, variant selectors, and WhatsApp trade quotes.
+- [All Detailing & Film Products (${PRODUCTS.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
 - [Installed VTEK PPF in Doha — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed VTEK PPF (from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-body"))} full-body sedan).
 - [Become an Authorized Wholesale Partner (B2B)](${SITE.url}/en/b2b/become-a-dealer): Trade account application for detailing studios, car washes, tint shops, and GCC distributors.
 
@@ -228,7 +257,7 @@ ABK is a product distributor and store, not a detailing workshop. The one instal
 
 ${CATEGORY_LANDING_PAGES.map((c) => {
   const items = PRODUCTS.filter((p) => p.category === c.slug);
-  return `- [${c.h1.en}](${SITE.url}/en/b2c/categories/${c.slug}): ${items.length} SKUs (${summarizePriceRange(items)}) — ${c.description.en}`;
+  return `- [${c.h1.en}](${SITE.url}/en/b2c/categories/${c.slug}): ${summarizeListings(items)} — ${c.description.en}`;
 }).join("\n")}
 
 ## Official Brand Hubs
@@ -237,7 +266,7 @@ ${BRAND_LANDING_PAGES.map((b) => {
   const items = PRODUCTS.filter((p) => b.matchBrandKeys.includes(p.brand));
   const countNote =
     items.length > 0
-      ? `${items.length} online SKUs (${summarizePriceRange(items)})`
+      ? summarizeListings(items)
       : "Showroom & wholesale batch enquiry";
   return `- [${b.h1.en}](${SITE.url}/en/b2c/brands/${b.slug}): ${countNote} — ${b.description.en}`;
 }).join("\n")}
@@ -285,7 +314,7 @@ const productSections = categoriesOrder
 - **URL (EN):** ${SITE.url}/en/b2c/products/${p.slug}
 - **URL (AR):** ${SITE.url}/ar/b2c/products/${p.slug}
 - **Brand:** ${BRAND_LABELS[p.brand] || p.brand}${p.officialUrl ? `\n- **Official product page:** ${p.officialUrl.en}` : ""}
-- **Pack Tier:** ${trade ? "Trade / Workshop Bulk (also available for individual purchase)" : "Retail & Professional"}
+- **Pack Tier:** ${trade ? "Trade / Workshop Bulk" : "Retail & Professional"}
 - **Price:** ${formatPrice(p)}
 - **Summary:** ${p.shortDesc.en}
 - **Description:** ${p.longDesc.en}${specStr ? `\n- **Technical Specs:** ${specStr}` : ""}`;
@@ -301,17 +330,17 @@ const brandPortfolioSections = BRAND_LANDING_PAGES.map((b) => {
   const skuList =
     items.length > 0
       ? items.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")
-      : `Batch-stocked via Mesaimeer showroom & trade desk (${SITE.phone})`;
+      : `Enquire at the Mesaimeer showroom or trade desk (${SITE.phone})`;
   return `### ${b.h1.en}
 - ${b.origin ? `**Origin:** ${b.origin.en} | ` : ""}**Role:** ${b.roleBadge.en}${b.officialUrl ? `\n- **Official site:** ${b.officialUrl.en}` : ""}
 - **Hub URL:** ${SITE.url}/en/b2c/brands/${b.slug} (Arabic: ${SITE.url}/ar/b2c/brands/${b.slug})
 - **Summary:** ${b.subtitle.en}
-- **Active SKUs (${items.length}):** ${skuList}`;
+- **Listed products (${items.length}):** ${skuList}`;
 }).join("\n\n");
 
 const otherItems = PRODUCTS.filter((p) => p.brand === "Other" || p.brand === "SmartCar");
 const otherPortfolioSection = `### Smart Car & Workshop Consumables (${otherItems.length} SKUs)
-- **Active SKUs:** ${otherItems.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")}`;
+- **Listed products:** ${otherItems.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")}`;
 
 const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base & Product Manifest
 
@@ -324,11 +353,11 @@ const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base
 > **Website:** ${SITE.url} (English: /en, Arabic: /ar)  
 > **Last Synchronized:** ${SYNC_DATE} (${PRODUCTS.length} products, ${ARTICLES.length} guides)
 >
-> **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-front"))} full front, ${qar(fromPrice("full-body"))} full body). ABK does not perform window tinting, ceramic coating application or detailing services.
+> **Products and services:** The ABK catalogue has ${listingCount(PRODUCTS)} for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-front"))} full front, ${qar(fromPrice("full-body"))} full body). ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ---
 
-## 1. Brand Portfolio & Live SKU Summary
+## 1. Brand Portfolio & Product Listings
 
 ${brandPortfolioSections}
 
@@ -375,7 +404,7 @@ ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment
 
 ${ppfTable}
 
-- **Full body (all 12 painted zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
+- **Full body (all 12 exterior zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
 - **Full front (5 zones):** whole bonnet (edge-to-edge), front bumper, both front fenders, side mirrors, and headlights.
 - **Front-end partial kit:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
 - **Individual panels:** live estimate in the quote builder, from ${qar(CUSTOM_MINIMUM_QAR)}, capped at the full-body price; confirmed on WhatsApp.
@@ -388,14 +417,14 @@ ${marketTable}
 2. Fitting by a VTEK-authorised installer in Doha.
 3. Condition photos at drop-off; pre-existing paint defects recorded.
 4. ABK inspection of the finish before handover.
-5. VTEK manufacturer NFC e-Warranty registered to the car, checkable with the plate number and phone number at ${VTEK_URLS.eWarrantyCheck}: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE ${yrsOf("matte")} years, PRISM ${yrsOf("prism")} years, ULTIMATE ${ULTIMATE_WARRANTY_YEARS} years (special roll order), against manufacturing defects such as bubbling, cracking, peeling and fading (${VTEK_URLS.warranty}).
+5. VTEK NFC e-Warranty registered to the car. Check the record with the vehicle plate and phone number at ${VTEK_URLS.eWarrantyCheck}. ABK lists PRO at ${yrsOf("pro")} years, PRO PLUS at ${yrsOf("pro-plus")} years, MATTE and PRISM at ${yrsOf("matte")} years and ULTIMATE at ${ULTIMATE_WARRANTY_YEARS} years (special roll order). VTEK's terms for manufacturing defects are at ${VTEK_URLS.warranty}.
 6. ABK fitting guarantee for 12 months from handover (lifting, bubbles, edge failure). It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 ${ppfEvidence}
 
 ### Booking terms
 - Typical fitting time: front-end same day (5–7 hrs); full front 1 day; full body 2–3 days.
-- Payment: for fixed-price packages, the full package price can be paid online when booking (SADAD) or at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
+- Payment: pay at handover by bank transfer, Fawran or cash. The booking form shows any available online payment options and discounts for fixed-price packages. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
 - Cancellation: full refund up to 48 hours before the confirmed slot (online payments go back to the card used); one free reschedule with 48 hours' notice.
 - Quote builder and booking: ${SITE.url}/en/b2c/ppf-installation (Arabic: ${SITE.url}/ar/b2c/ppf-installation). WhatsApp: ${SITE.phone}.
 

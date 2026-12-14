@@ -159,6 +159,8 @@ let verifiedPages = 0;
 let totalJsonLdNodes = 0;
 const titles = new Map();
 const descs = new Map();
+const { PRODUCTS } = await import(pathToFileURL(path.join(repoRoot, "src/data/products.ts")).href);
+const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
 
 for (const prodUrl of sitemapUrls) {
   const rel = prodUrl.replace("https://abktradingservice.com/", "");
@@ -181,6 +183,18 @@ for (const prodUrl of sitemapUrls) {
 
   assert(title.length >= 20, `Short title on ${rel}`);
   assert(desc.length >= 70, `Short desc on ${rel}`);
+  const product = bySlug.get(rel.match(/^(?:en|ar)\/b2c\/products\/([^/]+)$/)?.[1]);
+  if (product?.comingSoon || product?.specialOrder) {
+    const status = product.comingSoon ? /coming soon|قريبًا/i : /special order|بالطلب الخاص/i;
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+    const social = [...html.matchAll(/<meta[^>]+(?:property|name)="(?:og|twitter):description"[^>]+content="([^"]+)"/gi)];
+    assert(status.test(desc) && status.test(main), `Missing product availability on ${rel}`);
+    assert(social.length === 2 && social.every((m) => m[1] === desc), `Social availability mismatch on ${rel}`);
+    assert(
+      !/in stock at|available at our Mesaimeer|متوفر (?:في (?:متجرنا|معرض مسيمير)|لدى ABK)/i.test(title + desc + main),
+      `Contradictory showroom claim on ${rel}`,
+    );
+  }
   assert(canon === prodUrl, `Canonical mismatch on ${rel}: ${canon}`);
   assert(hreflangs.length === 5, `Hreflang count ${hreflangs.length} on ${rel}`);
   assert(h1s.length === 1, `H1 count ${h1s.length} on ${rel}`);
@@ -201,6 +215,9 @@ for (const prodUrl of sitemapUrls) {
   assert(lds.length >= 2, `Missing JSON-LD on ${rel}`);
   for (const m of lds) {
     const parsed = JSON.parse(m[1]);
+    if (product?.comingSoon || product?.specialOrder) {
+      assert(!m[1].includes("schema.org/InStock"), `Incorrect in-stock JSON-LD on ${rel}`);
+    }
     totalJsonLdNodes++;
     if (parsed["@type"] === "ItemList") {
       assert(parsed.numberOfItems > 0, `Empty ItemList on ${rel}`);

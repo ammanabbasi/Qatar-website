@@ -29,17 +29,19 @@ export async function generateMetadata({
   const product = getProductBySlug(slug);
   if (!product) return {};
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
-  const t = await getTranslations({ locale, namespace: "Categories" });
-  const categoryLabel = t(product.category);
-  // Every product description ends with a local-intent tail ("car shampoo
-  // Doha", "ceramic coating Qatar"), clamped so the tail survives Google's
-  // ~155-character snippet cut.
-  const desc = metaDescription(
-    product.shortDesc[l],
-    l === "ar"
-      ? "متوفر لدى ABK في الدوحة، قطر. اطلب عبر واتساب."
-      : "In stock at ABK, Doha, Qatar. WhatsApp to order.",
-  );
+  const t = await getTranslations({ locale });
+  const categoryLabel = t(`Categories.${product.category}`);
+  // Next.js also uses this description for the Open Graph and Twitter cards.
+  const desc = product.comingSoon
+    ? t("Meta.comingSoonProductDescription", { product: product.name[l] })
+    : product.specialOrder
+      ? t("Meta.specialOrderProductDescription", { product: product.name[l] })
+      : metaDescription(
+          product.shortDesc[l],
+          l === "ar"
+            ? "متوفر لدى ABK في الدوحة، قطر. اطلب عبر واتساب."
+            : "In stock at ABK, Doha, Qatar. WhatsApp to order.",
+        );
   return {
     title: productMetaTitle(product.name[l], categoryLabel, l),
     description: desc,

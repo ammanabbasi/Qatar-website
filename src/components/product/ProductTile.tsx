@@ -68,7 +68,9 @@ export function ProductTile({ product, locale, eager = false }: Props) {
           </div>
         ) : (
           <p className="mt-1 text-footnote font-medium text-(--color-text-muted)">
-            {product.comingSoon ? t("Products.comingSoon") : t("Cart.priceOnRequest")}
+            {product.comingSoon
+              ? t("Products.comingSoon")
+              : product.specialOrder ? t("Products.specialOrder") : t("Cart.priceOnRequest")}
           </p>
         )}
         <p className="mt-2 line-clamp-2 text-footnote text-(--color-text-muted)">

@@ -100,6 +100,7 @@ export function ProductPurchasePanel({
   // Announced but not stocked yet: no stock line, no quantity, "Coming soon"
   // in place of the price. The WhatsApp inquiry stays, to ask about it.
   const comingSoon = Boolean(product.comingSoon);
+  const showroomStock = !comingSoon && !product.specialOrder;
   const name = product.name[locale];
   const priceDisplay = product.price ? product.price[locale] : undefined;
   const originalPriceDisplay = product.originalPrice ? product.originalPrice[locale] : undefined;
@@ -221,13 +222,13 @@ export function ProductPurchasePanel({
             {tc("priceOnRequest")}
           </span>
           <span className="text-footnote text-(--color-text-muted)">
-            {tc("priceOnRequestHint")}
+            {product.specialOrder ? t("specialOrderHint") : tc("priceOnRequestHint")}
           </span>
         </div>
       )}
 
       {/* Stock & Delivery Status */}
-      {comingSoon ? null : (
+      {showroomStock && (
         <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-footnote font-medium text-emerald-800 dark:text-emerald-300">
           <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
           <span>{t("stockAvailable")}</span>
@@ -411,9 +412,8 @@ export function ProductPurchasePanel({
               B2B / Trade
             </span>
           </div>
-          {/* "Direct commercial trade supply from our Doha warehouse" implies
-              stock, so a coming-soon product leaves it out. */}
-          {comingSoon ? null : (
+          {/* Only promise warehouse supply for products stocked in Doha. */}
+          {showroomStock && (
             <p className="text-caption leading-relaxed text-(--color-text-muted)">
               {t("wholesaleTradeDesc")}
             </p>

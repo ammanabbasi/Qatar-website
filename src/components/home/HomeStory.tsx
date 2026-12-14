@@ -177,7 +177,10 @@ function Showroom({ locale }: Props) {
               <WhatsAppIcon className="size-4 shrink-0" /> {ar ? "واتساب" : "WhatsApp"}
             </a>
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-6 text-footnote font-medium">
+          <div className="mt-1 flex flex-wrap gap-x-5 text-footnote font-medium">
+            <Link href="/contact" className="inline-flex min-h-11 items-center hover:underline">
+              {ar ? "اتصل بنا" : "Contact ABK"}
+            </Link>
             <Link href="/about" className="inline-flex min-h-11 items-center hover:underline">
               {ar ? "عن ABK" : "About ABK"}
             </Link>

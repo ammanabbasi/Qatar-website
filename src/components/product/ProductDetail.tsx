@@ -155,16 +155,18 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                 </p>
               ) : null}
 
-              <ul className="flex flex-col gap-2 text-footnote text-(--color-text)">
-                <li className="flex items-center gap-2.5">
-                  <PinIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
-                  <span>{t("Products.availableAt")}</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <BadgeIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
-                  <span>{t("Products.retailWholesale")}</span>
-                </li>
-              </ul>
+              {!product.comingSoon && !product.specialOrder && (
+                <ul className="flex flex-col gap-2 text-footnote text-(--color-text)">
+                  <li className="flex items-center gap-2.5">
+                    <PinIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
+                    <span>{t("Products.availableAt")}</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <BadgeIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
+                    <span>{t("Products.retailWholesale")}</span>
+                  </li>
+                </ul>
+              )}
 
               {/* Differentiated Purchase & Quote Panel */}
               <ProductPurchasePanel

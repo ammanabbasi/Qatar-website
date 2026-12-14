@@ -303,21 +303,34 @@ export function trackPurchase(opts: {
   const attr = attributionEventParams();
   const gtag = (window as WindowWithGtag).gtag;
   if (typeof gtag === "function") {
+    // GA4 purchase value excludes shipping. Allocate the actual shop
+    // discount across the catalogue prices, leaving paid PPF items alone.
+    const value = Math.round((opts.valueQar - opts.shippingQar) * 100) / 100;
+    const subtotal = opts.items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0);
+    const items = opts.kind === "shop" && subtotal > value
+      ? opts.items.map((item) => {
+          const unit = item.price ?? 0;
+          // Keep fractional dirhams per unit (e.g. 2.50 less 15% is
+          // 2.125), then round only the order total to two places.
+          const price = Number(((unit * value) / subtotal).toFixed(6));
+          return { ...item, price, discount: Number((unit - price).toFixed(6)) };
+        })
+      : opts.items;
     gtag("event", "purchase", {
       ...attr,
       transaction_id: opts.orderId,
-      value: opts.valueQar,
+      value,
       shipping: opts.shippingQar,
       currency: "QAR",
       order_kind: opts.kind,
-      items: opts.items,
+      items,
     });
     const target = opts.kind === "shop" ? sendTo("cart_order") : null;
     if (target) {
       gtag("event", "conversion", {
         send_to: target,
         ...attr,
-        value: Math.round((opts.valueQar - opts.shippingQar) * 100) / 100,
+        value,
         currency: "QAR",
         transaction_id: opts.ref,
         placement: "online_payment",
@@ -335,9 +348,7 @@ export function trackPurchase(opts: {
  * (`ABK — Wholesale Dealer Application`), and Plausible.
  */
 export function trackDealerEnquiry(opts: {
-  companyName: string;
   businessType: string;
-  location: string;
   estimatedVolume: string;
   priorityBrands: string[];
   locale: string;
@@ -346,9 +357,7 @@ export function trackDealerEnquiry(opts: {
   const attr = attributionEventParams();
   const params = {
     ...attr,
-    company_name: opts.companyName.slice(0, 100),
     business_type: opts.businessType,
-    location: opts.location.slice(0, 80),
     estimated_volume: opts.estimatedVolume,
     brands: opts.priorityBrands.join(", ").slice(0, 120),
     audience: "b2b",

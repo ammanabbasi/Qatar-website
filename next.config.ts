@@ -120,6 +120,22 @@ const nextConfig: NextConfig = {
         destination: "/:locale",
         permanent: true,
       },
+      // Landing paths recorded in Analytics. Match these exact aliases only.
+      {
+        source: "/:locale(en|ar)/b2c/about-us",
+        destination: "/:locale/about",
+        permanent: true,
+      },
+      {
+        source: "/:locale(en|ar)/b2c/contact",
+        destination: "/:locale/contact",
+        permanent: true,
+      },
+      {
+        source: "/:locale(en|ar)/b2c/products/abk-rejuven",
+        destination: "/:locale/b2c/products/abk-rejuvenate-plastic-restorer",
+        permanent: true,
+      },
       // Legacy Vertek PPF & Window Tint URLs → the VTEK product routes. These
       // come BEFORE the generic b2b rules so a legacy /b2b/ URL is one hop, not
       // two. Destination is always the b2c route (b2b product pages are gone).

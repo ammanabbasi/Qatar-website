@@ -35,6 +35,8 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // 2026-12-11: VORQN marked coming soon, fitted at a partner centre in Doha.
   "/about": "2026-12-11",
   "/b2c/ppf-installation": "2026-12-14",
+  "/b2c/products": "2026-12-14",
+  "/contact": "2026-12-14",
   "/b2b/become-a-dealer": "2026-11-16",
 };
 // Category and brand hubs change on their own schedule; keep their lastmod
@@ -45,7 +47,7 @@ const HUB_PAGES_UPDATED_AT = "2026-11-16";
 // 2026-12-10: VORQN LABS hub added; its six films joined the film category.
 // 2026-12-11: VORQN hub and its six film cards marked coming soon.
 const HUB_PAGE_OVERRIDES: Record<string, string> = {
-  vorqn: "2026-12-11",
+  vorqn: "2026-12-14",
   film: "2026-12-14",
   vtek: "2026-12-14",
 };

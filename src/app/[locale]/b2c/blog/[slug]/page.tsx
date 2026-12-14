@@ -202,6 +202,14 @@ export default async function ArticlePage({
                   <p className="text-body text-(--color-text-muted)">
                     {section.body[l]}
                   </p>
+                  {section.link && (
+                    <Link
+                      href={section.link.href}
+                      className="mt-2 inline-flex min-h-11 items-center text-footnote font-medium text-(--color-link) underline underline-offset-4"
+                    >
+                      {section.link.label[l]}
+                    </Link>
+                  )}
                   {section.table ? (
                     <div className="mt-5 overflow-x-auto rounded-tile border border-(--color-border) bg-(--color-surface)">
                       <table className="w-full min-w-[34rem] border-collapse text-start text-caption">

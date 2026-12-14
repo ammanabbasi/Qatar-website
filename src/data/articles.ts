@@ -58,6 +58,7 @@ export type Article = {
   sections: Array<{
     heading: { en: string; ar: string };
     body: { en: string; ar: string };
+    link?: { href: string; label: { en: string; ar: string } };
     table?: ArticleTable;
   }>;
   /** Product slugs to cross-link at the bottom */
@@ -1176,8 +1177,8 @@ export const ARTICLES: Article[] = [
       ar: "PPF مقابل الطلاء السيراميكي: أيهما يناسب سيارتك في قطر؟",
     },
     description: {
-      en: "PPF or ceramic coating for a car in Qatar? How each protects against sand, UV and water spots in Doha's climate, and what each costs.",
-      ar: "مقارنة بين فيلم حماية الطلاء PPF والطلاء السيراميكي في قطر: أيهما يحمي أفضل من الرمل والأشعة فوق البنفسجية وبقع الماء في مناخ الدوحة، وكم يكلف كل منهما.",
+      en: "PPF helps protect paint from stone chips. Ceramic coating makes washing easier. Compare costs in Qatar and see when it makes sense to combine them.",
+      ar: "يحمي فيلم PPF الطلاء من ضربات الحصى، ويسهّل السيراميك غسل السيارة. قارن التكلفة في قطر واعرف متى يناسبك الجمع بينهما.",
     },
     date: "2026-05-08",
     readingTime: 5,
@@ -1189,10 +1190,10 @@ export const ARTICLES: Article[] = [
     },
     sections: [
       {
-        heading: { en: "Understanding the Basics", ar: "فهم الأساسيات" },
+        heading: { en: "Which protection suits your driving?", ar: "أي حماية تناسب استخدامك للسيارة؟" },
         body: {
-          en: "Paint protection film (PPF) and ceramic coating are both designed to protect your car's paint, but they work in fundamentally different ways. PPF is a physical barrier — a thick, transparent urethane film that absorbs impacts, rock chips, and scratches. Ceramic coating is a chemical barrier — a thin liquid polymer that bonds to paint and creates a hard, slick, hydrophobic surface. Think of PPF as armour and ceramic as a shield. In Qatar's harsh climate, understanding these differences helps you make the right investment for your vehicle.",
-          ar: "فيلم حماية الطلاء (PPF) والطلاء السيراميكي مصممان لحماية طلاء سيارتك، لكنهما يعملان بطرق مختلفة جذرياً. PPF حاجز فيزيائي — فيلم يوريثان سميك وشفاف يمتص الصدمات ورقائق الحصى والخدوش. الطلاء السيراميكي حاجز كيميائي — بوليمر سائل رقيق يرتبط بالطلاء ويُنشئ سطحاً صلباً أملساً وطارداً للماء. فكر في PPF كدرع والسيراميك كحامي. في مناخ قطر القاسي، فهم هذه الاختلافات يساعدك على اتخاذ القرار الاستثماري الصحيح لسيارتك.",
+          en: "If you drive on Qatar’s highways and want to reduce stone chips, start with paint protection film (PPF) on the front bumper, bonnet and mirrors. If your priority is washing off dust more easily and keeping the paint glossy, choose ceramic coating. The clear urethane film absorbs small impacts. The thin ceramic coating repels water, but gravel can still chip the paint underneath.",
+          ar: "إذا كنت تقود كثيراً على الطرق السريعة في قطر وتخشى ضربات الحصى، فابدأ بفيلم حماية الطلاء (PPF) على الصدام الأمامي والكبوت والمرايا. وإذا كانت أولويتك سهولة غسل الغبار والحفاظ على لمعان السيارة، فاختر طلاء السيراميك. يمتصّ فيلم اليوريثان الشفاف الصدمات الخفيفة، بينما تطرد طبقة السيراميك الرقيقة الماء وقد يصل أثر الحصى إلى الطلاء تحتها.",
         },
         table: {
           caption: {
@@ -1246,6 +1247,10 @@ export const ARTICLES: Article[] = [
       },
       {
         heading: { en: "PPF: Best for Physical Protection", ar: "PPF: الأفضل للحماية الفيزيائية" },
+        link: {
+          href: "/b2c/blog/ppf-cost-qatar",
+          label: { en: "Compare PPF prices by vehicle and coverage", ar: "قارن أسعار الحماية حسب السيارة والتغطية" },
+        },
         body: {
           en: "PPF excels at preventing physical damage that ceramic coating simply cannot stop. Rock chips from highway driving between Doha and Al Khor, door dings in tight parking lots, key scratches, and the constant micro-abrasion from sand particles — PPF handles all of these. Premium films like VTEK PPF Weather Armor feature self-healing top coats that repair light scratches when exposed to heat (which Qatar has in abundance). PPF typically lasts from 5 to 15 years depending on the film grade and can be removed cleanly without damaging the original paint. The downside is cost — full-body PPF installation is a significant investment, though front-end packages offer excellent protection at a lower price point.",
           ar: "يتفوق PPF في منع الضرر الفيزيائي الذي لا يستطيع الطلاء السيراميكي إيقافه ببساطة. رقائق الحصى من القيادة على الطريق السريع بين الدوحة والخور، خدوش الأبواب في المواقف الضيقة، خدوش المفاتيح، والتآكل المستمر من جزيئات الرمل — PPF يتعامل مع كل هذا. أفلام فاخرة مثل VTEK PPF Weather Armor تتميز بطبقات علوية ذاتية الإصلاح تُرمم الخدوش الخفيفة عند تعرضها للحرارة (وهو ما تمتلكه قطر بوفرة). يدوم PPF عادةً من 5 إلى 15 سنة حسب فئة الفيلم ويمكن إزالته بنظافة دون إتلاف الطلاء الأصلي. الجانب السلبي هو التكلفة — تركيب PPF للهيكل الكامل استثمار كبير، لكن باقات المقدمة توفر حماية ممتازة بسعر أقل.",
@@ -1272,7 +1277,7 @@ export const ARTICLES: Article[] = [
       "autotriz-3d-matrix-hybrid",
       "autotriz-ppf-refresh-1l",
     ],
-    updated: "2026-11-16",
+    updated: "2026-12-14",
     cta: PPF_INSTALL_CTA,
     inlineCta: {
       badge: { en: "Compare Installed PPF & German Ceramic", ar: "قارن بين تركيب PPF وأطقم السيراميك الألماني" },
@@ -1347,7 +1352,7 @@ export const ARTICLES: Article[] = [
       ar: "كل ما تحتاج معرفته عن منتجات ومواد العناية وتلميع السيارات في قطر — من شامبوهات الغسيل وبراميل 20 لتر للمغاسل إلى أفلام VTEK PPF وسيراميك Autotriz في الدوحة.",
     },
     date: "2026-05-05",
-    updated: "2026-11-16",
+    updated: "2026-12-14",
     readingTime: 7,
     category: "buying-guide",
     topics: ["shampoo", "polish", "tyre", "tools", "cleaners", "dressing"],
@@ -1371,6 +1376,10 @@ export const ARTICLES: Article[] = [
     sections: [
       {
         heading: { en: "Car Shampoos: The Foundation of Car Care", ar: "شامبوهات السيارات: أساس العناية الآمنة" },
+        link: {
+          href: "/b2c/categories/shampoo",
+          label: { en: "Compare car shampoos and pack sizes", ar: "قارن أنواع شامبو السيارات وأحجام العبوات" },
+        },
         body: {
           en: "A quality car shampoo is the most-used product in any detailing kit. In Qatar, you need a pH-balanced formula that cleans effectively without stripping wax, sealant, or ceramic coating protection. Autotriz Nano Rich Foam Shampoo (20L drum: QAR 450 promo, was QAR 500; 1:80 dilution) produces thick, lubricating snow foam engineered to renew PPF and ceramic topcoats while lifting sand safely. Briller Wash & Wax (20L drum: QAR 350 promo, was QAR 400; 1:50 dilution) combines cleaning and gloss protection in one step for commercial bays, while Insta Finish Wash & Wax (473 ml: QAR 45) gives home detailers a ready-portioned USA concentrate. All three are stocked in Mesaimeer, Doha.",
           ar: "شامبو السيارات عالي الجودة هو المنتج الأكثر استخداماً في أي مجموعة عناية أو مغسلة سيارات. في قطر، تحتاج إلى تركيبة متوازنة الحموضة تنظف بفعالية دون إزالة الشمع أو طبقة النانو سيراميك. ينتج شامبو Autotriz Nano Rich Foam (برميل 20 لتر بسعر عرض 450 ر.ق بدلاً من 500 ر.ق؛ تخفيف 1:80) رغوة كثيفة تجدد طبقة PPF والسيراميك وترفع الرمل بأمان. ويجمع شامبو Briller Wash & Wax (برميل 20 لتر بسعر عرض 350 ر.ق بدلاً من 400 ر.ق؛ تخفيف 1:50) بين التنظيف والتشميع في خطوة واحدة، كما يتوفر شامبو Insta Finish Wash & Wax الأمريكي (473 مل: 45 ر.ق) للعناية المنزلية في معرض ABK بمسيمير.",
@@ -1385,6 +1394,10 @@ export const ARTICLES: Article[] = [
       },
       {
         heading: { en: "Tyre, Wheel, Trim and Interior Care", ar: "العناية بالإطارات والجنوط والبلاستيك والمقصورة" },
+        link: {
+          href: "/b2c/categories/dressing",
+          label: { en: "Shop waxes and trim dressings", ar: "تسوّق الشمع ومنتجات العناية بالبلاستيك" },
+        },
         body: {
           en: "Qatar's intense UV radiation degrades tyre rubber and exterior plastic trim, causing grey fading and sidewall cracking. Regular application of Briller Quick Tyre Shine (20L aqua-based drum: QAR 280) or Getsun / Smart Car Tyre Shine aerosols (QAR 15) protects rubber against UV damage, while ABK Rejuvenate Plastic Restorer (Made in France, from QAR 50 for 60ml up to QAR 280 for 500ml) revives sun-bleached bumpers and trims for up to 6 months. For wheels and engine bays, Briller Alloy Rim Cleaner (20L: QAR 300 promo, was QAR 350), Autotriz Hyper Wheel Cleaner (20L: QAR 400), Briller Heavy Duty Degreaser (20L: QAR 300), and Getsun Engine Cleaner Foam Spray (QAR 15) dissolve baked-on brake dust and grease.",
           ar: "تُتلف الأشعة فوق البنفسجية الشديدة في قطر مطاط الإطارات والأجزاء البلاستيكية الخارجية. يحمي ملمع الإطارات المائي Briller Quick Tyre Shine (برميل 20 لتر: 280 ر.ق) وبخاخات Getsun وSmart Car (بسعر 15 ر.ق) الجوانب المطاطية من التشقق، بينما يعيد مجدد البلاستيك الفرنسي ABK Rejuvenate (من 50 ر.ق لعبوة 60 مل حتى 280 ر.ق لعبوة 500 مل) اللون الأصلي للصدامات الباهتة لمدة تصل إلى 6 أشهر. ولتنظيف الجنوط والمحركات، يزيل منظف الجنوط Briller Alloy Rim Cleaner (برميل 20 لتر بسعر عرض 300 ر.ق بدلاً من 350 ر.ق) وAutotriz Hyper Wheel Cleaner (400 ر.ق) ومزيل الشحوم Briller Heavy Duty Degreaser (300 ر.ق) وبخاخ المحرك Getsun (15 ر.ق) أصعب تراكمات غبار الفرامل والزيوت.",

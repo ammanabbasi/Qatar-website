@@ -9,69 +9,69 @@
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
 > **Last Synchronized:** 2026-12-14 (64 products, 10 guides)
 >
-> **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK does not perform window tinting, ceramic coating application or detailing services.
+> **Products and services:** The ABK catalogue has 64 listed products, including 6 coming soon and 1 by special order for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK currently supplies window film, ceramic coatings and detailing chemicals as products only. VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha.
 
 ---
 
-## 1. Brand Portfolio & Live SKU Summary
+## 1. Brand Portfolio & Product Listings
 
 ### VTEK (Vertek) Paint Protection Film & Solar Armor Window Tint in Qatar
 - **Origin:** United States | **Role:** Authorised Qatar Distributor
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/vtek (Arabic: https://abktradingservice.com/ar/b2c/brands/vtek)
-- **Summary:** TPU paint protection films with VTEK warranties of 5 to 15 years by film, and nano-ceramic solar window films — distributed and installed by ABK in Doha.
-- **Active SKUs (8):** `VTEK PPF — Weather Armor ULTIMATE` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRO` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRO PLUS` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor MATTE` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRISM (Color PPF)` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor VUE — Nano-Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor APEX — Ultra Nano-Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor ICONIC — Carbon Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355))
+- **Summary:** Buy Weather Armor paint protection film and Solar Armor window tint from ABK in Doha. We arrange PPF fitting at a VTEK-authorised partner centre. Window tint is available as film only.
+- **Listed products (8):** `VTEK PPF — Weather Armor ULTIMATE` (Special order only. Request a quote on WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRO` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRO PLUS` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor MATTE` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK PPF — Weather Armor PRISM (Color PPF)` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor VUE — Nano-Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor APEX — Ultra Nano-Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355)); `VTEK Solar Armor ICONIC — Carbon Ceramic Window Tint` (Trade / wholesale quote via WhatsApp (+974 3083 8355))
 
 ### Autotriz Germany — Nano Ceramic Coatings, PPF Care & Polishing Systems in Qatar
 - **Origin:** Germany | **Role:** Authorized Qatar Distributor
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/autotriz (Arabic: https://abktradingservice.com/ar/b2c/brands/autotriz)
 - **Summary:** The complete German-engineered Autotriz ecosystem: 3D Matrix polysilazane coatings, interior leather/fabric shields, PPF installation gel, diminishing compounds, and workshop hardware.
-- **Active SKUs (19):** `Autotriz Nano Rich Foam Shampoo` (QAR 450 (promotional price, was QAR 500)); `Autotriz Extreme Cut 801` (QAR 130); `Autotriz Heavy Cut 901` (QAR 130); `Autotriz Ultimate Polish 302` (QAR 135); `Autotriz Power Cut 701 — 2-in-1 Polishing Compound` (QAR 280); `Autotriz 3D Matrix Ultra — Ceramic Coating` (QAR 280); `Autotriz 3D Matrix Hybrid — Ceramic Coating` (QAR 280); `Autotriz Fabric & Textile Coating` (QAR 280); `Autotriz PPF Gel — Installation Aid` (4 L: QAR 150 | 20 L: QAR 500); `Autotriz Hyper Wheel Cleaner` (QAR 400); `Autotriz One Step Finish` (QAR 265); `Autotriz REVO +15 — Ceramic Coating` (QAR 250); `Autotriz Leather & Vinyl — Ceramic Coating` (QAR 280); `Autotriz ION+ +15 — Ceramic Coating` (QAR 250); `Premium Autotriz Spray Bottle (Empty)` (QAR 15); `Autotriz High-Pressure Foam Gun` (QAR 180); `Autotriz Wax & Polish Dispenser Bottle` (QAR 12); `Autotriz PPF Refresh` (QAR 130); `Autotriz 8 Inch Single-Sided Wool Pad` (QAR 40)
+- **Listed products (19):** `Autotriz Nano Rich Foam Shampoo` (QAR 450 (promotional price, was QAR 500)); `Autotriz Extreme Cut 801` (QAR 130); `Autotriz Heavy Cut 901` (QAR 130); `Autotriz Ultimate Polish 302` (QAR 135); `Autotriz Power Cut 701 — 2-in-1 Polishing Compound` (QAR 280); `Autotriz 3D Matrix Ultra — Ceramic Coating` (QAR 280); `Autotriz 3D Matrix Hybrid — Ceramic Coating` (QAR 280); `Autotriz Fabric & Textile Coating` (QAR 280); `Autotriz PPF Gel — Installation Aid` (4 L: QAR 150 | 20 L: QAR 500); `Autotriz Hyper Wheel Cleaner` (QAR 400); `Autotriz One Step Finish` (QAR 265); `Autotriz REVO +15 — Ceramic Coating` (QAR 250); `Autotriz Leather & Vinyl — Ceramic Coating` (QAR 280); `Autotriz ION+ +15 — Ceramic Coating` (QAR 250); `Premium Autotriz Spray Bottle (Empty)` (QAR 15); `Autotriz High-Pressure Foam Gun` (QAR 180); `Autotriz Wax & Polish Dispenser Bottle` (QAR 12); `Autotriz PPF Refresh` (QAR 130); `Autotriz 8 Inch Single-Sided Wool Pad` (QAR 40)
 
 ### Briller Car Care (Canada) — 20L Commercial Drums & Detailing Chemicals in Qatar
 - **Origin:** Canada | **Role:** Authorized Qatar Distributor
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/briller (Arabic: https://abktradingservice.com/ar/b2c/brands/briller)
 - **Summary:** Formulated in Canada with All-in-One CA Tech™ for high-volume car washes, detailing studios, fleet operators, and villa garages across Qatar.
-- **Active SKUs (7):** `Briller Wash & Wax` (QAR 350 (promotional price, was QAR 400)); `Briller Multipurpose Cleaner` (QAR 350 (promotional price, was QAR 400)); `Briller Quick Tyre Shine` (QAR 280); `Briller Glass Cleaner` (QAR 265); `Briller Heavy Duty Degreaser` (QAR 300); `Briller Alloy Rim Cleaner` (QAR 300 (promotional price, was QAR 350)); `Briller Quick Dressing` (QAR 450)
+- **Listed products (7):** `Briller Wash & Wax` (QAR 350 (promotional price, was QAR 400)); `Briller Multipurpose Cleaner` (QAR 350 (promotional price, was QAR 400)); `Briller Quick Tyre Shine` (QAR 280); `Briller Glass Cleaner` (QAR 265); `Briller Heavy Duty Degreaser` (QAR 300); `Briller Alloy Rim Cleaner` (QAR 300 (promotional price, was QAR 350)); `Briller Quick Dressing` (QAR 450)
 
 ### Grizzly (USA) — Paint Protection Films, Window Tint & Car Care in Qatar
 - **Origin:** United States | **Role:** Showroom & Trade Enquiry
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/grizzly (Arabic: https://abktradingservice.com/ar/b2c/brands/grizzly)
 - **Summary:** American-formulated automotive protection films, compounds, and workshop car care supplied through ABK Trading & Service's Mesaimeer showroom and trade desk.
-- **Active SKUs (0):** Batch-stocked via Mesaimeer showroom & trade desk (+974 3083 8355)
+- **Listed products (0):** Enquire at the Mesaimeer showroom or trade desk (+974 3083 8355)
 
 ### GrünesAuto (Germany) — 6-Inch DA & Rotary Pads and Edgeless Towels in Qatar
 - **Origin:** Germany | **Role:** Authorized Qatar Supplier
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/grunes-auto (Arabic: https://abktradingservice.com/ar/b2c/brands/grunes-auto)
 - **Summary:** Color-coded Step 1 Heavy Cut, Step 2 Medium Polish, and Step 3 Finishing pads from open-cell German foam (DA: QAR 30 | Rotary: QAR 28), plus laser-cut edgeless microfibre towels (QAR 10).
-- **Active SKUs (7):** `GrünesAuto Edgeless Microfibre Towel (40×40 cm)` (QAR 10); `GrünesAuto 2nd Step Dual Action Polishing Pad (6 Inch)` (QAR 30); `GrünesAuto 1st Step Dual Action Cutting Pad (6 Inch)` (QAR 30); `GrünesAuto 3rd Step Dual Action Finishing Pad (6 Inch)` (QAR 30); `GrünesAuto 2nd Step Rotary Polishing Pad (6 Inch)` (QAR 28); `GrünesAuto 1st Step Rotary Polishing Pad (6 Inch)` (QAR 28); `GrünesAuto 3rd Step Rotary Polishing Pad (6 Inch)` (QAR 28)
+- **Listed products (7):** `GrünesAuto Edgeless Microfibre Towel (40×40 cm)` (QAR 10); `GrünesAuto 2nd Step Dual Action Polishing Pad (6 Inch)` (QAR 30); `GrünesAuto 1st Step Dual Action Cutting Pad (6 Inch)` (QAR 30); `GrünesAuto 3rd Step Dual Action Finishing Pad (6 Inch)` (QAR 30); `GrünesAuto 2nd Step Rotary Polishing Pad (6 Inch)` (QAR 28); `GrünesAuto 1st Step Rotary Polishing Pad (6 Inch)` (QAR 28); `GrünesAuto 3rd Step Rotary Polishing Pad (6 Inch)` (QAR 28)
 
 ### ABK Signature Range — French Plastic Restorer & Qatari Car/Home Fragrances
 - **Origin:** France & Qatar | **Role:** Proprietary Brand
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/abk (Arabic: https://abktradingservice.com/ar/b2c/brands/abk)
 - **Summary:** Developed specifically for Qatar's climate and automotive culture: French-manufactured ABK Rejuvenate trim restorer (QAR 50–280) and Made-in-Qatar Mashmom & Secret 250ml sprays (QAR 30).
-- **Active SKUs (3):** `ABK Rejuvenate — Multi-Surface Plastic Restorer` (60 ml: QAR 50 | 250 ml: QAR 180 | 350 ml: QAR 220 | 500 ml: QAR 280); `ABK Mashmom — Car & Home Fragrance` (QAR 30); `ABK Secret — Car & Home Fragrance` (QAR 30)
+- **Listed products (3):** `ABK Rejuvenate — Multi-Surface Plastic Restorer` (60 ml: QAR 50 | 250 ml: QAR 180 | 350 ml: QAR 220 | 500 ml: QAR 280); `ABK Mashmom — Car & Home Fragrance` (QAR 30); `ABK Secret — Car & Home Fragrance` (QAR 30)
 
 ### Insta Finish (USA) — Spray Wax, Wash & Wax, Blue Guard & Dress All in Qatar
 - **Origin:** United States | **Role:** Authorized Qatar Supplier
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/instafinish (Arabic: https://abktradingservice.com/ar/b2c/brands/instafinish)
 - **Summary:** Genuine USA-manufactured 16 fl oz (473 ml) detailing bottles priced at QAR 45 each: Spray Wax, Wash & Wax shampoo, glossy Premium Blue Guard, and matte Premium Dress All.
-- **Active SKUs (4):** `Insta Finish Spray Wax` (QAR 45); `Insta Finish Wash & Wax` (QAR 45); `Insta Finish Premium Blue Guard` (QAR 45); `Insta Finish Premium Dress All` (QAR 45)
+- **Listed products (4):** `Insta Finish Spray Wax` (QAR 45); `Insta Finish Wash & Wax` (QAR 45); `Insta Finish Premium Blue Guard` (QAR 45); `Insta Finish Premium Dress All` (QAR 45)
 
 ### Getsun — Tyre Shine, Interior Foam Cleaner & Engine Degreaser in Qatar
 - **Origin:** China | **Role:** Authorized Qatar Retailer & Wholesaler
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/getsun (Arabic: https://abktradingservice.com/ar/b2c/brands/getsun)
 - **Summary:** Fast-acting QAR 15 maintenance aerosols stocked in Mesaimeer, Doha: no-wipe high-gloss Tyre Shine, deep-lifting Interior Foam Cleaner, and Engine Cleaner Foam Spray.
-- **Active SKUs (3):** `Getsun Tyre Shine` (QAR 15); `Getsun Foam Spray Interior Cleaner` (QAR 15); `Getsun Engine Cleaner Foam Spray` (QAR 15)
+- **Listed products (3):** `Getsun Tyre Shine` (QAR 15); `Getsun Foam Spray Interior Cleaner` (QAR 15); `Getsun Engine Cleaner Foam Spray` (QAR 15)
 
 ### VORQN LABS Paint Protection Film & Nano Ceramic Window Tint in Qatar
 - **Role:** Appointed Qatar Distributor
 - **Official site:** https://vorqnlabs.com/en
 - **Hub URL:** https://abktradingservice.com/en/b2c/brands/vorqn (Arabic: https://abktradingservice.com/ar/b2c/brands/vorqn)
 - **Summary:** Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Coming soon to ABK in Qatar, with fitting at a partner centre in Doha.
-- **Active SKUs (6):** `VORQN LABS ARMOR — Clear Self-Healing PPF` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)); `VORQN LABS ARMOR X — Flagship Clear PPF` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)); `VORQN LABS MATTE — Satin Matte PPF` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)); `VORQN LABS COLOR — Colour-Change PPF` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)); `VORQN LABS NANO — Nano Ceramic Window Tint` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)); `VORQN LABS NANO X — Flagship Nano Ceramic Window Tint` (Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355))
+- **Listed products (6):** `VORQN LABS ARMOR — Clear Self-Healing PPF` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)); `VORQN LABS ARMOR X — Flagship Clear PPF` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)); `VORQN LABS MATTE — Satin Matte PPF` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)); `VORQN LABS COLOR — Colour-Change PPF` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)); `VORQN LABS NANO — Nano Ceramic Window Tint` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)); `VORQN LABS NANO X — Flagship Nano Ceramic Window Tint` (Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355))
 
 ### Smart Car & Workshop Consumables (7 SKUs)
-- **Active SKUs:** `Smart Car Tyre Foam` (QAR 15); `Detainer Sticker Remover` (QAR 15); `Masking Tape — PPF / Paint Prep` (1 Inch (24 mm): QAR 2.5 | 2 Inch (48 mm): QAR 3.5); `Premium Microfibre Towel (60×40 cm)` (QAR 8); `Premium Chamois & Leather Towel (64×43 cm)` (QAR 18); `Car Washing Sponge (Large Size)` (QAR 10); `Tyre Polish & Dressing Applicator Sponge` (QAR 8)
+- **Listed products:** `Smart Car Tyre Foam` (QAR 15); `Detainer Sticker Remover` (QAR 15); `Masking Tape — PPF / Paint Prep` (1 Inch (24 mm): QAR 2.5 | 2 Inch (48 mm): QAR 3.5); `Premium Microfibre Towel (60×40 cm)` (QAR 8); `Premium Chamois & Leather Towel (64×43 cm)` (QAR 18); `Car Washing Sponge (Large Size)` (QAR 10); `Tyre Polish & Dressing Applicator Sponge` (QAR 8)
 
 ---
 
@@ -88,8 +88,8 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-ppf-weather-armor-ultimate
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-ppf-weather-armor-ultimate
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Special order only. Request a quote on WhatsApp (+974 3083 8355)
 - **Summary:** VTEK's flagship gloss paint protection film: Polycarbonate Diol-based TPU, self-healing ultra-gloss finish and a 15-year VTEK warranty.
 - **Description:** VTEK® Weather Armor™ ULTIMATE is the top of VTEK's Weather Armor range. VTEK engineers it with Polycarbonate Diol-based (PCDL) TPU and describes exceptional clarity, superior stretchability and strong resistance to yellowing, chemical stains and impact damage, with a self-healing, ultra-gloss finish built for long-term durability in harsh climates. VTEK warrants it for 15 years against manufacturing defects such as bubbling, cracking, peeling and fading when it is professionally installed by an authorised installer, and each installation is registered on VTEK's NFC e-Warranty. In Qatar ABK supplies ULTIMATE by special roll order.
 - **Technical Specs:** Material: Polycarbonate Diol-based (PCDL) TPU | Finish: Ultra-gloss | Technology: Self-healing top layer | Warranty: 15-Year VTEK Warranty | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify) | Availability: Special roll order
@@ -99,7 +99,7 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-ppf-weather-armor-pro
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-ppf-weather-armor-pro
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** Proven performance paint protection film with robust scratch resistance, high optical gloss and 10-year warranty.
 - **Description:** VTEK® Weather Armor™ PRO offers an excellent balance of protection, gloss, and flexibility. It provides robust resistance to scratches, stains, and weathering while maintaining outstanding optical transparency. Designed for professional installers seeking reliability and easy handling, PRO ensures long-lasting protection for both daily drivers and premium vehicles across Qatar. Backed by a 10-year warranty.
@@ -110,7 +110,7 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-ppf-weather-armor-pro-plus
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-ppf-weather-armor-pro-plus
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** Step-up gloss grade of VTEK's Weather Armor paint protection film, above PRO, with a 12-year VTEK warranty.
 - **Description:** VTEK® Weather Armor™ PRO PLUS is the step-up gloss grade above Weather Armor PRO, priced higher. Like every Weather Armor film it is a TPU paint protection film with a self-healing top layer, and it carries VTEK's 12-year warranty against manufacturing defects such as bubbling, cracking, peeling and fading when professionally installed by an authorised installer. Each installation is registered on VTEK's NFC e-Warranty. Ask ABK on WhatsApp what PRO PLUS adds for your car.
@@ -121,7 +121,7 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-ppf-weather-armor-matte
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-ppf-weather-armor-matte
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** Stealth satin matte paint protection film for a bold non-reflective finish with a 5-year warranty.
 - **Description:** For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. Backed by a 5-year VTEK warranty.
@@ -132,7 +132,7 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-ppf-weather-armor-prism
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-ppf-weather-armor-prism
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** Premium colored paint protection film combining dynamic restyling with rock chip defense and color stability.
 - **Description:** VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. Backed by a 5-year VTEK warranty.
@@ -143,7 +143,7 @@
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-window-tints
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-window-tints
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** High-definition clarity and thermal shielding with denser GRX®-infused nano-ceramic particles. Cuts burning solar heat while maintaining razor-sharp optical visibility. 10-year e-warranty.
 - **Description:** The perfect balance of high-definition clarity and thermal shielding. Engineered with a higher density of GRX®-infused nano-ceramic particles, VUE targets the intense wavelengths of solar heat. It dramatically cuts down the burning sensation on your skin while maintaining a pristine, razor-sharp view from the inside looking out.
@@ -160,7 +160,7 @@ Key Features:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-solar-armor-apex
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-solar-armor-apex
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** VTEK's flagship Solar Armor film: its highest concentration of GRX® nano-ceramic for maximum infrared heat rejection, metal-free for zero signal interference, with a 15-year VTEK e-warranty.
 - **Description:** VTEK® Solar Armor™ APEX is the top film in VTEK's Solar Armor range (APEX, VUE, CORE). It layers VTEK's highest concentration of its proprietary GRX® nano-ceramic formula into a thermal barrier built to repel maximum infrared heat, so a car parked in the midday Doha sun stays cooler and the AC works less. It contains no dyes or metals, so GPS, phone signals and keyless entry are unaffected, and its scratch-resistant coat guards against peeling, bubbling and fading. VTEK describes the performance but publishes no heat-rejection percentage. Backed by VTEK's 15-year NFC e-warranty.
@@ -171,7 +171,7 @@ Key Features:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/vtek-solar-armor-iconic
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vtek-solar-armor-iconic
 - **Brand:** VTEK (formerly Vertek)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** High-performance carbon-ceramic hybrid window film engineered for deep fade-resistant color, superior heat reduction, and 10-year e-warranty.
 - **Description:** VTEK® Solar Armor™ ICONIC combines advanced carbon particles with nano-ceramic technology to produce a rich, non-fading charcoal finish that never turns purple. Engineered to handle intense Gulf solar exposure, ICONIC provides substantial heat dissipation, glare minimization, and passenger privacy while maintaining pristine interior clarity. Backed by a 10-year e-warranty.
@@ -183,8 +183,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-armor-ppf
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/armor
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** Clear, self-healing paint protection film for everyday driving, with an 8-year written warranty backed by VORQN LABS LLC.
 - **Description:** VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ARMOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.
 - **Technical Specs:** Finish: Clear gloss | Material: TPU | Technology: Self-healing top layer | Thickness: 7.5 mil (about 190.5 µm) | Elongation at break: At least 295% | Weathering test (QUV, 2,000 hours): Delta under 1.5 | Roll size: 1.52 m × 15 m | Warranty: 8 years, backed by VORQN LABS LLC
@@ -195,8 +195,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-armor-x-ppf
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/armor-x
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** VORQN's flagship clear paint protection film, with a self-healing top layer and a 10-year written warranty backed by VORQN LABS LLC.
 - **Description:** VORQN LABS ARMOR X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ARMOR X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.
 - **Technical Specs:** Finish: Clear gloss | Material: TPU | Technology: Self-healing top layer | Thickness: 7.5 mil (about 190.5 µm) | Elongation at break: At least 340% | Weathering test (QUV, 2,000 hours): Delta under 1.5 | Roll size: 1.52 m × 15 m | Warranty: 10 years, backed by VORQN LABS LLC
@@ -207,8 +207,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-matte-ppf
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/matte
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** Satin matte paint protection film for matte paint, or to give gloss paint a matte look, with an 8-year written warranty.
 - **Description:** VORQN LABS MATTE is a satin matte paint protection film. It protects paint that is already matte, or gives gloss paint a refined matte look, and shields it against stone chips, scratches and stains. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. MATTE is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.
 - **Technical Specs:** Finish: Satin matte | Use: Matte paint, or a matte look on gloss paint | Warranty: 8 years, backed by VORQN LABS LLC
@@ -219,8 +219,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-color-ppf
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/paint-protection-film/color
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** Colour-change paint protection film: a new colour for the car without a repaint, while the original paint stays protected underneath.
 - **Description:** VORQN LABS COLOR is a colour-change paint protection film. It gives the car a new colour without a repaint, protects the original paint underneath and shields it against stone chips, scratches and stains. VORQN LABS does not publish a warranty term for COLOR, so ask ABK about it on WhatsApp. COLOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha.
 - **Technical Specs:** Finish: Colour change | Use: A new colour without a repaint
@@ -231,8 +231,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-nano-window-tint
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/window-film/nano
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** Nano ceramic window tint in six shades: blocks 99% of UV and 95% of infrared, with an 8-year written warranty.
 - **Description:** VORQN LABS NANO is a nano ceramic window tint for a cooler, more comfortable cabin. It blocks 99% of UV and 95% of infrared in every shade, and keeps out 55% to 92% of the sun's total energy depending on the shade, so the car need not go dark to stay cool. It comes in six shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. NANO is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.
 - **Technical Specs:** Construction: Nano ceramic | Shades (light let through, VLT): 1%, 5%, 20%, 35%, 50%, 70% | Infrared rejected (IRR): 95%, every shade | UV rejected (UVR): 99%, every shade | Total solar energy rejected (TSER): 55% to 92%, by shade | Thickness: 2 mil (about 50.8 µm) | Roll size: 1.52 m × 30 m | Fitting in Qatar: Rear side doors, with a Traffic Department permit | Warranty: 8 years, backed by VORQN LABS LLC
@@ -243,8 +243,8 @@ Key Features:
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/vorqn-nano-x-window-tint
 - **Brand:** VORQN LABS
 - **Official product page:** https://vorqnlabs.com/en/products/window-film/nano-x
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
-- **Price:** Coming soon to ABK, not in stock yet; ask on WhatsApp (+974 3083 8355)
+- **Pack Tier:** Trade / Workshop Bulk
+- **Price:** Coming soon to ABK. Ask about availability on WhatsApp (+974 3083 8355)
 - **Summary:** VORQN's flagship nano ceramic window tint in seven shades: blocks 99% of UV and 99% of infrared, with a 10-year written warranty.
 - **Description:** VORQN LABS NANO X is the highest grade of VORQN's nano ceramic window tint. It blocks 99% of UV and 99% of infrared in every shade, and keeps out 55% to 85% of the sun's total energy depending on the shade. It comes in seven shades, from very dark to light, and is designed not to interfere with phones, GPS or toll tags. Its warranty is longer than NANO's: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. In Qatar, tint film is allowed on the rear side doors with a Traffic Department permit. NANO X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.
 - **Technical Specs:** Construction: Nano ceramic | Shades (light let through, VLT): 5%, 15%, 20%, 35%, 50%, 60%, 70% | Infrared rejected (IRR): 99%, every shade | UV rejected (UVR): 99%, every shade | Total solar energy rejected (TSER): 55% to 85%, by shade | Thickness: 2 mil (about 50.8 µm) | Roll size: 1.52 m × 30 m | Fitting in Qatar: Rear side doors, with a Traffic Department permit | Warranty: 10 years, backed by VORQN LABS LLC
@@ -254,7 +254,7 @@ Key Features:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-ppf-gel
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-ppf-gel
 - **Brand:** Autotriz (Germany)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** 4 L: QAR 150 | 20 L: QAR 500
 - **Summary:** Professional PPF & window tint installation gel in 4L and 20L sizes. 1:1 dilution ratio, thick viscous formula — prevents dripping, leaves zero residue. Made in Germany.
 - **Description:** AUTOTRIZ PPF Gel is a premium German-engineered installation aid designed for both paint protection film (PPF) and window tint applications. Available in 4 L (bottle) and 20 L (bulk drum) sizes. Engineered for a 1:1 dilution ratio with water, its thick viscous consistency allows smooth spraying without dripping off or evaporating quickly, ensuring optimal slip, tack, and precise film positioning. Easily cleans off with water with zero residue, even when fully dried.
@@ -354,7 +354,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-wash-and-wax
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-wash-and-wax
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 350 (promotional price, was QAR 400)
 - **Summary:** Concentrated wash + wax car shampoo with All-in-One CA Tech™. High gloss, water-beading finish.
 - **Description:** Briller's All-in-One CA Tech™ formula cleans and waxes in a single wash. Produces thick, safe suds that lift dirt without scratching, then leaves a durable hydrophobic layer for a water-beading high-gloss finish. Available in 20L bulk in blue, red or green — ideal for car washes and detailing shops.
@@ -365,7 +365,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-rich-foam-shampoo
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-rich-foam-shampoo
 - **Brand:** Autotriz (Germany)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 450 (promotional price, was QAR 500)
 - **Summary:** Nano coating shampoo for PPF and coated cars — renews PPF top coat, pH-balanced thick foam with 1:80 dilution ratio in 20L bulk drum. Made in Germany.
 - **Description:** AUTOTRIZ Nano Rich Foam Shampoo is a German-engineered, professional nano-coating shampoo designed for PPF-wrapped and ceramic-coated vehicles. Formulated with advanced nano technology, it actively cleans while renewing and revitalizing the PPF top coat and hydrophobic ceramic layers.
@@ -426,7 +426,7 @@ Produces thick, lubricating foam that safely lifts dirt and road grime without s
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-power-cut-701
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-power-cut-701
 - **Brand:** Autotriz (Germany)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 280
 - **Summary:** 2-in-1 polishing compound — heavy cutting performance with a brilliant high-gloss finish in 4L bulk jug. Made in Germany.
 - **Description:** AUTOTRIZ Power Cut 701 is a premium 2-in-1 polishing compound engineered to deliver an extraordinary level of cutting performance while ensuring a superior gloss finish on automotive clear coats. Ideal for removing deep scratches, P1500–P2000 sanding marks, and heavy swirls in one efficient process. Body-shop safe, silicone-free formula. Works seamlessly with rotary and dual-action polishers.
@@ -437,7 +437,7 @@ Produces thick, lubricating foam that safely lifts dirt and road grime without s
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-one-step-finish
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-one-step-finish
 - **Brand:** Autotriz (Germany)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 265
 - **Summary:** All-in-one polish — removes swirls and scratches while delivering a deep, glossy finish in a single step.
 - **Description:** Autotriz One Step Finish removes light to moderate swirls, scratches, and surface defects. Delivers a deep, glossy finish in a single step. Combines cutting power with fine polishing for flawless results. Easy to apply and remove, suitable for all paint finishes. Works effectively by hand or with a machine polisher.
@@ -590,7 +590,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-quick-dressing
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-quick-dressing
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 450
 - **Summary:** Aqua-based, perfume-scented dressing for exterior plastic trims, leather, dashboard and interior trims. Satin finish. Ratio 1:1.
 - **Description:** Briller Quick Dressing is an aqua-based dressing with a perfume scent for exterior plastic trims, leather, dashboard and interior trims. Leaves a satin finish, safe on plastic, rubber and vinyl. Dilutes 1:1 for economical bulk detailing work. Available in 20 L — ideal for car washes and detail shops.
@@ -616,7 +616,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-quick-tyre-shine
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-quick-tyre-shine
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 280
 - **Summary:** Aqua-based 20L commercial tyre shine (SKU B503) — deep, sling-free finish inside and out. Made in Canada.
 - **Description:** Briller Quick Tyre Shine (B503) is a Canadian-made, aqua-based tyre and rubber dressing supplied in a 20 L commercial drum for car washes, detailing studios, and fleet bays in Qatar. Formulated to bond evenly to clean, dry tyre sidewalls without greasy sling-off onto painted doors and fenders, leaving a rich, weather-resistant sheen.
@@ -627,7 +627,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-alloy-rim-cleaner
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-alloy-rim-cleaner
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 300 (promotional price, was QAR 350)
 - **Summary:** Cleans well, safe on alloy rims and safe for chrome. All-in-One CA Tech™. 1:4 dilution. Made in Canada.
 - **Description:** Briller Alloy Rim Cleaner is a Canadian-made wheel cleaner powered by All-in-One CA Tech™. It cleans well while staying safe on alloy rims and safe for chrome. Cool the wheels, spray the formula evenly, let it dwell for 30 seconds to 2 minutes without drying, agitate with a soft brush if needed, and rinse thoroughly with water. Dilutes 1:4 for economical bulk use. Available in 20 L — ideal for car washes and detailing shops.
@@ -638,7 +638,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/autotriz-hyper-wheel-cleaner
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/autotriz-hyper-wheel-cleaner
 - **Brand:** Autotriz (Germany)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 400
 - **Summary:** Professional heavy-duty wheel cleaner in 20L bulk drum. Safe for chrome, clear-coated, and factory painted wheels. 1:1 dilution ratio. Made in Germany.
 - **Description:** AUTOTRIZ Hyper Wheel Cleaner is a professional-grade, German-engineered wheel cleaner formulated for detailing centers, workshops, and high-volume car washes. Available in a 20 L bulk drum.
@@ -702,7 +702,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-glass-cleaner
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-glass-cleaner
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 265
 - **Summary:** Ready-to-use 20L streak-free glass cleaner (SKU B504) with All-in-One CA Tech™. Made in Canada.
 - **Description:** Briller Glass Cleaner (B504) is a professional ready-to-use automotive glass cleaner powered by Canadian All-in-One CA Tech™ in an economical 20 L workshop drum. Spray directly onto cool interior or exterior windshields, side windows, and mirrors and wipe with a clean microfibre towel to dissolve cabin haze, fingerprints, dust film, and insect residue without streaks.
@@ -750,7 +750,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-multipurpose-cleaner
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-multipurpose-cleaner
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 350 (promotional price, was QAR 400)
 - **Summary:** Lemon-scented foaming cleaner, safe on leather, fabric, plastic and interiors. All-in-One CA Tech™.
 - **Description:** Briller Multipurpose Cleaner lifts dirt from every interior surface — fabric, plastic, leather, carpet. Foaming action penetrates deep, elevates luxury feel with enhanced fabric softener results.
@@ -761,7 +761,7 @@ Key Highlights:
 - **URL (EN):** https://abktradingservice.com/en/b2c/products/briller-heavy-duty-degreaser
 - **URL (AR):** https://abktradingservice.com/ar/b2c/products/briller-heavy-duty-degreaser
 - **Brand:** Briller Car Care (Canada)
-- **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
+- **Pack Tier:** Trade / Workshop Bulk
 - **Price:** QAR 300
 - **Summary:** Professional heavy-duty degreaser with All-in-One CA Tech™. Formulated for tough stains, heavy grease, engine oil and rust. 1:5 dilution ratio. For exterior use only. Made in Canada.
 - **Description:** Briller Heavy Duty Degreaser is an industrial-strength, Canadian-engineered degreaser powered by All-in-One CA Tech™. Formulated for commercial detail shops, car washes, and fleet maintenance facilities. Available in a 20 L bulk drum.
@@ -993,9 +993,9 @@ ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment
 
 | Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup |
 |---|---|---|---|---|
-| **Full body (all 12 painted zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 3,999** | **QAR 4,799** | **QAR 5,499** |
-| **Full body (all 12 painted zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
-| **Full body (all 12 painted zones)** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
+| **Full body (all 12 exterior zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 3,999** | **QAR 4,799** | **QAR 5,499** |
+| **Full body (all 12 exterior zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
+| **Full body (all 12 exterior zones)** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
 | **Full front (5 zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 1,599** | **QAR 1,899** | **QAR 2,199** |
 | **Full front (5 zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 1,899** | **QAR 2,299** | **QAR 2,599** |
 | **Full front (5 zones)** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 1,899** | **QAR 2,299** | **QAR 2,599** |
@@ -1003,7 +1003,7 @@ ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment
 | **Front-end partial kit** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 1,099** | **QAR 1,249** | **QAR 1,399** |
 | **Front-end partial kit** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 1,099** | **QAR 1,249** | **QAR 1,399** |
 
-- **Full body (all 12 painted zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
+- **Full body (all 12 exterior zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
 - **Full front (5 zones):** whole bonnet (edge-to-edge), front bumper, both front fenders, side mirrors, and headlights.
 - **Front-end partial kit:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
 - **Individual panels:** live estimate in the quote builder, from QAR 500, capped at the full-body price; confirmed on WhatsApp.
@@ -1025,7 +1025,7 @@ Each figure is a provider's own published statement; ABK does not estimate compe
 2. Fitting by a VTEK-authorised installer in Doha.
 3. Condition photos at drop-off; pre-existing paint defects recorded.
 4. ABK inspection of the finish before handover.
-5. VTEK manufacturer NFC e-Warranty registered to the car, checkable with the plate number and phone number at https://nfc.vtekfilms.com/verify: PRO 10 years, PRO PLUS 12 years, MATTE 5 years, PRISM 5 years, ULTIMATE 15 years (special roll order), against manufacturing defects such as bubbling, cracking, peeling and fading (https://www.vtekfilms.com/warranty).
+5. VTEK NFC e-Warranty registered to the car. Check the record with the vehicle plate and phone number at https://nfc.vtekfilms.com/verify. ABK lists PRO at 10 years, PRO PLUS at 12 years, MATTE and PRISM at 5 years and ULTIMATE at 15 years (special roll order). VTEK's terms for manufacturing defects are at https://www.vtekfilms.com/warranty.
 6. ABK fitting guarantee for 12 months from handover (lifting, bubbles, edge failure). It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 Checkable evidence (sources read 3 November 2026):
@@ -1053,7 +1053,7 @@ If something goes wrong:
 
 ### Booking terms
 - Typical fitting time: front-end same day (5–7 hrs); full front 1 day; full body 2–3 days.
-- Payment: for fixed-price packages, the full package price can be paid online when booking (SADAD) or at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
+- Payment: pay at handover by bank transfer, Fawran or cash. The booking form shows any available online payment options and discounts for fixed-price packages. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
 - Cancellation: full refund up to 48 hours before the confirmed slot (online payments go back to the card used); one free reschedule with 48 hours' notice.
 - Quote builder and booking: https://abktradingservice.com/en/b2c/ppf-installation (Arabic: https://abktradingservice.com/ar/b2c/ppf-installation). WhatsApp: +974 3083 8355.
 
@@ -1108,15 +1108,15 @@ If something goes wrong:
 - **Arabic Title:** PPF مقابل الطلاء السيراميكي: أيهما يناسب سيارتك في قطر؟
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-vs-ceramic-coating-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-vs-ceramic-coating-qatar
-- **Published:** 2026-05-08 (Updated: 2026-11-16)
-- **Summary:** PPF or ceramic coating for a car in Qatar? How each protects against sand, UV and water spots in Doha's climate, and what each costs.
+- **Published:** 2026-05-08 (Updated: 2026-12-14)
+- **Summary:** PPF helps protect paint from stone chips. Ceramic coating makes washing easier. Compare costs in Qatar and see when it makes sense to combine them.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-ultimate`, `autotriz-3d-matrix-ultra`, `autotriz-3d-matrix-hybrid`, `autotriz-ppf-refresh-1l`
 
 ### 7. The Complete Guide to Car Care & Detailing Products in Qatar (Retail & Wholesale)
 - **Arabic Title:** الدليل الشامل لمنتجات ومواد العناية وتلميع السيارات في قطر (تجزئة وجملة)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/complete-guide-car-care-products-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/complete-guide-car-care-products-qatar
-- **Published:** 2026-05-05 (Updated: 2026-11-16)
+- **Published:** 2026-05-05 (Updated: 2026-12-14)
 - **Summary:** Where to buy car care and detailing supplies in Qatar: pH-balanced 20L car wash drums, German polishing compounds, VTEK PPF and Autotriz 9H ceramic coatings.
 - **Related Product SKUs:** `autotriz-rich-foam-shampoo`, `briller-wash-and-wax`, `autotriz-heavy-cut-901`, `briller-quick-tyre-shine`
 

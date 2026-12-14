@@ -45,68 +45,22 @@ export type SessionAttribution = {
 
 const STORAGE_KEY = "abk_session_attr_v1";
 
-const AI_HOST_PATTERNS: Array<{ platform: string; match: (s: string) => boolean }> = [
-  {
-    platform: "chatgpt",
-    match: (s) =>
-      s === "chatgpt" ||
-      s.includes("chatgpt.com") ||
-      s.includes("chat.openai.com") ||
-      s === "openai" ||
-      s.endsWith(".openai.com"),
-  },
-  {
-    platform: "perplexity",
-    match: (s) => s === "perplexity" || s.includes("perplexity.ai"),
-  },
-  {
-    platform: "gemini",
-    match: (s) =>
-      s === "gemini" ||
-      s.includes("gemini.google.com") ||
-      s.includes("bard.google.com"),
-  },
-  {
-    platform: "claude",
-    match: (s) =>
-      s === "claude" || s.includes("claude.ai") || s.includes("anthropic.com"),
-  },
-  {
-    platform: "copilot",
-    match: (s) =>
-      s === "copilot" ||
-      s.includes("copilot.microsoft.com") ||
-      s.includes("edgeservices.bing.com"),
-  },
-  {
-    platform: "grok",
-    match: (s) => s === "grok" || s.includes("grok.com") || s === "x.ai" || s.endsWith(".x.ai"),
-  },
-  {
-    platform: "meta_ai",
-    match: (s) => s === "meta_ai" || s === "meta.ai" || s.endsWith(".meta.ai"),
-  },
-  {
-    platform: "deepseek",
-    match: (s) => s === "deepseek" || s.includes("deepseek.com"),
-  },
-  {
-    platform: "mistral",
-    match: (s) => s === "mistral" || s.includes("mistral.ai"),
-  },
-  {
-    platform: "you",
-    match: (s) => s === "you.com" || s.endsWith(".you.com"),
-  },
-  {
-    platform: "phind",
-    match: (s) => s === "phind" || s.includes("phind.com"),
-  },
-  {
-    platform: "kagi",
-    match: (s) => s === "kagi" || s.includes("kagi.com"),
-  },
-];
+// Match exact provider names and domain boundaries. A referring hostname
+// containing "chatgpt.com" as a substring need not belong to ChatGPT.
+const AI_DOMAINS: Record<string, string[]> = {
+  chatgpt: ["chatgpt.com", "chat.openai.com"],
+  perplexity: ["perplexity.ai"],
+  gemini: ["gemini.google.com", "bard.google.com"],
+  claude: ["claude.ai", "anthropic.com"],
+  copilot: ["copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft", "edgeservices.bing.com"],
+  grok: ["grok.com", "x.ai"],
+  meta_ai: ["meta.ai"],
+  deepseek: ["deepseek.com"],
+  mistral: ["mistral.ai"],
+  you: ["you.com"],
+  phind: ["phind.com"],
+  kagi: ["kagi.com"],
+};
 
 const SEARCH_HOST_PATTERNS: Array<{ engine: string; match: (h: string) => boolean }> = [
   { engine: "google", match: (h) => /(^|\.)google\.[a-z.]+$/.test(h) && !h.includes("gemini.") },
@@ -138,17 +92,19 @@ const SOCIAL_HOSTS = [
 function detectAiPlatform(token: string): string {
   const clean = token.trim().toLowerCase();
   if (!clean) return "";
-  for (const entry of AI_HOST_PATTERNS) {
-    if (entry.match(clean)) return entry.platform;
+  if (clean === "openai") return "chatgpt";
+  for (const [platform, domains] of Object.entries(AI_DOMAINS)) {
+    if (clean === platform && platform !== "you") return platform;
+    if (domains.some((d) => clean === d || clean.endsWith(`.${d}`))) return platform;
   }
   return "";
 }
 
-function detectSearchEngine(host: string): string {
+function detectSearchEngine(host: string, organicTag: boolean): string {
   const clean = host.trim().toLowerCase();
   if (!clean) return "";
   for (const entry of SEARCH_HOST_PATTERNS) {
-    if (entry.match(clean)) return entry.engine;
+    if (entry.match(clean) || (organicTag && clean === entry.engine)) return entry.engine;
   }
   return "";
 }
@@ -179,8 +135,13 @@ function parseExternalReferrerHost(referrer: string): string {
 
 function readGclCookie(): string {
   if (typeof document === "undefined") return "";
-  const m = document.cookie.match(/(?:^|;\s*)_gcl_aw=([^;]+)/);
-  return m ? decodeURIComponent(m[1]).split(".").slice(2).join(".") : "";
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)_gcl_aw=([^;]+)/);
+    return m ? decodeURIComponent(m[1]).split(".").slice(2).join(".") : "";
+  } catch {
+    // Blocked storage or a malformed percent escape must never stop checkout.
+    return "";
+  }
 }
 
 function readStored(): SessionAttribution | null {
@@ -228,55 +189,37 @@ export function captureSessionAttribution(): SessionAttribution {
 
   const existing = readStored();
   const q = new URLSearchParams(window.location.search);
-  const urlGclid = q.get("gclid") ?? "";
-  const urlGbraid = q.get("gbraid") ?? "";
-  const urlWbraid = q.get("wbraid") ?? "";
-  const urlMsclkid = q.get("msclkid") ?? "";
-  const urlUtmSource = q.get("utm_source") ?? "";
-  const urlUtmMedium = q.get("utm_medium") ?? "";
-  const urlUtmCampaign = q.get("utm_campaign") ?? "";
+  const gclid = q.get("gclid") ?? "";
+  const gbraid = q.get("gbraid") ?? "";
+  const wbraid = q.get("wbraid") ?? "";
+  const msclkid = q.get("msclkid") ?? "";
+  const utmSource = q.get("utm_source") ?? "";
+  const utmMedium = q.get("utm_medium") ?? "";
+  const utmCampaign = q.get("utm_campaign") ?? "";
 
-  const hasFreshQueryAttribution = Boolean(
-    urlGclid || urlGbraid || urlWbraid || urlMsclkid || urlUtmSource || urlUtmMedium,
-  );
+  // Never combine a fresh campaign's tags with another campaign's click
+  // IDs. Internal links without attribution keep the original tab entry.
+  const hasClickId = Boolean(gclid || gbraid || wbraid || msclkid);
+  const tagged = hasClickId || utmSource || utmMedium;
+  if (existing && !tagged) return existing;
+  const sameEntry =
+    existing &&
+    existing.gclid === gclid &&
+    existing.gbraid === gbraid &&
+    existing.wbraid === wbraid &&
+    existing.msclkid === msclkid &&
+    existing.utmSource === utmSource &&
+    existing.utmMedium === utmMedium &&
+    existing.utmCampaign === utmCampaign;
+  if (sameEntry) return existing;
 
-  if (existing && !hasFreshQueryAttribution) {
-    // Backfill _gcl_aw cookie if gtag populated it after initial capture.
-    if (!existing.gclid) {
-      const cookieGclid = readGclCookie();
-      if (cookieGclid) {
-        const updated: SessionAttribution = {
-          ...existing,
-          gclid: cookieGclid,
-          trafficChannel: "paid_search",
-        };
-        writeStored(updated);
-        return updated;
-      }
-    }
-    return existing;
-  }
-
-  const referrerHost = parseExternalReferrerHost(document.referrer) || existing?.referrerHost || "";
-  const gclid = urlGclid || existing?.gclid || readGclCookie();
-  const gbraid = urlGbraid || existing?.gbraid || "";
-  const wbraid = urlWbraid || existing?.wbraid || "";
-  const msclkid = urlMsclkid || existing?.msclkid || "";
-  const utmSource = urlUtmSource || existing?.utmSource || "";
-  const utmMedium = urlUtmMedium || existing?.utmMedium || "";
-  const utmCampaign = urlUtmCampaign || existing?.utmCampaign || "";
-  const landingPage = existing?.landingPage || window.location.pathname;
-
-  const aiFromUtm = detectAiPlatform(utmSource);
-  const aiFromRef = detectAiPlatform(referrerHost);
-  const aiPlatform = aiFromUtm || aiFromRef;
+  const referrerHost = parseExternalReferrerHost(document.referrer);
+  const landingPage = window.location.pathname;
+  const aiPlatform = detectAiPlatform(utmSource || referrerHost);
 
   const mediumLower = utmMedium.toLowerCase();
   const isPaid = Boolean(
-    gclid ||
-      gbraid ||
-      wbraid ||
-      msclkid ||
+    hasClickId ||
       mediumLower === "cpc" ||
       mediumLower === "ppc" ||
       mediumLower === "paid" ||
@@ -285,7 +228,7 @@ export function captureSessionAttribution(): SessionAttribution {
   );
 
   const searchEngine = !isPaid && !aiPlatform
-    ? detectSearchEngine(referrerHost) || detectSearchEngine(utmSource)
+    ? detectSearchEngine(utmSource || referrerHost, mediumLower === "organic")
     : "";
 
   let trafficChannel: TrafficChannel = "direct";
@@ -303,7 +246,7 @@ export function captureSessionAttribution(): SessionAttribution {
 
   const next: SessionAttribution = {
     trafficChannel,
-    aiPlatform,
+    aiPlatform: trafficChannel === "ai_referral" ? aiPlatform : "",
     searchEngine,
     referrerHost,
     landingPage,
@@ -314,7 +257,6 @@ export function captureSessionAttribution(): SessionAttribution {
     utmSource,
     utmMedium,
     utmCampaign,
-    aiVisitReported: existing?.aiVisitReported,
   };
 
   writeStored(next);
@@ -333,6 +275,8 @@ export function attributionEventParams(): Record<string, string> {
   const out: Record<string, string> = {
     traffic_channel: a.trafficChannel,
   };
+  const locale = typeof window !== "undefined" && window.location.pathname.split("/")[1];
+  if (locale === "en" || locale === "ar") out.locale = locale;
   if (a.aiPlatform) out.ai_platform = a.aiPlatform;
   if (a.searchEngine) out.search_engine = a.searchEngine;
   if (a.landingPage) out.landing_page = a.landingPage.slice(0, 160);
@@ -367,7 +311,9 @@ export function readBookingAttribution() {
             : "");
 
   return {
-    gclid: a.gclid,
+    // Preserve legacy click matching for direct returns. A historical Ads
+    // cookie is not evidence that today's search or AI referral was paid.
+    gclid: a.gclid || (a.trafficChannel === "direct" ? readGclCookie() : ""),
     gbraid: a.gbraid,
     wbraid: a.wbraid,
     utmSource: fallbackSource,

@@ -297,7 +297,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                   rel="noopener noreferrer"
                   size="lg"
                   variant="secondary"
-                  data-placement={order.kind === "ppf" ? "ppf_booking" : "cart"}
+                  data-placement={order.kind === "ppf" ? "ppf_payment_fallback" : "cart"}
                   data-order-ref={order.ref}
                   data-conversion-value={order.kind === "ppf" ? order.totalQar : order.totalQar - (order.deliveryFeeQar ?? 0)}
                   data-conversion-currency="QAR"
