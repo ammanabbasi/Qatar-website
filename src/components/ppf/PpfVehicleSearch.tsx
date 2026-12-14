@@ -159,7 +159,8 @@ export function PpfVehicleSearch({
           role="listbox"
           tabIndex={-1}
           aria-label={ar ? "السيارات المطابقة" : "Matching vehicles"}
-          onPointerDown={(e) => e.preventDefault()}
+          // Keep mouse focus in the input. Cancelling pointerdown also suppresses taps in WebKit.
+          onMouseDown={(e) => e.preventDefault()}
         >
           {matches.map((car, i) => (
             <li
