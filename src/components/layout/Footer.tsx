@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { FooterGroup } from "./FooterGroup";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/lib/constants";
@@ -39,7 +40,7 @@ const FOOTER_GUIDES = [
   { slug: "window-tinting-rules-qatar-guide", labelKey: "guideTintRules" },
 ] as const;
 
-export function Footer({ flush = false }: { audience: Audience; flush?: boolean }) {
+export function Footer({ flush = false, compact = false }: { audience: Audience; flush?: boolean; compact?: boolean }) {
   const t = useTranslations();
   const year = new Date().getFullYear();
 
@@ -48,9 +49,92 @@ export function Footer({ flush = false }: { audience: Audience; flush?: boolean 
   const headCls =
     "text-caption font-bold tracking-widest uppercase text-(--color-brand)";
 
+  const shop = (
+    <>
+      <Link className={linkCls} href="/b2c/products">
+        {t("Nav.products")}
+      </Link>
+      <Link className={linkCls} href="/b2c/ppf-installation">
+        {t("Nav.ppfInstall")}
+      </Link>
+      {SHOP_CATEGORIES.map((c) => (
+        <Link
+          key={c}
+          className={linkCls}
+          href={`/b2c/categories/${c}`}
+        >
+          {t(`Categories.${c}`)}
+        </Link>
+      ))}
+    </>
+  );
+  const guides = (
+    <>
+      {FOOTER_GUIDES.map((g) => (
+        <Link
+          key={g.slug}
+          className={linkCls}
+          href={`/b2c/blog/${g.slug}`}
+        >
+          {t(`Footer.${g.labelKey}`)}
+        </Link>
+      ))}
+    </>
+  );
+  const company = (
+    <>
+      <Link className={linkCls} href="/">
+        {t("Nav.home")}
+      </Link>
+      <Link className={linkCls} href="/b2c/blog">
+        {t("Nav.blog")}
+      </Link>
+      <Link className={linkCls} href="/about">
+        {t("Nav.about")}
+      </Link>
+      <Link className={linkCls} href="/contact">
+        {t("Nav.contact")}
+      </Link>
+      <Link className={linkCls} href="/b2b/become-a-dealer">
+        {t("Nav.becomeDealer")}
+      </Link>
+    </>
+  );
+  const brands = (
+    <>
+      <Link className={linkCls} href="/b2c/brands/vtek">
+        VTEK PPF & Window Tint
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/autotriz">
+        Autotriz Germany
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/briller">
+        Briller Car Care
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/grizzly">
+        Grizzly USA
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/grunes-auto">
+        GrünesAuto Pads
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/abk">
+        ABK Rejuvenate & Scents
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/instafinish">
+        Insta Finish
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/getsun">
+        Getsun
+      </Link>
+      <Link className={linkCls} href="/b2c/brands/vorqn">
+        VORQN LABS PPF & Tint
+      </Link>
+    </>
+  );
+
   return (
     <footer className={`border-t border-white/10 bg-(--color-hero-dark) text-white ${flush ? "" : "mt-20"}`}>
-      <Container className="py-12 lg:py-16">
+      <Container className={compact ? "py-7 md:py-12" : "py-12 lg:py-16"}>
         {/* Top brand tagline */}
         <div className="flex flex-col gap-2 pb-8 border-b border-white/10">
           <p className="text-body font-medium text-white/90">
@@ -58,118 +142,67 @@ export function Footer({ flush = false }: { audience: Audience; flush?: boolean 
           </p>
         </div>
 
-        {/* 3 Columns & Map */}
-        <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Shop Column */}
-          <div className="flex flex-col gap-3 md:col-span-3">
-            <h2 className={headCls}>{t("Footer.shop")}</h2>
-            <Link className={linkCls} href="/b2c/products">
-              {t("Nav.products")}
-            </Link>
-            <Link className={linkCls} href="/b2c/ppf-installation">
-              {t("Nav.ppfInstall")}
-            </Link>
-            {SHOP_CATEGORIES.map((c) => (
-              <Link
-                key={c}
-                className={linkCls}
-                href={`/b2c/categories/${c}`}
-              >
-                {t(`Categories.${c}`)}
-              </Link>
-            ))}
+        <div className={compact ? "md:mt-8 md:grid md:grid-cols-4 md:gap-6 lg:grid-cols-[1fr_1.05fr_.85fr_1.1fr_minmax(14.5rem,1.2fr)]" : "mt-8 grid grid-cols-1 gap-10 md:grid-cols-12"}>
+          {compact ? (
+            <>
+              <FooterGroup title={t("Footer.shop")}>{shop}</FooterGroup>
+              <FooterGroup title={t("Footer.guides")}>{guides}</FooterGroup>
+              <FooterGroup title={t("Footer.company")}>{company}</FooterGroup>
+              <FooterGroup title={t("Footer.brands")}>{brands}</FooterGroup>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col gap-3 md:col-span-3">
+                <h2 className={headCls}>{t("Footer.shop")}</h2>
+                {shop}
+                <h2 className={`${headCls} mt-4`}>{t("Footer.guides")}</h2>
+                {guides}
+              </div>
+              <div className="flex flex-col gap-3 md:col-span-3">
+                <h2 className={headCls}>{t("Footer.company")}</h2>
+                {company}
+                <h2 className={`${headCls} mt-4`}>{t("Products.filterBrand")}</h2>
+                {brands}
+              </div>
+            </>
+          )}
 
-            <h2 className={`${headCls} mt-4`}>{t("Footer.guides")}</h2>
-            {FOOTER_GUIDES.map((g) => (
-              <Link
-                key={g.slug}
-                className={linkCls}
-                href={`/b2c/blog/${g.slug}`}
-              >
-                {t(`Footer.${g.labelKey}`)}
-              </Link>
-            ))}
-          </div>
+          <div className={compact ? "mt-7 flex min-w-0 flex-col gap-4 md:mt-0 md:max-lg:col-span-full md:max-lg:flex-row md:max-lg:items-center md:max-lg:justify-between md:max-lg:border-t md:max-lg:border-white/10 md:max-lg:pt-6" : "flex flex-col gap-4 md:col-span-6"}>
+            <h2 className={compact ? "text-footnote font-semibold text-(--color-brand)" : headCls}>
+              {compact ? t("Nav.contact") : t("Footer.visitUs")}
+            </h2>
 
-          {/* Company & Brands Column */}
-          <div className="flex flex-col gap-3 md:col-span-3">
-            <h2 className={headCls}>{t("Footer.company")}</h2>
-            <Link className={linkCls} href="/">
-              {t("Nav.home")}
-            </Link>
-            <Link className={linkCls} href="/b2c/blog">
-              {t("Nav.blog")}
-            </Link>
-            <Link className={linkCls} href="/about">
-              {t("Nav.about")}
-            </Link>
-            <Link className={linkCls} href="/contact">
-              {t("Nav.contact")}
-            </Link>
-            <Link className={linkCls} href="/b2b/become-a-dealer">
-              {t("Nav.becomeDealer")}
-            </Link>
-
-            <h2 className={`${headCls} mt-4`}>{t("Products.filterBrand")}</h2>
-            <Link className={linkCls} href="/b2c/brands/vtek">
-              VTEK PPF & Window Tint
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/autotriz">
-              Autotriz Germany
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/briller">
-              Briller Car Care
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/grizzly">
-              Grizzly USA
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/grunes-auto">
-              GrünesAuto Pads
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/abk">
-              ABK Rejuvenate & Scents
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/instafinish">
-              Insta Finish
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/getsun">
-              Getsun
-            </Link>
-            <Link className={linkCls} href="/b2c/brands/vorqn">
-              VORQN LABS PPF & Tint
-            </Link>
-          </div>
-
-          {/* Visit Us + Map Column */}
-          <div className="flex flex-col gap-4 md:col-span-6">
-            <h2 className={headCls}>{t("Footer.visitUs")}</h2>
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 items-start">
+            <div className={compact ? "min-w-0" : "grid grid-cols-1 gap-6 sm:grid-cols-2 items-start"}>
               {/* Address details */}
-              <address className="flex flex-col gap-3.5 text-caption not-italic text-white/75">
-                {/* Location pin */}
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
-                    <PinIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <p className="pt-0.5 leading-snug">{t("Contact.addressValue")}</p>
-                </div>
+              <address className={`flex flex-col gap-3.5 text-caption not-italic text-white/75 ${compact ? "md:max-lg:grid md:max-lg:grid-cols-2" : ""}`}>
+                {/* The homepage already has a full showroom section. */}
+                {!compact && (
+                  <>
+                    {/* Location pin */}
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
+                        <PinIcon className="h-3.5 w-3.5" />
+                      </span>
+                      <p className="pt-0.5 leading-snug">{t("Contact.addressValue")}</p>
+                    </div>
 
-                {/* Hours */}
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
-                    <ClockIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="pt-0.5 leading-snug">
-                    <span className="text-white/95">{t("Contact.hoursSatToThu")}</span>{" "}
-                    <span className="ltr-nums block">
-                      {SITE.hours.weekdaysMorning} · {SITE.hours.weekdaysEvening}
-                    </span>
-                    <span className="text-white/95 mt-1 block">
-                      {t("Contact.hoursFri")}: {t("Contact.hoursClosed")}
-                    </span>
-                  </div>
-                </div>
+                    {/* Hours */}
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
+                        <ClockIcon className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="pt-0.5 leading-snug">
+                        <span className="text-white/95">{t("Contact.hoursSatToThu")}</span>{" "}
+                        <span className="ltr-nums block">
+                          {SITE.hours.weekdaysMorning} · {SITE.hours.weekdaysEvening}
+                        </span>
+                        <span className="text-white/95 mt-1 block">
+                          {t("Contact.hoursFri")}: {t("Contact.hoursClosed")}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {/* Mobile 1 */}
                 <div className="flex items-center gap-3">
@@ -219,74 +252,76 @@ export function Footer({ flush = false }: { audience: Audience; flush?: boolean 
               </address>
 
               {/* Dark Map Tile with Gold Pin */}
-              <a
-                href={SITE.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View ABK Trading on Google Maps"
-                className="group relative block h-48 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#14161a] transition-transform duration-300 hover:scale-[1.02] shadow-lg"
-              >
-                {/* Visual Dark Map Grid Lines */}
-                <svg
-                  className="absolute inset-0 h-full w-full opacity-40"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="100%"
-                  height="100%"
+              {!compact && (
+                <a
+                  href={SITE.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="View ABK Trading on Google Maps"
+                  className="group relative block h-48 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#14161a] transition-transform duration-300 hover:scale-[1.02] shadow-lg"
                 >
-                  <defs>
-                    <pattern
-                      id="dark-map-grid"
-                      width="32"
-                      height="32"
-                      patternUnits="userSpaceOnUse"
-                    >
-                      <path
-                        d="M 32 0 L 0 0 0 32"
-                        fill="none"
-                        stroke="rgba(255, 255, 255, 0.08)"
-                        strokeWidth="1"
-                      />
-                    </pattern>
-                  </defs>
-                  <rect width="100%" height="100%" fill="#121316" />
-                  <rect width="100%" height="100%" fill="url(#dark-map-grid)" />
-                  {/* Road diagonals */}
-                  <line
-                    x1="0"
-                    y1="180"
-                    x2="300"
-                    y2="20"
-                    stroke="rgba(255, 255, 255, 0.18)"
-                    strokeWidth="3"
-                  />
-                  <line
-                    x1="40"
-                    y1="0"
-                    x2="240"
-                    y2="200"
-                    stroke="rgba(255, 255, 255, 0.12)"
-                    strokeWidth="2"
-                  />
-                  <line
-                    x1="120"
-                    y1="200"
-                    x2="280"
-                    y2="40"
-                    stroke="rgba(255, 255, 255, 0.15)"
-                    strokeWidth="2.5"
-                  />
-                </svg>
+                  {/* Visual Dark Map Grid Lines */}
+                  <svg
+                    className="absolute inset-0 h-full w-full opacity-40"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="100%"
+                    height="100%"
+                  >
+                    <defs>
+                      <pattern
+                        id="dark-map-grid"
+                        width="32"
+                        height="32"
+                        patternUnits="userSpaceOnUse"
+                      >
+                        <path
+                          d="M 32 0 L 0 0 0 32"
+                          fill="none"
+                          stroke="rgba(255, 255, 255, 0.08)"
+                          strokeWidth="1"
+                        />
+                      </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="#121316" />
+                    <rect width="100%" height="100%" fill="url(#dark-map-grid)" />
+                    {/* Road diagonals */}
+                    <line
+                      x1="0"
+                      y1="180"
+                      x2="300"
+                      y2="20"
+                      stroke="rgba(255, 255, 255, 0.18)"
+                      strokeWidth="3"
+                    />
+                    <line
+                      x1="40"
+                      y1="0"
+                      x2="240"
+                      y2="200"
+                      stroke="rgba(255, 255, 255, 0.12)"
+                      strokeWidth="2"
+                    />
+                    <line
+                      x1="120"
+                      y1="200"
+                      x2="280"
+                      y2="40"
+                      stroke="rgba(255, 255, 255, 0.15)"
+                      strokeWidth="2.5"
+                    />
+                  </svg>
 
-                {/* Glowing Golden Map Pin */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#f5a623] to-[#d48806] text-black shadow-[0_0_20px_rgba(245,166,35,0.6)] ring-4 ring-black/40 group-hover:scale-110 transition-transform">
-                    <span className="text-body font-black">ABK</span>
+                  {/* Glowing Golden Map Pin */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#f5a623] to-[#d48806] text-black shadow-[0_0_20px_rgba(245,166,35,0.6)] ring-4 ring-black/40 group-hover:scale-110 transition-transform">
+                      <span className="text-body font-black">ABK</span>
+                    </div>
+                    <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white border border-white/10 shadow-sm">
+                      Mesaimeer, Doha
+                    </span>
                   </div>
-                  <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white border border-white/10 shadow-sm">
-                    Mesaimeer, Doha
-                  </span>
-                </div>
-              </a>
+                </a>
+              )}
             </div>
 
             {/* Social Icons */}

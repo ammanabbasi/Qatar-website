@@ -21,6 +21,7 @@ type Props = {
   /** Product discounts do not apply to installed service bookings. */
   retailPromo?: boolean;
   flushFooter?: boolean;
+  compactFooter?: boolean;
   children: React.ReactNode;
 };
 
@@ -31,6 +32,7 @@ export function Shell({
   floatingWhatsApp = true,
   retailPromo = true,
   flushFooter = false,
+  compactFooter = false,
   children,
 }: Props) {
   const t = useTranslations("Cta");
@@ -50,7 +52,7 @@ export function Shell({
         <CartDrawer />
         <CartToast />
       </main>
-      <Footer audience={audience} flush={flushFooter} />
+      <Footer audience={audience} flush={flushFooter} compact={compactFooter} />
     </CartProvider>
   );
 }

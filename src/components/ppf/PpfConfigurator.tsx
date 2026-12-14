@@ -427,10 +427,13 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     return () => document.removeEventListener("click", onClick);
   }, [openSheet]);
 
-  // Deep links, first load only: `?film=pro-plus` preselects that film (the
-  // product pages link here) and `#quote` / `#quote-custom` opens the sheet.
+  // Film pages pass a finish and the homepage passes a coverage choice.
+  // Always confirm the customer's vehicle before showing a personalised price.
   useEffect(() => {
-    let wanted = new URLSearchParams(window.location.search).get("film");
+    const params = new URLSearchParams(window.location.search);
+    const requestedCoverage = params.get("coverage");
+    const linkedCoverage = isCoverage(requestedCoverage) ? requestedCoverage : undefined;
+    let wanted = params.get("film");
     if (wanted === "ultimate") wanted = "pro-plus";
     const hash = window.location.hash;
     const deepLink = hash === "#quote" || hash === "#quote-custom";
@@ -440,8 +443,8 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       if (!deepLink && linkedFilm) setFilm(linkedFilm);
       // Auto-opened sheets (ad sitelinks, product pages) are tagged apart from
       // clicks, so ppf_quote_start counts can be read per intent.
-      if (hash === "#quote-custom") openSheet("custom", 0, undefined, "deep_link_custom", linkedFilm);
-      else if (deepLink) openSheet(undefined, undefined, undefined, "deep_link", linkedFilm);
+      if (hash === "#quote-custom") openSheet("custom", 0, linkedCoverage, "deep_link_custom", linkedFilm);
+      else if (deepLink) openSheet(undefined, 0, linkedCoverage, "deep_link", linkedFilm);
     }, 350);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

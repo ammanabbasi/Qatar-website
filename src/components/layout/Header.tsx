@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -33,8 +33,10 @@ export function Header({
   // The sheet is "open for" a pathname, so any navigation (including one
   // started from inside the sheet) closes it without needing an effect.
   const [openFor, setOpenFor] = useState<string | null>(null);
-  const open = openFor === pathname;
-  const setOpen = (next: boolean) => setOpenFor(next ? pathname : null);
+  const page = `${locale}:${pathname}`;
+  const open = openFor === page;
+  const setOpen = (next: boolean) => setOpenFor(next ? page : null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const { lines: cartLines, hydrated } = useCart(audience);
   const { openDrawer, drawerOpen, catalogue } = useCartUi();
   // Only lines whose product still exists count (the provider prunes the rest).
@@ -53,26 +55,47 @@ export function Header({
   const ppfFrom = installedFromQar("pro");
   const homeHref = "/";
 
-  const links = [
+  const home = isRetail && pathname === homeHref;
+  const primaryLinks = [
     { href: "/", label: t("home") },
     { href: "/b2c/products", label: t("products") },
     { href: PPF_HREF, label: t("ppfInstall") },
+    ...(home ? [
+      { href: "/b2c/products?pack=trade", label: t("wholesale") },
+      { href: "/#showroom", label: t("visitUs") },
+    ] : []),
+  ];
+  const links = [
+    ...primaryLinks,
     { href: "/b2c/blog", label: t("blog") },
     { href: "/b2b/become-a-dealer", label: t("becomeDealer") },
     { href: "/about", label: t("about") },
     { href: "/contact", label: t("contact") },
   ];
 
-  // Escape closes the sheet; the page behind it stops scrolling while open.
+  // On the storefront the company links remain in the menu and footer.
+  const desktopLinks = home ? primaryLinks : links;
+
+  // The menu covers the page below the header. Keep the covered links
+  // out of keyboard navigation and release the lock on landscape rotation.
   useEffect(() => {
     if (!open) return;
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onResize = () => { if (wide.matches) setOpenFor(null); };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenFor(null);
+      if (e.key !== "Escape") return;
+      setOpenFor(null);
+      menuButton.current?.focus({ preventScroll: true });
     };
+    const covered = document.querySelectorAll<HTMLElement>("main:not([inert]), footer:not([inert])");
+    covered.forEach((element) => { element.inert = true; });
+    wide.addEventListener("change", onResize);
     window.addEventListener("keydown", onKey);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      covered.forEach((element) => { element.inert = false; });
+      wide.removeEventListener("change", onResize);
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
     };
@@ -88,7 +111,7 @@ export function Header({
           which would trap the mobile sheet inside the 48px bar. */}
       <div
         className={
-          installation
+          installation || home
             ? "border-b border-white/10 bg-[#101113]"
             : dark
             ? "nav-glass-dark border-b border-white/10"
@@ -98,6 +121,7 @@ export function Header({
       <Container className="flex h-12 items-center justify-between gap-4">
         <Link
           href={homeHref}
+          onClick={() => setOpen(false)}
           className="flex shrink-0 items-center gap-2.5"
           aria-label={t("home")}
         >
@@ -133,11 +157,11 @@ export function Header({
 
         {/* Desktop nav */}
         <nav aria-label={t("menu")} className="hidden md:flex md:items-center md:gap-3 lg:gap-7">
-          {links.map((link) => {
+          {desktopLinks.map((link) => {
             const active =
               pathname === link.href ||
               (link.href !== homeHref && pathname.startsWith(link.href));
-            if (link.href === PPF_HREF && !active) {
+            if (link.href === PPF_HREF && !active && !home) {
               return (
                 <Link
                   key={link.href}
@@ -159,14 +183,15 @@ export function Header({
               <Link
                 key={link.href}
                 href={link.href}
+                rel={link.href.includes("?pack=trade") ? "nofollow" : undefined}
                 aria-current={active ? "page" : undefined}
                 className={`whitespace-nowrap text-caption transition-colors duration-200 ease-soft rtl:text-[13px] ${
-                  active && installation
+                  active && (installation || home)
                     ? "font-semibold text-(--color-brand)"
                     : active
                     ? `font-medium ${dark ? "text-white" : "text-(--color-text)"}`
                     : dark
-                      ? "text-white/75 hover:text-white"
+                      ? "text-white/90 hover:text-white"
                       : "text-(--color-text)/80 hover:text-(--color-text)"
                 }`}
               >
@@ -176,14 +201,17 @@ export function Header({
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0 md:gap-2 max-md:[&>button]:min-h-11 max-md:[&>button]:min-w-11">
           <LocaleSwitch current={locale} tone={tone} />
           {/* Always visible — shoppers look top-right for the cart. The badge
               waits for hydration so the server HTML never shows a stale 0. */}
           <button
             type="button"
             id={HEADER_CART_BUTTON_ID}
-            onClick={openDrawer}
+            onClick={() => {
+              setOpen(false);
+              openDrawer();
+            }}
             aria-label={cartLabel}
             aria-haspopup="dialog"
             aria-expanded={drawerOpen}
@@ -220,6 +248,7 @@ export function Header({
             type="button"
             aria-label={open ? t("close") : t("menu")}
             aria-expanded={open}
+            ref={menuButton}
             aria-controls="mobile-menu"
             onClick={() => setOpen(!open)}
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 ease-soft md:hidden ${
@@ -243,7 +272,7 @@ export function Header({
           }`}
         >
           <Container className="flex flex-col gap-3 py-4">
-            {isRetail && (
+            {isRetail && !home && (
               <Link
                 href={PPF_HREF}
                 onClick={() => setOpen(false)}
@@ -267,8 +296,6 @@ export function Header({
                 <ArrowRightIcon className="h-5 w-5 shrink-0 text-(--color-brand) transition-transform duration-200 ease-soft group-hover/ppf:translate-x-0.5 rtl:rotate-180 rtl:group-hover/ppf:-translate-x-0.5" />
               </Link>
             )}
-
-
 
             {hydrated && count > 0 && (
               <button
@@ -298,10 +325,11 @@ export function Header({
             )}
 
             <nav aria-label={t("menu")} className="flex flex-col">
-              {links.filter((link) => link.href !== PPF_HREF).map((link) => (
+              {links.filter((link) => home || link.href !== PPF_HREF).map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
+                  rel={link.href.includes("?pack=trade") ? "nofollow" : undefined}
                   onClick={() => setOpen(false)}
                   className={`py-3 text-title-sm font-semibold last:border-b-0 ${
                     dark

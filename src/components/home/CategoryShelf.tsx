@@ -1,42 +1,60 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Shelf } from "@/components/ui/Shelf";
-import { CATEGORY_THUMBS, getCategoriesFor } from "@/data/products";
-import type { Audience } from "@/lib/whatsapp";
+import { Container } from "@/components/ui/Container";
+import { ArrowRightIcon, ChevronIcon } from "@/components/ui/Icons";
+import { CATEGORY_THUMBS, getCategoriesFor, type CategoryKey } from "@/data/products";
+import styles from "./CategoryShelf.module.css";
 
-/** The Mac / iPhone / iPad chip row — one tile per catalogue category. */
-export function CategoryShelf({ audience }: { audience: Audience }) {
+// Keep every catalogue category discoverable without a horizontal scroller.
+const featured: CategoryKey[] = ["shampoo", "polish", "ceramic", "interior", "tyre", "fragrance"];
+
+export function CategoryShelf({ locale }: { locale: "en" | "ar" }) {
   const t = useTranslations();
-  const categories = getCategoriesFor(audience);
+  const ar = locale === "ar";
+  const categories = getCategoriesFor("b2c");
+  const first = featured.filter((key) => categories.includes(key));
+  const rest = categories.filter((key) => !featured.includes(key));
 
-  // The <section> is deliberately NOT aria-labelledby: the scroller inside is
-  // already a named region, and two landmarks with the same name trip axe.
+  function tile(category: CategoryKey) {
+    return (
+      <Link key={category} href={`/b2c/categories/${category}`} prefetch={false} className={styles.tile}>
+        <Image
+          src={CATEGORY_THUMBS[category]}
+          width={128}
+          height={128}
+          sizes="(min-width: 1024px) 108px, 84px"
+          alt=""
+        />
+        <span>{t(`Categories.${category}`)}</span>
+      </Link>
+    );
+  }
+
   return (
-    <section className="py-4 lg:py-6">
-      <h2 className="sr-only">{t("Home.categoriesTitle")}</h2>
-      <Shelf ariaLabel={t("Home.categoriesTitle")}>
-        {categories.map((c) => (
-          <Link
-            key={c}
-            href={`/b2c/categories/${c}`}
-            className="group flex w-[104px] flex-col items-center gap-3 text-center lg:w-[120px]"
-          >
-            <span className="relative block h-[104px] w-[104px] overflow-hidden rounded-tile bg-(--color-surface) shadow-tile lg:h-[120px] lg:w-[120px]">
-              <Image
-                src={CATEGORY_THUMBS[c]}
-                alt=""
-                fill
-                sizes="120px"
-                className="object-cover transition-transform duration-500 ease-soft group-hover:scale-105"
-              />
-            </span>
-            <span className="text-footnote font-medium leading-[1.25] text-(--color-text) underline-offset-2 group-hover:underline">
-              {t(`Categories.${c}`)}
-            </span>
-          </Link>
-        ))}
-      </Shelf>
+    <section id="categories" aria-labelledby="home-categories" className={styles.categories}>
+      <Container>
+        <div className={styles.panel}>
+          <h2 id="home-categories">{t("Home.categoriesTitle")}</h2>
+          <div className={styles.grid}>{first.map(tile)}</div>
+          {rest.length > 0 && (
+            <details>
+              <summary>
+                <span>{ar ? "عرض الكل" : "View all"}</span>
+                <span>{ar ? "عرض أقل" : "Show less"}</span>
+                <ChevronIcon className="size-3.5" />
+              </summary>
+              <div className={styles.grid}>
+                {rest.map(tile)}
+                <Link className={styles.all} href="/b2c/products">
+                  {ar ? "جميع المنتجات" : "All products"}
+                  <ArrowRightIcon className="size-5 rtl:-scale-x-100" />
+                </Link>
+              </div>
+            </details>
+          )}
+        </div>
+      </Container>
     </section>
   );
 }
