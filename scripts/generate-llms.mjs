@@ -322,7 +322,8 @@ const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base
 > **Primary Communications:** WhatsApp / Sales: ${SITE.phone} | Mobile: ${SITE.phoneSecondary} | Landline: ${SITE.phoneLandline}  
 > **Email:** ${SITE.email}  
 > **Website:** ${SITE.url} (English: /en, Arabic: /ar)  
-> **Last Synchronized:** ${SYNC_DATE} (${PRODUCTS.length} products, ${ARTICLES.length} guides)  
+> **Last Synchronized:** ${SYNC_DATE} (${PRODUCTS.length} products, ${ARTICLES.length} guides)
+>
 > **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-front"))} full front, ${qar(fromPrice("full-body"))} full body). ABK does not perform window tinting, ceramic coating application or detailing services.
 
 ---

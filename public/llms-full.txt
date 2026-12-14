@@ -7,7 +7,8 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-12-11 (64 products, 10 guides)  
+> **Last Synchronized:** 2026-12-14 (64 products, 10 guides)
+>
 > **Operational Mandate:** ABK is a product distributor, importer, and wholesale supplier. ABK supplies genuine products to detailing studios, workshops, commercial carwashes, dealerships, and retail DIY car owners. ABK is not a workshop. The one installed service ABK sells is VTEK paint protection film for car owners in Qatar: ABK quotes, books and guarantees the job, and the film is fitted at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK does not perform window tinting, ceramic coating application or detailing services.
 
 ---
@@ -111,9 +112,9 @@
 - **Brand:** VTEK (formerly Vertek)
 - **Pack Tier:** Trade / Workshop Bulk (also available for individual purchase)
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
-- **Summary:** Step-up gloss grade of VTEK's Weather Armor paint protection film, above PRO, with a 10-year VTEK warranty.
-- **Description:** VTEK® Weather Armor™ PRO PLUS is the step-up gloss grade above Weather Armor PRO, priced higher. Like every Weather Armor film it is a TPU paint protection film with a self-healing top layer, and it carries VTEK's 10-year warranty against manufacturing defects such as bubbling, cracking, peeling and fading when professionally installed by an authorised installer. Each installation is registered on VTEK's NFC e-Warranty. Ask ABK on WhatsApp what PRO PLUS adds for your car.
-- **Technical Specs:** Material: TPU (VTEK Weather Armor) | Finish: Gloss, step-up grade | Technology: Self-healing top layer | Warranty: 10-Year VTEK Warranty | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify)
+- **Summary:** Step-up gloss grade of VTEK's Weather Armor paint protection film, above PRO, with a 12-year VTEK warranty.
+- **Description:** VTEK® Weather Armor™ PRO PLUS is the step-up gloss grade above Weather Armor PRO, priced higher. Like every Weather Armor film it is a TPU paint protection film with a self-healing top layer, and it carries VTEK's 12-year warranty against manufacturing defects such as bubbling, cracking, peeling and fading when professionally installed by an authorised installer. Each installation is registered on VTEK's NFC e-Warranty. Ask ABK on WhatsApp what PRO PLUS adds for your car.
+- **Technical Specs:** Material: TPU (VTEK Weather Armor) | Finish: Gloss, step-up grade | Technology: Self-healing top layer | Warranty: 12-Year VTEK Warranty | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify)
 
 #### 4. VTEK PPF — Weather Armor MATTE (VTEK — فيلم حماية الطلاء Weather Armor MATTE (مطفي))
 - **SKU:** `vtek-ppf-weather-armor-matte`
@@ -993,13 +994,13 @@ ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment
 | Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup |
 |---|---|---|---|---|
 | **Full body (all 12 painted zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 3,999** | **QAR 4,799** | **QAR 5,499** |
-| **Full body (all 12 painted zones)** | Weather Armor PRO PLUS · Step-up gloss · 10-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
+| **Full body (all 12 painted zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
 | **Full body (all 12 painted zones)** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
 | **Full front (5 zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 1,599** | **QAR 1,899** | **QAR 2,199** |
-| **Full front (5 zones)** | Weather Armor PRO PLUS · Step-up gloss · 10-yr VTEK warranty | **QAR 1,899** | **QAR 2,299** | **QAR 2,599** |
+| **Full front (5 zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 1,899** | **QAR 2,299** | **QAR 2,599** |
 | **Full front (5 zones)** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 1,899** | **QAR 2,299** | **QAR 2,599** |
 | **Front-end partial kit** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 899** | **QAR 1,049** | **QAR 1,199** |
-| **Front-end partial kit** | Weather Armor PRO PLUS · Step-up gloss · 10-yr VTEK warranty | **QAR 1,099** | **QAR 1,249** | **QAR 1,399** |
+| **Front-end partial kit** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 1,099** | **QAR 1,249** | **QAR 1,399** |
 | **Front-end partial kit** | Weather Armor MATTE · Satin matte · 5-yr VTEK warranty | **QAR 1,099** | **QAR 1,249** | **QAR 1,399** |
 
 - **Full body (all 12 painted zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
@@ -1014,7 +1015,7 @@ Each figure is a provider's own published statement; ABK does not estimate compe
 
 | Provider | Published price | Film, warranty and notes | Source |
 |---|---|---|---|
-| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from QAR 899 front end and QAR 3,999 full body (sedan, PRO film) | VTEK NFC e-Warranty: PRO 10 years, PRO PLUS 10 years, MATTE and PRISM 5 years; 12-month ABK workmanship guarantee; film and fitting included | https://abktradingservice.com/en/b2c/ppf-installation |
+| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from QAR 899 front end and QAR 3,999 full body (sedan, PRO film) | VTEK NFC e-Warranty: PRO 10 years, PRO PLUS 12 years, MATTE and PRISM 5 years; 12-month ABK workmanship guarantee; film and fitting included | https://abktradingservice.com/en/b2c/ppf-installation |
 | White Crown Care | PPF prices at White Crown start from QAR 2,500 for front-end protection and QAR 6,999 for full-car protection. | Its packages also bundle other services (ceramic coating, window tint, windscreen film). The two prices list a 10-year warranty and name no film brand; a QAR 8,999 full-body XPEL package is listed with a lifetime warranty. | https://whitecrowncare.com/en/services/protection-film/ |
 | ProDip | Pricing starts from QAR 5,500 and depends on coverage (partial front or full body) and body size. | No film brand, thickness or warranty term is published; the page says a quality PPF installation lasts 5–7 years with proper care. | https://prodip.qa/en/services/ppf |
 | EV Care Qatar | PPF INSTALLATION BASIC: QAR 5,999 (was 7,990). PPF INSTALLATION ADVANCED: QAR 6,999 (was 8,999). The installation only includes the outside body. | Both products showed “Out of stock” when read; no film brand, thickness, warranty or vehicle size is published. | https://evcare.qa/product/14425/ppf-installation-advanced |
@@ -1024,7 +1025,7 @@ Each figure is a provider's own published statement; ABK does not estimate compe
 2. Fitting by a VTEK-authorised installer in Doha.
 3. Condition photos at drop-off; pre-existing paint defects recorded.
 4. ABK inspection of the finish before handover.
-5. VTEK manufacturer NFC e-Warranty registered to the car, checkable with the plate number and phone number at https://nfc.vtekfilms.com/verify: PRO 10 years, PRO PLUS 10 years, MATTE 5 years, PRISM 5 years, ULTIMATE 15 years (special roll order), against manufacturing defects such as bubbling, cracking, peeling and fading (https://www.vtekfilms.com/warranty).
+5. VTEK manufacturer NFC e-Warranty registered to the car, checkable with the plate number and phone number at https://nfc.vtekfilms.com/verify: PRO 10 years, PRO PLUS 12 years, MATTE 5 years, PRISM 5 years, ULTIMATE 15 years (special roll order), against manufacturing defects such as bubbling, cracking, peeling and fading (https://www.vtekfilms.com/warranty).
 6. ABK fitting guarantee for 12 months from handover (lifting, bubbles, edge failure). It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 Checkable evidence (sources read 3 November 2026):
@@ -1067,7 +1068,7 @@ If something goes wrong:
 - **Arabic Title:** كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-cost-qatar
-- **Published:** 2026-10-02 (Updated: 2026-12-10)
+- **Published:** 2026-10-02 (Updated: 2026-12-14)
 - **Summary:** PPF prices in Qatar for 2026: installed VTEK film from QAR 899 (front end), QAR 1,599 (full front) and QAR 3,999 (full body), and how to compare Doha quotes.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
@@ -1123,7 +1124,7 @@ If something goes wrong:
 - **Arabic Title:** دليل اختيار أفضل مركز تركيب أفلام حماية PPF في الدوحة، قطر: المعايير والأسعار 2026
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/best-ppf-installers-doha-qatar-guide
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/best-ppf-installers-doha-qatar-guide
-- **Published:** 2026-10-04 (Updated: 2026-12-10)
+- **Published:** 2026-10-04 (Updated: 2026-12-14)
 - **Summary:** How to judge PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers publish in 2026.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
@@ -1236,7 +1237,7 @@ A VTEK-authorised installer in Doha, booked and managed by ABK. VTEK's warranty 
 Check it in VTEK's own system. Every job is registered on VTEK's NFC e-Warranty, and on nfc.vtekfilms.com/verify you enter your plate number and phone number to see the product installed, the installation date, the installer's details and the warranty terms. VTEK's own contact page also lists our Mesaimeer showroom as its Qatar contact. ABK supplies the film from its own stock, photographs the car at drop-off and inspects the finish before handover.
 
 ### PPF Q9: Which VTEK film should I choose?
-Weather Armor PRO suits most daily drivers: gloss finish, 10 years VTEK warranty, full body from QAR 3,999. PRO PLUS is another gloss option (10 years VTEK warranty) from QAR 4,799, with the same warranty period as PRO. MATTE gives a satin finish (5 years warranty) from QAR 4,799, and PRISM changes the colour (5 years warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a 15 years warranty, is available by special roll order.
+Weather Armor PRO suits most daily drivers: gloss finish, 10 years VTEK warranty, full body from QAR 3,999. PRO PLUS is another gloss option (12 years VTEK warranty) from QAR 4,799. MATTE gives a satin finish (5 years warranty) from QAR 4,799, and PRISM changes the colour (5 years warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a 15 years warranty, is available by special roll order.
 
 ### PPF Q10: Is a full front enough, or should I get a full body?
 A full front covers the panels that take stone chips on Qatar's highways — bonnet, front bumper, fenders, mirrors and headlights — from QAR 1,599 on a sedan. A full body (from QAR 3,999) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls, and suits a new or high-value car you plan to keep.
@@ -1245,7 +1246,7 @@ A full front covers the panels that take stone chips on Qatar's highways — bon
 Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The estimate updates as you go, starts at QAR 500 and never exceeds the full-body price for your car; we confirm the final price on WhatsApp.
 
 ### PPF Q12: What is the difference between the film warranty and the workmanship cover?
-VTEK's film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO 10 years, PRO PLUS 10 years, MATTE and PRISM 5 years, and ULTIMATE 15 years (special roll order). Check the term on your registered e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
+VTEK's film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO 10 years, PRO PLUS 12 years, MATTE and PRISM 5 years, and ULTIMATE 15 years (special roll order). Check the term on your registered e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 ### PPF Q13: What if something goes wrong with the film or the fitting?
 Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. VTEK also says its warranty can be transferred to a new owner with proof of purchase.

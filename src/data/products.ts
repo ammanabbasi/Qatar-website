@@ -239,12 +239,12 @@ export const PRODUCTS: Product[] = [
       ar: "VTEK — فيلم حماية الطلاء Weather Armor PRO PLUS",
     },
     shortDesc: {
-      en: "Step-up gloss grade of VTEK's Weather Armor paint protection film, above PRO, with a 10-year VTEK warranty.",
-      ar: "فئة اللمعان الأعلى من أفلام VTEK Weather Armor لحماية الطلاء، فوق PRO، مع ضمان VTEK لمدة ١٠ سنوات.",
+      en: "Step-up gloss grade of VTEK's Weather Armor paint protection film, above PRO, with a 12-year VTEK warranty.",
+      ar: "فئة اللمعان الأعلى من أفلام VTEK Weather Armor لحماية الطلاء، فوق PRO، مع ضمان VTEK لمدة ١٢ سنة.",
     },
     longDesc: {
-      en: "VTEK® Weather Armor™ PRO PLUS is the step-up gloss grade above Weather Armor PRO, priced higher. Like every Weather Armor film it is a TPU paint protection film with a self-healing top layer, and it carries VTEK's 10-year warranty against manufacturing defects such as bubbling, cracking, peeling and fading when professionally installed by an authorised installer. Each installation is registered on VTEK's NFC e-Warranty. Ask ABK on WhatsApp what PRO PLUS adds for your car.",
-      ar: "فيلم VTEK® Weather Armor™ PRO PLUS هو فئة اللمعان الأعلى من Weather Armor PRO وبسعر أعلى. ومثل كل أفلام Weather Armor فهو فيلم TPU لحماية الطلاء بطبقة علوية ذاتية الإصلاح، ويحمل ضمان VTEK لمدة ١٠ سنوات ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه باحتراف لدى مُركّب معتمد. ويُسجَّل كل تركيب في ضمان VTEK الإلكتروني NFC. اسأل ABK عبر واتساب عمّا يضيفه PRO PLUS لسيارتك.",
+      en: "VTEK® Weather Armor™ PRO PLUS is the step-up gloss grade above Weather Armor PRO, priced higher. Like every Weather Armor film it is a TPU paint protection film with a self-healing top layer, and it carries VTEK's 12-year warranty against manufacturing defects such as bubbling, cracking, peeling and fading when professionally installed by an authorised installer. Each installation is registered on VTEK's NFC e-Warranty. Ask ABK on WhatsApp what PRO PLUS adds for your car.",
+      ar: "فيلم VTEK® Weather Armor™ PRO PLUS هو فئة اللمعان الأعلى من Weather Armor PRO وبسعر أعلى. ومثل كل أفلام Weather Armor فهو فيلم TPU لحماية الطلاء بطبقة علوية ذاتية الإصلاح، ويحمل ضمان VTEK لمدة ١٢ سنة ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه باحتراف لدى مُركّب معتمد. ويُسجَّل كل تركيب في ضمان VTEK الإلكتروني NFC. اسأل ABK عبر واتساب عمّا يضيفه PRO PLUS لسيارتك.",
     },
     images: [
       "/products/vtek/vtek-weather-armor-pro-plus.webp",
@@ -264,7 +264,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Warranty", ar: "الضمان" },
-        value: { en: "10-Year VTEK Warranty", ar: "ضمان VTEK لمدة ١٠ سنوات" },
+        value: { en: "12-Year VTEK Warranty", ar: "ضمان VTEK لمدة ١٢ سنة" },
       },
       {
         label: { en: "Warranty registration", ar: "تسجيل الضمان" },
@@ -274,7 +274,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-10-20",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "vtek-ppf-weather-armor-matte",

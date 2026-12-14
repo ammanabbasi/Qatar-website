@@ -150,8 +150,8 @@ export const PRESET_PARTS: Record<Exclude<CoverageKey, "custom">, PartKey[]> = {
 /**
  * Films offered for installation. `uplift` is the price increase over PRO;
  * `null` means the job is quoted individually (PRISM colour change).
- * Warranty years follow the official VTEK e-warranty chart
- * (vtekfilms.com/warranty).
+ * Terms follow the VTEK e-warranty chart except for PRO PLUS, which
+ * ABK confirmed separately for the Qatar range.
  */
 export const FILMS: Array<{
   key: FilmKey;
@@ -177,15 +177,12 @@ export const FILMS: Array<{
     productSlug: "vtek-ppf-weather-armor-pro-plus",
     name: { en: "Weather Armor PRO PLUS", ar: "Weather Armor PRO PLUS" },
     desc: {
-      en: "A second clear gloss option. The extra cost does not extend the PRO warranty period.",
-      ar: "خيار آخر بلمعان شفاف. مدة الضمان هي نفسها لفيلم PRO رغم فرق السعر.",
+      en: "Clear gloss with a longer film warranty than PRO.",
+      ar: "لمعان شفاف مع ضمان للفيلم يدوم أطول من ضمان PRO.",
     },
-    // 10 years: the longest term VTEK publishes for its PRO / PRO+ gloss film
-    // (vtekfilms.com/warranty and /weather-armor, read 2026-10-20). VTEK's
-    // site lists no 12-year film. Raise this ONLY with a VTEK document that
-    // names PRO PLUS and its term — customers can look the term up on
-    // nfc.vtekfilms.com/verify, so an overstated number is found out there.
-    warrantyYears: 10,
+    // ABK confirmed the term on the PRO PLUS packaging on 2026-12-14.
+    // The public VTEK chart lists PRO but has no separate PRO PLUS row.
+    warrantyYears: 12,
     uplift: 0.18,
   },
   {

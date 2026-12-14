@@ -5,8 +5,7 @@ import { FILMS, ULTIMATE_WARRANTY_YEARS, type FilmKey } from "@/data/ppfInstall"
 import { VTEK_URLS, yearsPhrase } from "@/data/ppfEvidence";
 import styles from "./PpfFilmChoice.module.css";
 
-// The same gloss swatch for both PRO grades is intentional. VTEK does not
-// publish a separate optical specification or longer term for PRO PLUS.
+// Both PRO grades have a clear gloss finish.
 const FINISH: Record<FilmKey, { swatch: string; en: string; ar: string }> = {
   pro: {
     swatch: styles.gloss,
@@ -15,8 +14,8 @@ const FINISH: Record<FilmKey, { swatch: string; en: string; ar: string }> = {
   },
   "pro-plus": {
     swatch: styles.gloss,
-    en: "A higher-priced gloss option with the same warranty period as PRO.",
-    ar: "خيار لامع بسعر أعلى وبمدة الضمان نفسها لفيلم PRO.",
+    en: "Clear gloss with two more years of film coverage than PRO.",
+    ar: "لمعان شفاف مع ضمان للفيلم أطول بسنتين من ضمان PRO.",
   },
   matte: {
     swatch: styles.matte,

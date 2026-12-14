@@ -44,19 +44,14 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
 | "Check your roll UID on nfc.vtekfilms.com/verify" | The portal asks for plate number and phone number. |
 | "Wait 48 to 72 hours before the first wash" | VTEK says about 7 days before an automatic or pressure wash. |
 | "9H ceramic over PPF is the gold standard" | VTEK says only a PPF-specific coating goes on the film, and coatings go on after fitting. |
-| "5–12 year" warranty range, "12 years" for PRO PLUS | See decision 1. Now 5–15 by film, PRO PLUS 10. |
+| "5–12 year" warranty range, "12 years" for PRO PLUS | The full range is 5–15 years. ABK confirmed PRO PLUS at 12 years (decision 1). |
 
 ## 4. Decisions only the owner can make
 
-1. **PRO PLUS warranty (10 years on the site now).** For 12: the pack artwork in the repo
-   (`public/products/vtek/vtek-weather-armor-pro-plus.webp`, `…-lineup-v2.webp`) shows "12 YEARS e-WARRANTY", but its
-   provenance is unknown. Against: VTEK's chart and film page list no 12-year film ("PRO+" shows 10 years), and the
-   PRO PLUS line replaced the owner's original 15-year ULTIMATE offer on 4 Oct (commit 1005835) with a 12-year term and
-   no source. Customers can read the term on VTEK's portal, so an overstated number is found out there. If you hold a
-   VTEK document that names PRO PLUS and gives 12 years, set `warrantyYears: 12` for `pro-plus` in `ppfInstall.ts`
-   (drives the page, FAQ, promos and llms), restore the PRO PLUS strings in `products.ts` and `categoriesAndBrands.ts`,
-   and keep the document. If not, the pack photo should be replaced, and it is worth asking VTEK what PRO PLUS adds
-   over PRO (the page says only "step-up gloss grade, priced higher").
+1. **PRO PLUS warranty (12 years).** On 14 December 2026 ABK confirmed the 12-year term for Weather Armor PRO PLUS.
+   The [PRO PLUS packaging](../../public/products/vtek/vtek-weather-armor-pro-plus.webp) also shows 12 years.
+   VTEK's public warranty chart lists standard PRO at 10 years and omits PRO PLUS. The 12-year figure for
+   this Qatar offer comes from ABK and the product artwork. The separate ABK fitting guarantee remains 12 months.
 2. **Installer proof.** The partner centres stay unnamed, so the page points to what VTEK's own record shows (installer
    details on the e-warranty). To go further, ask VTEK for an authorisation letter or a crawlable installer listing, and
    decide whether a redacted certificate can be shown.

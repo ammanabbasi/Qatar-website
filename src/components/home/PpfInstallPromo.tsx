@@ -38,7 +38,7 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
       }),
     },
     {
-      // Equal ends (PRO and PRO PLUS both 10 years) must not read "10–10-year".
+      // Show a single term if the two films ever have equal warranties.
       title:
         warranty.min === warranty.max
           ? t("fact3TitleSingle", { years: warranty.min, text: n(warranty.min) })

@@ -165,7 +165,7 @@ export const ARTICLES: Article[] = [
       ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الأساسية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
-    updated: "2026-12-10",
+    updated: "2026-12-14",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -203,7 +203,7 @@ export const ARTICLES: Article[] = [
               ],
               [
                 covName,
-                { en: `PRO PLUS (${proPlus.warrantyYears}-yr) / MATTE (${matte.warrantyYears}-yr)`, ar: `PRO PLUS (${proPlus.warrantyYears} سنوات) / MATTE (${matte.warrantyYears} سنوات)` },
+                { en: `PRO PLUS (${proPlus.warrantyYears}-yr) / MATTE (${matte.warrantyYears}-yr)`, ar: `PRO PLUS (${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) / MATTE (${matte.warrantyYears} سنوات)` },
                 ...BODY_TYPES.map((b) => ({
                   en: q(FILM_PRESET_PRICES_QAR["pro-plus"][cov][b.key], "en"),
                   ar: q(FILM_PRESET_PRICES_QAR["pro-plus"][cov][b.key], "ar"),
@@ -307,8 +307,8 @@ export const ARTICLES: Article[] = [
           ar: "ماذا يشمل سعر تركيب PPF لدى ABK؟",
         },
         a: {
-          en: "Every published price includes genuine VTEK Weather Armor film from ABK's own stock, installation by a VTEK-authorised installer in Doha, VTEK NFC e-Warranty registered to your car (10 years on PRO and PRO PLUS, 5 on MATTE and PRISM), and ABK's 12-month fitting guarantee against edge lifting or bubbling.",
-          ar: "يشمل كل سعر معلن فيلم VTEK Weather Armor الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد من VTEK في الدوحة، وتسجيل ضمان VTEK الإلكتروني NFC باسم سيارتك (10 سنوات لـ PRO وPRO PLUS و5 لـ MATTE وPRISM)، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.",
+          en: `Every published price includes genuine VTEK Weather Armor film from ABK's own stock, installation by a VTEK-authorised installer in Doha, VTEK NFC e-Warranty registered to your car (${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM), and ABK's 12-month fitting guarantee against edge lifting or bubbling.`,
+          ar: `يشمل كل سعر معلن فيلم VTEK Weather Armor الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد من VTEK في الدوحة، وتسجيل ضمان VTEK الإلكتروني NFC باسم سيارتك (${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM)، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.`,
         },
       },
       {
@@ -1471,7 +1471,7 @@ export const ARTICLES: Article[] = [
       ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف أم القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز في 2026.",
     },
     date: "2026-10-04",
-    updated: "2026-12-10",
+    updated: "2026-12-14",
     readingTime: 6,
     category: "buying-guide",
     topics: ["film"],
@@ -1526,8 +1526,8 @@ export const ARTICLES: Article[] = [
           ar: "الضمانات المكتوبة: ضمان خامة الفيلم مقابل ضمان جودة التركيب",
         },
         body: {
-          en: "A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the manufacturer film warranty: VTEK provides an NFC e-Warranty registered to your car (10 years on Weather Armor PRO and PRO PLUS, 5 on MATTE and PRISM) against defects such as bubbling, cracking, peeling and fading. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.",
-          ar: "الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان المصنع لخامة الفيلم؛ وتوفر VTEK ضماناً إلكترونياً NFC مسجلاً باسم سيارتك (10 سنوات لفيلمي PRO وPRO PLUS و5 لـ MATTE وPRISM) ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.",
+          en: `A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the manufacturer film warranty: VTEK provides an NFC e-Warranty registered to your car (${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) against defects such as bubbling, cracking, peeling and fading. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.`,
+          ar: `الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان المصنع لخامة الفيلم؛ وتوفر VTEK ضماناً إلكترونياً NFC مسجلاً باسم سيارتك (${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.`,
         },
       },
     ],
