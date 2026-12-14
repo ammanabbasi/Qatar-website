@@ -47,7 +47,7 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
   },
   {
     key: "large-suv",
-    name: { en: "SUV / Large SUV", ar: "SUV / دفع رباعي كبير" },
+    name: { en: "Large SUV", ar: "SUV كبيرة" },
     examples: { en: "e.g. Land Cruiser, Patrol, Prado, Defender, Yukon", ar: "مثل لاند كروزر، باترول، برادو، ديفندر، يوكن" },
   },
 ];
@@ -86,7 +86,7 @@ export const COVERAGES: Array<{
 }> = [
   {
     key: "front-end",
-    name: { en: "Front-end Essential", ar: "الواجهة الأساسية" },
+    name: { en: "Partial Front", ar: "الواجهة الجزئية" },
     desc: {
       en: "Front bumper, the leading edge of the bonnet and fenders, mirrors and headlights — where stone chips hit first.",
       ar: "الصدام الأمامي، الجزء الأمامي من الكبوت والرفارف، المرايا والمصابيح — حيث تصيب الحصى أولاً.",
@@ -177,8 +177,8 @@ export const FILMS: Array<{
     productSlug: "vtek-ppf-weather-armor-pro-plus",
     name: { en: "Weather Armor PRO PLUS", ar: "Weather Armor PRO PLUS" },
     desc: {
-      en: "The step-up gloss grade, priced above PRO. Ask on WhatsApp if you're unsure which suits your car.",
-      ar: "فئة اللمعان الأعلى، بسعر أعلى من PRO. اسألنا عبر واتساب إن لم تكن متأكداً أيهما يناسب سيارتك.",
+      en: "A second clear gloss option. The extra cost does not extend the PRO warranty period.",
+      ar: "خيار آخر بلمعان شفاف. مدة الضمان هي نفسها لفيلم PRO رغم فرق السعر.",
     },
     // 10 years: the longest term VTEK publishes for its PRO / PRO+ gloss film
     // (vtekfilms.com/warranty and /weather-armor, read 2026-10-20). VTEK's

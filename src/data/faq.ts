@@ -265,15 +265,68 @@ export const FAQ: FaqEntry[] = [
  * portal) — see src/data/ppfEvidence.ts. No thickness, polymer, heat-rating or
  * "official/exclusive" claims: VTEK's pages do not support them.
  */
-export const PPF_INSTALL_FAQ: FaqEntry[] = [
+export const PPF_BOOKING_FAQ: FaqEntry[] = [
+  {
+    q: {
+      en: "How long does PPF installation take?",
+      ar: "كم يستغرق تركيب فيلم الحماية؟",
+    },
+    a: {
+      en: `Allow 5–7 hours for Partial Front, one day for Full Front and 2–3 days for Full Body. These times include curing and ABK’s final inspection. We confirm collection time with your appointment.`,
+      ar: `تستغرق الواجهة الجزئية من ٥ إلى ٧ ساعات، والواجهة الكاملة يوماً واحداً، والهيكل بالكامل من يومين إلى ثلاثة أيام. تشمل المدة تثبيت الفيلم والفحص النهائي من ABK. نؤكد وقت الاستلام مع موعدك.`,
+    },
+  },
+  {
+    q: {
+      en: "How do I book PPF installation in Doha?",
+      ar: "كيف أحجز تركيب PPF في الدوحة؟",
+    },
+    a: {
+      en: `Choose your car, coverage and film, then request a booking or send your quote on WhatsApp. ABK confirms the stock, price, slot and drop-off location in Doha. We reply Saturday to Thursday, ${SITE.hours.weekdaysMorning} and ${SITE.hours.weekdaysEvening} (Doha time).`,
+      ar: `اختر سيارتك والتغطية والفيلم، ثم اطلب الحجز أو أرسل عرض السعر عبر واتساب. تؤكد ABK توفر الفيلم والسعر والموعد وموقع تسليم السيارة في الدوحة. نرد من السبت إلى الخميس، من ${SITE.hours.weekdaysMorning} ومن ${SITE.hours.weekdaysEvening} بتوقيت الدوحة.`,
+    },
+  },
+  {
+    q: {
+      en: "How do I pay, and can I cancel?",
+      ar: "كيف أدفع، وهل يمكنني الإلغاء؟",
+    },
+    a: {
+      en: `Pay at handover by bank transfer, Fawran or cash. For fixed-price packages, any available online payment options and discounts appear when you book. Custom work is paid at handover after we confirm the price. Cancel at least 48 hours before your appointment for a full refund, or reschedule once for free with the same notice.`,
+      ar: `يمكنك الدفع عند استلام السيارة بتحويل بنكي أو عبر فوراً أو نقداً. تظهر خيارات الدفع الإلكتروني والخصومات المتاحة للباقات ذات السعر الثابت عند الحجز. للأعمال المخصصة، تدفع عند الاستلام بعد تأكيد السعر. يمكنك الإلغاء واسترداد المبلغ كاملاً أو تعديل الموعد مرة واحدة مجاناً إذا أبلغتنا قبل الموعد بـ٤٨ ساعة على الأقل.`,
+    },
+  },
+  {
+    q: {
+      en: "My car already has old PPF or a wrap. Can you still do it?",
+      ar: "سيارتي عليها فيلم حماية قديم أو تغليف. هل يمكنكم التركيب؟",
+    },
+    a: {
+      en: "Yes. Tell us in the booking form; old film or wrap has to be removed first, and we include that in the confirmed price.",
+      ar: "نعم. أخبرنا بذلك في نموذج الحجز؛ إذ يجب إزالة الفيلم أو التغليف القديم أولاً، ونضمّن ذلك في السعر المؤكد.",
+    },
+  },
+  {
+    q: {
+      en: "How soon after PPF installation can I wash my car in Doha?",
+      ar: "متى يمكنني غسيل سيارتي بعد تركيب فيلم الحماية في الدوحة؟",
+    },
+    a: {
+      en: "VTEK says to wait about 7 days before an automatic car wash or pressure washing so the film dries completely, and to keep the pressure jet away from the film edges. Use ordinary car shampoo or detail spray, and avoid wax and sealants on the film. VTEK recommends a PPF-specific coating, such as Autotriz PPF & Vinyl Wrap Coating, once a year.",
+      ar: "تنصح VTEK بالانتظار نحو 7 أيام قبل الغسيل الآلي أو الغسيل بالضغط العالي ليجف الفيلم تماماً، مع إبعاد فوهة الضغط عن حواف الفيلم. استخدم شامبو السيارات العادي أو بخاخ التنظيف، وتجنّب الشمع والسيلانت على الفيلم. وتوصي VTEK بطبقة مخصصة لأفلام PPF مثل Autotriz PPF & Vinyl Wrap Coating مرة في السنة.",
+    },
+  },
+];
+
+export const PPF_MORE_FAQ: FaqEntry[] = [
   {
     q: {
       en: "How much does PPF installation cost in Qatar, and can I get a full body under QAR 5,000?",
       ar: "كم تكلفة تركيب PPF في قطر، وهل يمكن تركيب الهيكل بالكامل بأقل من 5,000 ريال؟",
     },
     a: {
-      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs ${qar(fb.sedan, "en")} for a full body on a sedan or coupe, ${qar(fb.suv, "en")} on a mid-size SUV or crossover and ${qar(fb["large-suv"], "en")} on a large SUV (Land Cruiser, Patrol, Defender), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at ${qar(ff.sedan, "en")} and a front-end kit at ${qar(fe.sedan, "en")}. Prices include the film, the fitting, the ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
-      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل ${qar(fb.sedan, "ar")} للسيدان والكوبيه و${qar(fb.suv, "ar")} لسيارات SUV المتوسطة والكروس أوفر و${qar(fb["large-suv"], "ar")} لسيارات SUV الكبيرة (لاندكروزر، باترول، ديفندر)، وبذلك يقل سعر السيدان وSUV المتوسطة عن 5,000 ريال قطري. تبدأ الواجهة الكاملة من ${qar(ff.sedan, "ar")} والواجهة الأساسية من ${qar(fe.sedan, "ar")}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
+      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs ${qar(fb.sedan, "en")} for a full body on a sedan or coupe, ${qar(fb.suv, "en")} on a mid-size SUV or crossover and ${qar(fb["large-suv"], "en")} on a large SUV (Land Cruiser, Patrol, Defender), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at ${qar(ff.sedan, "en")} and a partial front at ${qar(fe.sedan, "en")}. Prices include the film, the fitting, the ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
+      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل ${qar(fb.sedan, "ar")} للسيدان والكوبيه و${qar(fb.suv, "ar")} لسيارات SUV المتوسطة والكروس أوفر و${qar(fb["large-suv"], "ar")} لسيارات SUV الكبيرة (لاندكروزر، باترول، ديفندر)، وبذلك يقل سعر السيدان وSUV المتوسطة عن 5,000 ريال قطري. تبدأ الواجهة الكاملة من ${qar(ff.sedan, "ar")} والواجهة الجزئية من ${qar(fe.sedan, "ar")}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
     },
   },
   {
@@ -302,8 +355,8 @@ export const PPF_INSTALL_FAQ: FaqEntry[] = [
       ar: "أي فيلم من VTEK أختار؟",
     },
     a: {
-      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK warranty, full body from ${qar(fb.sedan, "en")}. PRO PLUS is the step-up gloss grade (${yearsPhrase(film("pro-plus").warrantyYears, "en")} VTEK warranty) from ${qar(fbProPlus.sedan, "en")}; ask us on WhatsApp what it adds for your car. MATTE gives a satin finish (${yearsPhrase(film("matte").warrantyYears, "en")} warranty) from ${qar(fbMatte.sedan, "en")}, and PRISM changes the colour (${yearsPhrase(film("prism").warrantyYears, "en")} warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} warranty, is available by special roll order.`,
-      ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من ${qar(fb.sedan, "ar")}. أما PRO PLUS فهو فئة اللمعان الأعلى (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من ${qar(fbProPlus.sedan, "ar")}؛ اسألنا عبر واتساب عمّا يضيفه لسيارتك. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من ${qar(fbMatte.sedan, "ar")}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
+      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK warranty, full body from ${qar(fb.sedan, "en")}. PRO PLUS is another gloss option (${yearsPhrase(film("pro-plus").warrantyYears, "en")} VTEK warranty) from ${qar(fbProPlus.sedan, "en")}, with the same warranty period as PRO. MATTE gives a satin finish (${yearsPhrase(film("matte").warrantyYears, "en")} warranty) from ${qar(fbMatte.sedan, "en")}, and PRISM changes the colour (${yearsPhrase(film("prism").warrantyYears, "en")} warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} warranty, is available by special roll order.`,
+      ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من ${qar(fb.sedan, "ar")}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من ${qar(fbProPlus.sedan, "ar")}، ومدة ضمانه مماثلة لفيلم PRO. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من ${qar(fbMatte.sedan, "ar")}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
     },
   },
   {
@@ -328,42 +381,12 @@ export const PPF_INSTALL_FAQ: FaqEntry[] = [
   },
   {
     q: {
-      en: "How long does PPF installation take?",
-      ar: "كم يستغرق تركيب فيلم الحماية؟",
-    },
-    a: {
-      en: "Typically the same day for a front-end kit, one day for a full front and two to three days for a full body, including curing time. We confirm the exact time with your slot.",
-      ar: "عادةً في اليوم نفسه للواجهة الأساسية، ويوم واحد للواجهة الكاملة، ومن يومين إلى ثلاثة أيام للهيكل بالكامل شاملةً وقت التثبيت. نؤكد المدة بدقة مع الموعد.",
-    },
-  },
-  {
-    q: {
-      en: "How do I book PPF installation in Doha?",
-      ar: "كيف أحجز تركيب PPF في الدوحة؟",
-    },
-    a: {
-      en: `Tap "Get my instant quote" on this page, choose your car, coverage and film, and send the quote on WhatsApp. We confirm film stock, your slot and the final price during opening hours (Saturday to Thursday, ${SITE.hours.weekdaysMorning} and ${SITE.hours.weekdaysEvening}). For fixed-price packages you can pay online when you book and get 5% off, or at handover by bank transfer, Fawran or cash; custom jobs are paid at handover. You drop the car at the confirmed Doha location, and collect it after our handover inspection.`,
-      ar: `اضغط «احسب سعري الآن» في هذه الصفحة، واختر سيارتك والتغطية والفيلم، ثم أرسل عرض السعر عبر واتساب. نؤكد توفر الفيلم وموعدك والسعر النهائي خلال ساعات العمل (من السبت إلى الخميس، ${SITE.hours.weekdaysMorning} و${SITE.hours.weekdaysEvening}). في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز مع خصم ٥٪، أو عند التسليم بتحويل بنكي أو فوران أو نقداً؛ أما الأعمال المخصصة فتُدفع عند التسليم. وتسلّم السيارة في موقع الدوحة المؤكد، وتستلمها بعد فحص التسليم لدينا.`,
-    },
-  },
-  {
-    q: {
-      en: "How do I pay, and can I cancel?",
-      ar: "كيف أدفع، وهل يمكنني الإلغاء؟",
-    },
-    a: {
-      en: "For fixed-price packages you can pay online when you book (through SADAD) and get 5% off, or pay the full price at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates, so they are paid at handover once the price is confirmed. We confirm your slot on WhatsApp. Cancel up to 48 hours before the confirmed slot for a full refund (online payments go back to the card used); one reschedule is free with 48 hours' notice.",
-      ar: "في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز (عبر SADAD) مع خصم ٥٪، أو دفع السعر كاملاً عند التسليم بتحويل بنكي أو فوران أو نقداً. أما أعمال القطع المخصصة وعروض السيارات المخصصة فهي تقديرية، لذا تُدفع عند التسليم بعد تأكيد السعر. نؤكد موعدك عبر واتساب. يمكنك الإلغاء مع استرداد كامل حتى 48 ساعة قبل الموعد المؤكد (وتعود المبالغ المدفوعة عبر الإنترنت إلى البطاقة المستخدمة)، وتغيير الموعد مرة واحدة مجاناً بإشعار قبل 48 ساعة.",
-    },
-  },
-  {
-    q: {
       en: "What is the difference between the film warranty and the workmanship cover?",
       ar: "ما الفرق بين ضمان الفيلم وضمان التركيب؟",
     },
     a: {
-      en: `VTEK's film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order), as listed on vtekfilms.com/warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
-      ar: `يغطي ضمان VTEK للفيلم الفيلم نفسه ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عندما يركّبه مُركّب معتمد: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول)، كما في vtekfilms.com/warranty. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
+      en: `VTEK's film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order). Check the term on your registered e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
+      ar: `يغطي ضمان VTEK الفيلم ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عندما يركّبه مُركّب معتمد: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول). يمكنك التحقق من المدة في شهادة الضمان الإلكتروني. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
     },
   },
   {
@@ -374,16 +397,6 @@ export const PPF_INSTALL_FAQ: FaqEntry[] = [
     a: {
       en: "Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. VTEK also says its warranty can be transferred to a new owner with proof of purchase.",
       ar: "راسل ABK على واتساب مع صور للمشكلة. نفحصها ونرتّب الإصلاح مع المُركّب؛ وتُعالج مشكلات التركيب المشمولة خلال أول 12 شهراً دون أي تكلفة. وفي حال عيب في الفيلم نرفع المطالبة إلى VTEK: تبدأ شروطها كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. كما تذكر VTEK أن ضمانها يمكن نقله إلى مالك جديد مع إثبات الشراء.",
-    },
-  },
-  {
-    q: {
-      en: "My car already has old PPF or a wrap. Can you still do it?",
-      ar: "سيارتي عليها فيلم حماية قديم أو تغليف. هل يمكنكم التركيب؟",
-    },
-    a: {
-      en: "Yes. Tell us in the booking form; old film or wrap has to be removed first, and we include that in the confirmed price.",
-      ar: "نعم. أخبرنا بذلك في نموذج الحجز؛ إذ يجب إزالة الفيلم أو التغليف القديم أولاً، ونضمّن ذلك في السعر المؤكد.",
     },
   },
   {
@@ -404,16 +417,6 @@ export const PPF_INSTALL_FAQ: FaqEntry[] = [
     a: {
       en: "PPF takes the hit instead of your paint. The transparent polyurethane layer absorbs stone chips and sand abrasion on roads like Al Shamal and Salwa, and its self-healing top layer closes light swirl marks from washing and dust. No film makes paint chip-proof, and VTEK notes that a scratch cutting all the way through the self-healing layer will not heal, which is why highway drivers should cover at least the full front.",
       ar: "يتحمل الفيلم الصدمة بدلاً من طلاء سيارتك. تمتص طبقة البولي يوريثان الشفافة ضربات الحصى واحتكاك الرمل على طرق مثل الشمال وسلوى، وتعالج طبقتها العلوية ذاتية الإصلاح الخدوش الخفيفة ودوائر الغسيل والغبار. لا يجعل أي فيلم الطلاء محصّناً ضد الحصى، وتنبّه VTEK إلى أن الخدش الذي يخترق الطبقة ذاتية الإصلاح بالكامل لا يلتئم، ولذلك ننصح من يقود كثيراً على الطرق السريعة بتغطية الواجهة الكاملة على الأقل.",
-    },
-  },
-  {
-    q: {
-      en: "How soon after PPF installation can I wash my car in Doha?",
-      ar: "متى يمكنني غسيل سيارتي بعد تركيب فيلم الحماية في الدوحة؟",
-    },
-    a: {
-      en: "VTEK says to wait about 7 days before an automatic car wash or pressure washing so the film dries completely, and to keep the pressure jet away from the film edges. Use ordinary car shampoo or detail spray, and avoid wax and sealants on the film. VTEK recommends a PPF-specific coating, such as Autotriz PPF & Vinyl Wrap Coating, once a year.",
-      ar: "تنصح VTEK بالانتظار نحو 7 أيام قبل الغسيل الآلي أو الغسيل بالضغط العالي ليجف الفيلم تماماً، مع إبعاد فوهة الضغط عن حواف الفيلم. استخدم شامبو السيارات العادي أو بخاخ التنظيف، وتجنّب الشمع والسيلانت على الفيلم. وتوصي VTEK بطبقة مخصصة لأفلام PPF مثل Autotriz PPF & Vinyl Wrap Coating مرة في السنة.",
     },
   },
   {
@@ -462,8 +465,10 @@ export const PPF_INSTALL_FAQ: FaqEntry[] = [
       ar: "لست متأكداً من الفئة التي تُحسب عليها سيارتي. كيف أحصل على عرض سعر دقيق؟",
     },
     a: {
-      en: "Type your car's make and model in the quote builder search bar to automatically see its category and instant price. If your vehicle isn't listed or you prefer a tailored quote, select 'Not sure? Get a Custom Offer' and enter your make and model — our team will confirm the exact offer on WhatsApp.",
-      ar: "اكتب نوع وطراز سيارتك في خانة البحث داخل أداة التسعير لمعرفة فئتها وسعرها الفوري تلقائياً. وإذا لم تجد سيارتك أو كنت تفضل عرضاً مخصصاً، اختر «لست متأكداً؟ احصل على عرض مخصص» وأدخل نوع وطراز السيارة ليؤكد لك فريقنا العرض الدقيق عبر واتساب.",
+      en: `Search by make or model and select your vehicle to see its size and installed prices. If it is missing, select “My car isn’t listed” and enter your vehicle details for a custom offer on WhatsApp.`,
+      ar: `ابحث بالماركة أو الطراز واختر سيارتك لمعرفة فئتها والأسعار شاملة التركيب. إذا لم تجدها، اختر «سيارتي غير مدرجة» وأدخل البيانات لتصلك تسعيرة مخصصة عبر واتساب.`,
     },
   },
 ];
+
+export const PPF_INSTALL_FAQ = [...PPF_BOOKING_FAQ, ...PPF_MORE_FAQ];

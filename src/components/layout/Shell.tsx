@@ -18,6 +18,9 @@ type Props = {
   /** Off on the cart page: its generic "Hi ABK" message would bypass the
       order the shopper is building there. */
   floatingWhatsApp?: boolean;
+  /** Product discounts do not apply to installed service bookings. */
+  retailPromo?: boolean;
+  flushFooter?: boolean;
   children: React.ReactNode;
 };
 
@@ -26,6 +29,8 @@ export function Shell({
   locale,
   headerTone = "dark",
   floatingWhatsApp = true,
+  retailPromo = true,
+  flushFooter = false,
   children,
 }: Props) {
   const t = useTranslations("Cta");
@@ -33,7 +38,7 @@ export function Shell({
     // The slim catalogue projection is built here, on the server, so the cart
     // never pulls the full products.ts into the browser bundle.
     <CartProvider audience={audience} locale={locale} catalogue={getCartCatalogue()}>
-      {audience === "b2c" ? <PromoBar locale={locale} /> : null}
+      {retailPromo && audience === "b2c" ? <PromoBar locale={locale} /> : null}
       <Header audience={audience} tone={headerTone} />
       <main id="main" className="flex-1">
         {children}
@@ -45,7 +50,7 @@ export function Shell({
         <CartDrawer />
         <CartToast />
       </main>
-      <Footer audience={audience} />
+      <Footer audience={audience} flush={flushFooter} />
     </CartProvider>
   );
 }

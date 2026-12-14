@@ -1,0 +1,157 @@
+import Image from "next/image";
+import { Container } from "@/components/ui/Container";
+import { ArrowRightIcon, ClockIcon, SlidersIcon } from "@/components/ui/Icons";
+import {
+  BODY_TYPES,
+  PRESET_COVERAGES,
+  PRESET_PRICES_QAR,
+  type BodyType,
+  type PresetCoverage,
+  type VehicleBodySelection,
+} from "@/data/ppfInstall";
+import { formatNumber, formatQar } from "@/lib/pricing";
+import styles from "./PpfCoverage.module.css";
+
+type Props = {
+  locale: "en" | "ar";
+  body: VehicleBodySelection | null;
+  vehicle: string;
+  onBodyChange: (body: BodyType) => void;
+  onChoose: (key: PresetCoverage) => void;
+  onCustom: () => void;
+  onUnknown: () => void;
+};
+
+export const coverageSizes = {
+  sedan: { en: "Sedan", ar: "سيدان" },
+  suv: { en: "Mid SUV", ar: "SUV متوسطة" },
+  "large-suv": { en: "Large SUV", ar: "SUV كبيرة" },
+};
+
+export const coveragePackages = {
+  "front-end": {
+    title: { en: "Partial Front", ar: "الواجهة الجزئية" },
+    duration: { en: "5–7 hours", ar: "٥–٧ ساعات" },
+    summary: {
+      en: "Full bumper and about 40 cm of the bonnet and front fenders. A film edge stays visible.",
+      ar: "الصدام الأمامي بالكامل وأول ٤٠ سم تقريباً من الكبوت والرفارف الأمامية. تبقى حافة الفيلم ظاهرة.",
+    },
+  },
+  "full-front": {
+    title: { en: "Full Front", ar: "الواجهة الكاملة" },
+    duration: { en: "1 day", ar: "يوم واحد" },
+    summary: {
+      en: "Full bonnet, front bumper and front fenders. No film line across the bonnet.",
+      ar: "تغطية كاملة للكبوت والصدام الأمامي والرفارف الأمامية دون خط ظاهر على الكبوت.",
+    },
+  },
+  "full-body": {
+    title: { en: "Full Body", ar: "الهيكل بالكامل" },
+    duration: { en: "2–3 days", ar: "٢–٣ أيام" },
+    summary: {
+      en: "All 12 exterior zones, including doors, side skirts, roof and rear panels.",
+      ar: "جميع المناطق الخارجية الـ١٢، بما فيها الأبواب والعتبات الجانبية والسقف والأجزاء الخلفية.",
+    },
+  },
+};
+
+export function PpfCoverage({ locale, body, vehicle, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
+  const ar = locale === "ar";
+  const size = body ?? "sedan";
+  const estimate = size === "custom";
+  const shape = size === "sedan" ? "sedan" : "suv";
+  const description = estimate
+    ? ar ? "أسعار تقريبية لفيلم VTEK PRO شاملة التركيب" : "Estimated VTEK PRO prices including fitting"
+    : ar ? "أسعار فيلم VTEK PRO اللامع شاملة التركيب" : "Installed prices for VTEK PRO gloss film";
+
+  return (
+    <section
+      id="coverage"
+      aria-labelledby="coverage-title"
+      tabIndex={-1}
+      className="scroll-mt-[var(--header-h)] bg-(--color-bg) py-7 text-(--color-ink) outline-none sm:py-9 lg:py-12"
+    >
+      <Container>
+        <div className="flex flex-col gap-4 min-[880px]:flex-row min-[880px]:items-center min-[880px]:justify-between">
+          <div className="min-w-0">
+            <h2 id="coverage-title" className="text-title font-semibold tracking-tight lg:text-[36px]">
+              {ar ? "قارن باقات الحماية" : "Compare coverage"}
+            </h2>
+            <p className="mt-1.5 text-[15px] wrap-anywhere text-(--color-text)/75 lg:text-base" aria-live="polite" aria-atomic="true">
+              {vehicle && <><bdi>{vehicle}</bdi> · </>}
+              {description}
+            </p>
+          </div>
+          <div className={styles.sizes} role="group" aria-label={ar ? "حجم السيارة" : "Vehicle size"}>
+            {BODY_TYPES.map(({ key }) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={size === key}
+                onClick={() => { if (key !== size) onBodyChange(key); }}
+              >
+                {coverageSizes[key][locale]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.choices}>
+          {PRESET_COVERAGES.map((key) => {
+            const { title, duration, summary } = coveragePackages[key];
+            const prices = PRESET_PRICES_QAR[key];
+            return (
+              <button
+                type="button"
+                key={key}
+                aria-haspopup="dialog"
+                className={styles.card}
+                onClick={() => onChoose(key)}
+              >
+                <span className={styles.art} key={size}>
+                  <Image src={`/ppf/${shape}-${key}.svg`} alt="" width={600} height={214} unoptimized />
+                </span>
+                <span className={styles.title}>
+                  <strong>{title[locale]}</strong>
+                  <span className={styles.duration}>
+                    <ClockIcon className="size-4" />
+                    {duration[locale]}
+                  </span>
+                </span>
+                <span className={styles.summary}>{summary[locale]}</span>
+                <span className={styles.price}>
+                  <strong>
+                    {estimate ? (
+                      <>
+                        {!ar && "QAR "}
+                        <bdi dir="ltr">{formatNumber(prices.sedan, locale)}–{formatNumber(prices["large-suv"], locale)}</bdi>
+                        {ar && " ر.ق"}
+                      </>
+                    ) : formatQar(prices[size], locale)}
+                  </strong>
+                  <ArrowRightIcon className="rtl:-scale-x-100" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-4 text-footnote text-(--color-text)/75">
+          {ar
+            ? "تشمل جميع الباقات المرايا الجانبية والمصابيح الأمامية. اختر باقة للاطلاع على خيارات الفيلم."
+            : "All packages include side mirrors and headlights. Choose a package to compare films."}
+        </p>
+        <div className={styles.actions}>
+          <button type="button" aria-haspopup="dialog" onClick={onCustom}>
+            <SlidersIcon className="size-4" />
+            {ar ? "اختر أجزاء محددة" : "Choose individual panels"}
+          </button>
+          <button type="button" aria-haspopup="dialog" onClick={onUnknown}>
+            {ar ? "سيارتي غير مدرجة" : "My car isn’t listed"}
+          </button>
+          <a href="#prices">{ar ? "كل الأسعار" : "All prices"}</a>
+        </div>
+      </Container>
+    </section>
+  );
+}

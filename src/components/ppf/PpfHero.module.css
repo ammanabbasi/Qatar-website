@@ -1,0 +1,137 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  scroll-margin-top: var(--header-h);
+  color: white;
+  background: #0d0e10;
+}
+
+/* Clip the artwork only. The make/model list can extend past the image. */
+.photo {
+  position: absolute;
+  inset: 0;
+  bottom: 22%;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photo img { object-position: 65% 46%; }
+[dir="rtl"] .photo { transform: scaleX(-1); }
+
+.photo::after, .photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.photo::after {
+  background:
+    linear-gradient(0deg, #0d0e10 10%, #0d0e10e6 30%, #0d0e1030 68%, transparent),
+    linear-gradient(90deg, #0d0e10e8 0%, #0d0e10ad 50%, #0d0e1020 78%, transparent);
+}
+
+.intro { max-width: 31rem; padding-block: 2rem 1.125rem; }
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: #ffbf4e;
+  text-transform: uppercase;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.45rem;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+}
+
+[dir="rtl"] .eyebrow::before { transform-origin: right; }
+.title {
+  margin-block: .85rem 1rem;
+  font-size: clamp(1.95rem, 8.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -.047em;
+}
+
+[dir="rtl"] .title { line-height: 1.23; }
+.sub {
+  margin-bottom: 1.4rem;
+  color: #e4e5e7;
+  font-size: clamp(.875rem, 3.8vw, 1rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.sub strong { font-weight: 600; color: white; white-space: nowrap; }
+.proofs { background: #191b1f; color: #fafafa; border-top: 1px solid #ffffff18; }
+.proofs ul {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .85rem;
+  padding-block: .94rem;
+}
+
+.proofs li {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: .79rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.proofs li:nth-child(2) { display: none; }
+.proofs svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; color: #ffb83d; }
+
+@media (min-width: 40rem) {
+  .intro { padding-block: 3.2rem 2.25rem; max-width: min(60%, 31rem); }
+  .photo { bottom: 0; }
+  .photo::after {
+    background: linear-gradient(90deg, #0d0e10 0%, #0d0e10e6 30%, #0d0e1099 53%, transparent 77%);
+  }
+  .eyebrow { font-size: .78rem; }
+  .title { font-size: clamp(2.8rem, 5.8vw, 4.25rem); margin-block: 1rem 1.25rem; }
+  .sub { font-size: 1.0625rem; margin-bottom: 1.75rem; }
+  .proofs ul { justify-content: center; gap: 0; padding-block: 1.2rem; }
+  .proofs li { padding-inline: 3vw; font-size: .875rem; }
+  .proofs li + li { border-inline-start: 1px solid #ffffff30; }
+  .proofs li:nth-child(2) { display: flex; }
+}
+
+@media (min-width: 64rem) {
+  .photo { left: 18%; }
+  [dir="rtl"] .photo { left: 0; right: 18%; }
+  .photo::after {
+    background: linear-gradient(90deg, #0d0e10 0%, #0d0e10ed 15%, #0d0e107d 33%, transparent 55%);
+  }
+  .proofs li { padding-inline: clamp(2rem, 5vw, 5.5rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyebrow::before { animation: extend .72s var(--ease-sheet) both; }
+  .title { animation: rise .65s var(--ease-sheet) both; }
+  /* A single glint follows the diagonal film edge. All controls stay still. */
+  .photo::before {
+    z-index: 1;
+    background: linear-gradient(116deg, transparent 43%, #fff1 48%, #ffffff30 50%, transparent 54%);
+    animation: glint 1.65s cubic-bezier(.22,.55,.3,1) .18s both;
+  }
+}
+
+@keyframes extend { from { transform: scaleX(0); } }
+@keyframes rise { from { transform: translateY(.6rem); opacity: .5; } }
+@keyframes glint {
+  0% { opacity: 0; transform: translateX(-42%); }
+  36% { opacity: .85; }
+  100% { opacity: 0; transform: translateX(62%); }
+}

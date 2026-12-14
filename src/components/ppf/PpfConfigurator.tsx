@@ -8,15 +8,20 @@ import {
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import Image from "next/image";
+import swatches from "./PpfFilmChoice.module.css";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useHydrated } from "@/lib/cart";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { AlertIcon, CheckIcon, ChevronIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
+import { PpfHero } from "./PpfHero";
+import { PpfVehicleSearch } from "./PpfVehicleSearch";
+import { PpfCoverage } from "./PpfCoverage";
 import { CarDiagram } from "./CarDiagram";
 import {
   BODY_TYPES,
@@ -41,10 +46,9 @@ import {
   ppfOnlinePriceQar,
 } from "@/data/ppfInstall";
 import {
-  POPULAR_QATAR_CARS,
-  QATAR_CARS,
   resolveCarModelName,
-  searchQatarCars,
+  matchQatarCar,
+  matchFullQatarCar,
   splitCarQuery,
   type QatarCarEntry,
 } from "@/data/qatarCars";
@@ -104,44 +108,12 @@ const DURATION: Record<CoverageKey, string> = {
   "full-body": "durationFullBody",
   "custom": "durationCustom",
 };
-/** Film packshots - the same images the product pages use. */
-const FILM_IMAGE: Record<FilmKey, string> = {
-  pro: "/products/vtek/vtek-weather-armor-pro.webp",
-  "pro-plus": "/products/vtek/vtek-weather-armor-pro-plus.webp",
-  matte: "/products/vtek/vtek-weather-armor-matte.webp",
-  prism: "/products/vtek/vtek-weather-armor-prism.webp",
-};
 const FORM_FIELDS: FieldKey[] = ["make", "model", "year", "name", "mobile", "email", "consent"];
 /** Matches the sheet-down / modal-out animations in globals.css. */
 const CLOSE_MS = 260;
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Counts the displayed price toward its new value — 400 ms, eased. */
-function useAnimatedNumber(target: number | null) {
-  const [shown, setShown] = useState(target);
-  const fromRef = useRef(target);
-  useEffect(() => {
-    const from = fromRef.current;
-    fromRef.current = target;
-    if (target === null || from === null || from === target || prefersReducedMotion()) {
-      setShown(target);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 400);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setShown(Math.round(from + (target - from) * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-  return shown;
 }
 
 function todayPlus(days: number) {
@@ -172,15 +144,6 @@ function CustomCarIcon({ className = "h-7 w-7" }: { className?: string }) {
       <circle cx="8.5" cy="18.5" r="2.2" fill="var(--color-surface)" />
       <circle cx="19.5" cy="18.5" r="2.2" fill="var(--color-surface)" />
       <path d="M21 4.5v3M19.5 6h3" stroke="var(--color-brand-deep)" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function SearchIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="9" r="6" />
-      <path d="m13.5 13.5 3.5 3.5" />
     </svg>
   );
 }
@@ -243,7 +206,7 @@ function msSince(start: number): number {
 }
 
 /**
- * The installed-PPF quote builder. On the page it is a launcher card; the
+ * The comparison and quote sheet share vehicle and price state. The
  * four steps run in a native <dialog> — a full-height bottom sheet on phones
  * (drag the handle down, or press Back, to close) and a centred modal on
  * larger screens. Quote state lives here, outside the dialog, so closing and
@@ -253,6 +216,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   const t = useTranslations("PpfInstall");
   const locale = useLocale() as L;
   const qar = (n: number) => formatQar(n, locale);
+  const hydrated = useHydrated();
   const onlineOffered = useOnlinePayments(payments);
   const [payment, setPayment] = useState<PayChoice>("online");
   // SADAD sends a customer who cancels on its page back here with ?payment=cancelled.
@@ -273,9 +237,6 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   const [step, setStep] = useState<Step>(0);
   const [dir, setDir] = useState<1 | -1>(1);
   const [body, setBody] = useState<VehicleBodySelection | null>(null);
-  // Default to "full-body" so high-intent full-body buyers immediately see
-  // the complete 12-zone package and full-body pricing, while the hero pill bar
-  // lets anyone switch to Full Front or Front-End in 1 tap.
   const [coverage, setCoverage] = useState<CoverageKey>("full-body");
   const [parts, setParts] = useState<Set<PartKey>>(new Set());
   const [film, setFilm] = useState<FilmKey>("pro");
@@ -308,7 +269,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   const startedAt = useRef(0);
   const quoteStartTracked = useRef(false);
   const quoteCompleteTrackedKey = useRef("");
-  const launcherRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLFieldSetElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -321,7 +282,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     startedAt.current = Date.now();
   }, []);
 
-  // Track when the hero launcher card has scrolled out of view on mobile to show a sticky bottom bar.
+  // The sticky actions appear only after the last comparison control scrolls away.
   useEffect(() => {
     const el = launcherRef.current;
     if (!el) return;
@@ -375,25 +336,36 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     else animateClose();
   }, [animateClose]);
 
+  const clearVehicle = useCallback(() => {
+    setForm((f) => ({ ...f, make: "", model: "", year: "", existingFilm: "existingNone" }));
+    setCarQuery("");
+    setCustomStepError(false);
+  }, []);
+
   const openSheet = useCallback(
     (
       preset?: VehicleBodySelection,
       targetStep?: Step,
       presetCoverage?: CoverageKey,
       entryPoint = "hero_launcher",
+      presetFilm?: FilmKey,
     ) => {
       const nextCoverage = presetCoverage ?? coverage;
-      if (presetCoverage) setCoverage(presetCoverage);
-      if (preset && !result) {
-        setBody(preset);
-        setDir(1);
-        if (targetStep !== undefined) {
-          setStep(targetStep);
-        } else if (preset === "custom") {
-          const hasCar = Boolean(form.make.trim() || form.model.trim());
-          setStep(hasCar ? 1 : 0);
-        } else {
-          setStep(1);
+      // A finish link can reopen a custom quote before any panels are picked.
+      const initialStep = targetStep === 2 && nextCoverage === "custom" && !parts.size ? 1 : targetStep;
+      if (!result) {
+        if (presetFilm) setFilm(presetFilm);
+        if (presetCoverage) {
+          setCoverage(presetCoverage);
+          setShowPanels(presetCoverage === "custom");
+        }
+        if (preset) {
+          if (preset !== body && entryPoint !== "car_search_custom") clearVehicle();
+          setBody(preset);
+          setDir(1);
+          setStep(initialStep ?? (preset === "custom" ? 0 : 1));
+        } else if (targetStep !== undefined || presetFilm || presetCoverage) {
+          setStep(body ? (initialStep ?? 1) : 0);
         }
       }
       if (!quoteStartTracked.current) {
@@ -401,7 +373,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         trackPpfQuoteStart({
           body: preset ?? body ?? "unselected",
           coverage: nextCoverage,
-          film,
+          film: presetFilm ?? film,
           entryPoint,
         });
       }
@@ -409,7 +381,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       window.history.pushState({ ppfSheet: true }, "");
       setOpen(true);
     },
-    [open, result, form.make, form.model, coverage, body, film],
+    [open, result, clearVehicle, coverage, body, film, parts.size],
   );
 
   useEffect(() => {
@@ -442,14 +414,13 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       let attrFilm = a.getAttribute("data-ppf-film");
       if (attrFilm === "ultimate") attrFilm = "pro-plus";
       const validCov = isCoverage(attrCov) ? attrCov : undefined;
-      if (validCov) setCoverage(validCov);
-      if (isFilm(attrFilm)) setFilm(attrFilm);
+      const validFilm = isFilm(attrFilm) ? attrFilm : undefined;
       if (href === "#quote-custom") {
-        openSheet("custom", 0, validCov, "page_custom_link");
+        openSheet("custom", 0, validCov, "page_custom_link", validFilm);
       } else if (isVehicleBodySelection(attrBody)) {
-        openSheet(attrBody, isFilm(attrFilm) ? 2 : 1, validCov, "price_table_cell");
+        openSheet(attrBody, validFilm ? 2 : 1, validCov, "price_table_cell", validFilm);
       } else {
-        openSheet(undefined, undefined, validCov, "page_anchor");
+        openSheet(undefined, validFilm ? 2 : undefined, validCov, "page_anchor", validFilm);
       }
     };
     document.addEventListener("click", onClick);
@@ -465,11 +436,12 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     const deepLink = hash === "#quote" || hash === "#quote-custom";
     if (!isFilm(wanted) && !deepLink) return;
     const id = window.setTimeout(() => {
-      if (isFilm(wanted)) setFilm(wanted);
+      const linkedFilm = isFilm(wanted) ? wanted : undefined;
+      if (!deepLink && linkedFilm) setFilm(linkedFilm);
       // Auto-opened sheets (ad sitelinks, product pages) are tagged apart from
       // clicks, so ppf_quote_start counts can be read per intent.
-      if (hash === "#quote-custom") openSheet("custom", 0, undefined, "deep_link_custom");
-      else if (deepLink) openSheet(undefined, undefined, undefined, "deep_link");
+      if (hash === "#quote-custom") openSheet("custom", 0, undefined, "deep_link_custom", linkedFilm);
+      else if (deepLink) openSheet(undefined, undefined, undefined, "deep_link", linkedFilm);
     }, 350);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -539,53 +511,45 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   }
 
   // ── smart car search & custom offer helpers ─────────────────────────────
-  const matchedCars = useMemo(() => searchQatarCars(carQuery, 5), [carQuery]);
-
-  const popularCars = useMemo(
-    () =>
-      POPULAR_QATAR_CARS.map((item) => {
-        const entry = QATAR_CARS.find((c) => c.id === item.entryId);
-        return entry ? { entry, label: item.shortLabel[locale] } : null;
-      }).filter((x): x is { entry: QatarCarEntry; label: string } => x !== null),
-    [locale],
-  );
-
   const detectedFromCustomForm = useMemo(() => {
     const combined = `${form.make} ${form.model}`.trim();
     if (combined.length < 2) return null;
-    return searchQatarCars(combined, 1)[0] ?? null;
+    return matchQatarCar(combined);
   }, [form.make, form.model]);
 
   function selectMatchedCar(entry: QatarCarEntry, overrideModel?: string) {
     const resolved = resolveCarModelName(entry, overrideModel ?? carQuery, locale);
-    setForm((f) => ({ ...f, make: resolved.make, model: resolved.model }));
+    if (result) startOver();
+    setForm((f) => ({
+      ...f,
+      ...resolved,
+      ...(f.make === resolved.make && f.model === resolved.model ? {} : { year: "", existingFilm: "existingNone" }),
+    }));
     setCarQuery("");
     setCustomStepError(false);
+    setBody(entry.body);
     if (open) {
-      setBody(entry.body);
       setDir(1);
       setStep(1);
     } else {
-      openSheet(entry.body, 1, undefined, "car_search");
+      setStep(0);
+      setCoverage("full-body");
+      setFilm("pro");
+      window.requestAnimationFrame(showComparison);
     }
   }
 
   function selectCustomFromQuery(raw: string) {
     const { make, model } = splitCarQuery(raw, locale);
-    setForm((f) => ({
-      ...f,
-      make: make || f.make,
-      model: model || f.model,
-    }));
+    setForm((f) => ({ ...f, make, model, year: "", existingFilm: "existingNone" }));
     setCarQuery("");
     setCustomStepError(false);
-    const hasCar = Boolean(make || model);
     if (open) {
       setBody("custom");
       setDir(1);
-      setStep(hasCar ? 1 : 0);
+      setStep(0);
     } else {
-      openSheet("custom", hasCar ? 1 : 0, undefined, "car_search_custom");
+      openSheet("custom", 0, "full-body", "car_search_custom", "pro");
     }
   }
 
@@ -610,8 +574,6 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         : null,
     [body, coverage, parts, film],
   );
-
-  const animatedPrice = useAnimatedNumber(quote.priceQar);
 
   // Paying online needs a firm price: fixed packages only, never estimates.
   const fixedPrice = body !== null && body !== "custom" && quote.priceQar !== null && !quote.isEstimate;
@@ -644,7 +606,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   const canAdvance =
     (step === 0 && body !== null && (body !== "custom" || Boolean(shortCarName))) ||
     (step === 1 && (coverage !== "custom" || parts.size > 0)) ||
-    step === 2;
+    (step === 2 && (coverage !== "custom" || parts.size > 0));
 
   const go = (next: Step) => {
     if (step === 0 && next > 0 && body === "custom" && !shortCarName) {
@@ -719,12 +681,30 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     setAnnounce(t(wasOn ? "partRemoved" : "partAdded", { part: name }));
   }
 
+  function handleOptionKey(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!(event.target instanceof HTMLButtonElement) || event.target.getAttribute("role") !== "radio") return;
+    const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const index = options.indexOf(event.target);
+    let next;
+    switch (event.key) {
+      case "ArrowDown": next = index + 1; break;
+      case "ArrowUp": next = index - 1; break;
+      case "ArrowRight": next = index + (locale === "ar" ? -1 : 1); break;
+      case "ArrowLeft": next = index + (locale === "ar" ? 1 : -1); break;
+      case "Home": next = 0; break;
+      case "End": next = options.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    const selected = options[(next + options.length) % options.length];
+    selected.focus();
+    selected.click();
+  }
+
   function chooseCoverage(c: CoverageKey) {
     // "Choose parts" keeps whatever is lit, so the customer edits from there.
-    if (c === "custom") {
-      setParts(new Set(selectedParts));
-      setShowPanels(true);
-    }
+    if (c === "custom") setParts(new Set(selectedParts));
+    setShowPanels(c === "custom");
     setCoverage(c);
   }
 
@@ -867,11 +847,8 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
 
   // Before a vehicle is chosen, the footer shows the entry price for the active coverage preset.
   const entryPrice = quotePpf({
-    body: body && body !== "custom" ? body : "sedan",
-    coverage: coverage === "custom" ? "full-body" : coverage,
-    parts: [],
-    film: "pro",
-  }).priceQar!;
+    body: "sedan", coverage, parts: [...parts], film,
+  }).priceQar;
 
   const rangeText = quoteRange
     ? t("priceRange", { min: qar(quoteRange.minQar), max: qar(quoteRange.maxQar) })
@@ -894,10 +871,10 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           : t("summaryFixed");
 
   const priceText =
-    animatedPrice !== null && quote.priceQar !== null
-      ? qar(animatedPrice)
+    quote.priceQar !== null
+      ? qar(quote.priceQar)
       : !body
-        ? t("priceFrom", { price: qar(entryPrice) })
+        ? entryPrice !== null ? t("priceFrom", { price: qar(entryPrice) }) : t("priceToQuote")
         : coverage === "custom" && parts.size === 0
           ? t("priceFrom", { price: qar(CUSTOM_MINIMUM_QAR) })
           : body === "custom" && rangeText
@@ -951,356 +928,78 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     priceRange: body === "custom" ? rangeText : undefined,
   });
 
-  const startedQuote = body !== null && !result;
+  const startedQuote = body !== null && step > 0 && !result;
 
-  // ── reusable Smart Car Make/Model Search Box ───────────────────────────
-  const renderCarSearchBox = (inputId: string) => {
-    const trimmed = carQuery.trim();
-    return (
-      <div className="relative">
-        <label htmlFor={inputId} className="block text-caption font-medium text-(--color-text-muted)">
-          {t("carSearchLabel")}
-        </label>
-        <div className="relative mt-1.5 flex items-center">
-          <SearchIcon className="pointer-events-none absolute start-3.5 h-4 w-4 text-(--color-text-subtle)" />
-          <input
-            id={inputId}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            value={carQuery}
-            onChange={(e) => setCarQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && trimmed.length > 0) {
-                e.preventDefault();
-                if (matchedCars.length === 1) {
-                  selectMatchedCar(matchedCars[0]);
-                } else {
-                  selectCustomFromQuery(trimmed);
-                }
-              }
-            }}
-            placeholder={t("carSearchPlaceholder")}
-            className="h-11 w-full rounded-xl border border-(--color-border) bg-(--color-bg) ps-10 pe-9 text-base text-(--color-text) transition-colors placeholder:text-(--color-text-subtle) hover:border-(--color-text-subtle) focus:bg-(--color-surface) focus-visible:border-(--color-brand-deep) focus-visible:outline-2 focus-visible:outline-offset-0 sm:text-footnote"
-          />
-          {carQuery ? (
-            <button
-              type="button"
-              onClick={() => setCarQuery("")}
-              aria-label={t("carSearchClear")}
-              className="absolute end-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-(--color-text-subtle) hover:bg-(--color-fill) hover:text-(--color-text)"
-            >
-              <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M4 4l8 8M12 4l-8 8" />
-              </svg>
-            </button>
-          ) : null}
-        </div>
+  // Vehicle selection on the page compares all three packages. Inside the
+  // dialog it continues the current quote, preserving coverage and film.
+  function showComparison() {
+    const section = document.getElementById("coverage");
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  }
 
-        {/* 1-tap popular Qatar cars row when search is idle */}
-        {trimmed.length === 0 ? (
-          <div className="hide-scrollbar -mx-1 mt-2 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
-            <span className="shrink-0 text-[11px] font-medium text-(--color-text-muted)">
-              {t("popularCarsLabel")}
-            </span>
-            {popularCars.map(({ entry, label }) => {
-              const isPicked =
-                shortCarName.toLowerCase().includes(label.toLowerCase()) &&
-                body === entry.body;
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => selectMatchedCar(entry, label)}
-                  className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-pill border px-2.5 text-caption font-medium transition-colors active:scale-95 ${
-                    isPicked
-                      ? "border-(--color-brand) bg-(--color-brand)/20 text-(--color-ink)"
-                      : "border-(--color-border-soft) bg-(--color-bg) text-(--color-text-muted) hover:border-(--color-text-subtle) hover:text-(--color-text)"
-                  }`}
-                >
-                  {isPicked ? <CheckIcon className="h-3 w-3 text-(--color-brand-deep)" /> : null}
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {trimmed.length > 0 ? (
-          <div className="mt-2 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-tile">
-            {matchedCars.length > 0 ? (
-              <ul className="divide-y divide-(--color-border-soft)">
-                {matchedCars.map((entry) => {
-                  const cat = BODY_TYPES.find((b) => b.key === entry.body)!;
-                  const fullBodyFrom = quotePpf({ body: entry.body, coverage: "full-body", parts: [], film: "pro" }).priceQar!;
-                  const frontEndFrom = quotePpf({ body: entry.body, coverage: "front-end", parts: [], film: "pro" }).priceQar!;
-                  return (
-                    <li key={entry.id}>
-                      <button
-                        type="button"
-                        onClick={() => selectMatchedCar(entry)}
-                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-(--color-bg) active:bg-(--color-fill)"
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-footnote font-semibold text-(--color-text)">
-                            {entry.make[locale]} {entry.model[locale]}
-                          </span>
-                          <span className="mt-0.5 block text-caption text-(--color-brand-deep)">
-                            {t("carSearchMatched", { category: cat.name[locale] })}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-end">
-                          <span className="block text-caption font-semibold tabular-nums text-(--color-text)">
-                            {locale === "ar" ? `كامل: ${qar(fullBodyFrom)}` : `Full body: ${qar(fullBodyFrom)}`}
-                          </span>
-                          <span className="block text-[11px] tabular-nums text-(--color-text-muted)">
-                            {locale === "ar" ? `واجهة من ${qar(frontEndFrom)}` : `Front-end: ${qar(frontEndFrom)}`}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={() => selectCustomFromQuery(trimmed)}
-              className="flex w-full items-center justify-between gap-3 border-t border-(--color-border-soft) bg-(--color-brand)/[0.08] px-3.5 py-3 text-start transition-colors hover:bg-(--color-brand)/[0.14]"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-footnote font-semibold text-(--color-text)">
-                  {t("carSearchUseCustom", { car: trimmed })}
-                </span>
-                <span className="mt-0.5 block text-caption text-(--color-text-muted)">
-                  {t("carSearchUseCustomSub")}
-                </span>
-              </span>
-              <ChevronIcon className="h-4 w-4 shrink-0 text-(--color-brand-deep) rtl:-scale-x-100" />
-            </button>
-          </div>
-        ) : null}
-      </div>
-    );
-  };
-
-  // ── quote selector (in the page hero) ───────────────────────────────────
-  const ctaLabel = result
-    ? t("launchViewBooking", { ref: result.ref })
-    : startedQuote
-      ? `${t("launchResume")}${quote.priceQar !== null ? ` · ${qar(quote.priceQar)}` : rangeText ? ` · ${rangeText}` : ""}`
-      : t("launchStart");
-
-  const heroPackages: Array<{
-    key: Exclude<CoverageKey, "custom">;
-    label: string;
-    sub: string;
-    badge?: string;
-  }> = [
-    {
-      key: "full-body",
-      label: locale === "ar" ? "الهيكل بالكامل (١٢ قطعة)" : "Full Body (All 12 Panels)",
-      sub: locale === "ar" ? `من ${qar(3999)}` : `From ${qar(3999)}`,
-      badge: locale === "ar" ? "أفضل قيمة" : "Best Value",
-    },
-    {
-      key: "full-front",
-      label: locale === "ar" ? "الواجهة الكاملة" : "Full Front",
-      sub: locale === "ar" ? `من ${qar(1599)}` : `From ${qar(1599)}`,
-    },
-    {
-      key: "front-end",
-      label: locale === "ar" ? "الواجهة الأساسية (جزئي)" : "Front-End Partial",
-      sub: locale === "ar" ? `من ${qar(899)}` : `From ${qar(899)}`,
-    },
-  ];
+  function browseSize(size: BodyType) {
+    if (result) startOver();
+    if (size !== body) clearVehicle();
+    setBody(size);
+    setStep(0);
+    setCoverage("full-body");
+    setFilm("pro");
+  }
 
   const launcher = (
-    <div ref={launcherRef} className="rounded-hero bg-(--color-surface) p-4 text-(--color-text) sm:p-5">
-      {paymentCancelled ? (
-        <p role="status" className="mb-3 flex items-start gap-2 rounded-xl bg-(--color-brand)/15 px-3.5 py-2.5 text-caption text-(--color-text)">
-          <AlertIcon className="mt-px h-4 w-4 shrink-0 text-(--color-brand-deep)" />
-          <span>{t("paymentCancelled")}</span>
-        </p>
-      ) : null}
-      {/* Compact Package Comparison & 1-Tap Preselector */}
-      <div className="mb-3 rounded-xl border border-(--color-border-soft) bg-(--color-bg) p-2">
-        <div className="flex items-center justify-between gap-2 px-1.5 pb-1.5">
-          <span className="text-[11px] font-semibold tracking-wide text-(--color-text-muted) uppercase">
-            {locale === "ar" ? "١. اختر الباقة للمقارنة الفورية" : "1. Compare package prices (PRO film)"}
-          </span>
-          <a href="#prices" className="text-[11px] font-semibold text-(--color-link) hover:underline">
-            {locale === "ar" ? "جدول الأسعار الكامل ←" : "Full price table →"}
-          </a>
-        </div>
-        <div role="radiogroup" aria-label={t("packagesTitle")} className="grid grid-cols-3 gap-1.5">
-          {heroPackages.map((pkg) => {
-            const active = coverage === pkg.key;
-            return (
-              <button
-                key={pkg.key}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setCoverage(pkg.key)}
-                className={`flex flex-col items-start justify-between rounded-lg border px-2.5 py-2 text-start transition-all ${
-                  active
-                    ? "border-(--color-brand) bg-(--color-brand)/18 text-(--color-ink) shadow-[inset_0_0_0_1px_var(--color-brand)]"
-                    : "border-(--color-border-soft) bg-(--color-surface) text-(--color-text-muted) hover:border-(--color-text-subtle) hover:text-(--color-text)"
-                }`}
-              >
-                <span className="flex w-full flex-wrap items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold leading-tight text-(--color-text)">
-                    {pkg.label}
-                  </span>
-                  {pkg.badge ? (
-                    <span className="rounded-pill bg-(--color-brand) px-1.5 py-0.5 text-[9px] font-bold text-(--color-ink)">
-                      {pkg.badge}
-                    </span>
-                  ) : null}
-                </span>
-                <span className={`mt-1 text-caption font-bold tabular-nums ${active ? "text-(--color-ink)" : "text-(--color-brand-deep)"}`}>
-                  {pkg.sub}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <p className="px-2 text-footnote font-semibold">
-        {locale === "ar" ? "٢. اختر حجم سيارتك أو ابحث بالنوع والطراز" : `2. ${t("bodyTitle")}`}
-      </p>
-
-      <div className="mt-2 px-1">
-        {renderCarSearchBox("ppf-hero-car-search")}
-      </div>
-
-      <ul className="mt-2 divide-y divide-(--color-border-soft)">
-        {BODY_TYPES.map((b) => {
-          const fullBodyPrice = quotePpf({ body: b.key, coverage: "full-body", parts: [], film: "pro" }).priceQar!;
-          const frontEndPrice = quotePpf({ body: b.key, coverage: "front-end", parts: [], film: "pro" }).priceQar!;
-          const fullFrontPrice = quotePpf({ body: b.key, coverage: "full-front", parts: [], film: "pro" }).priceQar!;
-          const isSelectedTier = body === b.key && Boolean(shortCarName);
-          return (
-            <li key={b.key}>
-              <button
-                type="button"
-                onClick={() => openSheet(b.key, undefined, coverage, "hero_vehicle_row")}
-                className="group flex min-h-16 w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start transition-colors duration-150 hover:bg-(--color-bg) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-brand-deep) active:bg-(--color-fill)"
-              >
-                <span className="flex h-10 w-14 shrink-0 items-center justify-center text-(--color-text-muted) transition-colors duration-150 group-hover:text-(--color-text) rtl:-scale-x-100">
-                  <BodyIcon body={b.key} className="h-7 w-auto" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-body font-semibold leading-tight">{b.name[locale]}</span>
-                    {isSelectedTier ? (
-                      <span className="rounded-pill bg-(--color-brand)/20 px-2 py-0.5 text-caption font-semibold text-(--color-ink)">
-                        {shortCarName}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="mt-0.5 block text-caption text-(--color-text-muted)">{b.examples[locale]}</span>
-                </span>
-                <span className="shrink-0 text-end leading-tight">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-(--color-brand)/18 px-2 py-0.5 text-caption font-bold tabular-nums text-(--color-ink)">
-                    {locale === "ar" ? `كامل: ${qar(fullBodyPrice)}` : `Full body: ${qar(fullBodyPrice)}`}
-                  </span>
-                  <span className="mt-1 block text-[11px] tabular-nums text-(--color-text-muted)">
-                    {coverage === "full-front"
-                      ? locale === "ar"
-                        ? `واجهة كاملة: ${qar(fullFrontPrice)}`
-                        : `Full front: ${qar(fullFrontPrice)}`
-                      : locale === "ar"
-                        ? `واجهة جزئية: ${qar(frontEndPrice)}`
-                        : `Front-end: ${qar(frontEndPrice)}`}
-                  </span>
-                </span>
-                <ChevronIcon className="hidden h-3.5 w-3.5 shrink-0 text-(--color-text-subtle) transition-transform duration-150 group-hover:translate-x-0.5 sm:block rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
-              </button>
-            </li>
-          );
-        })}
-
-        {/* 4th option: Not sure of your car type? Enter Make & Model for a Custom Offer */}
-        <li>
+    // On a cold load the server-rendered search can be visible before its
+    // handlers attach. Never accept a query or price selection in that gap.
+    <fieldset
+      ref={launcherRef}
+      aria-labelledby="ppf-title"
+      disabled={!hydrated}
+      aria-busy={!hydrated}
+      className="min-w-0 [&_:disabled]:cursor-progress"
+    >
+      <PpfHero locale={locale} body={body} vehicle={shortCarName}>
+        {paymentCancelled ? (
+          <p role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-white/10 p-3 text-footnote">
+            <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-(--color-brand)" />
+            {t("paymentCancelled")}
+          </p>
+        ) : null}
+        <PpfVehicleSearch
+          variant="hero"
+          locale={locale}
+          query={carQuery}
+          onQueryChange={setCarQuery}
+          onSelect={selectMatchedCar}
+          onCustom={selectCustomFromQuery}
+          onBrowse={showComparison}
+        />
+        {result || startedQuote ? (
           <button
             type="button"
-            onClick={() => openSheet("custom", 0, coverage, "hero_custom_row")}
-            className="group flex min-h-16 w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start transition-colors duration-150 hover:bg-(--color-bg) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-brand-deep) active:bg-(--color-fill)"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 text-footnote font-semibold text-(--color-brand) hover:underline"
+            onClick={() => openSheet(undefined, undefined, undefined, "hero_resume")}
           >
-            <span className="flex h-10 w-14 shrink-0 items-center justify-center text-(--color-brand-deep) transition-colors duration-150">
-              <CustomCarIcon className="h-7 w-7" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-1.5">
-                <span className="text-footnote font-semibold leading-tight text-(--color-text) sm:text-body">
-                  {t("customCarOptionTitle")}
-                </span>
-                {body === "custom" && shortCarName ? (
-                  <span className="rounded-pill bg-(--color-brand)/20 px-2 py-0.5 text-caption font-semibold text-(--color-ink)">
-                    {shortCarName}
-                  </span>
-                ) : null}
-              </span>
-              <span className="mt-0.5 block text-caption text-(--color-text-muted)">
-                {t("customCarOptionSub")}
-              </span>
-            </span>
-            <span className="shrink-0 rounded-pill bg-(--color-brand)/15 px-2.5 py-1 text-caption font-semibold text-(--color-ink)">
-              {t("customCarBadge")}
-            </span>
-            <ChevronIcon className="hidden h-3.5 w-3.5 shrink-0 text-(--color-text-subtle) transition-transform duration-150 group-hover:translate-x-0.5 sm:block rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+            {result ? t("launchViewBooking", { ref: result.ref }) : t("launchResume")}
+            <ChevronIcon className="size-4 rtl:-scale-x-100" />
           </button>
-        </li>
-      </ul>
-
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
-        <button
-          type="button"
-          onClick={() => openSheet(undefined, undefined, coverage, "hero_primary_cta")}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-(--color-brand) px-7 text-body font-semibold text-(--color-ink) transition-[background-color,transform] duration-150 hover:bg-(--color-brand-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-deep) active:scale-[0.98] sm:w-auto"
-        >
-          {ctaLabel}
-          <ChevronIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />
-        </button>
-        {/* Direct chat for people who would rather talk than fill in a form. */}
-        <a
-          href={buildPpfEnquiryWhatsAppUrl(locale)}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-placement="hero_whatsapp"
-          className="plausible-event-name=whatsapp_click plausible-event-audience=b2c inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill border border-(--color-border) bg-(--color-surface) px-6 text-body font-semibold text-(--color-text) transition-[background-color,transform] duration-150 hover:bg-(--color-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand-deep) active:scale-[0.98] sm:w-auto"
-        >
-          <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
-          {t("heroWhatsApp")}
-        </a>
-        <a
-          href="#prices"
-          className="text-center text-footnote text-(--color-link) underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-brand-deep) sm:text-start"
-        >
-          {t("launchPrices")}
-        </a>
+        ) : null}
+      </PpfHero>
+      <div id="packages" className="scroll-mt-14">
+        <PpfCoverage
+          locale={locale}
+          body={body}
+          vehicle={shortCarName}
+          onBodyChange={browseSize}
+          onChoose={(key) => openSheet(body ?? "sedan", 2, key, "hero_package", "pro")}
+          onCustom={() => {
+            if (coverage !== "custom") setParts(new Set());
+            setShowPanels(true);
+            openSheet(body ?? "sedan", 1, "custom", "hero_panels", "pro");
+          }}
+          onUnknown={() => openSheet("custom", 0, "full-body", "hero_custom_row", "pro")}
+        />
       </div>
-
-      {/* Short evidence line inside the launcher; the proofs themselves sit right below the hero. */}
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-(--color-border-soft) pt-3 text-[11px] text-(--color-text-muted)">
-        <span className="inline-flex items-center gap-1 font-medium text-(--color-text)">
-          <CheckIcon className="h-3.5 w-3.5 text-(--color-brand-deep)" />
-          {locale === "ar" ? "الموزع المعتمد لـ VTEK في قطر" : "Authorised VTEK distributor in Qatar"}
-        </span>
-        <span>·</span>
-        <span>{locale === "ar" ? "ضمان VTEK الإلكتروني NFC" : "VTEK NFC e-Warranty"}</span>
-        <span>·</span>
-        <span>
-          {locale === "ar"
-            ? "ضمان تركيب 12 شهراً من ABK"
-            : "12-month ABK fitting guarantee"}
-        </span>
-      </div>
-    </div>
+    </fieldset>
   );
 
   // ── steps ───────────────────────────────────────────────────────────────
@@ -1317,7 +1016,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         ? BODY_TYPES.find((b) => b.key === detectedFromCustomForm.body)
         : null;
       const detectedFromPrice = detectedFromCustomForm
-        ? quotePpf({ body: detectedFromCustomForm.body, coverage: "full-body", parts: [], film: "pro" }).priceQar!
+        ? quotePpf({ body: detectedFromCustomForm.body, coverage, parts: [...parts], film }).priceQar
         : null;
 
       return (
@@ -1325,24 +1024,30 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           {heading(t("bodyTitle"))}
 
           <div className="mt-3">
-            {renderCarSearchBox("ppf-sheet-car-search")}
+            <PpfVehicleSearch
+              variant="sheet"
+              locale={locale}
+              query={carQuery}
+              onQueryChange={setCarQuery}
+              onSelect={selectMatchedCar}
+              onCustom={selectCustomFromQuery}
+              onBrowse={() => document.getElementById("ppf-body-types")?.querySelector("button")?.focus()}
+            />
           </div>
 
-          <div role="radiogroup" aria-label={t("bodyTitle")} className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+          <div id="ppf-body-types" role="group" aria-label={t("bodyTitle")} className="mt-4 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
             {BODY_TYPES.map((b) => {
               const active = body === b.key;
-              const fullBodyP = quotePpf({ body: b.key, coverage: "full-body", parts: [], film: "pro" }).priceQar!;
-              const frontEndP = quotePpf({ body: b.key, coverage: "front-end", parts: [], film: "pro" }).priceQar!;
+              const packagePrice = quotePpf({ body: b.key, coverage, parts: [...parts], film }).priceQar;
               return (
                 <button
                   key={b.key}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => {
+                    if (b.key !== body) clearVehicle();
                     setBody(b.key);
-                    setCustomStepError(false);
-                    window.setTimeout(() => go(1), prefersReducedMotion() ? 0 : 220);
+                    go(1);
                   }}
                   className={`${optionCls(active)} py-3.5 sm:flex-col sm:items-start sm:gap-3 sm:p-5`}
                 >
@@ -1359,12 +1064,11 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                       ) : null}
                     </span>
                     <span className="mt-0.5 block text-caption text-(--color-text-muted)">{b.examples[locale]}</span>
-                    <span className="mt-1.5 block text-footnote font-bold tabular-nums text-(--color-text)">
-                      {locale === "ar" ? `الهيكل بالكامل: ${qar(fullBodyP)}` : `Full body: ${qar(fullBodyP)}`}
-                    </span>
-                    <span className="mt-0.5 block text-caption tabular-nums text-(--color-text-muted)">
-                      {locale === "ar" ? `الواجهة من ${qar(frontEndP)}` : `Front-end from ${qar(frontEndP)}`}
-                    </span>
+                    {packagePrice !== null && (
+                      <span className="mt-1.5 block text-footnote font-semibold tabular-nums">
+                        {coverageInfo.name[locale]} · {qar(packagePrice)}
+                      </span>
+                    )}
                   </span>
                   <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-(--color-text-subtle) rtl:-scale-x-100 sm:hidden" />
                 </button>
@@ -1376,9 +1080,9 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           <div className="mt-2.5 sm:mt-3">
             <button
               type="button"
-              role="radio"
-              aria-checked={customActive}
+              aria-pressed={customActive}
               onClick={() => {
+                if (!customActive) clearVehicle();
                 setBody("custom");
                 setCustomStepError(false);
               }}
@@ -1393,7 +1097,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                   {t("customCarOptionSub")}
                 </span>
               </span>
-              <span className="shrink-0 rounded-pill bg-(--color-brand)/15 px-3 py-1 text-caption font-semibold text-(--color-ink)">
+              <span className="hidden shrink-0 rounded-pill bg-(--color-brand)/15 sm:inline-flex px-3 py-1 text-caption font-semibold text-(--color-ink)">
                 {t("customCarBadge")}
               </span>
             </button>
@@ -1485,7 +1189,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                       {t("customCarAutoDetected", {
                         car: `${detectedFromCustomForm.make[locale]} ${detectedFromCustomForm.model[locale]}`,
                         category: detectedCat.name[locale],
-                        price: locale === "ar" ? `كامل ${qar(detectedFromPrice)}` : `Full body ${qar(detectedFromPrice)}`,
+                        price: `${coverageInfo.name[locale]} · ${qar(detectedFromPrice)}`,
                       })}
                     </p>
                     <button
@@ -1531,17 +1235,17 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
 
     if (step === 1 && body) {
       const total = PARTS.length;
-      const panelsOpen = coverage === "custom" || showPanels;
+      const panelsOpen = showPanels;
       return (
         <>
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-2">
-            <span className="min-w-0 truncate text-caption font-semibold text-(--color-text)">
-              {vehicleDisplay}
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-1">
+            <span className="min-w-0 wrap-anywhere text-footnote font-medium text-(--color-text)">
+              <bdi>{shortCarName || bodyLabel}</bdi> · {filmInfo.name[locale]}
             </span>
             <button
               type="button"
               onClick={() => go(0)}
-              className="text-link shrink-0 text-caption font-semibold"
+              className="text-link min-h-10 shrink-0 text-footnote font-semibold"
             >
               {t("recapChange")}
             </button>
@@ -1554,7 +1258,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
             {announce}
           </p>
 
-          <div className="mt-3.5 grid grid-cols-[8.25rem_minmax(0,1fr)] items-start gap-x-2.5 gap-y-3.5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-x-6">
+          <div className="mt-3.5 grid grid-cols-[min(34vw,8.25rem)_minmax(0,1fr)] items-start gap-x-2.5 gap-y-3.5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-x-6">
             {/* The diagram is the centrepiece: always tappable, beside the packages on phones too. */}
             <div className="rounded-tile border border-(--color-border-soft) bg-(--color-surface) p-1.5 shadow-tile sm:row-span-3 sm:p-2">
               <p className="text-center text-[11px] text-(--color-text-muted)">{t("front")}</p>
@@ -1564,32 +1268,31 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                   frontEdge={coverage === "front-end"}
                   onTogglePart={togglePart}
                   label={t("diagramLabel")}
-                  className="h-60 sm:h-[340px]"
+                  className="h-auto w-full max-w-[11rem]"
                 />
               </div>
               <p className="text-center text-[11px] text-(--color-text-muted)">{t("rear")}</p>
             </div>
 
-            <div role="radiogroup" aria-label={t("packagesTitle")} className="grid gap-2">
+            <div role="radiogroup" onKeyDown={handleOptionKey} aria-label={t("packagesTitle")} className="grid gap-2">
               {COVERAGES.map((c) => {
                 const active = coverage === c.key;
-                const isBestValue = c.key === "full-body";
-                const isPopular = c.key === "full-front";
                 const p =
                   c.key === "custom"
                     ? null
                     : body === "custom"
                       ? null
-                      : quotePpf({ body, coverage: c.key, parts: [], film: "pro" }).priceQar;
+                      : quotePpf({ body, coverage: c.key, parts: [], film }).priceQar;
                 const r =
                   c.key !== "custom" && body === "custom"
-                    ? quotePpfRange({ coverage: c.key, parts: [], film: "pro" })
+                    ? quotePpfRange({ coverage: c.key, parts: [], film })
                     : null;
                 return (
                   <button
                     key={c.key}
                     type="button"
                     role="radio"
+                    tabIndex={active ? 0 : -1}
                     aria-checked={active}
                     onClick={() => chooseCoverage(c.key)}
                     className={`${optionCls(active)} min-h-14 gap-2 px-3 py-2.5`}
@@ -1597,15 +1300,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-footnote font-semibold leading-tight">{c.name[locale]}</span>
-                        {isBestValue ? (
-                          <span className="rounded-pill bg-(--color-brand) px-2 py-0.5 text-[10px] font-bold text-(--color-ink)">
-                            {locale === "ar" ? "أفضل قيمة · ١٢ قطعة" : "Best value · 12 panels"}
-                          </span>
-                        ) : isPopular ? (
-                          <span className="rounded-pill bg-(--color-brand)/20 px-2 py-0.5 text-[10px] font-bold text-(--color-ink)">
-                            {t("popularBadge")}
-                          </span>
-                        ) : null}
+                        {active && <CheckIcon className="size-4 text-(--color-brand-deep)" />}
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-caption tabular-nums text-(--color-text-muted)">
                         <span className="font-semibold text-(--color-text)">
@@ -1613,9 +1308,9 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                             ? qar(p)
                             : r !== null
                               ? t("priceRange", { min: qar(r.minQar), max: qar(r.maxQar) })
-                              : t("packageCustomSub")}
+                              : c.key === "custom" ? t("packageCustomSub") : t("filmQuote")}
                         </span>
-                        <span className="text-[11px] text-(--color-text-subtle)">
+                        <span className="text-caption text-(--color-text-muted)">
                           {t(DURATION[c.key] as "durationFrontEnd")}
                         </span>
                       </span>
@@ -1638,6 +1333,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                 <button
                   type="button"
                   id="ppf-parts-label"
+                  aria-expanded={panelsOpen}
                   onClick={() => setShowPanels((v) => !v)}
                   className="inline-flex items-center gap-1.5 text-footnote font-semibold text-(--color-link)"
                 >
@@ -1722,21 +1418,25 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     if (step === 2 && body)
       return (
         <>
-          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-2">
-            <span className="min-w-0 truncate text-caption font-semibold text-(--color-text)">
-              {vehicleDisplay} · {coverageInfo.name[locale]}
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-1">
+            <span className="min-w-0 wrap-anywhere text-footnote font-medium text-(--color-text)">
+              <bdi>{shortCarName || bodyLabel}</bdi> · {coverageInfo.name[locale]}
             </span>
             <button
               type="button"
               onClick={() => go(1)}
-              className="text-link shrink-0 text-caption font-semibold"
+              className="text-link min-h-10 shrink-0 text-footnote font-semibold"
             >
               {t("recapChange")}
             </button>
           </div>
 
           {heading(t("filmTitle"))}
-          <div role="radiogroup" aria-label={t("filmTitle")} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <p className="mt-1.5 text-footnote text-(--color-text-muted)">
+            {t("summaryDuration", { duration: t(DURATION[coverage] as "durationFrontEnd") })}
+            {" · "}{locale === "ar" ? "نماذج التشطيب للتوضيح فقط" : "Finish samples are illustrative"}
+          </p>
+          <div role="radiogroup" onKeyDown={handleOptionKey} aria-label={t("filmTitle")} className="mt-4 grid gap-3 sm:grid-cols-2">
             {FILMS.map((f) => {
               const active = film === f.key;
               const p = quotePpf({ body, coverage, parts: [...parts], film: f.key }).priceQar;
@@ -1757,13 +1457,15 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                   <button
                     type="button"
                     role="radio"
+                    tabIndex={active ? 0 : -1}
                     aria-checked={active}
                     onClick={() => setFilm(f.key)}
                     className="flex w-full items-start gap-3.5 text-start"
                   >
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--color-border-soft) bg-(--color-surface) sm:h-20 sm:w-20">
-                      <Image src={FILM_IMAGE[f.key]} alt="" width={160} height={160} sizes="80px" className="h-full w-full scale-125 object-contain" />
-                    </span>
+                    <span
+                      aria-hidden
+                      className={`${swatches.sample} shrink-0 ${swatches[f.key === "pro" || f.key === "pro-plus" ? "gloss" : f.key]}`}
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-1">
                         <span className="text-footnote font-semibold sm:text-body">{f.name[locale]}</span>
@@ -1842,6 +1544,15 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           (!payNow && shownError("email")) ||
           shownError("preferredDate"),
       );
+      // A size-only quote can become a known vehicle on this last step.
+      // Keep the recap, payment amount and WhatsApp text on the same tier.
+      function editCar(field: "make" | "model", value: string) {
+        set(field, value);
+        if (!body || body === "custom") return;
+        const next = { ...form, [field]: value };
+        const match = matchFullQatarCar(next.make, next.model);
+        if (match && match.body !== body) setBody(match.body);
+      }
       const emailField = (
         <Field
           id="ppf-email"
@@ -1860,7 +1571,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         <form id="ppf-form" noValidate onSubmit={onSubmit}>
           {heading(t("detailsTitle"))}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-(--color-border-soft) bg-(--color-surface) py-1.5 ps-3.5 pe-2">
-            <p className="min-w-0 text-footnote font-medium text-(--color-text)">{recap}</p>
+            <p className="min-w-0 wrap-anywhere text-footnote font-medium text-(--color-text)">{recap}</p>
             <button
               type="button"
               onClick={() => go(0)}
@@ -1917,8 +1628,8 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                     {locale === "ar" ? "شروط الحجز والدفع: " : "Booking & cancellation: "}
                   </strong>
                   {locale === "ar"
-                    ? `تأكيد الموعد عبر واتساب خلال ساعات العمل · ${onlineOffered ? `ادفع الآن إلكترونياً (خصم ${onlinePercent}) أو عند التسليم` : "الدفع عند التسليم"} · إلغاء مجاني حتى ٤٨ ساعة قبل الموعد.`
-                    : `Slot confirmed on WhatsApp during business hours · ${onlineOffered ? `Pay now online (${onlinePercent} off) or at handover` : "Pay at handover"} · Free cancellation up to 48h prior.`}
+                    ? `تأكيد الموعد عبر واتساب خلال ساعات العمل · ${onlineOffered && fixedPrice ? `ادفع الآن إلكترونياً (خصم ${onlinePercent}) أو عند التسليم` : "الدفع عند التسليم"} · إلغاء مجاني حتى ٤٨ ساعة قبل الموعد.`
+                    : `Slot confirmed on WhatsApp during business hours · ${onlineOffered && fixedPrice ? `Pay now online (${onlinePercent} off) or at handover` : "Pay at handover"} · Free cancellation up to 48h prior.`}
                 </span>
               </div>
             </div>
@@ -1968,11 +1679,16 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
               {t("groupCar")}
             </p>
             <Field id="ppf-make" label={t("make")} required error={shownError("make")}>
-              <input id="ppf-make" autoComplete="off" placeholder={t("makePlaceholder")} value={form.make} onChange={(e) => set("make", e.target.value)} onBlur={blur("make")} maxLength={60} className={`${inputCls} ${borderFor("make")}`} {...aria("make")} />
+              <input id="ppf-make" autoComplete="off" placeholder={t("makePlaceholder")} value={form.make} onChange={(e) => editCar("make", e.target.value)} onBlur={blur("make")} maxLength={60} className={`${inputCls} ${borderFor("make")}`} {...aria("make")} />
             </Field>
             <Field id="ppf-model" label={t("model")} required error={shownError("model")}>
-              <input id="ppf-model" autoComplete="off" placeholder={t("modelPlaceholder")} value={form.model} onChange={(e) => set("model", e.target.value)} onBlur={blur("model")} maxLength={60} className={`${inputCls} ${borderFor("model")}`} {...aria("model")} />
+              <input id="ppf-model" autoComplete="off" placeholder={t("modelPlaceholder")} value={form.model} onChange={(e) => editCar("model", e.target.value)} onBlur={blur("model")} maxLength={60} className={`${inputCls} ${borderFor("model")}`} {...aria("model")} />
             </Field>
+            {bodyInfo && (
+              <p className="col-span-2 text-footnote text-(--color-text-muted)" role="status">
+                {locale === "ar" ? "السعر لفئة " : "Price based on "}{bodyInfo.name[locale]}
+              </p>
+            )}
             <div className="col-span-2">
               <Field id="ppf-year" label={t("year")} optionalLabel={t("optional")} error={shownError("year")}>
                 <div className="flex items-center gap-2">
@@ -2295,13 +2011,13 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
               </a>
             </div>
           ) : (
-            <div className="flex items-center gap-3 border-t border-(--color-border-soft) bg-(--color-surface) px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-8 sm:pt-3">
+            <div className="flex flex-wrap items-center gap-2.5 border-t border-(--color-border-soft) bg-(--color-surface) px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:gap-3 sm:px-8 sm:pt-3 max-sm:[&>button]:px-4 max-sm:[&>button]:text-footnote">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-caption text-(--color-text-muted)">{priceLabel}</p>
-                <p className="text-body font-bold leading-tight tabular-nums sm:text-title-sm" aria-live="polite">
-                  {priceText}
+                <p className="text-caption text-(--color-text-muted)">{priceLabel}</p>
+                <p className="text-body font-bold leading-tight tabular-nums sm:text-title-sm" aria-live="polite" aria-atomic="true">
+                  <span key={priceText} className="ppf-price">{priceText}</span>
                 </p>
-                {body ? <p className="truncate text-[11px] text-(--color-text-muted) sm:text-caption">{recap}</p> : null}
+                {body ? <p className="hidden wrap-anywhere text-caption text-(--color-text-muted) sm:block">{recap}</p> : null}
               </div>
               {step > 0 ? (
                 <button
@@ -2339,37 +2055,31 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
     </dialog>
   );
 
-  // Phone-only sticky bottom bar when the hero launcher has scrolled out of view.
-  const stickyMobileBar =
-    showStickyBar && !open ? (
-      <div className="cart-sticky fixed inset-x-0 bottom-0 z-30 border-t border-(--color-border-soft) bg-(--color-surface)/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 text-(--color-text) backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-caption font-semibold text-(--color-text)">
-              {body ? vehicleDisplay : t("stickyTitle")}
-            </p>
-            <p className="truncate text-footnote font-bold tabular-nums text-(--color-brand-deep)">
-              {priceText}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openSheet("custom", 0, undefined, "sticky_custom")}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-bg) px-3.5 text-caption font-semibold text-(--color-text) transition-colors active:bg-(--color-fill)"
-          >
-            {t("stickyCtaCustom")}
-          </button>
-          <button
-            type="button"
-            onClick={() => openSheet(undefined, undefined, undefined, "sticky_quote")}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-pill bg-(--color-brand) px-4 text-caption font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover) active:scale-95"
-          >
-            {startedQuote ? t("launchResume") : t("stickyCtaQuote")}
-            <ChevronIcon className="h-3 w-3 rtl:-scale-x-100" />
-          </button>
-        </div>
+  // Keep help and the quote action in one reachable bar below the comparison.
+  const stickyMobileBar = showStickyBar && !open ? (
+    <div className="cart-sticky fixed inset-x-0 bottom-0 z-30 border-t border-(--color-border-soft) bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      <div className="mx-auto flex max-w-xl items-center gap-3">
+        <a
+          href={startedQuote ? fastOfferWhatsAppHref : buildPpfEnquiryWhatsAppUrl(locale)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-placement="ppf_sticky"
+          className="plausible-event-name=whatsapp_click plausible-event-audience=b2c inline-flex min-h-11 items-center gap-1.5 px-1 text-footnote font-semibold"
+        >
+          <WhatsAppIcon className="size-5 text-[#11783d]" />
+          {locale === "ar" ? "واتساب" : "WhatsApp"}
+        </a>
+        <button
+          type="button"
+          onClick={() => openSheet(undefined, undefined, undefined, "sticky_quote")}
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-(--color-brand) px-2 py-2 text-footnote font-semibold text-(--color-ink)"
+        >
+          {result ? t("launchViewBooking", { ref: result.ref }) : startedQuote ? t("launchResume") : t("stickyCtaQuote")}
+          <ChevronIcon className="size-3.5 shrink-0 rtl:-scale-x-100" />
+        </button>
       </div>
-    ) : null;
+    </div>
+  ) : null;
 
   return (
     <div className="scroll-mt-24">

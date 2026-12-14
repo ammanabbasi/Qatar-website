@@ -39,8 +39,7 @@ const FOOTER_GUIDES = [
   { slug: "window-tinting-rules-qatar-guide", labelKey: "guideTintRules" },
 ] as const;
 
-export function Footer(_props: { audience: Audience }) {
-  void _props;
+export function Footer({ flush = false }: { audience: Audience; flush?: boolean }) {
   const t = useTranslations();
   const year = new Date().getFullYear();
 
@@ -50,7 +49,7 @@ export function Footer(_props: { audience: Audience }) {
     "text-caption font-bold tracking-widest uppercase text-(--color-brand)";
 
   return (
-    <footer className="mt-20 border-t border-white/10 bg-(--color-hero-dark) text-white">
+    <footer className={`border-t border-white/10 bg-(--color-hero-dark) text-white ${flush ? "" : "mt-20"}`}>
       <Container className="py-12 lg:py-16">
         {/* Top brand tagline */}
         <div className="flex flex-col gap-2 pb-8 border-b border-white/10">
@@ -213,7 +212,7 @@ export function Footer(_props: { audience: Audience }) {
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
                     <MailIcon className="h-3.5 w-3.5" />
                   </span>
-                  <a className={`${linkCls} pt-0.5`} href={`mailto:${SITE.email}`}>
+                  <a className={`${linkCls} min-w-0 wrap-anywhere pt-0.5`} href={`mailto:${SITE.email}`}>
                     {SITE.email}
                   </a>
                 </div>

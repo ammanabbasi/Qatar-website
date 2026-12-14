@@ -1,18 +1,15 @@
 "use client";
 
 import { useId } from "react";
-import { PRESET_PARTS, type PartKey } from "@/data/ppfInstall";
+import type { PartKey } from "@/data/ppfInstall";
 
 /**
  * Top-down car, front at the top, drawn as a plan view.
  * Mirrored pairs (fenders, doors, quarters, rockers, mirrors, headlights) are
  * one PartKey each, matching how PPF is sold.
  *
- * Two uses:
- *  - CarDiagram: the interactive control in the quote sheet. Every panel is
- *    tappable; the accessible control is the part list beside it, so the SVG
- *    itself is aria-hidden and only adds touch / mouse shortcuts.
- *  - CarBlueprint: the decorative hero drawing — the front-end zone lit once.
+ * The panel list provides keyboard and screen reader access. The SVG
+ * adds direct touch and mouse selection of the same panels.
  *
  * All styling (panel fills, hover / pressed / selected) lives in the
  * `.ppf-car` rules in globals.css; prefers-reduced-motion is already
@@ -89,82 +86,7 @@ const GLASS = [
   "M86 322 Q120 328 154 322 L156 358 Q120 352 84 358 Z", // rear window
 ];
 
-type SvgProps = {
-  selected: ReadonlySet<PartKey>;
-  /** Front-end preset: shade the leading edge of the bonnet and fenders too. */
-  frontEdge?: boolean;
-  onTogglePart?: (part: PartKey) => void;
-  /** "dark" suits the hero; "light" suits the quote sheet. */
-  tone?: "light" | "dark";
-  /** Hero mode: the selected panels fade in once on load. */
-  reveal?: boolean;
-  className?: string;
-};
-
-function CarSvg({ selected, frontEdge, onTogglePart, tone = "dark", reveal, className = "" }: SvgProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const interactive = Boolean(onTogglePart);
-  return (
-    <svg
-      viewBox="0 0 240 470"
-      aria-hidden
-      focusable="false"
-      className={`ppf-car select-none ${className}`}
-      data-tone={tone}
-      data-interactive={interactive ? "" : undefined}
-      data-reveal={reveal ? "" : undefined}
-    >
-      <defs>
-        <linearGradient id={`${uid}-edge`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--color-brand)" stopOpacity="0.8" />
-          <stop offset="1" stopColor="var(--color-brand)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      {/* Widened a touch so side panels are easier to tap; strokes stay 1px. */}
-      <g transform="translate(-18 0) scale(1.15 1)">
-        <path d={BODY} className="ppf-body" />
-        {GLASS.map((d) => (
-          <path key={d} d={d} className="ppf-glass" />
-        ))}
-        {SHAPES.map(({ part, paths, pad, hit }) => {
-          const on = selected.has(part);
-          return (
-            <g key={part} className="ppf-part" data-on={on ? "" : undefined}>
-              {paths.map((d) => (
-                <path key={d} d={d} className="ppf-vis" />
-              ))}
-              {interactive
-                ? (hit ?? paths).map((d) => (
-                    <path
-                      key={d}
-                      d={d}
-                      data-part={part}
-                      className="ppf-hit"
-                      fill="transparent"
-                      stroke="transparent"
-                      strokeWidth={pad}
-                      strokeLinejoin="round"
-                      vectorEffect="non-scaling-stroke"
-                      pointerEvents="all"
-                      onClick={() => onTogglePart?.(part)}
-                    />
-                  ))
-                : null}
-            </g>
-          );
-        })}
-        {frontEdge ? (
-          // Leading ~40 cm of bonnet and fenders, fading out.
-          <path d="M52 50 Q120 40 188 50 L186 92 Q120 86 54 92 Z" fill={`url(#${uid}-edge)`} pointerEvents="none" />
-        ) : null}
-      </g>
-    </svg>
-  );
-}
-
 type Props = {
-  /** Parts drawn as protected. */
   selected: ReadonlySet<PartKey>;
   frontEdge?: boolean;
   onTogglePart: (part: PartKey) => void;
@@ -172,19 +94,80 @@ type Props = {
   className?: string;
 };
 
-/** The interactive diagram: always tappable. */
-export function CarDiagram({ selected, frontEdge, onTogglePart, label, className }: Props) {
+export function CarDiagram({ selected, frontEdge, onTogglePart, label, className = "" }: Props) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <figure className="m-0 flex justify-center">
       <figcaption className="sr-only">{label}</figcaption>
-      <CarSvg selected={selected} frontEdge={frontEdge} onTogglePart={onTogglePart} tone="light" className={className} />
+      <svg
+        viewBox="0 0 240 470"
+        aria-hidden
+        focusable="false"
+        className={`ppf-car select-none ${className}`}
+      >
+        <defs>
+          <linearGradient id={`${uid}-edge`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--color-brand)" stopOpacity="0.8" />
+            <stop offset="1" stopColor="var(--color-brand)" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${uid}-shine`} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="white" stopOpacity="0" />
+            <stop offset=".55" stopColor="white" stopOpacity=".54" />
+            <stop offset="1" stopColor="white" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={`${uid}-protected`}>
+            {SHAPES.filter(({ part }) => selected.has(part)).flatMap(({ paths }) =>
+              paths.map((d) => <path key={d} d={d} />),
+            )}
+          </clipPath>
+        </defs>
+
+        {/* Widened a touch so side panels are easier to tap; strokes stay 1px. */}
+        <g transform="translate(-18 0) scale(1.15 1)">
+          <path d={BODY} className="ppf-body" />
+          {GLASS.map((d) => (
+            <path key={d} d={d} className="ppf-glass" />
+          ))}
+          {SHAPES.map(({ part, paths, pad, hit }) => {
+            const on = selected.has(part);
+            return (
+              <g key={part} className="ppf-part" data-on={on ? "" : undefined}>
+                {paths.map((d) => (
+                  <path key={d} d={d} className="ppf-vis" />
+                ))}
+                {(hit ?? paths).map((d) => (
+                  <path
+                    key={d}
+                    d={d}
+                    data-part={part}
+                    className="ppf-hit"
+                    fill="transparent"
+                    stroke="transparent"
+                    strokeWidth={pad}
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                    pointerEvents="all"
+                    onClick={() => onTogglePart(part)}
+                  />
+                ))}
+              </g>
+            );
+          })}
+          {/* A short reflection travels only across panels in the new selection. */}
+          <g clipPath={`url(#${uid}-protected)`} pointerEvents="none">
+            <path
+              key={[...selected].join(",")}
+              className="ppf-reflection"
+              d="M0 0 L240 -62 V18 L0 80 Z"
+              fill={`url(#${uid}-shine)`}
+            />
+          </g>
+          {frontEdge ? (
+            // Leading ~40 cm of bonnet and fenders, fading out.
+            <path d="M52 50 Q120 40 188 50 L186 92 Q120 86 54 92 Z" fill={`url(#${uid}-edge)`} pointerEvents="none" />
+          ) : null}
+        </g>
+      </svg>
     </figure>
   );
-}
-
-const FRONT_END: ReadonlySet<PartKey> = new Set(PRESET_PARTS["front-end"]);
-
-/** Decorative hero drawing: no interaction, the front-end zone lit once. */
-export function CarBlueprint({ className }: { className?: string }) {
-  return <CarSvg selected={FRONT_END} frontEdge reveal className={className} />;
 }

@@ -425,35 +425,17 @@ html[dir="rtl"] body * {
     animation: ppf-draw 600ms var(--ease-sheet) forwards;
   }
 
-  /* ── PPF car diagram ─────────────────────────────────────────────────
-     Panel states: idle outline -> hover -> pressed -> selected. Colours come
-     from --ppf-*, so one drawing sits on the dark hero (default) and on the
-     light quote sheet (data-tone="light"). */
+  /* Panels share state with the keyboard-accessible list in the quote sheet. */
   .ppf-car {
-    --ppf-body-fill: rgb(255 255 255 / 0.03);
-    --ppf-body-stroke: rgb(255 255 255 / 0.22);
-    --ppf-glass: rgb(255 255 255 / 0.1);
-    --ppf-panel-fill: rgb(255 255 255 / 0.06);
-    --ppf-panel-stroke: rgb(255 255 255 / 0.4);
-    --ppf-on-stroke: var(--color-brand);
-    height: 300px;
-    width: auto;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     overflow: visible;
-  }
-  .ppf-car[data-tone="light"] {
     --ppf-body-fill: var(--color-surface);
     --ppf-body-stroke: var(--color-border);
     --ppf-glass: var(--color-border-soft);
     --ppf-panel-fill: var(--color-fill);
     --ppf-panel-stroke: var(--color-border);
     --ppf-on-stroke: var(--color-brand-hover);
-  }
-  @media (min-width: 40rem) {
-    .ppf-car {
-      height: 340px;
-    }
   }
   .ppf-car .ppf-body {
     fill: var(--ppf-body-fill);
@@ -481,25 +463,35 @@ html[dir="rtl"] body * {
     fill: color-mix(in srgb, var(--color-brand) 88%, transparent);
     stroke: var(--ppf-on-stroke);
   }
-  .ppf-car[data-interactive] .ppf-hit {
+  .ppf-car .ppf-hit {
     cursor: pointer;
   }
   @media (hover: hover) {
-    .ppf-car[data-interactive] .ppf-part:hover .ppf-vis {
+    .ppf-car .ppf-part:hover .ppf-vis {
       fill: color-mix(in srgb, var(--color-brand) 24%, transparent);
       stroke: var(--ppf-on-stroke);
     }
-    .ppf-car[data-interactive] .ppf-part[data-on]:hover .ppf-vis {
+    .ppf-car .ppf-part[data-on]:hover .ppf-vis {
       fill: color-mix(in srgb, var(--color-brand) 70%, transparent);
     }
   }
-  .ppf-car[data-interactive] .ppf-part:active .ppf-vis {
+  .ppf-car .ppf-part:active .ppf-vis {
     fill: color-mix(in srgb, var(--color-brand) 50%, transparent);
     transform: scale(0.96);
   }
-  /* Hero drawing: the protected zone fades in once, then stays put. */
-  .ppf-car[data-reveal] .ppf-part[data-on] .ppf-vis {
-    animation: ppf-fade-in 900ms var(--ease-soft) 250ms backwards;
+  .ppf-reflection { opacity: 0; }
+  /* Trace newly protected panel edges once. The actual price changes immediately. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ppf-car .ppf-part[data-on] .ppf-vis {
+      animation: ppf-edge 520ms var(--ease-sheet);
+    }
+    .ppf-reflection {
+      animation: ppf-reflection 660ms ease-out;
+    }
+    .ppf-price {
+      display: inline-block;
+      animation: ppf-amount 240ms var(--ease-sheet);
+    }
   }
 
   /* The mobile sticky "Add to cart" bar sits where the floating WhatsApp
@@ -596,6 +588,22 @@ html[dir="rtl"] body * {
     transform: translateX(-12px);
   }
 }
+@keyframes ppf-reflection {
+  from { transform: translateY(-80px); opacity: 1; }
+  to { transform: translateY(530px); opacity: .4; }
+}
+
+@keyframes ppf-edge {
+  from { stroke: #fff2cd; stroke-width: 3; }
+  45% { stroke: #b76900; stroke-width: 1.6; }
+  to { stroke: var(--color-brand-hover); stroke-width: 1; }
+}
+
+@keyframes ppf-amount {
+  from { opacity: .65; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes ppf-draw {
   to {
     stroke-dashoffset: 0;
@@ -614,6 +622,7 @@ html[dir="rtl"] body * {
     animation-iteration-count: 1 !important;
   }
   /* `*` does not reach ::backdrop, so the sheets' scrims are listed here. */
+  .ppf-sheet::backdrop,
   .filter-sheet::backdrop,
   .wholesale-sheet::backdrop {
     animation-duration: 0.01ms !important;

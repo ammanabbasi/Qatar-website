@@ -3,7 +3,7 @@
  *
  * Used by the PPF installation quote builder so customers who are unsure
  * whether their vehicle counts as a "Sedan / Coupe", "Mid SUV / Crossover"
- * or "SUV / Large SUV" can simply type their car's make or model (in English
+ * or "Large SUV" can simply type their car's make or model (in English
  * or Arabic) to either:
  *   1. Instantly see which pricing tier their car falls under + exact prices, or
  *   2. Request a custom offer for any make & model.
@@ -61,7 +61,7 @@ const M = {
 
 export const QATAR_CARS: QatarCarEntry[] = [
   // ── Toyota ──
-  { id: "toyota-land-cruiser", make: M.toyota, model: { en: "Land Cruiser", ar: "لاند كروزر" }, body: "large-suv", keywords: ["lc300", "lc200", "gxr", "vxr", "vx", "gr sport", "مفخرة", "هدد", "استيشن"] },
+  { id: "toyota-land-cruiser", make: M.toyota, model: { en: "Land Cruiser", ar: "لاند كروزر" }, body: "large-suv", keywords: ["landcruiser", "لاندكروزر", "lc300", "lc200", "gxr", "vxr", "vx", "gr sport", "مفخرة", "هدد", "استيشن"] },
   { id: "toyota-prado", make: M.toyota, model: { en: "Land Cruiser Prado", ar: "برادو" }, body: "large-suv", keywords: ["prado", "lc250", "برادو"] },
   { id: "toyota-lc70", make: M.toyota, model: { en: "Land Cruiser 70 (Pickup / Quarter)", ar: "لاند كروزر شاص / ربع" }, body: "large-suv", keywords: ["shas", "lc70", "lc79", "شاص", "ربع", "بوشنب"] },
   { id: "toyota-hilux", make: M.toyota, model: { en: "Hilux", ar: "هايلكس" }, body: "large-suv", keywords: ["pickup", "adventure", "gr"] },
@@ -204,27 +204,17 @@ export const QATAR_CARS: QatarCarEntry[] = [
   { id: "genesis-g", make: M.genesis, model: { en: "G90 / G80 / G70", ar: "G90 / G80 / G70" }, body: "sedan" },
 ];
 
-/**
- * Most-searched vehicles in Qatar for 1-tap mobile selection chips.
- */
-export const POPULAR_QATAR_CARS: Array<{
-  entryId: string;
-  shortLabel: LocalizedText;
-}> = [
-  { entryId: "toyota-land-cruiser", shortLabel: { en: "Land Cruiser", ar: "لاند كروزر" } },
-  { entryId: "nissan-patrol", shortLabel: { en: "Patrol", ar: "باترول" } },
-  { entryId: "jetour-t2", shortLabel: { en: "Jetour T2", ar: "جيتور T2" } },
-  { entryId: "lr-defender", shortLabel: { en: "Defender", ar: "ديفندر" } },
-  { entryId: "toyota-prado", shortLabel: { en: "Prado", ar: "برادو" } },
-  { entryId: "porsche-cayenne", shortLabel: { en: "Cayenne", ar: "كايين" } },
-  { entryId: "mb-g-class", shortLabel: { en: "G-Class", ar: "جي كلاس" } },
-  { entryId: "gmc-yukon", shortLabel: { en: "Yukon / Tahoe", ar: "يوكن / تاهو" } },
-  { entryId: "toyota-camry", shortLabel: { en: "Camry", ar: "كامري" } },
-];
+/** Shortcuts reference the very same models as the search results. */
+export const POPULAR_QATAR_CARS = ["toyota-land-cruiser", "nissan-patrol", "toyota-camry"].map(
+  (id) => QATAR_CARS.find((car) => car.id === id)!,
+);
 
 function normaliseSearch(s: string): string {
   return s
     .toLowerCase()
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[\u0640\u064b-\u065f]/g, "")
     .replace(/[-_/.,()]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -275,6 +265,31 @@ export function searchQatarCars(query: string, limit = 6): QatarCarEntry[] {
     .map((s) => s.entry);
 }
 
+/** Booking edits must never reprice a vehicle from a partial search result. */
+export function matchFullQatarCar(make: string, model: string): QatarCarEntry | null {
+  const brand = normaliseSearch(make);
+  const name = normaliseSearch(model);
+  if (!brand || !name) return null;
+  const matches = QATAR_CARS.filter((car) =>
+    [car.make.en, car.make.ar].some((value) => normaliseSearch(value) === brand) &&
+    [car.model.en, car.model.ar].some((value) => normaliseSearch(value) === name),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
+/** Enter should pick the exact model even if longer variants share its name. */
+export function matchQatarCar(query: string, matches = searchQatarCars(query)): QatarCarEntry | null {
+  const q = normaliseSearch(query);
+  if (!q) return null;
+  if (matches.length === 1) return matches[0];
+  const exact = matches.filter(({ make, model }) =>
+    [model.en, model.ar, make.en + " " + model.en, make.ar + " " + model.ar].some(
+      (name) => normaliseSearch(name) === q,
+    ),
+  );
+  return exact.length === 1 ? exact[0] : null;
+}
+
 /**
  * Best-effort split of a single free-text car query (e.g. "Porsche Cayenne",
  * "Jetour T2", "Toyota Land Cruiser") into `{ make, model }` for pre-filling
@@ -284,10 +299,8 @@ export function splitCarQuery(raw: string, locale: "en" | "ar" = "en"): { make: 
   const trimmed = raw.trim().replace(/\s+/g, " ");
   if (!trimmed) return { make: "", model: "" };
 
-  const matched = searchQatarCars(trimmed, 1);
-  if (matched.length === 1) {
-    return resolveCarModelName(matched[0], trimmed, locale);
-  }
+  const matched = matchQatarCar(trimmed);
+  if (matched) return resolveCarModelName(matched, trimmed, locale);
 
   const norm = normaliseSearch(trimmed);
   for (const brand of Object.values(M)) {
@@ -322,7 +335,8 @@ export function resolveCarModelName(
 ): { make: string; model: string } {
   const make = entry.make[locale];
   const rawModel = entry.model[locale];
-  if (!rawModel.includes("/")) return { make, model: rawModel };
+  // A slash inside a trim label like "LX (LX600 / LX570)" is not a model separator.
+  if (!rawModel.includes("/") || rawModel.includes("(")) return { make, model: rawModel };
 
   const q = normaliseSearch(query);
   const enVariants = entry.model.en.split("/").map((s) => s.trim());

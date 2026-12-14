@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, BagIcon, MenuIcon, CloseIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { HEADER_CART_BUTTON_ID, useCartUi } from "@/components/cart/CartProvider";
-import { buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
+import { buildPpfEnquiryWhatsAppUrl, buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
 import { findProduct, formatNumber, formatQar } from "@/lib/pricing";
 import { installedFromQar } from "@/lib/ppfOffer";
@@ -78,7 +78,8 @@ export function Header({
     };
   }, [open]);
 
-  const waHref = buildWhatsAppUrl({ audience, locale });
+  const installation = pathname === PPF_HREF;
+  const waHref = installation ? buildPpfEnquiryWhatsAppUrl(locale) : buildWhatsAppUrl({ audience, locale });
 
   return (
     <header className="sticky top-0 z-40">
@@ -87,7 +88,9 @@ export function Header({
           which would trap the mobile sheet inside the 48px bar. */}
       <div
         className={
-          dark
+          installation
+            ? "border-b border-white/10 bg-[#101113]"
+            : dark
             ? "nav-glass-dark border-b border-white/10"
             : "nav-glass border-b border-black/8"
         }
@@ -134,26 +137,19 @@ export function Header({
             const active =
               pathname === link.href ||
               (link.href !== homeHref && pathname.startsWith(link.href));
-            if (link.href === PPF_HREF) {
+            if (link.href === PPF_HREF && !active) {
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  aria-current={active ? "page" : undefined}
                   className={`group/ppf inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-caption font-semibold transition-colors duration-200 ease-soft rtl:text-[13px] lg:ps-3 lg:pe-1.5 ${
-                    active
-                      ? "border-(--color-brand) bg-(--color-brand) text-black"
-                      : dark
+                    dark
                         ? "border-(--color-brand)/55 bg-(--color-brand)/12 text-(--color-brand) hover:bg-(--color-brand)/22"
                         : "border-(--color-ink) bg-(--color-ink) text-white hover:bg-black"
                   }`}
                 >
                   <span>{link.label}</span>
-                  <span
-                    className={`hidden rounded-pill px-1.5 py-px text-[10px] font-bold uppercase leading-[1.5] tracking-[0.08em] lg:inline ${
-                      active ? "bg-black/85 text-(--color-brand)" : "bg-(--color-brand) text-black"
-                    }`}
-                  >
+                  <span className="hidden rounded-pill bg-(--color-brand) px-1.5 py-px text-[10px] font-bold uppercase leading-[1.5] tracking-[0.08em] text-black lg:inline">
                     {tp("newTag")}
                   </span>
                 </Link>
@@ -165,7 +161,9 @@ export function Header({
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={`whitespace-nowrap text-caption transition-colors duration-200 ease-soft rtl:text-[13px] ${
-                  active
+                  active && installation
+                    ? "font-semibold text-(--color-brand)"
+                    : active
                     ? `font-medium ${dark ? "text-white" : "text-(--color-text)"}`
                     : dark
                       ? "text-white/75 hover:text-white"
