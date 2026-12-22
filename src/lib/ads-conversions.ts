@@ -18,7 +18,7 @@ export const ADS_CONVERSION_ID = "AW-18200382552";
 export const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-TYPKQ6L3SB";
 export const GA_MEASUREMENT_IDS = Array.from(
-  new Set([GA_MEASUREMENT_ID, "G-TYPKQ6L3SB", "G-V73K5YVK5T"].filter(Boolean))
+  new Set([GA_MEASUREMENT_ID, "G-TYPKQ6L3SB"].filter(Boolean))
 );
 
 /**

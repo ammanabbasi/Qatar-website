@@ -82,7 +82,7 @@
   --text-display-lg--letter-spacing: -0.022em;
 
   --font-sans:
-    var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    var(--font-inter, system-ui), -apple-system, BlinkMacSystemFont, "SF Pro Text",
     "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-arabic:
     var(--font-plex-arabic), "IBM Plex Sans Arabic", "Segoe UI", Tahoma,

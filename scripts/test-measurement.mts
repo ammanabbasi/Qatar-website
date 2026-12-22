@@ -5,8 +5,9 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ADS_CONVERSION_ID, GA_MEASUREMENT_IDS } from "../src/lib/ads-conversions.ts";
 import { attributionEventParams, captureSessionAttribution, readBookingAttribution } from "../src/lib/attribution.ts";
-import { trackDealerEnquiry, trackPpfBooking, trackPurchase } from "../src/lib/analytics.ts";
+import { setAdsUserData, trackDealerEnquiry, trackPpfBooking, trackPurchase } from "../src/lib/analytics.ts";
 
 function memory() {
   const store = new Map<string, string>();
@@ -23,20 +24,32 @@ const sessionStorage = memory();
 const dataLayer: [string, string, Record<string, unknown>][] = [];
 const page = {
   cookie: "",
-  referrer: "",
+  referrer: "https://chatgpt.com/",
   addEventListener(name: string, fn: typeof click) { if (name === "click") click = fn; },
   getElementById() { return null; },
   createElement() { return {}; },
   head: { appendChild() {} },
 };
+const fakeWindow: {
+  location: typeof location;
+  sessionStorage: typeof sessionStorage;
+  dataLayer: typeof dataLayer;
+  localStorage: ReturnType<typeof memory>;
+  addEventListener: () => void;
+  setTimeout: (callback: () => void) => void;
+  clearTimeout: () => void;
+  plausible?: ((...args: unknown[]) => void) & { q?: ArrayLike<unknown>[] };
+} = {
+  location, sessionStorage, dataLayer, localStorage: memory(),
+  addEventListener() {}, setTimeout(callback: () => void) { callback(); }, clearTimeout() {},
+};
 Object.assign(globalThis, {
   document: page,
-  window: {
-    location, sessionStorage, dataLayer, localStorage: memory(),
-    addEventListener() {}, setTimeout(callback: () => void) { callback(); }, clearTimeout() {},
-  },
+  window: fakeWindow,
 });
 await import("../src/instrumentation-client.ts");
+const bootDataLayer = dataLayer.map((entry) => Array.from(entry));
+const bootPlausibleQueue = (fakeWindow.plausible?.q ?? []).map((args) => Array.from(args));
 
 function visit(referrer = "", search = "", cookie = "") {
   sessionStorage.clear();
@@ -172,4 +185,47 @@ test("Bing/Google organic UTMs and checkout events preserve locale across naviga
     assert.equal(attributionEventParams().locale, "ar");
   }
   assert.equal(visit("", "?msclkid=current").trafficChannel, "paid_search");
+});
+
+test("bootstrap excludes retired GA4 ID and queues early ai_referral_visit for Plausible", () => {
+  assert.ok(!GA_MEASUREMENT_IDS.includes("G-V73K5YVK5T"));
+  assert.ok(GA_MEASUREMENT_IDS.includes("G-TYPKQ6L3SB"));
+  const configuredIds = bootDataLayer
+    .filter(([op]) => op === "config")
+    .map(([, id]) => id);
+  assert.ok(configuredIds.includes("G-TYPKQ6L3SB"));
+  assert.ok(configuredIds.includes(ADS_CONVERSION_ID));
+  assert.ok(!configuredIds.includes("G-V73K5YVK5T"));
+
+  assert.equal(typeof fakeWindow.plausible, "function");
+  assert.equal(bootPlausibleQueue.length, 1);
+  assert.equal(bootPlausibleQueue[0][0], "ai_referral_visit");
+  assert.deepEqual(
+    (bootPlausibleQueue[0][1] as { props: Record<string, string> }).props,
+    {
+      traffic_channel: "ai_referral",
+      ai_platform: "chatgpt",
+      landing_page: "/ar",
+      referrer_host: "chatgpt.com",
+      locale: "ar",
+    },
+  );
+});
+
+test("enhanced conversions user_data is queued before paid shop purchase conversion", () => {
+  visit();
+  setAdsUserData({ email: "Buyer@Example.com" });
+  trackPurchase({
+    orderId: "test-ec-shop",
+    ref: "EC-SHOP",
+    kind: "shop",
+    valueQar: 200,
+    shippingQar: 0,
+    items: [{ item_id: "wash", item_name: "Wash", item_brand: "Briller", item_category: "shampoo", price: 200, quantity: 1 }],
+  });
+  const setIdx = dataLayer.findIndex(([op, key]) => op === "set" && key === "user_data");
+  const convIdx = dataLayer.findIndex(([op, event]) => op === "event" && event === "conversion");
+  assert.ok(setIdx >= 0, "expected gtag('set', 'user_data', ...)");
+  assert.ok(convIdx > setIdx, "expected user_data to precede Ads conversion");
+  assert.deepEqual(dataLayer[setIdx][2], { email: "buyer@example.com" });
 });

@@ -10,7 +10,7 @@ import { AlertIcon, CheckIcon, ClockIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { completePaidOrder } from "@/lib/cart";
 import { formatNumber, formatPercent, formatQar } from "@/lib/pricing";
-import { trackPurchase, type GaItem } from "@/lib/analytics";
+import { setAdsUserData, trackPurchase, type GaItem } from "@/lib/analytics";
 
 /** What the order page shows — built on the server from the stored order. */
 export type OrderView = {
@@ -55,6 +55,11 @@ export function OrderResult({ order }: { order: OrderView }) {
     if (order.status !== "paid") return;
     if (order.kind === "shop") completePaidOrder(order.ref);
     if (!order.sandbox) {
+      // Enhanced conversions for online-paid shop orders: email is already
+      // rendered on this private receipt view; no extra PII leaves the server.
+      if (order.kind === "shop" && order.email) {
+        setAdsUserData({ email: order.email });
+      }
       trackPurchase({
         orderId: order.id,
         ref: order.ref,
@@ -112,6 +117,14 @@ export function OrderResult({ order }: { order: OrderView }) {
   const Icon = order.status === "paid" ? CheckIcon : order.status === "failed" ? AlertIcon : ClockIcon;
 
   const retryHref = order.kind === "ppf" ? "/b2c/ppf-installation" : "/b2c/cart";
+  // Failed PPF payment falls back to paying at handover at the full package
+  // price (matching helpUrl in order/[id]/page.tsx), not the 5% online discount.
+  const failedFallbackValueQar =
+    order.kind === "ppf"
+      ? order.discount?.online && order.subtotalQar !== null
+        ? order.subtotalQar
+        : order.totalQar
+      : order.totalQar - (order.deliveryFeeQar ?? 0);
 
   return (
     <section className="pb-16 pt-8 sm:pb-20 sm:pt-12">
@@ -299,7 +312,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                   variant="secondary"
                   data-placement={order.kind === "ppf" ? "ppf_payment_fallback" : "cart"}
                   data-order-ref={order.ref}
-                  data-conversion-value={order.kind === "ppf" ? order.totalQar : order.totalQar - (order.deliveryFeeQar ?? 0)}
+                  data-conversion-value={failedFallbackValueQar}
                   data-conversion-currency="QAR"
                   className={`plausible-event-name=${order.kind === "ppf" ? "whatsapp_click" : "cart_whatsapp_send"} plausible-event-audience=b2c font-semibold`}
                 >

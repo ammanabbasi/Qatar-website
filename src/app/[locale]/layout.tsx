@@ -185,7 +185,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${fontSans.variable} ${fontArabic.variable}`}
+      className={locale === "ar" ? fontArabic.variable : fontSans.variable}
       suppressHydrationWarning
     >
       {/* The Google Ads tag is NOT here. It loads from

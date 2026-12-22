@@ -44,11 +44,32 @@ import {
 } from "@/lib/attribution";
 
 type GtagArgs = IArguments | unknown[];
+type PlausibleFn = ((event: string, opts?: { props?: Record<string, string> }) => void) & {
+  q?: GtagArgs[];
+};
 type WindowWithGtag = Window & {
   dataLayer?: GtagArgs[];
   gtag?: (...args: unknown[]) => void;
-  plausible?: (event: string, opts?: { props?: Record<string, string> }) => void;
+  plausible?: PlausibleFn;
 };
+
+/**
+ * Plausible's official pre-load queue stub. `instrumentation-client.ts` runs
+ * before the deferred `plausible.io/js/script.tagged-events.js` script loads;
+ * queueing calls on `window.plausible.q` lets Plausible replay early events
+ * (notably `ai_referral_visit`) once the remote script initializes.
+ */
+function ensurePlausibleQueue(): PlausibleFn {
+  const w = window as WindowWithGtag;
+  if (typeof w.plausible !== "function") {
+    const stub: PlausibleFn = function plausible() {
+      // eslint-disable-next-line prefer-rest-params
+      (stub.q = stub.q || []).push(arguments);
+    };
+    w.plausible = stub;
+  }
+  return w.plausible;
+}
 
 const TAG_SCRIPT_ID = "gtag-js";
 let scriptScheduled = false;
@@ -300,6 +321,7 @@ if (typeof window !== "undefined") {
 
   if (isProductionHost(window.location.hostname)) {
     bootstrapGtag();
+    const plausible = ensurePlausibleQueue();
     if (sessionAttr.trafficChannel === "ai_referral" && !sessionAttr.aiVisitReported) {
       markAiVisitReported();
       const locale = window.location.pathname.split("/")[1];
@@ -311,7 +333,7 @@ if (typeof window !== "undefined") {
         ...(locale === "en" || locale === "ar" ? { locale } : {}),
       };
       (window as WindowWithGtag).gtag?.("event", "ai_referral_visit", aiProps);
-      (window as WindowWithGtag).plausible?.("ai_referral_visit", { props: aiProps });
+      plausible("ai_referral_visit", { props: aiProps });
     }
     // Capture phase: the event is observed even if a handler further down stops
     // propagation. Passive: this listener never calls preventDefault.
