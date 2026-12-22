@@ -252,6 +252,29 @@ const nextConfig: NextConfig = {
         destination: "/og/abk-og-:locale.jpg",
         permanent: true,
       },
+      // Production logs showed AdsBot-Google and browsers hitting /wholesale
+      // and /contact-us (404). Consolidate permanently in one hop to the
+      // canonical dealer application and contact pages.
+      {
+        source: "/:locale(en|ar)/wholesale",
+        destination: "/:locale/b2b/become-a-dealer",
+        permanent: true,
+      },
+      {
+        source: "/wholesale",
+        destination: "/en/b2b/become-a-dealer",
+        permanent: true,
+      },
+      {
+        source: "/:locale(en|ar)/contact-us",
+        destination: "/:locale/contact",
+        permanent: true,
+      },
+      {
+        source: "/contact-us",
+        destination: "/en/contact",
+        permanent: true,
+      },
       // Localeless page URLs (/privacy, /contact, /b2c/products/…) otherwise
       // reach the next-intl middleware, which answers with a 307. Google keeps
       // the source URL of a temporary redirect, and Search Console showed

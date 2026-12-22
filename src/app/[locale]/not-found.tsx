@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ChevronIcon } from "@/components/ui/Icons";
+
+// Clear LocaleLayout's `index, follow` robots metadata on 404 boundaries so
+// Next.js's built-in `<meta name="robots" content="noindex" />` is the sole
+// robots directive emitted on unmatched or invalid locale routes.
+export const metadata: Metadata = {
+  robots: null,
+};
 
 // Rendered without the Shell, so the dark ground + gold CTA are inlined to
 // match the site's dark page openers.
