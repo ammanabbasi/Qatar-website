@@ -142,7 +142,9 @@ function Showroom({ locale }: Props) {
             {ar ? " و" : " and "}
             <Link href="/b2c/brands/briller">Briller</Link>
             {ar ? "، ومورّد معتمد لمنتجات " : ", and an authorised supplier of "}
-            <Link href="/b2c/brands/grizzly">Grizzly</Link>.
+            <Link href="/b2c/brands/grizzly">Grizzly</Link>.{" "}
+            <Link href="/b2c/brands/vorqn">VORQN LABS</Link>
+            {ar ? " قريباً." : " films are coming soon."}
           </p>
           <div className="mt-4 grid gap-2 text-footnote text-white/85">
             <p className="flex items-start gap-2.5">

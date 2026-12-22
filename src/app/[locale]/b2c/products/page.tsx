@@ -70,7 +70,7 @@ export default async function B2cProductsPage({
   });
   const crumbLd = breadcrumbJsonLd([
     { name: l === "ar" ? "الرئيسية" : "Home", url: `${SITE.url}/${l}` },
-    { name: t("heading"), url: `${SITE.url}/${l}/b2c/products` },
+    { name: t("title"), url: `${SITE.url}/${l}/b2c/products` },
   ]);
 
   return (

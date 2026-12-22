@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FooterGroup } from "./FooterGroup";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
@@ -42,6 +42,7 @@ const FOOTER_GUIDES = [
 
 export function Footer({ flush = false, compact = false }: { audience: Audience; flush?: boolean; compact?: boolean }) {
   const t = useTranslations();
+  const isAr = useLocale() === "ar";
   const year = new Date().getFullYear();
 
   const linkCls =
@@ -103,22 +104,22 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
   const brands = (
     <>
       <Link className={linkCls} href="/b2c/brands/vtek">
-        VTEK PPF & Window Tint
+        {isAr ? "أفلام VTEK للحماية والتظليل" : "VTEK PPF & Window Tint"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/autotriz">
-        Autotriz Germany
+        {isAr ? "Autotriz الألمانية" : "Autotriz Germany"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/briller">
-        Briller Car Care
+        {isAr ? "Briller للعناية بالسيارات" : "Briller Car Care"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/grizzly">
-        Grizzly USA
+        {isAr ? "Grizzly الأمريكية" : "Grizzly USA"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/grunes-auto">
-        GrünesAuto Pads
+        {isAr ? "وسائد GrünesAuto الألمانية" : "GrünesAuto Pads"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/abk">
-        ABK Rejuvenate & Scents
+        {isAr ? "ABK Rejuvenate ومعطرات ABK" : "ABK Rejuvenate & Scents"}
       </Link>
       <Link className={linkCls} href="/b2c/brands/instafinish">
         Insta Finish
@@ -127,7 +128,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
         Getsun
       </Link>
       <Link className={linkCls} href="/b2c/brands/vorqn">
-        VORQN LABS PPF & Tint
+        {isAr ? "أفلام VORQN LABS للحماية والتظليل" : "VORQN LABS PPF & Tint"}
       </Link>
     </>
   );
@@ -257,7 +258,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                   href={SITE.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="View ABK Trading on Google Maps"
+                  aria-label={isAr ? "عرض ABK للتجارة والخدمات على خرائط Google" : "View ABK Trading on Google Maps"}
                   className="group relative block h-48 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#14161a] transition-transform duration-300 hover:scale-[1.02] shadow-lg"
                 >
                   {/* Visual Dark Map Grid Lines */}
@@ -317,7 +318,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                       <span className="text-body font-black">ABK</span>
                     </div>
                     <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white border border-white/10 shadow-sm">
-                      Mesaimeer, Doha
+                      {isAr ? "مسيمير، الدوحة" : "Mesaimeer, Doha"}
                     </span>
                   </div>
                 </a>

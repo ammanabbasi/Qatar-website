@@ -18,6 +18,7 @@ import {
   CUSTOM_MINIMUM_QAR,
   FILMS,
   FILM_PRESET_PRICES_QAR,
+  PPF_ONLINE_DISCOUNT_PERCENT,
   PRESET_PRICES_QAR,
   ULTIMATE_WARRANTY_YEARS,
   fromPrice,
@@ -53,8 +54,8 @@ export const FAQ: FaqEntry[] = [
       ar: "ما مدة عمر فيلم حماية الطلاء PPF؟",
     },
     a: {
-      en: "Premium paint protection films like VTEK Weather Armor typically last 5–15 years under normal use, depending on the film grade, climate exposure and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.",
-      ar: "تدوم أفلام حماية الطلاء الفاخرة مثل VTEK Weather Armor عادةً من 5 إلى 15 سنة في الاستخدام الطبيعي، حسب فئة الفيلم والتعرض للعوامل الجوية والعناية. تعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.",
+      en: "Installed VTEK Weather Armor films carry 5–12 year warranties depending on the film grade (with ULTIMATE carrying 15 years by special roll order), under normal use and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.",
+      ar: "تأتي أفلام VTEK Weather Armor المركَّبة بضمان من 5 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول) في الاستخدام الطبيعي مع العناية المناسبة. وتعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.",
     },
   },
   {
@@ -73,8 +74,8 @@ export const FAQ: FaqEntry[] = [
       ar: "هل أفلام التظليل لديكم متوافقة مع قوانين قطر؟",
     },
     a: {
-      en: "Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. The new Traffic Law (Law No. 19 of 2026, in force from 19 December 2026) keeps the permit requirement, and the Ministry of Interior puts the settlement for tinting without one at QR 2,000. Our heat-rejecting films come in several VLT (visible light transmission) grades. Tell us your vehicle and what your permit covers and we will help you pick a grade.",
-      ar: "تجيز اللائحة المنشورة في قطر فيلماً مظللاً غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور (20 ريالاً عبر مطراش) ولا تذكر نسبة محددة. ويُبقي قانون المرور الجديد (القانون رقم 19 لسنة 2026، النافذ من 19 ديسمبر 2026) اشتراط التصريح، وتحدد وزارة الداخلية مبلغ التصالح عن التظليل دونه بـ 2,000 ريال. وتتوفر أفلامنا العازلة للحرارة بدرجات نفاذية ضوئية متعددة. أخبرنا بسيارتك وما يشمله تصريحك وسنساعدك في اختيار الدرجة.",
+      en: "Qatar's published regulation allows shaded, non-reflective film on the rear side door glass with a written Traffic Department permit (QR 20 on Metrash), and gives no percentage. The new Traffic Law (Law No. 19 of 2026, in force since 19 December 2026) keeps the permit requirement, and the Ministry of Interior puts the settlement for tinting without one at QR 2,000. Our heat-rejecting films come in several VLT (visible light transmission) grades (sold as film rolls only — ABK does not install window tint). Tell us your vehicle and what your permit covers and we will help you pick a grade.",
+      ar: "تجيز اللائحة المنشورة في قطر فيلماً مظللاً غير عاكس على زجاج الأبواب الخلفية الجانبية بتصريح كتابي من إدارة المرور (20 ريالاً عبر مطراش) ولا تذكر نسبة محددة. ويُبقي قانون المرور الجديد (القانون رقم 19 لسنة 2026، النافذ منذ 19 ديسمبر 2026) اشتراط التصريح، وتحدد وزارة الداخلية مبلغ التصالح عن التظليل دونه بـ 2,000 ريال. وتتوفر أفلامنا العازلة للحرارة بدرجات نفاذية ضوئية متعددة (تُباع كرولات فقط — لا تقدّم ABK خدمة تركيب التظليل). أخبرنا بسيارتك وما يشمله تصريحك وسنساعدك في اختيار الدرجة.",
     },
   },
   {
@@ -94,7 +95,7 @@ export const FAQ: FaqEntry[] = [
     },
     a: {
       en: "ABK Trading & Service is at Showroom no. 2, Building 1306, Street 70, Zone 56, Mesaimeer, Doha, Qatar. Open Saturday to Thursday, 10:00–13:00 and 16:00–22:00. Closed Friday.",
-      ar: "يقع متجر ABK للتجارة والخدمات في المعرض رقم 2، مبنى 1306، شارع 70، منطقة 56، مسيمير، الدوحة، قطر. مفتوح من السبت إلى الخميس، 10:00 – 1:00 و4:00 – 10:00. الجمعة مغلق.",
+      ar: "يقع متجر ABK للتجارة والخدمات في المعرض رقم 2، مبنى 1306، شارع 70، منطقة 56، مسيمير، الدوحة، قطر. مفتوح من السبت إلى الخميس، 10:00–13:00 و16:00–22:00. الجمعة مغلق.",
     },
   },
   {
@@ -103,8 +104,8 @@ export const FAQ: FaqEntry[] = [
       ar: "كم تبلغ تكلفة فيلم حماية الطلاء في قطر؟",
     },
     a: {
-      en: `Installed VTEK PPF from ABK starts at ${qar(fromPrice("front-end"), "en")} for a front-end kit, ${qar(fromPrice("full-front"), "en")} for a full front and ${qar(fromPrice("full-body"), "en")} for a full body, depending on car size and film. Film by the roll is quoted on WhatsApp.`,
-      ar: `يبدأ تركيب فيلم VTEK من ABK من ${qar(fromPrice("front-end"), "ar")} للواجهة الأساسية، و${qar(fromPrice("full-front"), "ar")} للواجهة الكاملة، و${qar(fromPrice("full-body"), "ar")} للهيكل بالكامل، حسب حجم السيارة ونوع الفيلم. أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
+      en: `Installed VTEK PPF from ABK starts at ${qar(fromPrice("front-end"), "en")} for a partial front kit, ${qar(fromPrice("full-front"), "en")} for a full front and ${qar(fromPrice("full-body"), "en")} for a full body, depending on car size and film. Film by the roll is quoted on WhatsApp.`,
+      ar: `يبدأ تركيب فيلم VTEK من ABK من ${qar(fromPrice("front-end"), "ar")} للواجهة الجزئية، و${qar(fromPrice("full-front"), "ar")} للواجهة الكاملة، و${qar(fromPrice("full-body"), "ar")} للهيكل بالكامل، حسب حجم السيارة ونوع الفيلم. أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
     },
   },
   {
@@ -143,8 +144,8 @@ export const FAQ: FaqEntry[] = [
       ar: "هل أفلام VTEK لحماية الطلاء مشمولة بضمان؟",
     },
     a: {
-      en: "Yes. Genuine VTEK (formerly Vertek) PPF carries a 5 to 15-year manufacturer warranty, depending on the film, against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer following VTEK's procedures. ABK is the authorised Qatar distributor and supplies the film with official warranty documentation.",
-      ar: "نعم. تأتي أفلام VTEK (المعروفة سابقاً بـ Vertek) الأصلية بضمان مصنع لمدة 5 إلى 15 سنة حسب نوع الفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب من قِبل مُركّب معتمد وفق إجراءات VTEK. ABK هو الموزع المعتمد في قطر ويورّد الفيلم مع مستندات الضمان الرسمية.",
+      en: "Yes. Genuine VTEK (formerly Vertek) PPF carries a 5 to 12-year manufacturer warranty on installed films (15 years on special-order ULTIMATE rolls), depending on the film, against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer following VTEK's procedures. ABK is the authorised Qatar distributor and supplies the film with official warranty documentation.",
+      ar: "نعم. تأتي أفلام VTEK (المعروفة سابقاً بـ Vertek) الأصلية بضمان مصنع لمدة 5 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص) حسب نوع الفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب من قِبل مُركّب معتمد وفق إجراءات VTEK. وABK هو الموزع المعتمد في قطر ويورّد الفيلم مع مستندات الضمان الرسمية.",
     },
   },
   {
@@ -292,8 +293,8 @@ export const PPF_BOOKING_FAQ: FaqEntry[] = [
       ar: "كيف أدفع، وهل يمكنني الإلغاء؟",
     },
     a: {
-      en: `Pay at handover by bank transfer, Fawran or cash. For fixed-price packages, any available online payment options and discounts appear when you book. Custom work is paid at handover after we confirm the price. Cancel at least 48 hours before your appointment for a full refund, or reschedule once for free with the same notice.`,
-      ar: `يمكنك الدفع عند استلام السيارة بتحويل بنكي أو عبر فوراً أو نقداً. تظهر خيارات الدفع الإلكتروني والخصومات المتاحة للباقات ذات السعر الثابت عند الحجز. للأعمال المخصصة، تدفع عند الاستلام بعد تأكيد السعر. يمكنك الإلغاء واسترداد المبلغ كاملاً أو تعديل الموعد مرة واحدة مجاناً إذا أبلغتنا قبل الموعد بـ٤٨ ساعة على الأقل.`,
+      en: `For a fixed-price package you can pay online when booking (through SADAD) for ${PPF_ONLINE_DISCOUNT_PERCENT}% off, or pay the full price at handover by bank transfer, Fawran or cash. Custom work is paid at handover after we confirm the price. Cancel at least 48 hours before your appointment for a full refund, or reschedule once for free with the same notice.`,
+      ar: `في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز (عبر SADAD) بخصم ${PPF_ONLINE_DISCOUNT_PERCENT}%، أو دفع السعر كاملاً عند استلام السيارة بتحويل بنكي أو عبر فوران أو نقداً. للأعمال المخصصة، تدفع عند الاستلام بعد تأكيد السعر. يمكنك الإلغاء واسترداد المبلغ كاملاً أو تعديل الموعد مرة واحدة مجاناً إذا أبلغتنا قبل الموعد بـ 48 ساعة على الأقل.`,
     },
   },
   {
@@ -325,7 +326,7 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "كم تكلفة تركيب PPF في قطر، وهل يمكن تركيب الهيكل بالكامل بأقل من 5,000 ريال؟",
     },
     a: {
-      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs ${qar(fb.sedan, "en")} for a full body on a sedan or coupe, ${qar(fb.suv, "en")} on a mid-size SUV or crossover and ${qar(fb["large-suv"], "en")} on a large SUV (Land Cruiser, Patrol, Defender), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at ${qar(ff.sedan, "en")} and a partial front at ${qar(fe.sedan, "en")}. Prices include the film, the fitting, the ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
+      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs ${qar(fb.sedan, "en")} for a full body on a sedan or coupe, ${qar(fb.suv, "en")} on a mid-size SUV or crossover and ${qar(fb["large-suv"], "en")} on a large SUV (Land Cruiser, Patrol, Defender), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at ${qar(ff.sedan, "en")} and a partial front at ${qar(fe.sedan, "en")}. Prices include the film, the fitting, the ${film("pro").warrantyYears}-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
       ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل ${qar(fb.sedan, "ar")} للسيدان والكوبيه و${qar(fb.suv, "ar")} لسيارات SUV المتوسطة والكروس أوفر و${qar(fb["large-suv"], "ar")} لسيارات SUV الكبيرة (لاندكروزر، باترول، ديفندر)، وبذلك يقل سعر السيدان وSUV المتوسطة عن 5,000 ريال قطري. تبدأ الواجهة الكاملة من ${qar(ff.sedan, "ar")} والواجهة الجزئية من ${qar(fe.sedan, "ar")}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
     },
   },
@@ -355,7 +356,7 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "أي فيلم من VTEK أختار؟",
     },
     a: {
-      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${yearsPhrase(film("pro").warrantyYears, "en")} VTEK warranty, full body from ${qar(fb.sedan, "en")}. PRO PLUS is another gloss option (${yearsPhrase(film("pro-plus").warrantyYears, "en")} VTEK warranty) from ${qar(fbProPlus.sedan, "en")}. MATTE gives a satin finish (${yearsPhrase(film("matte").warrantyYears, "en")} warranty) from ${qar(fbMatte.sedan, "en")}, and PRISM changes the colour (${yearsPhrase(film("prism").warrantyYears, "en")} warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} warranty, is available by special roll order.`,
+      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${film("pro").warrantyYears}-year VTEK warranty, full body from ${qar(fb.sedan, "en")}. PRO PLUS is another gloss option (${film("pro-plus").warrantyYears}-year VTEK warranty) from ${qar(fbProPlus.sedan, "en")}. MATTE gives a satin finish (${film("matte").warrantyYears}-year warranty) from ${qar(fbMatte.sedan, "en")}, and PRISM changes the colour (${film("prism").warrantyYears}-year warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${ULTIMATE_WARRANTY_YEARS}-year warranty, is available by special roll order.`,
       ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من ${qar(fb.sedan, "ar")}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من ${qar(fbProPlus.sedan, "ar")}. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من ${qar(fbMatte.sedan, "ar")}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
     },
   },
@@ -435,8 +436,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ما الفرق بين فيلم TPU الأصلي وأفلام PVC أو TPH الرخيصة؟",
     },
     a: {
-      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VTEK Weather Armor is TPU-based, and VTEK backs it with a written 5 to 15 year warranty that you can look up in its e-warranty system. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
-      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلم VTEK Weather Armor قائم على TPU، وتدعمه VTEK بضمان مكتوب من 5 إلى 15 سنة يمكنك الاطلاع عليه في نظام الضمان الإلكتروني لديها. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
+      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VTEK Weather Armor is TPU-based, and VTEK backs it with a written 5 to 12-year warranty on installed films (15 years on special-order ULTIMATE rolls) that you can look up in its e-warranty system. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
+      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلم VTEK Weather Armor قائم على TPU، وتدعمه VTEK بضمان مكتوب من 5 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص) يمكنك الاطلاع عليه في نظام الضمان الإلكتروني لديها. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
     },
   },
   {

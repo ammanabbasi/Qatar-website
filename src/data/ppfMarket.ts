@@ -18,7 +18,7 @@
 import type { LocalizedText } from "./products";
 
 /** Date every row below was last read from the provider's own page. */
-export const PPF_MARKET_CHECKED_AT = "2026-11-03";
+export const PPF_MARKET_CHECKED_AT = "2026-12-21";
 
 export type MarketRow = {
   provider: string;
@@ -39,8 +39,20 @@ export const PPF_MARKET: MarketRow[] = [
       ar: "تبدأ أسعار PPF لدى White Crown من 2,500 ر.ق للحماية الأمامية ومن 6,999 ر.ق لحماية السيارة بالكامل.",
     },
     caveat: {
-      en: "Its packages also bundle other services (ceramic coating, window tint, windscreen film). The two prices list a 10-year warranty and name no film brand; a QAR 8,999 full-body XPEL package is listed with a lifetime warranty.",
-      ar: "تشمل باقاتها خدمات أخرى (طلاء سيراميك وتظليل وفيلم للزجاج الأمامي). ويذكر السعران ضمان 10 سنوات دون ذكر علامة الفيلم، وتُعرض باقة هيكل كامل بفيلم XPEL بسعر 8,999 ر.ق مع ضمان مدى الحياة.",
+      en: "The QAR 2,500 and QAR 6,999 packages use CROWN ULTRA (White Crown's own 8-mil clear gloss film with a 10-year limited warranty from White Crown directly) and bundle other services (polish, ceramic coating, window tint, windscreen film). A QAR 8,999 full-body XPEL package is also listed with a lifetime warranty.",
+      ar: "تستخدم باقتا 2,500 و6,999 ر.ق فيلم CROWN ULTRA (فيلم لامع شفاف بسماكة 8 ميل خاص بـ White Crown مع ضمان محدود 10 سنوات من White Crown مباشرة) وتشمل خدمات أخرى (تلميع وطلاء سيراميك وتظليل وحماية الزجاج الأمامي). كما تُعرض باقة هيكل كامل بفيلم XPEL بسعر 8,999 ر.ق مع ضمان مدى الحياة.",
+    },
+  },
+  {
+    provider: "Trust Car Care",
+    sourceUrl: "https://tcc.com.qa/en/services/ppf/",
+    published: {
+      en: "Front-end protection starts from QAR 1,500 and full body from QAR 5,500, after a free inspection at Salwa Road and Mawater City studios.",
+      ar: "تبدأ حماية الواجهة الأمامية من 1,500 ر.ق والهيكل بالكامل من 5,500 ر.ق بعد فحص مجاني في فرعي طريق سلوى ومدينة مواتر.",
+    },
+    caveat: {
+      en: "Final price is confirmed after a free inspection; warranty is 5 to 10 years by film (8-mil film with a 10-year agent-backed warranty on Elite and Ultimate packages), and packages bundle PPF, nano ceramic coating and heat-rejection window tint.",
+      ar: "يُؤكَّد السعر النهائي بعد الفحص المجاني؛ والضمان من 5 إلى 10 سنوات حسب الفيلم (فيلم بسماكة 8 ميل وضمان 10 سنوات من الوكيل في باقتي Elite وUltimate)، وتجمع الباقات بين PPF والنانو سيراميك وتظليل العزل الحراري.",
     },
   },
   {
@@ -57,14 +69,14 @@ export const PPF_MARKET: MarketRow[] = [
   },
   {
     provider: "EV Care Qatar",
-    sourceUrl: "https://evcare.qa/product/14425/ppf-installation-advanced",
+    sourceUrl: "https://evcare.qa/product/29178/ppf-installation-advanced",
     published: {
-      en: "PPF INSTALLATION BASIC: QAR 5,999 (was 7,990). PPF INSTALLATION ADVANCED: QAR 6,999 (was 8,999). The installation only includes the outside body.",
-      ar: "PPF INSTALLATION BASIC: ‏5,999 ر.ق (كان 7,990). PPF INSTALLATION ADVANCED: ‏6,999 ر.ق (كان 8,999). يشمل التركيب الجزء الخارجي من الهيكل فقط.",
+      en: "PPF Installation Basic: QAR 5,999 (was QAR 7,990). PPF Installation Advanced: QAR 6,999 (was QAR 8,999).",
+      ar: "PPF Installation Basic: ‏5,999 ر.ق (كان 7,990). PPF Installation Advanced: ‏6,999 ر.ق (كان 8,999).",
     },
     caveat: {
-      en: "Both products showed “Out of stock” when read; no film brand, thickness, warranty or vehicle size is published.",
-      ar: "ظهر المنتجان بحالة «نفد من المخزون» عند القراءة؛ ولا تُنشر علامة الفيلم ولا السماكة ولا الضمان ولا حجم السيارة.",
+      en: "Listed in stock when read; no film brand, thickness, warranty term or vehicle size is published on the product page.",
+      ar: "ظهر المنتج متوفراً عند القراءة؛ ولا تُنشر علامة الفيلم ولا السماكة ولا مدة الضمان ولا حجم السيارة في صفحة المنتج.",
     },
   },
 ];

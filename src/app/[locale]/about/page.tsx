@@ -11,7 +11,9 @@ import { BadgeIcon, TruckIcon, SparkleIcon } from "@/components/ui/Icons";
 import { FaqSection } from "@/components/home/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FAQ } from "@/data/faq";
+import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS } from "@/data/ppfEvidence";
 import { SITE } from "@/lib/constants";
+import { formatNumber } from "@/lib/pricing";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/seo";
 
@@ -51,6 +53,12 @@ export default async function AboutPage({
   const t = await getTranslations({ locale, namespace: "About" });
   const eyebrows = await getTranslations({ locale, namespace: "Eyebrows" });
   const tFaq = await getTranslations({ locale, namespace: "Faq" });
+  const rating = formatNumber(GOOGLE_REVIEWS.rating, l);
+  const reviews = formatNumber(GOOGLE_REVIEWS.count, l);
+  const reviewsReadOn = new Date(EVIDENCE_CHECKED_AT).toLocaleDateString(
+    l === "ar" ? "ar-QA-u-nu-arab" : "en-GB",
+    { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
+  );
   const faqLd = faqJsonLd(
     FAQ.map((entry) => ({ question: entry.q[l], answer: entry.a[l] })),
   );
@@ -96,11 +104,25 @@ export default async function AboutPage({
                   ),
                 })}
               </p>
+              {/* Plain text on purpose: AI answers asked for reviews of ABK found
+                  none (22 Dec 2026). Not marked up as schema.org reviews. */}
+              <p className="text-body-lg text-(--color-text-muted)">
+                {l === "ar"
+                  ? `تقييم ABK للتجارة والخدمات على خرائط Google هو ${rating} من 5 بناءً على ${reviews} مراجعة (قُرئ في ${reviewsReadOn}). `
+                  : `ABK Trading & Service is rated ${rating} out of 5 on Google Maps from ${reviews} customer reviews (read ${reviewsReadOn}). `}
+                <TextLink href={GOOGLE_REVIEWS.url} external icon="none" size="body-lg">
+                  {l === "ar" ? "اقرأ المراجعات على Google" : "Read the reviews on Google"}
+                </TextLink>
+              </p>
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-md">
                   <Image
                     src="/home/abk-office-branding.webp"
-                    alt="ABK Trading & Service Showroom Wall in Mesaimeer Doha"
+                    alt={
+                      l === "ar"
+                        ? "واجهة معرض ABK للتجارة والخدمات في مسيمير، الدوحة"
+                        : "ABK Trading & Service Showroom Wall in Mesaimeer Doha"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 25vw"
                     className="object-cover"
@@ -109,7 +131,11 @@ export default async function AboutPage({
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-md">
                   <Image
                     src="/home/abk-office-shelves.webp"
-                    alt="ABK Detailing Products & Chemical Inventory"
+                    alt={
+                      l === "ar"
+                        ? "أرفف ومخزون منتجات العناية بالسيارات لدى ABK في مسيمير"
+                        : "ABK Detailing Products & Chemical Inventory"
+                    }
                     fill
                     sizes="(max-width: 1024px) 50vw, 25vw"
                     className="object-cover"

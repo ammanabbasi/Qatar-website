@@ -182,7 +182,7 @@ export default async function BrandLandingPage({
               })}
             </nav>
 
-            {data.slug === "vtek" || data.slug === "grizzly" ? (
+            {data.slug === "vtek" ? (
               <PpfInstallStrip locale={l} />
             ) : null}
 
@@ -219,7 +219,11 @@ export default async function BrandLandingPage({
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-(--color-tile-dark) lg:col-span-5">
                   <Image
                     src="/brands/grizzly-group.webp"
-                    alt={`${brandLabel} automotive films and detailing range at ABK Doha`}
+                    alt={
+                      l === "ar"
+                        ? `مجموعة أفلام ومنتجات العناية بالسيارات من ${brandLabel} لدى ABK في الدوحة`
+                        : `${brandLabel} automotive films and detailing range at ABK Doha`
+                    }
                     fill
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover"

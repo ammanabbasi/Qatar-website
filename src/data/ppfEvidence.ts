@@ -24,7 +24,7 @@ import { SITE } from "@/lib/constants";
 import { formatNumber } from "@/lib/pricing";
 
 /** Date the VTEK pages and the Google listing below were last read. */
-export const EVIDENCE_CHECKED_AT = "2026-11-03";
+export const EVIDENCE_CHECKED_AT = "2026-12-21";
 
 export const VTEK_URLS = {
   /** Warranty period per film, coverage wording, claim process. */
@@ -45,7 +45,7 @@ export const VTEK_URLS = {
  * one. Shown as text with a link; deliberately NOT emitted as schema.org
  * review markup (Google ignores self-served ratings for local businesses).
  */
-export const GOOGLE_REVIEWS = { rating: 4.9, count: 11, url: SITE.mapsUrl } as const;
+export const GOOGLE_REVIEWS = { rating: 4.9, count: 12, url: SITE.mapsUrl } as const;
 
 /**
  * "10 years" / "١٠ سنوات". Arabic counted nouns follow the number: 3-10 take
@@ -106,10 +106,10 @@ export const TRUST_PROOFS: TrustProof[] = [
   },
   {
     key: "manufacturer",
-    title: { en: "VTEK film warranty, 5–15 years", ar: "ضمان VTEK للفيلم من 5 إلى 15 سنة" },
+    title: { en: "VTEK film warranty, 5–12 years", ar: "ضمان VTEK للفيلم من 5 إلى 12 سنة" },
     body: {
-      en: "VTEK covers film fitted by an authorised installer against manufacturing defects such as bubbling, cracking, peeling and fading.",
-      ar: "تضمن VTEK الفيلم المركّب لدى مُركّب معتمد ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون.",
+      en: "VTEK covers installed Weather Armor films for 5 to 12 years by grade (15 years on special-order ULTIMATE rolls) against manufacturing defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer.",
+      ar: "تضمن VTEK أفلام Weather Armor المركَّبة من 5 إلى 12 سنة حسب الفئة (و15 سنة لرولات ULTIMATE بالطلب الخاص) ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب لدى مُركّب معتمد.",
     },
     proof: {
       label: { en: "Read VTEK's warranty terms", ar: "اقرأ شروط ضمان VTEK" },

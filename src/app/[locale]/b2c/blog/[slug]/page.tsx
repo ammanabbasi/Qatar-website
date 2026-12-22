@@ -199,9 +199,12 @@ export default async function ArticlePage({
                   <h2 className="mb-3 text-title-sm font-semibold lg:text-title">
                     {section.heading[l]}
                   </h2>
-                  <p className="text-body text-(--color-text-muted)">
-                    {section.body[l]}
-                  </p>
+                  <div className="space-y-4 text-body text-(--color-text-muted)">
+                    {/* A blank line in the data starts a new paragraph. */}
+                    {section.body[l].split("\n\n").map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
                   {section.link && (
                     <Link
                       href={section.link.href}
@@ -261,9 +264,9 @@ export default async function ArticlePage({
                 {i === 1 && article.inlineCta ? (
                   <aside
                     aria-label={article.inlineCta.title[l]}
-                    className="tile border border-(--color-brand)/35 bg-(--color-brand)/8 p-6 sm:p-7"
+                    className="tile border border-(--color-brand)/40 bg-(--color-surface) p-6 sm:p-7"
                   >
-                    <span className="inline-block rounded-pill bg-(--color-brand)/12 px-3 py-1 text-caption font-bold uppercase tracking-wider text-(--color-brand-deep)">
+                    <span className="inline-block rounded-pill bg-(--color-brand)/20 px-3 py-1 text-caption font-bold uppercase tracking-wider text-(--color-ink)">
                       {article.inlineCta.badge[l]}
                     </span>
                     <h3 className="mt-3 text-title-sm font-bold text-(--color-text)">
@@ -279,7 +282,7 @@ export default async function ArticlePage({
                           target="_blank"
                           rel="noopener noreferrer"
                           data-placement="blog_inline_cta"
-                          className="plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)"
+                          className={`${article.inlineCta.primaryHref.startsWith("https://wa.me/") || article.inlineCta.primaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)`}
                         >
                           {article.inlineCta.primaryLabel[l]}
                         </a>
@@ -299,7 +302,7 @@ export default async function ArticlePage({
                             target="_blank"
                             rel="noopener noreferrer"
                             data-placement="blog_inline_cta"
-                            className="plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)"
+                            className={`${article.inlineCta.secondaryHref.startsWith("https://wa.me/") || article.inlineCta.secondaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)`}
                           >
                             {article.inlineCta.secondaryLabel[l]}
                           </a>

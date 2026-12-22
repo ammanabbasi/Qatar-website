@@ -39,6 +39,7 @@ const {
   BODY_TYPES,
   CUSTOM_MINIMUM_QAR,
   FILMS,
+  PPF_ONLINE_DISCOUNT_PERCENT,
   PRICES_UPDATED_AT,
   ULTIMATE_WARRANTY_YEARS,
   fromPrice,
@@ -177,7 +178,7 @@ const COVER_ORDER = ["full-body", "full-front", "front-end"];
 const COVER_SHORT = {
   "full-body": "Full body (all 12 exterior zones)",
   "full-front": "Full front (5 zones)",
-  "front-end": "Front-end partial kit",
+  "front-end": "Partial front",
 };
 const FILM_ORDER = ["pro", "pro-plus", "matte"];
 
@@ -406,7 +407,7 @@ ${ppfTable}
 
 - **Full body (all 12 exterior zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
 - **Full front (5 zones):** whole bonnet (edge-to-edge), front bumper, both front fenders, side mirrors, and headlights.
-- **Front-end partial kit:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
+- **Partial front:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
 - **Individual panels:** live estimate in the quote builder, from ${qar(CUSTOM_MINIMUM_QAR)}, capped at the full-body price; confirmed on WhatsApp.
 - **PRISM colour-change PPF (${yrsOf("prism")}-yr VTEK warranty):** priced per car (enquire on WhatsApp). **Old film or wrap removal:** quoted upfront and added to the confirmed price.
 
@@ -423,8 +424,8 @@ ${marketTable}
 ${ppfEvidence}
 
 ### Booking terms
-- Typical fitting time: front-end same day (5–7 hrs); full front 1 day; full body 2–3 days.
-- Payment: pay at handover by bank transfer, Fawran or cash. The booking form shows any available online payment options and discounts for fixed-price packages. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
+- Typical fitting time: partial front same day (5–7 hrs); full front 1 day; full body 2–3 days.
+- Payment: for fixed-price packages, pay online at booking via SADAD with a ${PPF_ONLINE_DISCOUNT_PERCENT}% online payment discount (rounded down to whole riyals), or pay the full package price at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
 - Cancellation: full refund up to 48 hours before the confirmed slot (online payments go back to the card used); one free reschedule with 48 hours' notice.
 - Quote builder and booking: ${SITE.url}/en/b2c/ppf-installation (Arabic: ${SITE.url}/ar/b2c/ppf-installation). WhatsApp: ${SITE.phone}.
 

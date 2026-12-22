@@ -67,12 +67,12 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
   {
     slug: "film",
     title: {
-      en: "PPF & Window Tint Films in Doha, Qatar — VTEK & Grizzly",
+      en: "PPF & Window Tint Films in Qatar — VTEK, Grizzly & VORQN LABS",
       ar: "أفلام حماية الطلاء PPF وتظليل النوافذ في الدوحة، قطر | ABK",
     },
     description: {
-      en: "Genuine VTEK TPU Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls and Autotriz installation gel in Doha, Qatar. Retail and wholesale.",
-      ar: "اشترِ أفلام حماية الطلاء الأصلية VTEK وتظليل النوافذ النانو سيراميك Solar Armor وجل التركيب الألماني Autotriz في الدوحة، قطر. تجزئة وجملة في مسيمير.",
+      en: "Genuine VTEK TPU Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls, upcoming VORQN LABS films and Autotriz PPF gel in Doha, Qatar.",
+      ar: "اشترِ أفلام حماية الطلاء VTEK وتظليل النوافذ النانو سيراميك Solar Armor وجل التركيب Autotriz، مع أفلام VORQN LABS القادمة قريبًا في الدوحة، قطر.",
     },
     keywords: {
       en: [
@@ -110,12 +110,12 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
     },
     guideParagraphs: {
       en: [
-        "In Doha's extreme summer heat (45°C–50°C+) and UV index 11+ sun, low-grade PVC or TPH films can yellow, crack and lose adhesion. ABK Trading & Service stocks Thermoplastic Polyurethane (TPU) films from VTEK (Weather Armor PRO, PRO PLUS, MATTE, PRISM and ULTIMATE) and supplies Grizzly films on trade enquiry. VTEK Weather Armor films have a self-healing top layer and a written VTEK warranty of 5 to 15 years by film, registered on VTEK's NFC e-Warranty.",
-        "For cabin heat, VTEK Solar Armor window film rolls (VUE, APEX, and ICONIC) use metal-free nano-ceramic layers that reject infrared heat and block UV without signal interference. Qatar's published regulation limits tint film to the rear side doors with a Traffic Department permit, so read our window tinting rules guide before fitting. Looking for turn-key installation? Car owners can also book fixed-price VTEK PPF installation in Doha (starting from QAR 899 front-end and QAR 3,999 full body) directly through our online quote builder.",
+        "In Doha's extreme summer heat (45°C–50°C+) and intense UV sun, low-grade PVC or TPH films can yellow, crack and lose adhesion. ABK Trading & Service stocks Thermoplastic Polyurethane (TPU) films from VTEK (Weather Armor PRO, PRO PLUS, MATTE, PRISM, plus ULTIMATE by special roll order) and supplies Grizzly films on trade enquiry, with VORQN LABS PPF and nano ceramic window tint coming soon. Installed VTEK Weather Armor films have a self-healing top layer and a written VTEK warranty of 5 to 12 years by grade (15 years on special-order ULTIMATE rolls), registered on VTEK's NFC e-Warranty.",
+        "For cabin heat, VTEK Solar Armor window film rolls (VUE, APEX, and ICONIC) use metal-free nano-ceramic layers that reject infrared heat and block UV without signal interference (sold as film rolls only — ABK does not install window tint). Qatar's published regulation limits tint film to the rear side doors with a Traffic Department permit, so read our window tinting rules guide before fitting. Looking for turn-key PPF installation? Car owners can book fixed-price VTEK PPF installation in Doha (starting from QAR 899 partial front and QAR 3,999 full body) directly through our online quote builder.",
       ],
       ar: [
-        "في ظل حرارة صيف الدوحة التي تتجاوز 45–50 درجة مئوية ومؤشر الأشعة فوق البنفسجية المرتفع، قد تتعرض الأفلام التجارية الرخيصة (PVC أو TPH) للاصفرار والتشقق وتلف اللاصق. لذلك توفر ABK للتجارة والخدمات أفلام البولي يوريثان الحراري (TPU) من علامة VTEK (Weather Armor PRO وPRO PLUS والمطفي MATTE والملون PRISM وULTIMATE) وتورّد أفلام Grizzly للمراكز عند الطلب. وتتميز أفلام VTEK Weather Armor بطبقة علوية ذاتية الإصلاح وضمان VTEK مكتوب من 5 إلى 15 سنة حسب الفيلم، يُسجَّل في ضمان VTEK الإلكتروني NFC.",
-        "وللعزل الحراري، تعتمد أفلام تظليل النوافذ VTEK Solar Armor (فئات VUE وAPEX وICONIC) على طبقات نانو سيراميك خالية من المعادن تعزل الأشعة تحت الحمراء وتحجب الأشعة فوق البنفسجية دون التأثير على إشارات الجوال أو الملاحة. وتقصر اللائحة المنشورة في قطر فيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور، فاقرأ دليل قوانين التظليل قبل التركيب. كما يمكن لملاك السيارات في قطر حجز باقات تركيب أفلام VTEK PPF بأسعار ثابتة ومعلنة (تبدأ من 899 ر.ق للواجهة و3,999 ر.ق لكامل السيارة) عبر حاسبة الأسعار الفورية.",
+        "في ظل حرارة صيف الدوحة التي تتجاوز 45–50 درجة مئوية وأشعة الشمس القوية، قد تتعرض الأفلام التجارية الرخيصة (PVC أو TPH) للاصفرار والتشقق وتلف اللاصق. لذلك توفر ABK للتجارة والخدمات أفلام البولي يوريثان الحراري (TPU) من علامة VTEK (Weather Armor PRO وPRO PLUS والمطفي MATTE والملون PRISM، إضافةً إلى ULTIMATE بالطلب الخاص للرول) وتورّد أفلام Grizzly للمراكز عند الطلب، مع أفلام VORQN LABS لحماية الطلاء والتظليل القادمة قريبًا. وتتميز أفلام VTEK Weather Armor المركَّبة بطبقة علوية ذاتية الإصلاح وضمان VTEK مكتوب من 5 إلى 12 سنة حسب الفئة (و15 سنة لرولات ULTIMATE بالطلب الخاص)، يُسجَّل في ضمان VTEK الإلكتروني NFC.",
+        "وللعزل الحراري، تعتمد أفلام تظليل النوافذ VTEK Solar Armor (فئات VUE وAPEX وICONIC) على طبقات نانو سيراميك خالية من المعادن تعزل الأشعة تحت الحمراء وتحجب الأشعة فوق البنفسجية دون التأثير على إشارات الجوال أو الملاحة (تُباع كرولات فقط دون خدمة تركيب). وتقصر اللائحة المنشورة في قطر فيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور، فاقرأ دليل قوانين التظليل قبل التركيب. كما يمكن لملاك السيارات في قطر حجز باقات تركيب أفلام VTEK PPF بأسعار ثابتة ومعلنة (تبدأ من 899 ر.ق للواجهة الجزئية و3,999 ر.ق لكامل السيارة) عبر حاسبة الأسعار الفورية.",
       ],
     },
     faqs: [
@@ -135,8 +135,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
           ar: "كيف تُسعَّر رولات حماية الطلاء PPF وتظليل النوافذ الكاملة في قطر؟",
         },
         a: {
-          en: "VTEK Weather Armor TPU master rolls (PRO, PRO PLUS, MATTE, PRISM, ULTIMATE), Solar Armor window tint rolls (VUE, APEX, ICONIC), and Grizzly film rolls are quoted directly on WhatsApp (+974 3083 8355) with tiered trade pricing for detailing studios and tint shops.",
-          ar: "تُسعَّر رولات VTEK Weather Armor وأفلام التظليل Solar Armor ورولات Grizzly مباشرة عبر واتساب (+974 3083 8355) مع خصومات تجارية مخصصة لمراكز التلميع ومحلات التظليل حسب الكمية.",
+          en: "VTEK Weather Armor TPU master rolls (PRO, PRO PLUS, MATTE, PRISM, and special-order ULTIMATE), Solar Armor window tint rolls (VUE, APEX, ICONIC), Grizzly film rolls, and upcoming VORQN LABS films are quoted directly on WhatsApp (+974 3083 8355) with tiered trade pricing for detailing studios and tint shops.",
+          ar: "تُسعَّر رولات VTEK Weather Armor (بما فيها ULTIMATE بالطلب الخاص) وأفلام التظليل Solar Armor ورولات Grizzly وأفلام VORQN LABS القادمة قريبًا مباشرة عبر واتساب (+974 3083 8355) مع خصومات تجارية مخصصة لمراكز التلميع ومحلات التظليل حسب الكمية.",
         },
       },
       {
@@ -158,8 +158,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "طلاءات النانو سيراميك 9H للسيارات في الدوحة، قطر | Autotriz",
     },
     description: {
-      en: "Shop professional 9H nano ceramic coatings in Doha, Qatar. German Autotriz 3D Matrix Ultra, Hybrid, REVO +15 & ION+ kits from QAR 250. Fast Qatar delivery.",
-      ar: "تسوّق طلاءات النانو سيراميك الاحترافية 9H في الدوحة، قطر. أطقم Autotriz الألمانية 3D Matrix Ultra وHybrid وREVO +15 ابتداءً من 250 ر.ق مع توصيل سريع.",
+      en: "Shop German Autotriz nano ceramic coatings in Doha, Qatar: 3D Matrix Ultra & Hybrid (9H) plus REVO +15 & ION+ kits from QAR 250. Fast Qatar delivery.",
+      ar: "تسوّق طلاءات النانو سيراميك الألمانية Autotriz في الدوحة، قطر: 3D Matrix Ultra وHybrid (9H) وأطقم REVO +15 وION+ من 250 ر.ق مع توصيل سريع.",
     },
     keywords: {
       en: [
@@ -187,8 +187,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "طلاءات النانو سيراميك الاحترافية للسيارات في الدوحة، قطر",
     },
     subtitle: {
-      en: "Authentic German Autotriz 9H polysilazane & SiO2 ceramic coating kits engineered to shield clearcoat against Qatar's UV radiation, hard tap-water mineral rings, and chemical oxidation.",
-      ar: "أطقم النانو سيراميك الألمانية الأصلية من Autotriz بصلابة 9H لحماية طلاء السيارة من الأشعة فوق البنفسجية القوية في قطر وبقع المياه الكلسية والأكسدة.",
+      en: "Authentic German Autotriz polysilazane (3D Matrix 9H) and nano-ceramic coating kits engineered to shield clearcoat against Qatar's UV radiation, hard tap-water mineral rings, and chemical oxidation.",
+      ar: "أطقم النانو سيراميك الألمانية الأصلية من Autotriz — بما فيها 3D Matrix بصلابة 9H — لحماية طلاء السيارة من الأشعة فوق البنفسجية القوية في قطر وبقع المياه الكلسية والأكسدة.",
     },
     guideTitle: {
       en: "Why Polysilazane & 3D Matrix Ceramic Coatings Outperform in Doha",
@@ -196,12 +196,12 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
     },
     guideParagraphs: {
       en: [
-        "Qatar's combination of intense UV radiation, coastal humidity in Lusail and West Bay, and mineral-heavy desalinated tap water rapidly degrades ordinary waxes and consumer sealants. Autotriz Germany formulates professional-grade 3D Matrix polysilazane and high-solids SiO2 coatings that bond covalently with automotive clearcoat, creating a permanent glass-like barrier with contact angles exceeding 110°.",
-        "Every Autotriz ceramic kit stocked at our Mesaimeer showroom is fresh, climate-stored inventory: choose REVO +15 or ION+ +15 (50 ml kits at QAR 250 each) for rapid single-layer hydrophobic gloss, or step up to 3D Matrix Hybrid and 3D Matrix Ultra (50 ml kits at QAR 280 each) for maximum chemical resistance and multi-year durability on daily-driven SUVs and luxury sedans.",
+        "Qatar's combination of intense UV radiation, coastal humidity in Lusail and West Bay, and mineral-heavy desalinated tap water rapidly degrades ordinary waxes and consumer sealants. Autotriz Germany formulates professional-grade 3D Matrix polysilazane coatings (above 9H pencil hardness, with a water contact angle of up to 115° for Ultra) alongside REVO +15 and ION+ +15 nano-ceramic systems that bond cleanly with automotive clearcoat.",
+        "Every Autotriz ceramic kit stocked at our Mesaimeer showroom is genuine German inventory (sold as products only — ABK does not apply ceramic coatings): choose REVO +15 or ION+ +15 (50 ml kits at QAR 250 each) for smooth hydrophobic gloss, or 3D Matrix Hybrid and 3D Matrix Ultra (50 ml kits at QAR 280 each) for a harder polysilazane film. Autotriz rates REVO and ION+ at 9H and both 3D Matrix coatings above 9H, says 50 ml covers about two sedans, and lists REVO and ION+ for consumer use but 3D Matrix for professional applicators only.",
       ],
       ar: [
-        "يؤدي اجتماع الأشعة فوق البنفسجية الحارقة مع الرطوبة الساحلية في لوسيل والخليج الغربي والمياه المحلاة الغنية بالأملاح إلى تآكل الشموع العادية خلال أسابيع قليلة. صُممت طلاءات Autotriz الألمانية بتقنية مصفوفة البوليسيلازان ثلاثية الأبعاد (3D Matrix) لترتبط كيميائياً مع طبقة اللكر الشفافة وتكوّن درعاً زجاجياً فائق النعومة بزاوية طرد للمياه تتجاوز 110 درجات.",
-        "جميع أطقم السيراميك في معرضنا بمسيمير مخزنة في بيئة مبردة لضمان أعلى فعالية: اختر طقم REVO +15 أو ION+ +15 (عبوة 50 مل بسعر 250 ر.ق) للمعان فوري وعزل مائي فائق، أو طقم 3D Matrix Hybrid و3D Matrix Ultra (عبوة 50 مل بسعر 280 ر.ق) لأقصى صلابة 9H ومقاومة كيميائية تدوم لسنوات.",
+        "يؤدي اجتماع الأشعة فوق البنفسجية الحارقة مع الرطوبة الساحلية في لوسيل والخليج الغربي والمياه المحلاة الغنية بالأملاح إلى تآكل الشموع العادية خلال أسابيع قليلة. صُممت طلاءات Autotriz الألمانية بتقنية مصفوفة البوليسيلازان ثلاثية الأبعاد (3D Matrix بصلابة تتجاوز 9H وزاوية تلامس ماء تصل إلى 115 درجة لفئة Ultra) إلى جانب أنظمة REVO +15 وION+ +15 لترتبط بإتقان مع طبقة اللكر الشفافة.",
+        "جميع أطقم سيراميك Autotriz في معرضنا بمسيمير ألمانية أصلية (تُباع كمنتجات فقط دون خدمة تطبيق): اختر طقم REVO +15 أو ION+ +15 (عبوة 50 مل بسعر 250 ر.ق) للمعان وعزل مائي فائق، أو طقم 3D Matrix Hybrid و3D Matrix Ultra (عبوة 50 مل بسعر 280 ر.ق) لطبقة بوليسيلازان أصلب. وتحدد Autotriz صلابة REVO وION+ عند 9H وصلابة فئتي 3D Matrix بأكثر من 9H، وتذكر أن 50 مل تغطي نحو سيارتي سيدان، وأن REVO وION+ لاستخدام الأفراد بينما 3D Matrix للمطبّقين المحترفين فقط.",
       ],
     },
     faqs: [
@@ -317,8 +317,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
           ar: "هل يتوفر لديكم مدفع رغوة عالي الضغط (Foam Gun) في قطر؟",
         },
         a: {
-          en: "Yes. We stock the heavy-duty brass-manifold Autotriz High-Pressure Foam Gun (QAR 180) in our Towels & Tools category, which pairs directly with Autotriz Rich Foam and Briller shampoos.",
-          ar: "نعم، نوفر مدفع الرغوة الاحترافي عالي الضغط Autotriz Foam Gun برأس نحاسي متين بسعر 180 ر.ق، ويعمل بكفاءة مثالية مع شامبوهات الرغوة الكثيفة.",
+          en: "Yes. We stock the Autotriz High-Pressure Foam Gun (QAR 180) in our Towels & Tools category, which pairs directly with Autotriz Rich Foam and Briller shampoos.",
+          ar: "نعم، نوفر مدفع الرغوة الاحترافي عالي الضغط Autotriz Foam Gun بسعر 180 ر.ق، ويعمل بكفاءة مثالية مع شامبوهات الرغوة الكثيفة.",
         },
       },
     ],
@@ -790,7 +790,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "مناشف المايكروفايبر، مدافع الرغوة، الإسفنجات وأدوات التلميع في قطر",
     },
     subtitle: {
-      en: "Everything your wash bay or home garage needs — from QAR 2.5 masking tape and QAR 8 microfibre towels to QAR 180 brass-manifold high-pressure snow foam guns.",
+      en: "Everything your wash bay or home garage needs — from QAR 2.5 masking tape and QAR 8 microfibre towels to QAR 180 high-pressure snow foam guns.",
       ar: "كل ما يحتاجه مركز التلميع أو كراجك المنزلي — من أشرطة الحماية (2.5 ر.ق) ومناشف المايكروفايبر (8 ر.ق) إلى مدفع الرغوة الاحترافي عالي الضغط (180 ر.ق).",
     },
     guideTitle: {
@@ -834,8 +834,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
           ar: "هل يركب مدفع الرغوة Autotriz على غسالات الضغط العالي؟",
         },
         a: {
-          en: "Yes. The Autotriz High-Pressure Foam Gun (QAR 180) features a solid brass manifold, adjustable fan nozzle, and 1-litre wide-neck tank for thick snow foam output.",
-          ar: "نعم، يأتي مدفع الرغوة Autotriz (بسعر 180 ر.ق) بقلب نحاسي متين وفوهة قابلة للتعديل وخزان سعة 1 لتر لإنتاج رغوة ثلجية كثيفة ومتماسكة.",
+          en: "Yes. The Autotriz High-Pressure Foam Gun (QAR 180) has a metal body core, adjustable fan nozzle, and 1-litre wide-neck tank for thick snow foam output.",
+          ar: "نعم، يأتي مدفع الرغوة Autotriz (بسعر 180 ر.ق) بقلب معدني وفوهة قابلة للتعديل وخزان سعة 1 لتر لإنتاج رغوة ثلجية كثيفة ومتماسكة.",
         },
       },
     ],
@@ -958,7 +958,7 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
         "أفلام حماية VTEK قطر",
         "فيرتك PPF الدوحة",
         "تظليل VTEK Solar Armor قطر",
-        "وكيل افلام VTEK في قطر",
+        "موزع افلام VTEK المعتمد في قطر",
         "تركيب حماية VTEK الدوحة",
       ],
     },
@@ -971,8 +971,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية الطلاء VTEK Weather Armor وتظليل النوافذ Solar Armor في قطر",
     },
     subtitle: {
-      en: "Buy Weather Armor paint protection film and Solar Armor window tint from ABK in Doha. We arrange PPF fitting at a VTEK-authorised partner centre. Window tint is available as film only.",
-      ar: "اشترِ أفلام حماية الطلاء Weather Armor وتظليل النوافذ Solar Armor من ABK في الدوحة. نحجز لك تركيب حماية الطلاء لدى مركز شريك معتمد من VTEK. تتوفر أفلام التظليل للبيع دون تركيب.",
+      en: "ABK is VTEK’s authorised distributor in Qatar. Buy Weather Armor paint protection film and Solar Armor window tint from our Doha showroom. We arrange PPF fitting at a VTEK-authorised partner centre. Window tint is available as film only.",
+      ar: "ABK هي الموزّع المعتمد لأفلام VTEK في قطر. اشترِ أفلام حماية الطلاء Weather Armor وتظليل النوافذ Solar Armor من معرضنا في الدوحة. نحجز لك تركيب حماية الطلاء لدى مركز شريك معتمد من VTEK. تتوفر أفلام التظليل للبيع دون تركيب.",
     },
     guideTitle: {
       en: "VTEK Weather Armor PPF & Solar Armor Window Tint Lineup in Qatar",
@@ -981,11 +981,11 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
     guideParagraphs: {
       en: [
         "As VTEK's authorised distributor in Qatar (VTEK's own contact page lists our Mesaimeer showroom as its Qatar contact), ABK Trading & Service supplies the Weather Armor TPU paint protection film range from its Mesaimeer showroom: Weather Armor PRO (gloss, 10-year warranty), Weather Armor PRO PLUS (step-up gloss grade, 12-year warranty), Weather Armor MATTE (satin matte, 5-year warranty), Weather Armor PRISM (colour change, 5-year warranty), and flagship Weather Armor ULTIMATE (Polycarbonate Diol-based TPU, 15-year warranty, special roll order). Every installation is registered on VTEK's NFC e-Warranty.",
-        "Alongside PPF, VTEK's Solar Armor window film series — VUE, APEX, and ICONIC — uses non-metallized nano-ceramic technology to reject infrared solar heat and block UV rays. Want VTEK PPF installed on your vehicle? Use our online quote builder to book installed VTEK PPF packages in Doha starting from QAR 899 (front-end) and QAR 3,999 (full body), backed by both the registered VTEK manufacturer warranty and ABK's 12-month workmanship guarantee.",
+        "Alongside PPF, VTEK's Solar Armor window film series — VUE, APEX, and ICONIC — uses non-metallized nano-ceramic technology to reject infrared solar heat and block UV rays. Want VTEK PPF installed on your vehicle? Use our online quote builder to book installed VTEK PPF packages in Doha starting from QAR 899 (partial front) and QAR 3,999 (full body), backed by both the registered VTEK manufacturer warranty and ABK's 12-month workmanship guarantee.",
       ],
       ar: [
         "بصفتها الموزع المعتمد لعلامة VTEK (المعروفة سابقاً بـ Vertek) في قطر — وتُدرج صفحة التواصل لدى VTEK معرضنا في مسيمير كجهة التواصل الخاصة بها في قطر — توفر شركة ABK للتجارة والخدمات تشكيلة أفلام حماية الطلاء Weather Armor TPU من معرضها في مسيمير: فيلم Weather Armor PRO (لامع، ضمان 10 سنوات)، وفيلم Weather Armor PRO PLUS (فئة لمعان أعلى، ضمان 12 سنة)، وفيلم Weather Armor MATTE المطفي (ضمان 5 سنوات)، وفيلم Weather Armor PRISM الملون (ضمان 5 سنوات)، والفئة العليا Weather Armor ULTIMATE (بضمان 15 سنة، بالطلب الخاص للرول). ويُسجَّل كل تركيب في ضمان VTEK الإلكتروني NFC.",
-        "وإلى جانب أفلام الحماية، تقدم سلسلة تظليل النوافذ VTEK Solar Armor (بفئاتها VUE وAPEX وICONIC) تقنية النانو سيراميك غير المعدنية لعزل الأشعة تحت الحمراء وحجب الأشعة فوق البنفسجية. كما يمكن لملاك السيارات حجز باقات تركيب VTEK PPF الشاملة في الدوحة بأسعار ثابتة تبدأ من 899 ر.ق للواجهة و3,999 ر.ق لكامل السيارة.",
+        "وإلى جانب أفلام الحماية، تقدم سلسلة تظليل النوافذ VTEK Solar Armor (بفئاتها VUE وAPEX وICONIC) تقنية النانو سيراميك غير المعدنية لعزل الأشعة تحت الحمراء وحجب الأشعة فوق البنفسجية. كما يمكن لملاك السيارات حجز باقات تركيب VTEK PPF الشاملة في الدوحة بأسعار ثابتة تبدأ من 899 ر.ق للواجهة الجزئية و3,999 ر.ق لكامل السيارة.",
       ],
     },
     faqs: [
@@ -1005,14 +1005,14 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "كم تكلفة تركيب أفلام الحماية VTEK PPF في الدوحة، قطر؟",
         },
         a: {
-          en: "Installed VTEK Weather Armor PRO starts at QAR 899 for a front-end kit, QAR 1,599 for full front, and QAR 3,999 for full body on a sedan/coupe (QAR 4,799 SUV, QAR 5,499 Large SUV). See all fixed prices and build your quote at /en/b2c/ppf-installation.",
-          ar: "تبدأ أسعار تركيب VTEK Weather Armor PRO من 899 ر.ق لواجهة السيارة، و1,599 ر.ق للواجهة الكاملة، و3,999 ر.ق لكامل هيكل السيدان (4,799 ر.ق لسيارات SUV و5,499 ر.ق لسيارات الدفع الرباعي الكبيرة). يمكنك حساب السعر الفوري عبر صفحة تركيب PPF.",
+          en: "Installed VTEK Weather Armor PRO starts at QAR 899 for a partial front kit, QAR 1,599 for full front, and QAR 3,999 for full body on a sedan/coupe (QAR 4,799 SUV, QAR 5,499 Large SUV). See all fixed prices and build your quote at /en/b2c/ppf-installation.",
+          ar: "تبدأ أسعار تركيب VTEK Weather Armor PRO من 899 ر.ق للواجهة الجزئية، و1,599 ر.ق للواجهة الكاملة، و3,999 ر.ق لكامل هيكل السيدان (4,799 ر.ق لسيارات SUV و5,499 ر.ق لسيارات الدفع الرباعي الكبيرة). يمكنك حساب السعر الفوري عبر صفحة تركيب PPF.",
         },
       },
       {
         q: {
           en: "How can detailing studios in Qatar become authorized VTEK installers?",
-          ar: "كيف يمكن لمراكز التلميع في قطر الحصول على وكالة تركيب VTEK؟",
+          ar: "كيف يمكن لمراكز التلميع في قطر الحصول على اعتماد تركيب VTEK؟",
         },
         a: {
           en: "Apply via our Wholesale Dealer page (/en/b2b/become-a-dealer) or message our Trade Desk on WhatsApp (+974 3083 8355) for master-roll trade pricing, sample books, and warranty registration access.",
@@ -1035,8 +1035,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "منتجات Autotriz للنانو سيراميك والتلميع في قطر | ABK",
     },
     description: {
-      en: "Buy genuine German Autotriz 9H nano ceramic coatings (3D Matrix, REVO +15, ION+), compounds (901, 801, 701, 302), PPF gel & 20L foam shampoo in Doha, Qatar.",
-      ar: "اشترِ منتجات Autotriz الألمانية الأصلية في الدوحة، قطر: طلاءات النانو سيراميك 9H، كومباوند التلميع، جل تركيب PPF، وشامبو الرغوة الغنية 20 لتر لدى ABK.",
+      en: "Buy genuine German Autotriz nano ceramic coatings (3D Matrix 9H, REVO +15, ION+), compounds (901, 801, 701, 302), PPF gel & 20L foam shampoo in Doha, Qatar.",
+      ar: "اشترِ منتجات Autotriz الألمانية في الدوحة، قطر: النانو سيراميك (3D Matrix 9H وREVO +15 وION+)، كومباوند التلميع، جل PPF وشامبو الرغوة 20 لتر.",
     },
     keywords: {
       en: [
@@ -1098,8 +1098,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "ما الفرق بين سيراميك Autotriz 3D Matrix Ultra وHybrid وREVO +15؟",
         },
         a: {
-          en: "3D Matrix Ultra (QAR 280) is Autotriz's pure polysilazane permanent coating for deep wet gloss and chemical resistance (pH 1–14). 3D Matrix Hybrid (QAR 280) infuses graphene into polysilazane to lower surface heat and reduce hard-water spotting. REVO +15 (QAR 250) is a rapid-flash nano-ceramic engineered for extreme hydrophobic beading.",
-          ar: "يُعد 3D Matrix Ultra (280 ر.ق) طلاء بوليسيلازان نقي بلمعة عميقة ومقاومة كيميائية عالية (pH 1–14)، بينما يدمج 3D Matrix Hybrid (280 ر.ق) الجرافين لتقليل حرارة السطح وبقع الماء العسر، ويتميز REVO +15 (250 ر.ق) بسرعة التطبيق وطرد مذهل للمياه.",
+          en: "3D Matrix Ultra (QAR 280) is Autotriz's pure polysilazane permanent coating for deep wet gloss and chemical resistance, rated above 9H and meant for professional applicators. 3D Matrix Hybrid (QAR 280) infuses graphene into polysilazane to lower surface heat and reduce hard-water spotting. REVO +15 (QAR 250) is a rapid-flash nano-ceramic engineered for extreme hydrophobic beading.",
+          ar: "يُعد 3D Matrix Ultra (280 ر.ق) طلاء بوليسيلازان نقي بلمعة عميقة ومقاومة كيميائية وصلابة تفوق 9H ومخصص للمطبّقين المحترفين، بينما يدمج 3D Matrix Hybrid (280 ر.ق) الجرافين لتقليل حرارة السطح وبقع الماء العسر، ويتميز REVO +15 (250 ر.ق) بسرعة التطبيق وطرد مذهل للمياه.",
         },
       },
       {
@@ -1717,12 +1717,12 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
     },
     guideParagraphs: {
       en: [
-        "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film for everyday driving; ARMOR\u00A0X, its flagship clear film; MATTE, a satin matte film for matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
-        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar. The films are coming soon to ABK: we will stock them and have them fitted at a partner centre in Doha. Until then, ask about them on WhatsApp. Full specifications are on the brand's official site, vorqnlabs.com.",
+        "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film (Covestro TPU) for everyday driving; ARMOR\u00A0X, its flagship clear film (Lubrizol TPU); MATTE, a matte-finish film for factory matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
+        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the non-transferable limited warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar. The films are coming soon to ABK: we will stock them and have them fitted at a partner centre in Doha. Until then, ask about them on WhatsApp. Full specifications are on the brand's official site, vorqnlabs.com.",
       ],
       ar: [
-        "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة، وMATTE فيلم بلمسة مطفية ناعمة للدهان المطفي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الدهان الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
-        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر. والأفلام قادمة قريبًا إلى ABK: سنوفّرها من مخزوننا ونتولى تركيبها في مركز شريك في الدوحة، وحتى ذلك الحين اسألنا عنها عبر واتساب. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
+        "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح (Covestro TPU) للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة (Lubrizol TPU)، وMATTE فيلم بتشطيب مطفي للطلاء المطفي الأصلي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الطلاء الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
+        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المحدود غير القابل للتحويل وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر. والأفلام قادمة قريبًا إلى ABK: سنوفّرها من مخزوننا ونتولى تركيبها في مركز شريك في الدوحة، وحتى ذلك الحين اسألنا عنها عبر واتساب. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
       ],
     },
     faqs: [
@@ -1752,8 +1752,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "ما مدة ضمان أفلام VORQN؟",
         },
         a: {
-          en: "ARMOR, MATTE and NANO: 8 years. ARMOR\u00A0X and NANO\u00A0X: 10 years. VORQN LABS LLC issues and backs the written warranty for film fitted by an approved installer, who registers each installation and gives the owner a record. VORQN LABS publishes no warranty term for COLOR, so ask us before you order it.",
-          ar: "يحمل ARMOR وMATTE وNANO ضمانًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المكتوب وتلتزم به للفيلم الذي يركّبه مُركّب معتمد، يسجّل كل تركيب ويعطي المالك سجلًا به. ولا تنشر VORQN LABS مدة ضمان لفيلم COLOR، فاسألنا قبل طلبه.",
+          en: "ARMOR, MATTE and NANO: 8 years. ARMOR\u00A0X and NANO\u00A0X: 10 years. VORQN LABS LLC issues and backs the written, non-transferable limited warranty for film fitted by an approved installer, who registers each installation and gives the owner a record. VORQN LABS publishes no warranty term for COLOR, so ask us before you order it.",
+          ar: "يحمل ARMOR وMATTE وNANO ضمانًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المحدود المكتوب وغير القابل للتحويل وتلتزم به للفيلم الذي يركّبه مُركّب معتمد، يسجّل كل تركيب ويعطي المالك سجلًا به. ولا تنشر VORQN LABS مدة ضمان لفيلم COLOR، فاسألنا قبل طلبه.",
         },
       },
       {

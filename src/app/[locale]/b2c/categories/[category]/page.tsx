@@ -84,7 +84,7 @@ export default async function CategoryLandingPage({
     url: pageUrl,
     inLanguage: l === "ar" ? "ar-QA" : "en-QA",
     isPartOf: { "@id": `${SITE.url}#website` },
-    about: { "@id": `${SITE.url}#business` },
+    about: { "@id": `${SITE.url}#organization` },
     mainEntity: { "@id": `${pageUrl}#itemlist` },
   };
 

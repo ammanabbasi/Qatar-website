@@ -30,13 +30,15 @@ const STATIC_PAGES_UPDATED_AT = "2026-10-20";
 // 2026-11-03: homepage stats replaced with checkable figures, guides section;
 //             dealer page copy; PPF page evidence re-read, guides section.
 const STATIC_PAGE_OVERRIDES: Record<string, string> = {
-  "": "2026-12-14",
-  // 2026-12-10: VORQN LABS distributor sentence, and tint/ceramic sold as products.
-  // 2026-12-11: VORQN marked coming soon, fitted at a partner centre in Doha.
-  "/about": "2026-12-11",
-  "/b2c/ppf-installation": "2026-12-14",
-  "/b2c/products": "2026-12-14",
-  "/contact": "2026-12-14",
+  // 2026-12-22: audit fixes across homepage (AR font/Footer/WhyQatar/messages),
+  // about (AR photo alts), PPF installation (evidence/market/reviews/FAQ),
+  // contact (Footer/AR copy), and terms (5% online PPF discount + VORQN LABS).
+  "": "2026-12-22",
+  "/about": "2026-12-22",
+  "/b2c/ppf-installation": "2026-12-22",
+  "/b2c/products": "2026-12-22",
+  "/contact": "2026-12-22",
+  "/terms": "2026-12-22",
   "/b2b/become-a-dealer": "2026-11-16",
 };
 // Category and brand hubs change on their own schedule; keep their lastmod
@@ -46,10 +48,15 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
 const HUB_PAGES_UPDATED_AT = "2026-11-16";
 // 2026-12-10: VORQN LABS hub added; its six films joined the film category.
 // 2026-12-11: VORQN hub and its six film cards marked coming soon.
+// 2026-12-22: VORQN PDF refinements, film/ceramic/VTEK/Autotriz copy & schema
+//             fixes, and Grizzly hub cleanup (removed VTEK PPF strip, AR alt).
 const HUB_PAGE_OVERRIDES: Record<string, string> = {
-  vorqn: "2026-12-14",
-  film: "2026-12-14",
-  vtek: "2026-12-14",
+  vorqn: "2026-12-22",
+  film: "2026-12-22",
+  vtek: "2026-12-22",
+  ceramic: "2026-12-22",
+  autotriz: "2026-12-22",
+  grizzly: "2026-12-22",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

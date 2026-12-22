@@ -36,7 +36,7 @@ export function PpfHero({ locale, body, vehicle, children }: Props) {
           <div className={styles.intro}>
             <p className={styles.eyebrow}><bdi dir="ltr">VTEK Weather Armor</bdi></p>
             <h1 id="ppf-title" className={styles.title}>
-              {ar ? <>تركيب أفلام حماية<br />الطلاء في الدوحة</> : <>Paint protection<br />film in Doha</>}
+              {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>
             <p className={styles.sub}>
               {size === "custom" ? (

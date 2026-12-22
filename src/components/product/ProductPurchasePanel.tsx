@@ -168,7 +168,7 @@ export function ProductPurchasePanel({
     productUrl: `${productUrl}${selectedVariant ? `?size=${selectedVariant.id}` : ""}`,
     quantity,
   });
-  const retailWaTag = `plausible-event-name=whatsapp_click plausible-event-product=${currentSlug}`;
+  const retailWaTag = `plausible-event-name=whatsapp_click plausible-event-audience=b2c plausible-event-product=${currentSlug}`;
 
 
   const diyTip = getDiyTip(product.category, product.use, locale);
@@ -409,7 +409,7 @@ export function ProductPurchasePanel({
               </h2>
             </div>
             <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
-              B2B / Trade
+              {locale === "ar" ? "جملة / تجاري" : "B2B / Trade"}
             </span>
           </div>
           {/* Only promise warehouse supply for products stocked in Doha. */}

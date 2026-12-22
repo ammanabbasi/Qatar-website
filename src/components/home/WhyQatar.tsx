@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import {
   WindIcon,
@@ -17,25 +17,37 @@ const CLIMATE_CARDS = [
     i: 1,
     Icon: WindIcon,
     image: "/home/climate-sand.webp",
-    alt: "Car driving in sand",
+    alt: {
+      en: "Car driving in sand",
+      ar: "سيارة تسير في أجواء الغبار والرمال في قطر",
+    },
   },
   {
     i: 2,
     Icon: SunIcon,
     image: "/home/climate-heat.webp",
-    alt: "High heat desert thermometer",
+    alt: {
+      en: "High heat desert thermometer",
+      ar: "ارتفاع درجات الحرارة الصحراوية الشديدة في قطر",
+    },
   },
   {
     i: 3,
     Icon: WavesIcon,
     image: "/home/climate-uv.webp",
-    alt: "Intense solar UV radiation",
+    alt: {
+      en: "Intense solar UV radiation",
+      ar: "أشعة الشمس فوق البنفسجية القوية",
+    },
   },
   {
     i: 4,
     Icon: DropIcon,
     image: "/home/climate-salt.webp",
-    alt: "Hydrophobic water droplets on car paint",
+    alt: {
+      en: "Hydrophobic water droplets on car paint",
+      ar: "قطرات الماء الطاردة على طلاء السيارة",
+    },
   },
 ] as const;
 
@@ -49,6 +61,7 @@ const WHY_ABK = [
 export function WhyQatar() {
   const t = useTranslations("WhyQatar");
   const tHome = useTranslations("Home");
+  const locale = useLocale() === "ar" ? "ar" : "en";
 
   return (
     <section className="bg-white py-12 lg:py-16 border-b border-(--color-border-soft)">
@@ -86,7 +99,7 @@ export function WhyQatar() {
               <div className="relative h-44 w-full overflow-hidden">
                 <Image
                   src={image}
-                  alt={alt}
+                  alt={alt[locale]}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 hover:scale-105"
