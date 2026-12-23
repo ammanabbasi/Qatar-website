@@ -1088,8 +1088,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "أين يمكنني شراء منتجات Autotriz الألمانية الأصلية في الدوحة، قطر؟",
         },
         a: {
-          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz Germany. Order online for Qatar-wide delivery (confirmed on WhatsApp) or visit Showroom no. 2, Building 1306, Street 70, Zone 56.",
-          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد لعلامة Autotriz الألمانية في قطر. يمكنك الطلب عبر الموقع للتوصيل السريع داخل قطر (يُؤكَّد عبر واتساب) أو زيارة معرضنا في المنطقة 56، شارع 70، مبنى 1306.",
+          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz Germany. Order online for Qatar-wide delivery (confirmed on WhatsApp) or visit Showroom no. 2, Building 70, Street 1306, Zone 56.",
+          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد لعلامة Autotriz الألمانية في قطر. يمكنك الطلب عبر الموقع للتوصيل السريع داخل قطر (يُؤكَّد عبر واتساب) أو زيارة معرضنا في المنطقة 56، شارع 1306، مبنى 70.",
         },
       },
       {
@@ -1256,11 +1256,11 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
     guideParagraphs: {
       en: [
         "Grizzly's American automotive care portfolio spans paint protection films, window tint rolls, polishing compounds, waxes, and commercial cleaning formulations designed for independent workshops and car owners seeking dependable everyday performance.",
-        "Because Grizzly shipments rotate by batch at our Mesaimeer warehouse, individual Grizzly items are quoted directly by our showroom and trade desk rather than listed as fixed online-cart SKUs. Message ABK on WhatsApp (+974 3083 8355) or visit Showroom no. 2, Building 1306, Street 70, Zone 56 to confirm live shelf availability, or browse our ready-to-ship VTEK, Autotriz, Briller, and Insta Finish lines.",
+        "Because Grizzly shipments rotate by batch at our Mesaimeer warehouse, individual Grizzly items are quoted directly by our showroom and trade desk rather than listed as fixed online-cart SKUs. Message ABK on WhatsApp (+974 3083 8355) or visit Showroom no. 2, Building 70, Street 1306, Zone 56 to confirm live shelf availability, or browse our ready-to-ship VTEK, Autotriz, Briller, and Insta Finish lines.",
       ],
       ar: [
         "تشمل تشكيلة علامة Grizzly الأمريكية أفلام حماية الطلاء وأفلام التظليل ومركبات التلميع والشموع ومواد التنظيف الموجهة للورش المستقلة وملاك السيارات الباحثين عن أداء عملي موثوق.",
-        "نظراً لتجدد دفعات Grizzly حسب الشحنات الواردة إلى مستودعنا في مسيمير، يتم تسعير وتأكيد توفر أصناف Grizzly مباشرة عبر المعرض وقسم الجملة بدلاً من سلة المتجر الإلكتروني. راسلنا عبر واتساب (+974 3083 8355) أو تفضل بزيارة معرضنا في المنطقة 56، شارع 70، مبنى 1306 للتحقق من الأصناف المتوفرة حالياً، أو تصفح بدائلنا المتوفرة للشحن الفوري من VTEK وAutotriz وBriller وInsta Finish.",
+        "نظراً لتجدد دفعات Grizzly حسب الشحنات الواردة إلى مستودعنا في مسيمير، يتم تسعير وتأكيد توفر أصناف Grizzly مباشرة عبر المعرض وقسم الجملة بدلاً من سلة المتجر الإلكتروني. راسلنا عبر واتساب (+974 3083 8355) أو تفضل بزيارة معرضنا في المنطقة 56، شارع 1306، مبنى 70 للتحقق من الأصناف المتوفرة حالياً، أو تصفح بدائلنا المتوفرة للشحن الفوري من VTEK وAutotriz وBriller وInsta Finish.",
       ],
     },
     faqs: [
@@ -1472,8 +1472,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "هل يمكنني تجربة معطرات ABK في معرضكم بالدوحة؟",
         },
         a: {
-          en: "Yes! Visit our Mesaimeer showroom (Showroom no. 2, Building 1306, Street 70, Zone 56) Saturday to Thursday to test both QAR 30 scents in person.",
-          ar: "نعم بالتأكيد! تفضل بزيارة معرضنا في مسيمير (معرض رقم 2، مبنى 1306، شارع 70، منطقة 56) من السبت إلى الخميس لتجربة العطور مباشرة.",
+          en: "Yes! Visit our Mesaimeer showroom (Showroom no. 2, Building 70, Street 1306, Zone 56) Saturday to Thursday to test both QAR 30 scents in person.",
+          ar: "نعم بالتأكيد! تفضل بزيارة معرضنا في مسيمير (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56) من السبت إلى الخميس لتجربة العطور مباشرة.",
         },
       },
     ],

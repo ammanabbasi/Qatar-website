@@ -176,7 +176,7 @@ Mark a product as a "star" (shown on homepage) by setting `featured: true`.
 ## Business details (baked into site + JSON-LD)
 
 - **Company:** ABK Trading & Service
-- **Address:** Showroom no. 2, Building 1306, Street 70, Zone 56, Mesaimeer, Doha, Qatar
+- **Address:** Showroom no. 2, Building 70, Street 1306, Zone 56, Mesaimeer, Doha, Qatar
 - **Hours:** Sat – Thu 10:00–13:00 and 16:00–22:00 · Fri closed
 - **Phone / WhatsApp:** +974 3083 8355 (secondary: +974 7779 0915 · landline: +974 4451 4476)
 - **Email:** sales@abktradingservice.com

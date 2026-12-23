@@ -16,12 +16,12 @@ export const SITE = {
   whatsapp: "97430838355",
   email: "sales@abktradingservice.com",
   address: {
-    line1: "Showroom no. 2, Building 1306",
-    line2: "Street 70, Zone 56, Mesaimeer",
+    line1: "Showroom no. 2, Building 70",
+    line2: "Street 1306, Zone 56, Mesaimeer",
     city: "Doha",
     country: "Qatar",
     countryCode: "QA",
-    full: "Showroom no. 2, Building 1306, Street 70, Zone 56, Mesaimeer, Doha, Qatar",
+    full: "Showroom no. 2, Building 70, Street 1306, Zone 56, Mesaimeer, Doha, Qatar",
   },
   // Google Business Profile: "ABK Trading and Service — Vertek & Autotriz"
   // (car accessories store, 4.9★). Pin + CID captured from Google Maps on
@@ -30,6 +30,9 @@ export const SITE = {
   // geo.* meta tags — keep both in sync with the GBP pin if the shop moves.
   gbpName: "ABK Trading and Service — Vertek & Autotriz",
   mapsUrl: "https://maps.google.com/?cid=9860894303806767987",
+  // Embeds the listing, not a text search: Google Maps cannot find the street
+  // address and answers with unrelated shops across Qatar.
+  mapsEmbedUrl: "https://www.google.com/maps?cid=9860894303806767987&output=embed",
   geo: { latitude: 25.2040478, longitude: 51.5029268 },
   social: {
     // The profile itself, not a /share/ redirect: sameAs has to name the entity.

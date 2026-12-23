@@ -1509,8 +1509,8 @@ export const ARTICLES: Article[] = [
           ar: "أين يمكنني شراء مواد تلميع وغسيل السيارات بالجملة في قطر؟",
         },
         a: {
-          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 1306, Street 70, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (58 stocked or special-order SKUs plus 6 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums (QAR 265–500), German polishing compounds, GrünesAuto foam pads, and VTEK PPF and window film rolls.",
-          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 1306، شارع 70، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (58 صنفاً متوفراً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر 265–500 ر.ق)، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، ورولات أفلام الحماية والتظليل VTEK.",
+          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 70, Street 1306, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (58 stocked or special-order SKUs plus 6 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums (QAR 265–500), German polishing compounds, GrünesAuto foam pads, and VTEK PPF and window film rolls.",
+          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (58 صنفاً متوفراً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر 265–500 ر.ق)، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، ورولات أفلام الحماية والتظليل VTEK.",
         },
       },
       {

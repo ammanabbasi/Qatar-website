@@ -30,9 +30,7 @@ type Props = {
 export function LazyMapEmbed({ label, iframeTitle, ctaLabel, hintLabel, locale }: Props) {
   const [loaded, setLoaded] = useState(false);
 
-  const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(
-    SITE.address.full,
-  )}&output=embed`;
+  const mapEmbed = `${SITE.mapsEmbedUrl}&hl=${locale}`;
 
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-(--color-surface) shadow-tile">

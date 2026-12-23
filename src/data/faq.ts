@@ -94,8 +94,8 @@ export const FAQ: FaqEntry[] = [
       ar: "أين يقع متجر ABK في الدوحة؟",
     },
     a: {
-      en: "ABK Trading & Service is at Showroom no. 2, Building 1306, Street 70, Zone 56, Mesaimeer, Doha, Qatar. Open Saturday to Thursday, 10:00–13:00 and 16:00–22:00. Closed Friday.",
-      ar: "يقع متجر ABK للتجارة والخدمات في المعرض رقم 2، مبنى 1306، شارع 70، منطقة 56، مسيمير، الدوحة، قطر. مفتوح من السبت إلى الخميس، 10:00–13:00 و16:00–22:00. الجمعة مغلق.",
+      en: "ABK Trading & Service is at Showroom no. 2, Building 70, Street 1306, Zone 56, Mesaimeer, Doha, Qatar. Open Saturday to Thursday, 10:00–13:00 and 16:00–22:00. Closed Friday.",
+      ar: "يقع متجر ABK للتجارة والخدمات في المعرض رقم 2، مبنى 70، شارع 1306، منطقة 56، مسيمير، الدوحة، قطر. مفتوح من السبت إلى الخميس، 10:00–13:00 و16:00–22:00. الجمعة مغلق.",
     },
   },
   {
