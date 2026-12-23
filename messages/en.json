@@ -860,6 +860,8 @@
     "payLaterHint": "{full} when the job is done: bank transfer, Fawran or cash.",
     "emailRequiredForPay": "Needed for your payment receipt.",
     "payOnlyFixed": "Online payment is for fixed-price packages. This job is priced once we see the car, so you pay at handover.",
+    "payLaterInstead": "Pay at handover instead",
+    "payNowInstead": "Pay online and save {percent}",
     "submitPay": "Book and pay {price}",
     "payOpening": "Opening secure payment…",
     "payUnavailable": "Online payment wasn't available, so we saved your booking as pay at handover.",

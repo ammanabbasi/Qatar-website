@@ -1733,43 +1733,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
             <Field id="ppf-mobile" label={t("mobile")} required hint={t("mobileHint")} error={shownError("mobile")}>
               <input id="ppf-mobile" type="tel" autoComplete="tel" inputMode="tel" placeholder="5555 1234" value={form.mobile} onChange={(e) => set("mobile", e.target.value)} onBlur={blur("mobile")} maxLength={20} className={`${inputCls} ltr-nums ${borderFor("mobile")}`} {...aria("mobile", true)} />
             </Field>
-            {payNow ? <div className="sm:col-span-2">{emailField}</div> : null}
-
-            {/* Progressive disclosure for optional details so mobile users see a clean 1-screen form */}
-            <div className="sm:col-span-2">
-              <button
-                type="button"
-                onClick={() => setShowOptionalDetails((v) => !v)}
-                className="flex w-full items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-2.5 text-start text-caption font-semibold text-(--color-link) transition-colors hover:bg-(--color-fill)/40"
-              >
-                <span>{t("optionalDetailsToggle")}</span>
-                <ChevronIcon className={`h-3.5 w-3.5 shrink-0 transition-transform ${optionalOpen ? "-rotate-90" : "rotate-90"}`} />
-              </button>
-
-              {optionalOpen ? (
-                <div className="ppf-step-in mt-3 grid gap-3.5 rounded-tile border border-(--color-border-soft) bg-(--color-surface) p-3.5 sm:grid-cols-2 sm:gap-x-4 sm:p-4">
-                  <Field id="ppf-preferredDate" label={t("preferredDate")} optionalLabel={t("optional")} hint={t("preferredDateHint")}>
-                    <input id="ppf-preferredDate" type="date" min={todayPlus(2)} value={form.preferredDate} onChange={(e) => set("preferredDate", e.target.value)} className={`${inputCls} ${plainBorder}`} aria-describedby="ppf-preferredDate-hint" />
-                  </Field>
-                  <Field id="ppf-existing" label={t("existingFilm")}>
-                    <select id="ppf-existing" value={form.existingFilm} onChange={(e) => set("existingFilm", e.target.value)} className={`${inputCls} ${plainBorder}`}>
-                      {EXISTING.map((k) => (
-                        <option key={k} value={k}>
-                          {t(k)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {!payNow ? <div className="sm:col-span-2">{emailField}</div> : null}
-                  <div className="sm:col-span-2">
-                    <Field id="ppf-notes" label={t("notes")} optionalLabel={t("optional")}>
-                      <textarea id="ppf-notes" rows={2} maxLength={500} value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder={t("notesPlaceholder")} className={`${inputCls} h-auto py-2.5 ${plainBorder}`} />
-                    </Field>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-
+            {/* Before the email: paying now is what makes the email required. */}
             {onlineOffered ? (
               <fieldset className="sm:col-span-2">
                 <legend className="mb-2 text-footnote font-semibold">{t("payChoiceTitle")}</legend>
@@ -1809,6 +1773,42 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                 )}
               </fieldset>
             ) : null}
+            {payNow ? <div className="sm:col-span-2">{emailField}</div> : null}
+
+            {/* Progressive disclosure for optional details so mobile users see a clean 1-screen form */}
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => setShowOptionalDetails((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-(--color-border-soft) bg-(--color-surface) px-3.5 py-2.5 text-start text-caption font-semibold text-(--color-link) transition-colors hover:bg-(--color-fill)/40"
+              >
+                <span>{t("optionalDetailsToggle")}</span>
+                <ChevronIcon className={`h-3.5 w-3.5 shrink-0 transition-transform ${optionalOpen ? "-rotate-90" : "rotate-90"}`} />
+              </button>
+
+              {optionalOpen ? (
+                <div className="ppf-step-in mt-3 grid gap-3.5 rounded-tile border border-(--color-border-soft) bg-(--color-surface) p-3.5 sm:grid-cols-2 sm:gap-x-4 sm:p-4">
+                  <Field id="ppf-preferredDate" label={t("preferredDate")} optionalLabel={t("optional")} hint={t("preferredDateHint")}>
+                    <input id="ppf-preferredDate" type="date" min={todayPlus(2)} value={form.preferredDate} onChange={(e) => set("preferredDate", e.target.value)} className={`${inputCls} ${plainBorder}`} aria-describedby="ppf-preferredDate-hint" />
+                  </Field>
+                  <Field id="ppf-existing" label={t("existingFilm")}>
+                    <select id="ppf-existing" value={form.existingFilm} onChange={(e) => set("existingFilm", e.target.value)} className={`${inputCls} ${plainBorder}`}>
+                      {EXISTING.map((k) => (
+                        <option key={k} value={k}>
+                          {t(k)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  {!payNow ? <div className="sm:col-span-2">{emailField}</div> : null}
+                  <div className="sm:col-span-2">
+                    <Field id="ppf-notes" label={t("notes")} optionalLabel={t("optional")}>
+                      <textarea id="ppf-notes" rows={2} maxLength={500} value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder={t("notesPlaceholder")} className={`${inputCls} h-auto py-2.5 ${plainBorder}`} />
+                    </Field>
+                  </div>
+                </div>
+              ) : null}
+            </div>
 
             {/* Honeypot — hidden from people and assistive tech, irresistible to bots. */}
             <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
@@ -2057,6 +2057,19 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                       : t("submit")}
                 </Button>
               )}
+              {/* On phones the payment choice is further down the form, so this
+                  button alone would read as "pay now or leave". */}
+              {step === 3 && onlineOffered && fixedPrice && !sending ? (
+                <div className="basis-full text-center">
+                  <button
+                    type="button"
+                    onClick={() => setPayment(payNow ? "handover" : "online")}
+                    className="text-link min-h-9 px-3 text-footnote font-semibold"
+                  >
+                    {payNow ? t("payLaterInstead") : t("payNowInstead", { percent: onlinePercent })}
+                  </button>
+                </div>
+              ) : null}
             </div>
           )}
         </div>
