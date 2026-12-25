@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRightIcon, CloseIcon, SearchIcon } from "@/components/ui/Icons";
-import { BODY_TYPES } from "@/data/ppfInstall";
 import { matchQatarCar, POPULAR_QATAR_CARS, searchQatarCars, type QatarCarEntry } from "@/data/qatarCars";
 import styles from "./PpfVehicleSearch.module.css";
 
@@ -12,6 +11,14 @@ type Props = {
   onSelect: (entry: QatarCarEntry, overrideModel?: string) => void;
   onCustom: (raw: string) => void;
   onBrowse: () => void;
+};
+
+/** Sports cars share the large-SUV price, but nobody looks for one under "SUV". */
+const TYPE = {
+  sedan: { en: "Sedan", ar: "سيدان" },
+  suv: { en: "Mid SUV", ar: "SUV متوسطة" },
+  "large-suv": { en: "Large SUV", ar: "SUV كبيرة" },
+  sports: { en: "Sports car", ar: "سيارة رياضية" },
 };
 
 export function PpfVehicleSearch({
@@ -171,7 +178,7 @@ export function PpfVehicleSearch({
               onClick={() => choose(i)}
             >
               <bdi>{car.make[locale]} {car.model[locale]}</bdi>
-              <span>{BODY_TYPES.find((b) => b.key === car.body)?.name[locale]}</span>
+              <span>{TYPE[car.sports ? "sports" : car.body][locale]}</span>
             </li>
           ))}
           <li

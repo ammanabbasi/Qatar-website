@@ -1,0 +1,322 @@
+/**
+ * Books PPF fittings on the real page in a real browser, with every request to
+ * the booking API answered here: no booking is saved and no payment is started.
+ *
+ *   npm run build && npx next start -p 3418        (SADAD_MERCHANT_ID and PAYMENTS_PUBLIC=1 set for the build)
+ *   node scripts/test-ppf-booking.mjs <path to playwright-core> http://localhost:3418 [group]
+ *
+ * Refuses to run against the live site.
+ */
+import { createRequire } from "node:module";
+
+const [, , playwright, base, only] = process.argv;
+if (!/^http:\/\/localhost:\d+$/.test(base ?? "")) throw new Error("Give a localhost address; never test bookings on the live site.");
+const { chromium } = createRequire(import.meta.url)(playwright);
+const GPU = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"];
+const PAGE = "/b2c/ppf-installation";
+
+let failed = 0, passed = 0;
+const check = (good, what, detail = "") => {
+  if (good) passed++; else { failed++; console.log("FAIL", what, "|", detail); }
+};
+
+const T = {
+  en: { book: "Book", back: "Back", close: "Close", panel: "Front bumper", again: "Start a new quote" },
+  ar: { book: "احجز", back: "رجوع", close: "إغلاق", panel: "الصدام الأمامي" },
+};
+const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""));
+
+async function visit(browser, { l = "en", phone = true, at = "", api, ready = true, ...options } = {}) {
+  const context = await browser.newContext({
+    viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: phone, hasTouch: phone, ...options,
+  });
+  const p = await context.newPage();
+  p.errors = []; p.bookings = []; p.paid = []; p.three = []; p.l = l;
+  p.on("pageerror", (e) => p.errors.push(String(e)));
+  p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|status of (409|422|503)|WebGL/.test(m.text())) p.errors.push(m.text()); });
+  p.on("request", (r) => { if (/\/ppf\/3d\//.test(r.url())) p.three.push(r.url()); });
+  await p.addInitScript(() => {
+    window.events = [];
+    window.gtag = (...a) => { window.events.push(a.filter((x) => typeof x !== "function")); a.at(-1)?.event_callback?.(); };
+  });
+  await p.route((u) => u.origin !== base, (r) => {
+    if (r.request().url().startsWith("https://sadadqa.com/")) {
+      p.paid.push(r.request().postData());
+      return r.fulfill({ contentType: "text/html", body: "<h1>SADAD stand-in</h1>" });
+    }
+    return r.abort();
+  });
+  await p.route("**/api/**", async (r) => {
+    const body = r.request().postDataJSON();
+    p.bookings.push(body);
+    const answer = api?.(body, p.bookings.length) ?? { json: { ok: true, ref: "PPF-TEST01", priceQar: 1, payment: "handover" } };
+    return answer === "drop" ? r.abort() : r.fulfill(answer);
+  });
+  await p.goto(`${base}/${l}${PAGE}${at}`, { waitUntil: "load" });
+  p.w = p.locator("dialog.ppf-sheet[open]");
+  p.bar = () => p.w.locator('[class*="__bar"] strong').innerText();
+  p.go = () => p.w.locator('[class*="__bar"] button').click();
+  p.pick = (coverage) => p.w.locator('input[name$="-coverage"]').nth(["front-end", "full-front", "full-body", "custom"].indexOf(coverage)).check({ force: true });
+  p.film = (film) => p.w.locator(`[data-film="${film}"] input`).check({ force: true });
+  p.fill = async (o = {}) => {
+    await p.w.locator("input[name=name]").fill(o.name ?? "Test Person");
+    await p.w.locator("input[name=mobile]").fill(o.mobile ?? "3083 8355");
+    if (o.car) await p.w.locator("input[name=car]").fill(o.car);
+    if (o.pay) await p.w.locator('[class*="__pay"] label').nth(o.pay === "online" ? 0 : 1).click();
+    if (o.email) await p.w.locator("input[name=email]").fill(o.email);
+    await p.w.locator("input[name=consent]").check();
+  };
+  p.submit = () => p.w.locator("form button[type=submit]").click();
+  p.events = (name) => p.evaluate((n) => window.events.filter((e) => e[1] === n).map((e) => e[2]), name);
+  p.shut = () => p.w.waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+  if (at.includes("#quote") && ready) await p.w.locator('[class*="__panel"]').waitFor({ timeout: 20000 });
+  p.end = async (what) => { check(p.errors.length === 0, `${what}: no errors`, p.errors.slice(0, 3).join(" / ")); await context.close(); };
+  return p;
+}
+const on3d = (p) => p.w.locator('canvas[data-ready="true"]').waitFor({ timeout: 25000 });
+
+const groups = {
+  // A full booking, start to finish, in both languages and both sizes.
+  async booking(b) {
+    for (const l of ["en", "ar"]) for (const phone of [true, false]) {
+      const name = `${l} ${phone ? "phone" : "desktop"}`;
+      let p = await visit(b, { l, phone, at: "#quote", api: () => ({ json: { ok: true, ref: "PPF-ABC123", priceQar: 5224, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-ABC123"]] } } }) });
+      await p.w.locator("input[type=search]").fill(l === "en" ? "land cruiser" : "لاند كروزر");
+      await p.w.locator("input[type=search]").press("Enter");
+      check(digits(await p.bar()) === 5499, `${name}: Full Body on a Land Cruiser is 5,499`, await p.bar());
+      await p.go(); await p.fill({ pay: "online", email: "test@example.com" });
+      const label = await p.w.locator("form button[type=submit]").innerText();
+      check(digits(label) === 5224, `${name}: the button says what is charged`, label);
+      await p.submit(); await p.getByText("SADAD stand-in").waitFor();
+      const sent = p.bookings[0];
+      check(p.bookings.length === 1 && sent.body === "large-suv" && sent.coverage === "full-body" && sent.film === "pro" && sent.payment === "online" && sent.expectedPriceQar === 5224
+        && sent.consent === true && sent.website === "" && sent.elapsedMs > 0 && sent.locale === l && sent.mobile === "3083 8355" && sent.parts.length === 0, `${name}: pay online sends the right booking`, JSON.stringify(sent));
+      check(p.paid[0] === "ORDER_ID=PPF-ABC123", `${name}: goes on to SADAD`, String(p.paid));
+      await p.end(`${name} online`);
+
+      p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar: 1599, payment: "handover" } }) });
+      await p.w.locator('[data-shape="sedan"]').click(); await p.go();
+      await p.fill({ car: "Toyota Camry 2022", pay: "handover" }); await p.submit();
+      const send = p.w.locator('a[data-placement="ppf_booking"]'); await send.waitFor();
+      const [make, model] = l === "en" ? ["Toyota", "Camry"] : ["تويوتا", "كامري"];
+      check(p.bookings[0].make === make && p.bookings[0].model === model && p.bookings[0].year === 2022 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]), `${name}: handover sends the car and its year`, JSON.stringify(p.bookings[0]));
+      const href = decodeURIComponent(await send.getAttribute("href"));
+      check(href.startsWith("https://wa.me/97430838355") && href.includes("PPF-HAND1") && href.includes(`2022 ${make} ${model}`), `${name}: WhatsApp message carries the booking`, href);
+      check((await send.getAttribute("data-order-ref")) === "PPF-HAND1" && (await send.getAttribute("data-conversion-value")) === "1599", `${name}: WhatsApp link carries its value`);
+      const done = await p.events("ppf_booking_request");
+      check(done.length === 1 && done[0].value === 1599 && done[0].booking_ref === "PPF-HAND1" && done[0].coverage === "full-front" && done[0].body_type === "sedan", `${name}: booking is counted once`, JSON.stringify(done));
+      check((await p.events("ppf_quote_start")).length === 1 && (await p.events("ppf_quote_complete")).length >= 1, `${name}: quote start and complete are counted`);
+      // Back leaves the finished booking; the page offers to view it again.
+      await p.goBack(); await p.shut(); check((await p.w.count()) === 0, `${name}: Back closes a finished booking`);
+      check(await p.getByRole("button", { name: /PPF-HAND1/ }).first().isVisible(), `${name}: the page still offers the booking`);
+      await p.getByRole("button", { name: /PPF-HAND1/ }).first().click(); await p.w.locator('[class*="__again"]').click();
+      check(await p.w.locator('input[name$="-coverage"]').first().count().then(Boolean) && (await p.w.locator("form").count()) === 0, `${name}: start over returns to the first screen`);
+      await p.end(`${name} handover`);
+    }
+  },
+
+  // Panels, unlisted cars, PRISM, and cars typed late.
+  async choices(b) {
+    let p = await visit(b, { at: "?coverage=custom#quote" }); await on3d(p);
+    check(/From QAR/.test(await p.bar()), "custom link opens on panels", await p.bar());
+    await p.w.locator('[data-shape="large-suv"]').click();
+    check(await p.w.locator('[class*="__bar"] button').isDisabled(), "zero panels can't be booked");
+    await p.waitForTimeout(700); await p.touchscreen.tap(150, 125); await p.waitForTimeout(300);
+    const first = digits(await p.bar());
+    check(/Bonnet added/.test(await p.w.locator('[class*="__bubble"]').innerText()) && first > 0, "tapping the bonnet on the car adds it", await p.bar());
+    await p.touchscreen.tap(150, 125); await p.waitForTimeout(300); check(/From QAR/.test(await p.bar()), "tapping again removes it", await p.bar());
+    for (const n of ["Front bumper", "Bonnet", "Front fenders", "Headlights", "Side mirrors"]) await p.w.getByRole("button", { name: n }).click();
+    check((await p.bar()) === "QAR 2,199", "the five front panels cost the Full Front price", await p.bar());
+    await p.go(); await p.fill({ car: "Patrol", pay: "handover" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+    check(p.bookings[0].coverage === "full-front" && p.bookings[0].parts.length === 0, "and are booked as Full Front", JSON.stringify(p.bookings[0])); await p.end("panels to package");
+
+    p = await visit(b, { at: "?coverage=custom#quote" }); await p.w.locator('[data-shape="sports"]').click();
+    check((await p.w.getByRole("button", { name: "Rear doors" }).count()) === 0, "a sports car has no rear doors to pick");
+    for (const n of ["Roof", "Bonnet"]) await p.w.getByRole("button", { name: n }).click();
+    check(/About QAR/.test(await p.bar()), "picked panels are an estimate", await p.bar()); await p.go();
+    check((await p.w.locator('[class*="__pay"]').count()) === 0 && (await p.w.locator("form input[name=email]").isVisible()) === false, "an estimate can't be paid online");
+    await p.fill({ car: "Porsche 911" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+    check(p.bookings[0].body === "large-suv" && p.bookings[0].coverage === "custom" && [...p.bookings[0].parts].sort().join() === "bonnet,roof" && p.bookings[0].payment === "handover", "an estimate is booked with its panels", JSON.stringify(p.bookings[0])); await p.end("estimate");
+
+    p = await visit(b, { at: "#quote-custom" }); await p.w.locator("input[type=search]").fill("Zorble X9"); await p.w.locator("input[type=search]").press("Enter");
+    check(/From QAR/.test(await p.bar()), "a car we don't list shows a price range", await p.bar()); await p.go(); await p.fill(); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+    check(p.bookings[0].body === "custom" && p.bookings[0].make + " " + p.bookings[0].model === "Zorble X9", "and is booked for a custom offer", JSON.stringify(p.bookings[0])); await p.end("unlisted car");
+
+    p = await visit(b, { at: "?film=prism#quote" }); await p.w.locator('[data-shape="suv"]').click();
+    check((await p.w.locator('[data-film="prism"] input').isChecked()) && !/\d/.test(await p.bar()), "PRISM has no price", await p.bar());
+    await p.go(); await p.fill({ car: "Kia Sportage" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+    check(p.bookings[0].film === "prism" && p.bookings[0].payment === "handover", "PRISM is sent as a request", JSON.stringify(p.bookings[0])); await p.end("prism");
+
+    // A sedan was chosen, but the car typed on the form is a large SUV: say so before anything is sent.
+    p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ pay: "handover" });
+    await p.w.locator("input[name=car]").fill("Nissan Patrol"); await p.w.locator("input[name=car]").press("Enter"); await p.waitForTimeout(300);
+    check(p.bookings.length === 0 && /5,499/.test(await p.w.locator('form [class*="__car"] small').innerText()), "a typed car moves the price and stops to show it", await p.w.locator('form [class*="__car"] small').innerText());
+    await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings[0].body === "large-suv", "then books at the price shown", JSON.stringify(p.bookings[0])); await p.end("repriced");
+
+    // The same, tapped straight from the car field: the new price still has to be seen first.
+    p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ pay: "online", email: "a@example.com" });
+    await p.w.locator("input[name=car]").fill("Nissan Patrol"); await p.submit(); await p.waitForTimeout(300);
+    check(p.bookings.length === 0 && digits(await p.w.locator("form button[type=submit]").innerText()) === 5224, "a price that changes in the same tap isn't charged unseen", JSON.stringify(p.bookings));
+    await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === 5224, "and the second tap books it", JSON.stringify(p.bookings)); await p.end("repriced in one tap");
+
+    // Sent with Enter from the car field: the year beside the name goes along, and the last one typed wins.
+    p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="large-suv"]').click(); await p.go(); await p.fill({ pay: "handover", car: "Land Cruiser 2022" });
+    await p.w.locator("input[name=car]").fill("Toyota Land Cruiser 2024"); await p.w.locator("input[name=car]").press("Enter"); await p.w.locator('[class*="__done"]').waitFor();
+    check(p.bookings[0].year === 2024 && p.bookings[0].model === "Land Cruiser", "Enter in the car field sends the year just typed", JSON.stringify(p.bookings[0])); await p.end("year typed last");
+
+    // Panels picked for an SUV, then a two-door car: its missing doors are neither booked nor charged.
+    p = await visit(b, { at: "?coverage=custom#quote" }); await p.w.locator('[data-shape="large-suv"]').click();
+    for (const n of ["Roof", "Rear doors", "Front doors"]) await p.w.getByRole("button", { name: n }).click();
+    const suv = digits(await p.bar()); await p.go(); await p.fill(); await p.w.locator("input[name=car]").fill("Porsche 911"); await p.w.locator("input[name=car]").press("Enter"); await p.waitForTimeout(300);
+    const coupe = digits((await p.w.locator('form button[class*="__car"] small').innerText()).replace("911", ""));
+    check(p.bookings.length === 0 && coupe < suv, "other panels for the typed car stop to show the price", `${suv} -> ${coupe}`);
+    await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); check([...p.bookings[0].parts].sort().join() === "front-doors,roof", "and only panels that car has are booked", JSON.stringify(p.bookings[0])); await p.end("two-door car");
+
+    // An unlisted car typed on the page replaces the one before it, also after a finished booking.
+    p = await visit(b, { phone: false, reducedMotion: "reduce" }); const search = p.locator('input[type="search"]').first();
+    await search.fill("camry"); await search.press("Enter"); await p.waitForTimeout(300); await search.fill("Zorble X9"); await search.press("Enter"); await p.w.locator('[class*="__panel"]').waitFor();
+    check(/From QAR/.test(await p.bar()) && /Zorble X9/.test(await p.w.innerText()) && !/Camry/.test(await p.w.innerText()), "an unlisted car typed on the page is the one quoted", await p.bar());
+    check((await p.events("ppf_quote_start")).at(-1)?.body_type === "custom", "and is counted as a custom car", JSON.stringify(await p.events("ppf_quote_start")));
+    await p.go(); await p.fill(); await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings[0].body === "custom" && p.bookings[0].model === "X9", "and booked", JSON.stringify(p.bookings[0]));
+    await p.w.getByRole("button", { name: "Close" }).click(); await p.shut(); await search.fill("Quux Z1"); await search.press("Enter"); await p.w.locator('[class*="__panel"]').waitFor();
+    check(/Quux Z1/.test(await p.w.innerText()) && /From QAR/.test(await p.bar()), "a new one after a finished booking starts a new quote", (await p.w.innerText()).slice(0, 200)); await p.end("typed on the page");
+
+    // Missing answers.
+    p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.submit(); await p.waitForTimeout(200);
+    check(p.bookings.length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute("name"))) === "name" && (await p.w.locator('[aria-invalid="true"]').count()) === 5, "an empty form points at the first missing answer", String(await p.w.locator('[aria-invalid="true"]').count()));
+    check((await p.events("ppf_booking_attempt"))[0]?.outcome === "invalid", "and is tracked"); await p.end("empty form");
+  },
+
+  // Every way in, and the browser's Back button.
+  async entries(b) {
+    const cases = [
+      ["?coverage=front-end#quote", "deep_link", 0, "pro"], ["?coverage=full-front#quote", "deep_link", 1, "pro"], ["?coverage=full-body#quote", "deep_link", 2, "pro"],
+      ["?coverage=custom#quote", "deep_link", 3, "pro"], ["?film=matte#quote", "deep_link", 2, "matte"], ["?film=ultimate#quote", "deep_link", 2, "pro-plus"], ["#quote-custom", "deep_link_custom", 2, "pro"], ["?film=nonsense&coverage=x#quote", "deep_link", 2, "pro"],
+    ];
+    for (const [at, entry, coverage, film] of cases) {
+      const p = await visit(b, { at, reducedMotion: "reduce" });
+      check(await p.w.locator('input[name$="-coverage"]').nth(coverage).isChecked() && await p.w.locator(`[data-film="${film}"] input`).isChecked() && (await p.events("ppf_quote_start"))[0]?.entry_point === entry && (await p.events("ppf_quote_start"))[0]?.body_type === (entry === "deep_link_custom" ? "custom" : "unselected"), `${at} opens on the right choice`, JSON.stringify(await p.events("ppf_quote_start")));
+      await p.end(at);
+    }
+    let p = await visit(b, { phone: false, reducedMotion: "reduce" });
+    check((await p.w.count()) === 0, "the page alone doesn't open the window");
+    const entry = async (what, act, name) => {
+      await act(); await p.w.locator('[class*="__panel"]').waitFor(); await p.evaluate(() => 0);
+      if (name) check((await p.events("ppf_quote_start")).at(-1)?.entry_point === name, `${what} is tracked as ${name}`, JSON.stringify((await p.events("ppf_quote_start")).at(-1)));
+      const url = p.url(); await p.keyboard.press("Escape"); await p.shut(); check((await p.w.count()) === 0 && p.url() === url, `${what}: Escape closes, address unchanged`);
+    };
+    await entry("package card", () => p.locator("#coverage button[aria-haspopup=dialog]").nth(1).click(), "hero_package");
+    const cell = p.locator('a[data-ppf-body="suv"][data-ppf-coverage="full-body"][data-ppf-film="matte"]').first();
+    await entry("price table", async () => { await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); await cell.click(); }, "");
+    await p.locator("#coverage button[aria-haspopup=dialog]").nth(0).click(); await p.w.locator('[class*="__panel"]').waitFor();
+    check(await p.w.locator('input[name$="-coverage"]').nth(0).isChecked() && /Mid SUV/.test(await p.w.locator('[class*="__block"]').first().innerText()), "the car chosen in the price table is kept");
+    await p.go(); await p.w.locator("input[name=name]").fill("Kept"); await p.goBack(); await p.w.locator('input[name$="-coverage"]').first().waitFor({ state: "attached" });
+    check((await p.w.count()) === 1 && (await p.w.locator("form").count()) === 0, "Back on the form returns to the choices"); await p.goBack(); await p.shut(); check((await p.w.count()) === 0, "Back again closes");
+    await p.getByRole("button", { name: "Continue your quote" }).first().click(); await p.w.locator('[class*="__panel"]').waitFor(); await p.go();
+    check((await p.w.locator("input[name=name]").inputValue()) === "Kept", "reopening keeps what was typed");
+    await p.w.getByRole("button", { name: "Close" }).click(); await p.shut(); check((await p.w.count()) === 0 && (await p.evaluate(() => history.state?.ppfSheet)) === undefined, "Close on the form leaves nothing behind for Back");
+    await p.locator('input[type="search"]').first().fill("camry"); await p.locator('input[type="search"]').first().press("Enter"); await p.waitForTimeout(300);
+    check(/Camry/.test(await p.locator("#coverage").innerText()) && /3,999/.test(await p.locator("#coverage").innerText()), "searching on the page prices the packages");
+    await p.end("entries");
+    p = await visit(b, { at: "?payment=cancelled", reducedMotion: "reduce" }); check(await p.getByRole("status").filter({ hasText: /cancel/i }).first().waitFor({ timeout: 5000 }).then(() => true, () => false), "a cancelled payment is explained"); await p.end("cancelled payment");
+  },
+
+  // What happens when saving goes wrong.
+  async trouble(b) {
+    const start = async (api, o = {}) => { const p = await visit(b, { at: "#quote", api, reducedMotion: "reduce", ...o }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Toyota Camry", pay: "online", email: "a@example.com" }); await p.submit(); return p; };
+    let p = await start((_, n) => (n === 1 ? { status: 409, json: { ok: false, error: "price_changed" } } : { json: { ok: true, ref: "PPF-2ND", priceQar: 3999, payment: "handover", paymentUnavailable: true } }));
+    await p.w.getByRole("alert").waitFor(); check((await p.w.locator("input[name=name]").inputValue()) === "Test Person" && await p.w.locator('a[data-placement="ppf_booking"]').isVisible(), "a changed price keeps the form and offers WhatsApp");
+    const name = p.w.locator("input[name=name]"); await name.scrollIntoViewIfNeeded(); await name.focus(); await p.waitForTimeout(150);
+    const top = (await name.boundingBox()).y; await p.keyboard.type(" Jr"); await p.waitForTimeout(150); check(Math.abs((await name.boundingBox()).y - top) < 2, "typing after an error doesn't move the form", `${top} -> ${(await name.boundingBox()).y}`);
+    await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings.length === 2 && /PPF-2ND/.test(await p.w.innerText()) && (await p.w.locator('[class*="__snap"]').count()) === 1, "trying again works, and says when paying online wasn't possible"); await p.end("price changed");
+    p = await start(() => ({ status: 422, json: { ok: false, error: "invalid_fields" } })); await p.w.getByRole("alert").waitFor(); check((await p.w.locator("form").count()) === 1, "refused answers keep the form"); await p.end("invalid fields");
+    p = await start(() => ({ status: 503, json: { ok: false, ref: "PPF-DOWN" } })); await p.w.locator('[data-saved="false"]').waitFor(); check(decodeURIComponent(await p.w.locator('a[data-placement="ppf_booking"]').getAttribute("href")).includes("PPF-DOWN") && (await p.events("ppf_booking_request")).length === 0, "a failed save is not called a booking"); await p.end("server down");
+    p = await start(() => "drop"); await p.w.locator('[data-saved="false"]').waitFor(); check((await p.events("ppf_booking_attempt")).at(-1)?.outcome === "network_error", "a lost connection offers WhatsApp"); await p.end("offline");
+    p = await start(async () => { await new Promise((r) => setTimeout(r, 700)); return { json: { ok: true, ref: "PPF-ONE", priceQar: 1, payment: "handover" } }; }).catch((e) => { throw e; });
+    await p.submit().catch(() => {}); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings.length === 1, "a double tap books once", String(p.bookings.length)); await p.end("double tap");
+    // The 3D file or the window's own code doesn't arrive.
+    const context = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await context.newPage();
+    await q.route((u) => u.origin !== base, (r) => r.abort()); await q.route("**/*.glb*", (r) => r.abort()); await q.goto(`${base}/en${PAGE}#quote`);
+    await q.locator('dialog [class*="__picture"] img').first().waitFor({ timeout: 20000 }); await q.locator('dialog [data-shape="suv"]').click(); await q.locator('dialog [class*="__bar"] button').click();
+    check(await q.locator("dialog input[name=name]").isVisible(), "no 3D file: pictures, and booking works"); await context.close();
+  },
+
+  // Keyboard, reduced motion, no WebGL, and nothing 3D before it is asked for.
+  async access(b) {
+    let p = await visit(b, { phone: false }); await p.waitForTimeout(2500); check(p.three.filter((u) => /\.glb/.test(u)).length === 0, "no 3D is downloaded until the window opens", p.three.join()); await p.end("lazy 3D");
+    p = await visit(b, { phone: false, at: "#quote" }); await on3d(p);
+    await p.w.locator("input[type=search]").focus(); await p.keyboard.type("camry"); await p.keyboard.press("Enter"); await p.waitForTimeout(250);
+    let reached = false; const seen = [];
+    for (let i = 0; i < 45 && !reached; i++) { await p.keyboard.press("Tab"); const t = await p.evaluate(() => (document.activeElement.innerText || document.activeElement.name || document.activeElement.getAttribute("aria-label") || document.activeElement.tagName).slice(0, 20)); seen.push(t); if (t === "Book") reached = true; }
+    check(reached, "the keyboard reaches Book", seen.join(" > ")); await p.keyboard.press("Enter"); await p.w.locator("form").waitFor(); await p.waitForTimeout(100);
+    check((await p.evaluate(() => document.activeElement.tagName)) === "H1", "focus moves to the form's heading");
+    const names = await p.evaluate(() => [...document.querySelectorAll("dialog button, dialog a, dialog input:not([tabindex='-1']), dialog select, dialog textarea")].filter((e) => e.getClientRects().length && !(e.innerText || e.getAttribute("aria-label") || e.labels?.[0]?.textContent)).map((e) => e.outerHTML.slice(0, 90)));
+    check(names.length === 0, "every control has a name", names.join(" | ")); await p.end("keyboard");
+    p = await visit(b, { at: "#quote", reducedMotion: "reduce" }); await p.waitForTimeout(700);
+    check((await p.w.locator("canvas").count()) === 0 && (await p.w.locator('[class*="__picture"] img').count()) > 1 && !p.three.some((u) => /\.glb/.test(u)), "reduced motion shows pictures, not 3D");
+    await p.w.getByRole("button", { name: "Turn it in 3D" }).click(); await on3d(p); await p.end("reduced motion");
+    const flat = await chromium.launch({ channel: "chrome", headless: true, args: ["--disable-gpu", "--disable-webgl", "--disable-webgl2", "--disable-3d-apis"] });
+    p = await visit(flat, { at: "#quote" }); await p.waitForTimeout(500); check((await p.w.locator("canvas").count()) === 0, "no WebGL: pictures");
+    for (const s of ["sedan", "suv", "large-suv", "sports"]) { await p.w.locator(`[data-shape="${s}"]`).click(); check((await p.w.locator('input[name$="-model"]').count()) === 3, `${s}: three cars to see it on`);
+      for (const n of [0, 1, 2]) { await p.w.locator('input[name$="-model"]').nth(n).check({ force: true }); await p.waitForTimeout(100);
+        const missing = await p.waitForFunction(() => { const all = [...document.querySelectorAll('dialog [class*="__picture"] img, dialog [class*="__models"] img')]; return all.length > 4 && all.every((i) => i.complete) && [all.filter((i) => !i.naturalWidth).map((i) => i.src)]; }, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => [["pictures did not load"]]); check(missing[0].length === 0, `${s} ${n}: every picture exists`, missing[0].join()); }
+       await p.w.locator('[class*="__block"] [class*="__car"]').first().click(); }
+    await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Camry", pay: "handover" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); await p.end("no WebGL"); await flat.close();
+  },
+
+  // The car on the stage: the customer's own when we have drawn it, else a choice of three. It never touches the price.
+  async cars(b) {
+    const p = await visit(b, { phone: false, at: "#quote" }); await on3d(p);
+    const shown = () => p.w.locator('[class*="__note"]').innerText(), files = () => p.three.filter((u) => /\.glb/.test(u)).map((u) => u.match(/3d\/(.+)\.glb/)[1]);
+    check(/Land Cruiser/.test(await shown()) && files().join() === "land-cruiser", "one car is loaded at the start", files().join());
+    const type = async (name) => { if (await p.w.locator('button[class*="__car"]').count()) await p.w.locator('button[class*="__car"]').click(); await p.w.locator("input[type=search]").fill(name); await p.keyboard.press("Enter"); await p.waitForTimeout(200); };
+    for (const [name, model, choices] of [["nissan patrol", "Nissan Patrol", 0], ["porsche 911", "Porsche 911", 0], ["rav4", "Toyota RAV4", 0], ["bmw x3", "BMW X5", 3], ["honda accord", "Toyota Camry", 3], ["dodge challenger", "Porsche 911", 3]]) {
+      await type(name); check((await shown()).includes(`${model}, not your exact car`), `${name} is shown on a ${model}`, await shown());
+      check((await p.w.locator('input[name$="-model"]').count()) === choices, `${name}: ${choices} cars to choose from`);
+    }
+    const price = await p.bar(); await p.w.locator('input[name$="-model"]').nth(2).check({ force: true }); await on3d(p);
+    check(/Ford Mustang/.test(await shown()) && files().includes("mustang"), "choosing another car shows it", await shown());
+    check((await p.bar()) === price && /Challenger/.test(await p.w.locator('button[class*="__car"]').innerText()), "the price and the customer's own car stay");
+    await type("lexus es"); check(/Lexus ES/.test(await shown()), "their own car replaces the example"); await p.end("cars");
+  },
+
+  // Nothing cut off, too small to tap or too small to read.
+  async sizes(b) {
+    const probe = (p) => p.evaluate(() => {
+      const out = [], root = document.querySelector("dialog.ppf-sheet"), shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !e.closest(".sr-only,[aria-hidden=true]");
+      if (document.documentElement.scrollWidth > innerWidth) out.push("page scrolls sideways");
+      for (const e of root.querySelectorAll("button,summary,select,input:not([type=radio],[type=checkbox])")) {
+        if (!shown(e)) continue; const r = e.getBoundingClientRect(), n = (e.innerText || e.getAttribute("aria-label") || e.name || e.type).slice(0, 24);
+        if (r.height < 43.5) out.push(`small ${n} ${Math.round(r.height)}`); if (r.left < -1 || r.right > innerWidth + 1) out.push(`off screen ${n}`); if (e.tagName === "BUTTON" && e.scrollWidth > e.clientWidth + 2) out.push(`text cut ${n}`);
+      }
+      const walk = document.createTreeWalker(root, 4); let n;
+      while ((n = walk.nextNode())) if (n.data.trim() && shown(n.parentElement) && parseFloat(getComputedStyle(n.parentElement).fontSize) < 12) out.push(`tiny text ${n.data.slice(0, 20)}`);
+      for (const card of root.querySelectorAll('label[class*="__card"]')) { const box = card.getBoundingClientRect(); for (const s of card.querySelectorAll("span")) { const q = document.createRange(); q.selectNodeContents(s); const x = q.getBoundingClientRect(); if (x.width && shown(s) && (x.right > box.right - 2 || x.left < box.left + 2)) out.push(`past card ${s.innerText}`); } }
+      const bar = root.querySelector('[class*="__bar"]');
+      if (bar) { const boxes = [...bar.children].map((c) => { const q = document.createRange(); q.selectNodeContents(c); return c.tagName === "P" ? q.getBoundingClientRect() : c.getBoundingClientRect(); }); boxes.forEach((a, i) => boxes.slice(i + 1).forEach((c) => { if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push("price bar overlaps"); })); if (boxes.some((x) => x.bottom > innerHeight + 1)) out.push("bar off screen"); }
+      const tops = [...root.querySelectorAll('[class*="__top"] > *')].filter(shown).map((e) => { const q = document.createRange(); q.selectNodeContents(e); return e.tagName === "P" ? q.getBoundingClientRect() : e.getBoundingClientRect(); }); tops.forEach((a, i) => tops.slice(i + 1).forEach((c) => { if (a.width && c.width && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push("top row overlaps"); }));
+      return out;
+    });
+    const all = [[320, 568], [360, 640], [430, 932], [844, 390], [768, 1024], [905, 680], [1024, 768], [1280, 720], [1920, 1080]].flatMap(([w, h]) => ["en", "ar"].map((l) => [w, h, l]));
+    const work = async () => { for (let next; (next = all.shift());) {
+      const [w, h, l] = next, p = await visit(b, { l, at: "?coverage=custom#quote", viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900 });
+      const found = []; await p.waitForTimeout(500); found.push(...await probe(p));
+      await p.w.locator('[data-shape="large-suv"]').click(); await p.w.getByRole("button", { name: T[l].panel }).first().click(); await p.waitForTimeout(150); found.push(...await probe(p));
+      await p.pick("full-body"); found.push(...await probe(p)); await p.go(); await p.w.locator("form").waitFor(); await p.waitForTimeout(150); await p.submit(); found.push(...await probe(p));
+      await p.fill({ car: "Patrol", pay: "handover" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor(); found.push(...await probe(p));
+      check(found.length === 0, `${w}x${h} ${l}`, [...new Set(found)].join(" | ")); await p.end(`${w}x${h} ${l}`);
+    } };
+    await Promise.all([work(), work(), work()]);
+  },
+};
+
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: GPU });
+for (const [name, run] of Object.entries(groups)) {
+  if (only && only !== name) continue;
+  const began = Date.now(), before = failed;
+  try { await run(browser); } catch (e) { check(false, `${name} stopped`, String(e).split("\n").slice(0, 3).join(" ")); }
+  console.log(`${name}: ${failed === before ? "ok" : "FAILED"} (${Math.round((Date.now() - began) / 1000)} s)`);
+}
+await browser.close();
+console.log(`${passed} checks passed, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;

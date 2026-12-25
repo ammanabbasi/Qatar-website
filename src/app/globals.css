@@ -258,62 +258,28 @@ html[dir="rtl"] body * {
     animation: cart-sticky-in 300ms var(--ease-soft) both;
   }
 
-  /* PPF configurator: each step (and the result card) rises into place. */
-  .ppf-step-in {
-    animation: ppf-step-in 300ms var(--ease-soft) both;
-  }
-
-  /* ── PPF quote sheet ─────────────────────────────────────────────────
-     A native <dialog>: a full-height bottom sheet on phones, a centred
-     modal from 40rem up. Entrances use fill-mode `backwards` so that, once
-     settled, the drag-to-dismiss gesture can move the sheet through the
-     separate `translate` property without fighting a held keyframe. */
+  /* ── PPF quote window ────────────────────────────────────────────────
+     A native <dialog> filling the screen, so the car, the choices and the
+     price stay in view together (src/components/ppf/studio). */
   .ppf-sheet {
     position: fixed;
-    inset: auto 0 0 0;
+    inset: 0;
     margin: 0;
     padding: 0;
     border: 0;
     width: 100%;
     max-width: none;
-    height: calc(100dvh - 12px);
+    height: 100dvh;
     max-height: none;
     overflow: hidden;
-    border-radius: 24px 24px 0 0;
-    background: var(--color-bg);
+    background: #1c1f23;
     color: var(--color-text);
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
   }
   .ppf-sheet[open] {
-    animation: ppf-sheet-up 560ms var(--ease-sheet) backwards;
+    animation: ppf-sheet-up 460ms var(--ease-sheet) backwards;
   }
   .ppf-sheet[open][data-closing] {
     animation: ppf-sheet-down 260ms var(--ease-soft) forwards;
-  }
-  .ppf-sheet::backdrop {
-    background: rgb(10 10 13 / 0.55);
-    backdrop-filter: blur(6px);
-    animation: ppf-fade-in 300ms var(--ease-soft) both;
-  }
-  .ppf-sheet[data-closing]::backdrop {
-    animation: ppf-fade-out 260ms var(--ease-soft) forwards;
-  }
-  @media (min-width: 40rem) {
-    .ppf-sheet {
-      inset: 0;
-      margin: auto;
-      width: min(980px, calc(100vw - 48px));
-      height: min(780px, calc(100dvh - 48px));
-      border-radius: var(--radius-hero);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
-    }
-    .ppf-sheet[open] {
-      animation-name: ppf-modal-in;
-      animation-duration: 420ms;
-    }
-    .ppf-sheet[open][data-closing] {
-      animation-name: ppf-modal-out;
-    }
   }
 
   /* Catalogue filter sheet: native <dialog>, bottom sheet. Phones only
@@ -404,96 +370,6 @@ html[dir="rtl"] body * {
     }
   }
 
-  /* Step changes slide in from the side you are heading to. */
-  .ppf-slide-fwd {
-    animation: ppf-slide-fwd 380ms var(--ease-sheet) both;
-  }
-  .ppf-slide-back {
-    animation: ppf-slide-back 380ms var(--ease-sheet) both;
-  }
-  [dir="rtl"] .ppf-slide-fwd {
-    animation-name: ppf-slide-back;
-  }
-  [dir="rtl"] .ppf-slide-back {
-    animation-name: ppf-slide-fwd;
-  }
-
-  /* Success mark: the circle and tick draw themselves. */
-  .ppf-draw {
-    stroke-dasharray: var(--len);
-    stroke-dashoffset: var(--len);
-    animation: ppf-draw 600ms var(--ease-sheet) forwards;
-  }
-
-  /* Panels share state with the keyboard-accessible list in the quote sheet. */
-  .ppf-car {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    overflow: visible;
-    --ppf-body-fill: var(--color-surface);
-    --ppf-body-stroke: var(--color-border);
-    --ppf-glass: var(--color-border-soft);
-    --ppf-panel-fill: var(--color-fill);
-    --ppf-panel-stroke: var(--color-border);
-    --ppf-on-stroke: var(--color-brand-hover);
-  }
-  .ppf-car .ppf-body {
-    fill: var(--ppf-body-fill);
-    stroke: var(--ppf-body-stroke);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-  .ppf-car .ppf-glass {
-    fill: var(--ppf-glass);
-  }
-  .ppf-car .ppf-vis {
-    fill: var(--ppf-panel-fill);
-    stroke: var(--ppf-panel-stroke);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-    stroke-linejoin: round;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      fill 200ms var(--ease-sheet),
-      stroke 200ms var(--ease-sheet),
-      transform 150ms var(--ease-sheet);
-  }
-  .ppf-car .ppf-part[data-on] .ppf-vis {
-    fill: color-mix(in srgb, var(--color-brand) 88%, transparent);
-    stroke: var(--ppf-on-stroke);
-  }
-  .ppf-car .ppf-hit {
-    cursor: pointer;
-  }
-  @media (hover: hover) {
-    .ppf-car .ppf-part:hover .ppf-vis {
-      fill: color-mix(in srgb, var(--color-brand) 24%, transparent);
-      stroke: var(--ppf-on-stroke);
-    }
-    .ppf-car .ppf-part[data-on]:hover .ppf-vis {
-      fill: color-mix(in srgb, var(--color-brand) 70%, transparent);
-    }
-  }
-  .ppf-car .ppf-part:active .ppf-vis {
-    fill: color-mix(in srgb, var(--color-brand) 50%, transparent);
-    transform: scale(0.96);
-  }
-  .ppf-reflection { opacity: 0; }
-  /* Trace newly protected panel edges once. The actual price changes immediately. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ppf-car .ppf-part[data-on] .ppf-vis {
-      animation: ppf-edge 520ms var(--ease-sheet);
-    }
-    .ppf-reflection {
-      animation: ppf-reflection 660ms ease-out;
-    }
-    .ppf-price {
-      display: inline-block;
-      animation: ppf-amount 240ms var(--ease-sheet);
-    }
-  }
-
   /* The mobile sticky "Add to cart" bar sits where the floating WhatsApp
      bubble lives, so the bubble rides up above the bar while it shows. */
   .floating-wa {
@@ -538,12 +414,6 @@ html[dir="rtl"] body * {
     transform: translateY(100%);
   }
 }
-@keyframes ppf-step-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
 @keyframes ppf-sheet-up {
   from {
     transform: translateY(100%);
@@ -576,40 +446,6 @@ html[dir="rtl"] body * {
     opacity: 0;
   }
 }
-@keyframes ppf-slide-fwd {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-}
-@keyframes ppf-slide-back {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-}
-@keyframes ppf-reflection {
-  from { transform: translateY(-80px); opacity: 1; }
-  to { transform: translateY(530px); opacity: .4; }
-}
-
-@keyframes ppf-edge {
-  from { stroke: #fff2cd; stroke-width: 3; }
-  45% { stroke: #b76900; stroke-width: 1.6; }
-  to { stroke: var(--color-brand-hover); stroke-width: 1; }
-}
-
-@keyframes ppf-amount {
-  from { opacity: .65; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes ppf-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shelf-scroller {
     scroll-behavior: auto;

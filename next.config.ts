@@ -57,6 +57,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The 3D cars and their pictures: the address carries a version (?v=1).
+        source: "/ppf/3d/:path*",
+        has: [{ type: "query", key: "v" }],
+        headers: [
+          ...securityHeaders,
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/:path*",
         headers: securityHeaders,
       },

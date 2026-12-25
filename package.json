@@ -11,6 +11,7 @@
     "llms:sync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-llms.mjs",
     "seo:verify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-seo.mjs",
     "indexnow": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow.mjs",
+    "test:ppf": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias-hooks.mjs --test scripts/test-ppf-studio.mts scripts/test-ppf-vehicles.mts",
     "test:payments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias-hooks.mjs --test scripts/test-payments.mts scripts/test-orders.mts scripts/test-emails.mts scripts/test-whatsapp.mts scripts/test-wholesale.mts scripts/test-ads-user-data.mts"
   },
   "dependencies": {
@@ -20,7 +21,8 @@
     "pg": "^8.23.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sharp": "^0.35.4"
+    "sharp": "^0.35.4",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -28,8 +30,11 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "meshoptimizer": "1.3.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

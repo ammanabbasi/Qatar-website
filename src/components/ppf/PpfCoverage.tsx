@@ -10,14 +10,15 @@ import {
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
 import { formatNumber, formatQar } from "@/lib/pricing";
+import type { Model } from "./studio/models";
 import styles from "./PpfCoverage.module.css";
 
 type Props = {
   locale: "en" | "ar";
   body: VehicleBodySelection | null;
   vehicle: string;
-  /** A sports car pays the large-SUV price but keeps the low-car drawing. */
-  sports: boolean;
+  /** The car in the pictures. */
+  model: Model;
   onBodyChange: (body: BodyType) => void;
   onChoose: (key: PresetCoverage) => void;
   onCustom: () => void;
@@ -57,11 +58,10 @@ export const coveragePackages = {
   },
 };
 
-export function PpfCoverage({ locale, body, vehicle, sports, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
+export function PpfCoverage({ locale, body, vehicle, model, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
   const estimate = size === "custom";
-  const shape = size === "sedan" || sports ? "sedan" : "suv";
   const description = estimate
     ? ar ? "أسعار تقريبية لفيلم VTEK PRO شاملة التركيب" : "Estimated VTEK PRO prices including fitting"
     : ar ? "أسعار فيلم VTEK PRO اللامع شاملة التركيب" : "Installed prices for VTEK PRO gloss film";
@@ -110,8 +110,8 @@ export function PpfCoverage({ locale, body, vehicle, sports, onBodyChange, onCho
                 className={styles.card}
                 onClick={() => onChoose(key)}
               >
-                <span className={styles.art} key={size}>
-                  <Image src={`/ppf/${shape}-${key}.svg`} alt="" width={600} height={214} unoptimized />
+                <span className={styles.art} key={model}>
+                  <Image src={`/ppf/3d/${model}/${key}.webp`} alt="" width={900} height={540} sizes="(min-width: 880px) 300px, 34vw" />
                 </span>
                 <span className={styles.title}>
                   <strong>{title[locale]}</strong>

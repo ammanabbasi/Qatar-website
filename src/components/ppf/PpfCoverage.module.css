@@ -34,7 +34,7 @@
 .card {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) 32%;
+  grid-template-columns: minmax(0, 1fr) 34%;
   gap: 7px 6px;
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -50,10 +50,6 @@
   grid-area: 1 / 2 / 3 / 3;
   position: relative;
   overflow: hidden;
-}
-
-.art:dir(rtl) {
-  scale: -1 1;
 }
 
 .title, .price, .duration {
@@ -181,7 +177,7 @@
     gap: 0;
     padding: clamp(18px, 1.85vw, 25px);
   }
-  .art { width: min(81%, 230px); margin: 4px auto 26px; }
+  .art { width: min(94%, 300px); margin: -6px auto 14px; }
   .title, .price {
     justify-content: space-between;
     gap: 6px;
