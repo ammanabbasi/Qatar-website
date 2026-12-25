@@ -91,7 +91,7 @@ export function StoreHeader({ audience, locale }: Props) {
                 />
               </div>
               <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wider transition-colors duration-300 ${
+                className={`rounded-full px-2 py-0.5 text-caption font-bold tracking-wider transition-colors duration-300 ${
                   brand.dark
                     ? "bg-white/10 text-white/90 group-hover:bg-white/20"
                     : "bg-black/30 text-white group-hover:bg-black/40"

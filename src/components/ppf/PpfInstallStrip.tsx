@@ -28,7 +28,7 @@ export function PpfInstallStrip({ locale }: { locale: "en" | "ar" }) {
           <PpfCarLine id="ppf-strip-car" ruler={false} />
         </div>
         <div className="col-start-1 row-start-1 min-w-0 sm:flex-1">
-          <p className="hidden items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-(--color-brand) sm:flex">
+          <p className="hidden items-center gap-2.5 text-caption font-bold uppercase tracking-[0.12em] text-(--color-brand) sm:flex">
             <span aria-hidden className="hidden h-px w-5 bg-(--color-brand) sm:block" />
             {t("eyebrow")}
           </p>
@@ -44,7 +44,7 @@ export function PpfInstallStrip({ locale }: { locale: "en" | "ar" }) {
         <div className="contents sm:flex sm:shrink-0 sm:flex-col sm:items-end sm:gap-3">
           <p className="col-start-1 row-start-2 mt-1 flex flex-wrap items-baseline gap-x-1.5 leading-tight sm:mt-0 sm:block sm:shrink-0">
             {/* Tighter tracking on phones so label + price stay on one line at 360px. */}
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/55 sm:block sm:tracking-[0.12em]">
+            <span className="text-caption font-semibold uppercase tracking-[0.06em] text-white/55 sm:block sm:tracking-[0.12em]">
               {t("fromLabel")}
             </span>
             <span className="whitespace-nowrap text-footnote font-bold tabular-nums sm:block sm:text-title-sm">

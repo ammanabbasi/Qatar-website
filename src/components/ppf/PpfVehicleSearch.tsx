@@ -28,6 +28,7 @@ export function PpfVehicleSearch({
   const hero = variant === "hero";
   const id = `ppf-${variant}-car-search`;
   const listId = `${id}-options`;
+  const field = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
@@ -48,6 +49,33 @@ export function PpfVehicleSearch({
     if (cursor === null) panel.scrollTop = 0;
     else panel.children[cursor]?.scrollIntoView({ block: "nearest" });
   }, [expanded, cursor, value]);
+
+  // The list ends above the phone's keyboard, so every suggestion can be reached.
+  useEffect(() => {
+    const panel = list.current;
+    const seen = window.visualViewport;
+    if (!expanded || !panel || !seen) return;
+    const fit = () => panel.style.setProperty("--room", `${Math.max(144, seen.height + seen.offsetTop - panel.getBoundingClientRect().top - 8)}px`);
+    fit();
+    seen.addEventListener("resize", fit);
+    seen.addEventListener("scroll", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    return () => {
+      seen.removeEventListener("resize", fit);
+      seen.removeEventListener("scroll", fit);
+      window.removeEventListener("scroll", fit);
+    };
+  }, [expanded]);
+
+  function focused() {
+    setOpen(true);
+    // On a phone the keyboard hides whatever is below the middle of the page.
+    if (!hero || !window.matchMedia("(max-width: 899px) and (pointer: coarse)").matches) return;
+    requestAnimationFrame(() => field.current?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    }));
+  }
 
   function dismiss() {
     setOpen(false);
@@ -106,6 +134,7 @@ export function PpfVehicleSearch({
           : ar ? "ابحث عن سيارتك" : "Find your car"}
       </label>
       <div
+        ref={field}
         className={styles.field}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) dismiss();
@@ -130,7 +159,7 @@ export function PpfVehicleSearch({
             aria-activedescendant={expanded && active >= 0 ? `${id}-${active}` : undefined}
             value={query}
             placeholder={ar ? "ابحث بالماركة أو الطراز" : "Search make or model"}
-            onFocus={() => setOpen(true)}
+            onFocus={focused}
             onClick={() => setOpen(true)}
             onChange={(e) => {
               onQueryChange(e.currentTarget.value);

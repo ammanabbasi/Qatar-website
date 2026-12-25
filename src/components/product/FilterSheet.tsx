@@ -139,7 +139,7 @@ export function FilterSheet({
             the category shelf beside it keeps its scroll cue. Outlined, not
             filled: an ink fill would read as one more selected chip. */}
         {active ? (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--color-ink) px-1.5 text-[11px] font-bold tabular-nums text-white">
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--color-ink) px-1.5 text-caption font-bold tabular-nums text-white">
             {formatNumber(activeCount, locale)}
           </span>
         ) : (

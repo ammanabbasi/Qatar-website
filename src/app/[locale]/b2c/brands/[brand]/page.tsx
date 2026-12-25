@@ -159,7 +159,7 @@ export default async function BrandLandingPage({
             >
               <Link
                 href="/b2c/products"
-                className="inline-flex h-9 items-center rounded-pill bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
+                className="inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
               >
                 {t("Products.filterAll")}
               </Link>
@@ -172,8 +172,8 @@ export default async function BrandLandingPage({
                     aria-current={active ? "page" : undefined}
                     className={
                       active
-                        ? "inline-flex h-9 items-center rounded-pill bg-(--color-ink) px-4 text-caption font-semibold text-white"
-                        : "inline-flex h-9 items-center rounded-pill bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
+                        ? "inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-ink) px-4 text-caption font-semibold text-white"
+                        : "inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
                     }
                   >
                     {t(`Brands.${b.brandKey}`)}
@@ -306,7 +306,7 @@ export default async function BrandLandingPage({
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/b2b/become-a-dealer"
-                  className="inline-flex h-10 items-center rounded-pill bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
+                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:min-h-10 bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
                 >
                   {l === "ar"
                     ? "كن موزعاً معتمداً أو اطلب تسعير جملة"
@@ -314,7 +314,7 @@ export default async function BrandLandingPage({
                 </Link>
                 <Link
                   href="/b2c/ppf-installation"
-                  className="inline-flex h-10 items-center rounded-pill bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:min-h-10 bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {l === "ar"
                     ? "احجز تركيب أفلام VTEK PPF في الدوحة"
@@ -372,7 +372,7 @@ export default async function BrandLandingPage({
                 <Link
                   key={c.slug}
                   href={`/b2c/categories/${c.slug}`}
-                  className="inline-flex h-8 items-center rounded-pill bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {t(`Categories.${c.slug}`)}
                 </Link>

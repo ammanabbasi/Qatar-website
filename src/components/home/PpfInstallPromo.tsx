@@ -54,7 +54,7 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
           <div aria-hidden className="ppf-blueprint absolute inset-0 -z-10" />
           <div className="grid gap-x-12 gap-y-7 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-12">
             <div className="lg:col-start-1 lg:row-start-1">
-              <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-(--color-brand)">
+              <p className="flex items-center gap-2.5 text-caption font-bold uppercase tracking-[0.12em] text-(--color-brand)">
                 <span aria-hidden className="hidden h-px w-5 bg-(--color-brand) sm:block" />
                 {t("eyebrow")}
               </p>
@@ -72,7 +72,7 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
 
             <figure className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:justify-center">
               <PpfCarLine id="ppf-home-car" label={t("diagramLabel")} />
-              <figcaption className="mt-1 flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">
+              <figcaption className="mt-1 flex items-center justify-between gap-3 text-caption font-semibold uppercase tracking-[0.12em] text-white/50">
                 <span className="text-(--color-brand)">{coverage.name[locale]}</span>
                 <span>{t("zoneLabel")}</span>
               </figcaption>
@@ -81,26 +81,26 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
             <div className="lg:col-start-1 lg:row-start-2 lg:self-end">
               <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/12 bg-white/[0.04] p-3.5 sm:max-w-md">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-(--color-brand)">
+                  <p className="text-caption font-bold uppercase tracking-[0.08em] text-(--color-brand)">
                     {locale === "ar" ? "الهيكل الكامل (12 قطعة)" : "Full-Body (12 Panels)"}
                   </p>
                   <p className="mt-1 text-title font-bold leading-none tabular-nums text-white">
                     {formatQar(fromPrice("full-body"), locale)}
                   </p>
-                  <p className="mt-1 text-[11px] text-white/55">
+                  <p className="mt-1 text-caption text-white/55">
                     {locale === "ar"
                       ? `${body.name[locale]} · SUV من ${formatQar(4799, locale)}`
                       : `${body.name[locale]} · Mid SUV ${formatQar(4799, locale)}`}
                   </p>
                 </div>
                 <div className="border-s border-white/12 ps-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/65">
+                  <p className="text-caption font-semibold uppercase tracking-[0.08em] text-white/65">
                     {locale === "ar" ? "باقات الواجهة" : "Front Packages"}
                   </p>
                   <p className="mt-1 text-title font-bold leading-none tabular-nums text-white">
                     {formatQar(from, locale)}
                   </p>
-                  <p className="mt-1 text-[11px] text-white/55">
+                  <p className="mt-1 text-caption text-white/55">
                     {locale === "ar"
                       ? `واجهة أساسية · كاملة ${formatQar(fromPrice("full-front"), locale)}`
                       : `Partial · Full Front ${formatQar(fromPrice("full-front"), locale)}`}

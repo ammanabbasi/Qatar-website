@@ -56,12 +56,12 @@ export function ProductTile({ product, locale, eager = false }: Props) {
               {product.price[locale]}
             </span>
             {product.originalPrice ? (
-              <span className="text-[11px] text-(--color-text-muted) line-through">
+              <span className="text-caption text-(--color-text-muted) line-through">
                 {product.originalPrice[locale]}
               </span>
             ) : null}
             {product.originalPrice ? (
-              <span className="rounded bg-red-500/12 px-1.5 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-400">
+              <span className="rounded bg-red-500/12 px-1.5 py-0.5 text-caption font-bold text-red-700 dark:text-red-400">
                 {t("Products.saleBadge")}
               </span>
             ) : null}

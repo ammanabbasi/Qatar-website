@@ -239,7 +239,7 @@ export function DealerApplicationForm({ locale }: Props) {
                         type="button"
                         key={brand}
                         onClick={() => toggleBrand(brand)}
-                        className={`rounded-full px-4 py-2 text-footnote font-semibold transition-all ${
+                        className={`rounded-full px-4 py-2 text-footnote font-semibold transition-all max-md:min-h-11 ${
                           isSelected
                             ? "bg-(--color-brand) text-black shadow-xs"
                             : "border border-black/12 bg-(--color-fill) text-(--color-text-muted) hover:text-(--color-text) dark:border-white/15"

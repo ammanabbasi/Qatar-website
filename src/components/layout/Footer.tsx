@@ -50,6 +50,10 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
   const headCls =
     "text-caption font-bold tracking-widest uppercase text-(--color-brand)";
 
+  /** A phone needs a fingertip of height; the row itself doesn't grow. */
+  const tapCls = "max-md:-my-3 max-md:py-3 max-md:text-footnote";
+  const groupHead = "text-footnote font-semibold text-(--color-brand)";
+
   const shop = (
     <>
       <Link className={linkCls} href="/b2c/products">
@@ -135,7 +139,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
 
   return (
     <footer className={`border-t border-white/10 bg-(--color-hero-dark) text-white ${flush ? "" : "mt-20"}`}>
-      <Container className={compact ? "py-7 md:py-12" : "py-12 lg:py-16"}>
+      <Container className={compact ? "py-7 md:py-12" : "py-7 md:py-12 lg:py-16"}>
         {/* Top brand tagline */}
         <div className="flex flex-col gap-2 pb-8 border-b border-white/10">
           <p className="text-body font-medium text-white/90">
@@ -143,32 +147,28 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
           </p>
         </div>
 
-        <div className={compact ? "md:mt-8 md:grid md:grid-cols-4 md:gap-6 lg:grid-cols-[1fr_1.05fr_.85fr_1.1fr_minmax(14.5rem,1.2fr)]" : "mt-8 grid grid-cols-1 gap-10 md:grid-cols-12"}>
+        <div className={compact ? "md:mt-8 md:grid md:grid-cols-4 md:gap-6 lg:grid-cols-[1fr_1.05fr_.85fr_1.1fr_minmax(14.5rem,1.2fr)]" : "md:mt-8 md:grid md:grid-cols-12 md:gap-10"}>
           {compact ? (
             <>
-              <FooterGroup title={t("Footer.shop")}>{shop}</FooterGroup>
-              <FooterGroup title={t("Footer.guides")}>{guides}</FooterGroup>
-              <FooterGroup title={t("Footer.company")}>{company}</FooterGroup>
-              <FooterGroup title={t("Footer.brands")}>{brands}</FooterGroup>
+              <FooterGroup headingClass={groupHead} title={t("Footer.shop")}>{shop}</FooterGroup>
+              <FooterGroup headingClass={groupHead} title={t("Footer.guides")}>{guides}</FooterGroup>
+              <FooterGroup headingClass={groupHead} title={t("Footer.company")}>{company}</FooterGroup>
+              <FooterGroup headingClass={groupHead} title={t("Footer.brands")}>{brands}</FooterGroup>
             </>
           ) : (
             <>
-              <div className="flex flex-col gap-3 md:col-span-3">
-                <h2 className={headCls}>{t("Footer.shop")}</h2>
-                {shop}
-                <h2 className={`${headCls} mt-4`}>{t("Footer.guides")}</h2>
-                {guides}
+              <div className="md:col-span-3 md:flex md:flex-col md:gap-7">
+                <FooterGroup headingClass={headCls} title={t("Footer.shop")}>{shop}</FooterGroup>
+                <FooterGroup headingClass={headCls} title={t("Footer.guides")}>{guides}</FooterGroup>
               </div>
-              <div className="flex flex-col gap-3 md:col-span-3">
-                <h2 className={headCls}>{t("Footer.company")}</h2>
-                {company}
-                <h2 className={`${headCls} mt-4`}>{t("Products.filterBrand")}</h2>
-                {brands}
+              <div className="md:col-span-3 md:flex md:flex-col md:gap-7">
+                <FooterGroup headingClass={headCls} title={t("Footer.company")}>{company}</FooterGroup>
+                <FooterGroup headingClass={headCls} title={t("Footer.brands")}>{brands}</FooterGroup>
               </div>
             </>
           )}
 
-          <div className={compact ? "mt-7 flex min-w-0 flex-col gap-4 md:mt-0 md:max-lg:col-span-full md:max-lg:flex-row md:max-lg:items-center md:max-lg:justify-between md:max-lg:border-t md:max-lg:border-white/10 md:max-lg:pt-6" : "flex flex-col gap-4 md:col-span-6"}>
+          <div className={compact ? "mt-7 flex min-w-0 flex-col gap-4 md:mt-0 md:max-lg:col-span-full md:max-lg:flex-row md:max-lg:items-center md:max-lg:justify-between md:max-lg:border-t md:max-lg:border-white/10 md:max-lg:pt-6" : "mt-8 flex flex-col gap-4 md:col-span-6 md:mt-0"}>
             <h2 className={compact ? "text-footnote font-semibold text-(--color-brand)" : headCls}>
               {compact ? t("Nav.contact") : t("Footer.visitUs")}
             </h2>
@@ -210,7 +210,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
                     <MobilePhoneIcon className="h-3.5 w-3.5" />
                   </span>
-                  <a className={`${linkCls} ltr-nums pt-0.5`} href={`tel:${SITE.phoneE164}`}>
+                  <a className={`${linkCls} ${tapCls} ltr-nums md:pt-0.5`} href={`tel:${SITE.phoneE164}`}>
                     {SITE.phone}
                   </a>
                 </div>
@@ -221,7 +221,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                     <MobilePhoneIcon className="h-3.5 w-3.5" />
                   </span>
                   <a
-                    className={`${linkCls} ltr-nums pt-0.5`}
+                    className={`${linkCls} ${tapCls} ltr-nums md:pt-0.5`}
                     href={`tel:${SITE.phoneSecondaryE164}`}
                   >
                     {SITE.phoneSecondary}
@@ -234,7 +234,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                     <PhoneIcon className="h-3.5 w-3.5" />
                   </span>
                   <a
-                    className={`${linkCls} ltr-nums pt-0.5`}
+                    className={`${linkCls} ${tapCls} ltr-nums md:pt-0.5`}
                     href={`tel:${SITE.phoneLandlineE164}`}
                   >
                     {SITE.phoneLandline}
@@ -246,7 +246,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-brand)/10 text-(--color-brand) border border-(--color-brand)/25 shadow-xs">
                     <MailIcon className="h-3.5 w-3.5" />
                   </span>
-                  <a className={`${linkCls} min-w-0 wrap-anywhere pt-0.5`} href={`mailto:${SITE.email}`}>
+                  <a className={`${linkCls} ${tapCls} min-w-0 wrap-anywhere md:pt-0.5`} href={`mailto:${SITE.email}`}>
                     {SITE.email}
                   </a>
                 </div>
@@ -317,7 +317,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-[#f5a623] to-[#d48806] text-black shadow-[0_0_20px_rgba(245,166,35,0.6)] ring-4 ring-black/40 group-hover:scale-110 transition-transform">
                       <span className="text-body font-black">ABK</span>
                     </div>
-                    <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-white border border-white/10 shadow-sm">
+                    <span className="mt-2 rounded-full bg-black/80 px-2.5 py-0.5 text-caption font-bold tracking-wide text-white border border-white/10 shadow-sm">
                       {isAr ? "مسيمير، الدوحة" : "Mesaimeer, Doha"}
                     </span>
                   </div>
@@ -328,7 +328,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
             {/* Social Icons */}
             <div className="mt-3 flex items-center gap-3">
               <a
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
                 href={SITE.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -337,7 +337,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                 <InstagramIcon className="h-4.5 w-4.5" />
               </a>
               <a
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
                 href={SITE.social.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -346,7 +346,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
                 <FacebookIcon className="h-4.5 w-4.5" />
               </a>
               <a
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/80 transition-all duration-200 hover:text-(--color-brand) hover:border-(--color-brand)/60 hover:bg-white/10 hover:scale-105"
                 href={SITE.social.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -362,13 +362,13 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-caption text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>{t("Footer.copyright", { year })}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link className={linkCls} href="/privacy">
+            <Link className={`${linkCls} ${tapCls}`} href="/privacy">
               {t("Footer.privacy")}
             </Link>
             <span aria-hidden className="text-white/20">
               |
             </span>
-            <Link className={linkCls} href="/terms">
+            <Link className={`${linkCls} ${tapCls}`} href="/terms">
               {t("Footer.terms")}
             </Link>
             <span aria-hidden className="text-white/20">

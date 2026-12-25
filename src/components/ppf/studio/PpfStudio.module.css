@@ -28,9 +28,13 @@
   background:
     radial-gradient(90% 60% at 50% 66%, #4a5057 0%, rgb(74 80 87 / 0) 100%),
     linear-gradient(#17191c, #24282d 62%, #2d3237);
-  transition: height 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: height 320ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .studio[data-step="details"] .bay { height: clamp(8.5rem, 21dvh, 12rem); }
+/* The keyboard takes half a phone's screen: whoever is typing gets the car's
+   space at once. It comes back a moment later, after a tap has landed. */
+.studio[data-typing="true"] .bay { height: 4.5rem; transition: none; }
+.studio[data-typing="true"] .note, .studio[data-typing="true"] .controls { display: none; }
 .stage { position: absolute; inset: 0; }
 .canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -196,6 +200,7 @@
 .field label { display: block; margin-bottom: 0.3rem; font-size: 0.9375rem; font-weight: 600; }
 .field input, .field select, .field textarea {
   width: 100%; min-height: 3rem; padding: 0.6rem 0.8rem; border: 1px solid var(--color-text-subtle); border-radius: 0.625rem; background: #fff; font: inherit; font-size: 1rem;
+  scroll-margin-block: 3rem 6rem;
 }
 :global([dir="rtl"]) .field input[dir="ltr"] { text-align: right; }
 .field p { margin: 0.3rem 0 0; font-size: 0.8125rem; color: var(--color-text-muted); }
@@ -260,12 +265,12 @@
 .again { min-height: 2.75rem; margin-top: 1.25rem; font-weight: 600; color: var(--color-link); }
 
 /* ── wide screens ─────────────────────────────────────────────────── */
-@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
   .studio { flex-direction: row; }
-  .studio .bay, .studio[data-step="details"] .bay { flex: 1; height: auto; min-width: 0; }
+  .studio .bay, .studio[data-step] .bay { flex: 1; height: auto; min-width: 0; }
   .panel { flex: none; width: clamp(21rem, 32vw, 28.5rem); margin: 0; border-radius: 0; }
-  .studio[data-step="details"] .note { display: block; }
-  .studio[data-step="details"] .controls { display: flex; }
+  .studio[data-step] .note { display: block; }
+  .studio[data-step] .controls { display: flex; }
 }
 @media (min-width: 900px) {
   .scroll { padding-inline: 1.5rem; }
@@ -294,6 +299,7 @@
 }
 @media (min-width: 1280px) { .bar strong { font-size: 1.625rem; } }
 @media (prefers-reduced-motion: reduce) {
-  .bay, .canvas, .paints span { transition: none; }
+  .bay { transition: height 0s 250ms; }
+  .canvas, .paints span { transition: none; }
   .bubble { animation: none; }
 }

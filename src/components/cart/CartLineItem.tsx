@@ -88,13 +88,13 @@ export function CartLineItem({
             {/* Size options if product has variants */}
             {product.variants && product.variants.length > 1 ? (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-(--color-text-muted)">
+                <span className="text-caption font-semibold text-(--color-text-muted)">
                   {t("Products.size")}:
                 </span>
                 <div
                   role="radiogroup"
                   aria-label={t("Products.selectSize")}
-                  className="inline-flex rounded-lg bg-(--color-fill) p-0.5 shadow-xs"
+                  className="inline-flex rounded-lg bg-(--color-fill) p-0.5 shadow-xs max-md:grid max-md:grow max-md:grid-cols-2"
                 >
                   {product.variants.map((v) => {
                     const isCurrent =
@@ -111,13 +111,19 @@ export function CartLineItem({
                             switchLineVariant(audience, line.slug, v.slug);
                           }
                         }}
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition-all duration-150 cursor-pointer ${
+                        className={`rounded-md px-2 py-0.5 text-caption font-bold transition-all duration-150 cursor-pointer max-md:min-h-11 ${
                           isCurrent
                             ? "bg-(--color-brand) text-black shadow-xs ring-1 ring-black/10"
                             : "text-(--color-text-muted) hover:text-(--color-text) hover:bg-black/5"
                         }`}
                       >
-                        {v.size[locale]} {showPrices ? `· ${v.price[locale]}` : ""}
+                        {v.size[locale]}{" "}
+                        {showPrices ? (
+                          <span className="max-md:block max-md:font-medium">
+                            <span className="max-md:hidden">· </span>
+                            {v.price[locale]}
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -151,7 +157,7 @@ export function CartLineItem({
             }}
           />
           {showPrices && priced ? (
-            <span className="text-footnote font-semibold tabular-nums text-(--color-text)">
+            <span className="whitespace-nowrap text-footnote font-semibold tabular-nums text-(--color-text)">
               {formatQar(product.priceQar! * qty, locale)}
             </span>
           ) : null}

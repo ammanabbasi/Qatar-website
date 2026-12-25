@@ -137,7 +137,7 @@ export function AboutSnippet() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4">
-                  <span className="inline-block rounded-full bg-black/70 px-2.5 py-1 text-[11px] sm:text-caption font-semibold text-white/90 backdrop-blur-md border border-white/10">
+                  <span className="inline-block rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-white/90 backdrop-blur-md border border-white/10">
                     ABK Showroom
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export function AboutSnippet() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4">
-                  <span className="inline-block rounded-full bg-black/70 px-2.5 py-1 text-[11px] sm:text-caption font-semibold text-white/90 backdrop-blur-md border border-white/10">
+                  <span className="inline-block rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-white/90 backdrop-blur-md border border-white/10">
                     Supply Inventory
                   </span>
                 </div>

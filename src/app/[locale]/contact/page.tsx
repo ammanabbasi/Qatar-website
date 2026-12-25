@@ -96,19 +96,19 @@ export default async function ContactPage({
                         href={waHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ltr-nums transition-colors hover:text-(--color-link)"
+                        className="ltr-nums transition-colors hover:text-(--color-link) max-md:flex max-md:min-h-11 max-md:items-center"
                       >
                         {SITE.phone}
                       </a>
                       <a
                         href={`tel:${SITE.phoneSecondaryE164}`}
-                        className="ltr-nums transition-colors hover:text-(--color-link)"
+                        className="ltr-nums transition-colors hover:text-(--color-link) max-md:flex max-md:min-h-11 max-md:items-center"
                       >
                         {SITE.phoneSecondary}
                       </a>
                       <a
                         href={`tel:${SITE.phoneLandlineE164}`}
-                        className="ltr-nums transition-colors hover:text-(--color-link)"
+                        className="ltr-nums transition-colors hover:text-(--color-link) max-md:flex max-md:min-h-11 max-md:items-center"
                       >
                         {SITE.phoneLandline}
                       </a>
@@ -121,7 +121,7 @@ export default async function ContactPage({
                   value={
                     <a
                       href={`mailto:${SITE.email}`}
-                      className="transition-colors hover:text-(--color-link)"
+                      className="transition-colors hover:text-(--color-link) max-md:flex max-md:min-h-11 max-md:items-center"
                     >
                       {SITE.email}
                     </a>

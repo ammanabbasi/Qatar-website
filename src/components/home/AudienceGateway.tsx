@@ -45,7 +45,7 @@ export function AudienceGateway({ currentAudience, overlapHero = true }: Props) 
       <Container>
         {/* Section Heading */}
         <div className="mx-auto mb-6 sm:mb-8 max-w-2xl text-center">
-          <p className="text-[11px] sm:text-caption font-bold uppercase tracking-[0.18em] text-(--color-brand-deep)">
+          <p className="text-caption font-bold uppercase tracking-[0.18em] text-(--color-brand-deep)">
             {t("eyebrow")}
           </p>
           <h2 className="mt-1 text-title sm:text-display font-bold tracking-tight text-(--color-text)">
@@ -69,12 +69,12 @@ export function AudienceGateway({ currentAudience, overlapHero = true }: Props) 
             <div>
               {/* Header pill & Status */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-(--color-brand)/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-(--color-brand-deep)">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-(--color-brand)/12 px-3 py-1 text-caption font-bold uppercase tracking-wider text-(--color-brand-deep)">
                   <SparkleIcon className="h-3.5 w-3.5" />
                   <span>{t("retailBadge")}</span>
                 </span>
                 {isB2cActive && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-(--color-brand-deep)">
+                  <span className="inline-flex items-center gap-1 text-caption font-semibold text-(--color-brand-deep)">
                     <span className="h-1.5 w-1.5 rounded-full bg-(--color-brand)" />
                     {t("activeMode")}
                   </span>
@@ -132,12 +132,12 @@ export function AudienceGateway({ currentAudience, overlapHero = true }: Props) 
             <div>
               {/* Header pill & Status */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/8 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-(--color-text)">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/8 px-3 py-1 text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   <BoxIcon className="h-3.5 w-3.5 text-(--color-brand-deep)" />
                   <span>{t("wholesaleBadge")}</span>
                 </span>
                 {isB2bActive && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-(--color-brand-deep)">
+                  <span className="inline-flex items-center gap-1 text-caption font-semibold text-(--color-brand-deep)">
                     <span className="h-1.5 w-1.5 rounded-full bg-(--color-brand)" />
                     {t("activeMode")}
                   </span>

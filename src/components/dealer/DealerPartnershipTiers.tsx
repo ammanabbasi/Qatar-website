@@ -81,7 +81,7 @@ export function DealerPartnershipTiers() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-(--color-fill)">
                     {tier.icon}
                   </span>
-                  <span className="rounded-full bg-(--color-fill) px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-(--color-text-muted)">
+                  <span className="rounded-full bg-(--color-fill) px-3 py-1 text-caption font-bold uppercase tracking-wider text-(--color-text-muted)">
                     {tier.badge}
                   </span>
                 </div>

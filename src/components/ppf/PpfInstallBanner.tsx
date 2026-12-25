@@ -25,7 +25,7 @@ export function PpfInstallBanner({ slug, locale }: { slug: string; locale: "en" 
     >
       <div aria-hidden className="ppf-blueprint absolute inset-0 -z-10" />
       <div className="p-5 sm:p-6">
-        <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-(--color-brand)">
+        <p className="flex items-center gap-2.5 text-caption font-bold uppercase tracking-[0.12em] text-(--color-brand)">
           <span aria-hidden className="hidden h-px w-5 bg-(--color-brand) sm:block" />
           {t("eyebrow")}
         </p>

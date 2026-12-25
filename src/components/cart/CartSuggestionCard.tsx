@@ -50,7 +50,7 @@ export function CartSuggestionCard({
           {unitPriceLabel(product, locale) ?? t("priceOnRequest")}
         </p>
         {badge ? (
-          <p className="w-fit rounded-md bg-(--color-brand)/15 px-1.5 py-0.5 text-[11px] font-semibold text-(--color-brand-deep)">
+          <p className="w-fit rounded-md bg-(--color-brand)/15 px-1.5 py-0.5 text-caption font-semibold text-(--color-brand-deep)">
             {badge}
           </p>
         ) : null}

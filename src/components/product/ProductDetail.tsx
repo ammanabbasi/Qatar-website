@@ -132,14 +132,14 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/b2c/categories/${product.category}`}
-                  className="inline-flex h-8 items-center rounded-pill bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {categoryLabel}
                 </Link>
                 {brandSlug ? (
                   <Link
                     href={`/b2c/brands/${brandSlug}`}
-                    className="inline-flex h-8 items-center rounded-pill bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                    className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                   >
                     {brandLabel}
                   </Link>

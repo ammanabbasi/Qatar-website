@@ -69,7 +69,7 @@ function validate(details: CheckoutDetails, method: PaymentMethod): Errors {
 }
 
 const FIELD =
-  "w-full rounded-xl bg-(--color-surface) px-3.5 text-footnote text-(--color-text) placeholder:text-(--color-text-subtle) focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-(--color-brand-deep)";
+  "w-full rounded-xl bg-(--color-surface) px-3.5 text-footnote text-(--color-text) placeholder:text-footnote placeholder:text-(--color-text-subtle) focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-(--color-brand-deep)";
 const FIELD_OK = "shadow-[0_0_0_1px_var(--color-border)]";
 const FIELD_ERROR = "shadow-[0_0_0_2px_var(--color-danger)]";
 const OPTION_CARD =
@@ -405,13 +405,13 @@ export function CheckoutPanel({
                   </div>
                   {hasVariants && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-[11px] font-medium text-(--color-text-muted)">
+                      <span className="text-caption font-medium text-(--color-text-muted)">
                         {t("size")}:
                       </span>
                       <div
                         role="radiogroup"
                         aria-label={t("selectSize")}
-                        className="inline-flex rounded-lg bg-(--color-surface) p-0.5 shadow-2xs border border-(--color-border-soft)"
+                        className="inline-flex rounded-lg bg-(--color-surface) p-0.5 shadow-2xs border border-(--color-border-soft) max-md:grid max-md:w-full max-md:grid-cols-2"
                       >
                         {l.product.variants!.map((v) => {
                           const isCurrent =
@@ -426,7 +426,7 @@ export function CheckoutPanel({
                               onClick={() => {
                                 if (!isCurrent) switchLineVariant("b2c", l.slug, v.slug);
                               }}
-                              className={`rounded px-1.5 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${
+                              className={`rounded px-1.5 py-0.5 text-caption font-bold transition-all cursor-pointer max-md:min-h-11 ${
                                 isCurrent
                                   ? "bg-(--color-brand) text-black shadow-2xs ring-1 ring-black/10"
                                   : "text-(--color-text-muted) hover:text-(--color-text) hover:bg-black/5"
@@ -451,7 +451,7 @@ export function CheckoutPanel({
               <span className="text-(--color-text-muted)">
                 {t("subtotalPriced", { count: totals.pricedLines })}
               </span>
-              <span className="font-semibold tabular-nums text-(--color-text)">
+              <span className="whitespace-nowrap font-semibold tabular-nums text-(--color-text)">
                 {formatQar(totals.pricedSubtotal, locale)}
               </span>
             </div>
@@ -628,7 +628,7 @@ export function CheckoutPanel({
                     <span
                       key={mark}
                       dir="ltr"
-                      className="rounded-md border border-(--color-border-soft) bg-(--color-surface) px-1.5 py-0.5 text-[10px] font-semibold text-(--color-text-muted)"
+                      className="rounded-md border border-(--color-border-soft) bg-(--color-surface) px-1.5 py-0.5 text-caption font-semibold text-(--color-text-muted)"
                     >
                       {mark}
                     </span>

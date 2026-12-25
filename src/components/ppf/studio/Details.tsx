@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type RefObject } from "react";
 import { AlertIcon, CheckIcon, ChevronIcon } from "@/components/ui/Icons";
 import { ppfOnlinePriceQar } from "@/data/ppfInstall";
 import { TERMS_PPF_PATH } from "@/data/ppfEvidence";
@@ -90,6 +90,17 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
       stop?.scrollIntoView({ block: "center" });
     });
   }
+  // A phone's "next" key is Enter, which would submit a half-filled form.
+  function onKeyDown(e: KeyboardEvent) {
+    const at = e.target;
+    if (e.key !== "Enter" || !(at instanceof HTMLInputElement) || !["next", "done"].includes(at.enterKeyHint)) return;
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    e.preventDefault();
+    const fields = [...form.current!.querySelectorAll<HTMLInputElement>("input[name=name], input[name=mobile], input[name=car], input[name=email]")];
+    const next = at.enterKeyHint === "next" && fields[fields.indexOf(at) + 1];
+    if (next) next.focus();
+    else at.blur();
+  }
   const field = (k: Exclude<FieldName, "consent">, label: string, hint: string, props: InputHTMLAttributes<HTMLInputElement> & { required?: boolean }) => (
     <div className={styles.field} data-bad={Boolean(shown(k))}>
       <label htmlFor={`${uid}-${k}`}>{label}</label>
@@ -106,7 +117,7 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
     field("email", label, "", { type: "email", inputMode: "email", autoComplete: "email", dir: "ltr", maxLength: 120, required: online });
 
   return (
-    <form ref={form} className={styles.form} noValidate onSubmit={submit}>
+    <form ref={form} className={styles.form} noValidate onSubmit={submit} onKeyDown={onKeyDown}>
       <h1 ref={heading} tabIndex={-1}>{t.detailsTitle}</h1>
       <button type="button" className={styles.car} onClick={onEdit}>
         <span>
@@ -117,7 +128,7 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
       </button>
 
       {field("name", t.name, "", { autoComplete: "name", enterKeyHint: "next", maxLength: 80, required: true })}
-      {field("mobile", t.mobile, t.mobileHint, { type: "tel", inputMode: "tel", autoComplete: "tel", dir: "ltr", enterKeyHint: "next", maxLength: 20, required: true })}
+      {field("mobile", t.mobile, t.mobileHint, { type: "tel", inputMode: "tel", autoComplete: "tel", dir: "ltr", enterKeyHint: askCar || online ? "next" : "done", maxLength: 20, required: true })}
       {askCar && field("car", t.carField, typed.message || t.carFieldHint, { autoComplete: "off", dir: "auto", maxLength: 120, required: true, onBlur: (e) => settleCar(e.timeStamp) })}
 
       {canPayOnline && full !== undefined ? (

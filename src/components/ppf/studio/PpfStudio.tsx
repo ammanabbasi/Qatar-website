@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/ui/Icons";
 import { PpfVehicleSearch } from "@/components/ppf/PpfVehicleSearch";
 import { CUSTOM_MINIMUM_QAR, FILMS, PARTS, PRESET_PARTS, ppfOnlinePriceQar, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
@@ -28,7 +28,7 @@ const shortFilm = (name: string) => name.replace("Weather Armor ", "").replace("
 function useWide() {
   const [wide, setWide] = useState(false);
   useEffect(() => {
-    const m = window.matchMedia("(min-width: 900px), (orientation: landscape) and (max-height: 520px)");
+    const m = window.matchMedia("(min-width: 900px), (orientation: landscape) and (max-height: 520px) and (min-width: 560px)");
     const on = () => setWide(m.matches);
     on();
     m.addEventListener("change", on);
@@ -58,6 +58,8 @@ export function PpfStudio(props: StudioProps) {
   const [mode, setMode] = useState<StageMode | null>(null);
   const [said, setSaid] = useState("");
   const [bubble, setBubble] = useState<{ text: string; offer: boolean; n: number } | null>(null);
+  /** The screen someone is typing on. On a phone the keyboard needs the car's space. */
+  const [typingOn, setTypingOn] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const carBlock = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -91,6 +93,7 @@ export function PpfStudio(props: StudioProps) {
   const choices = car?.shape && !own ? modelsOf(car.shape) : [];
   const model = sample && choices.includes(sample) ? sample : modelFor(car);
   const building = step === "build" && !result;
+  const typing = typingOn === screen;
 
   const state: StudioState = { paint: PAINTS[paint], parts, coverage: booked, film, prism, lifted };
 
@@ -133,7 +136,14 @@ export function PpfStudio(props: StudioProps) {
     scroller.current?.scrollTo({ top: 0 });
     requestAnimationFrame(() => carBlock.current?.querySelector("button")?.focus({ preventScroll: true }));
   }
+  function onFocus(e: FocusEvent) {
+    const at = e.target;
+    if (!(at instanceof HTMLTextAreaElement || (at instanceof HTMLInputElement && !["radio", "checkbox"].includes(at.type)))) return;
+    setTypingOn(screen);
+    if (building) scroller.current?.scrollTo({ top: 0 });
+  }
   function go(next: Step) {
+    setTypingOn(null);
     setLifted(false);
     onStep(next);
   }
@@ -162,11 +172,11 @@ export function PpfStudio(props: StudioProps) {
   const years = t.years[filmInfo.warrantyYears];
   const note = t.noteCar(MODELS[model][locale]);
   const describe = `${t.coverage[booked].name}${comma}${filmInfo.name[locale]}: ${t.finish[film]}. ${partList.map(partName).join(comma)}. ${note}`;
-  const insets = wide ? { top: 40, bottom: 118 } : building ? { top: 40, bottom: 62 } : { top: 14, bottom: 26 };
+  const insets = wide ? { top: 40, bottom: 118 } : typing ? { top: 6, bottom: 18 } : building ? { top: 40, bottom: 62 } : { top: 14, bottom: 26 };
   const summary = `${t.coverage[booked].name}${comma}${shortFilm(filmInfo.name.en)}`;
 
   return (
-    <div className={styles.studio} data-step={building ? "build" : "details"}>
+    <div className={styles.studio} data-step={building ? "build" : "details"} data-typing={typing}>
       <span className="sr-only" aria-live="polite">{said}</span>
 
       {/* ── the car ─────────────────────────────────────────────── */}
@@ -237,7 +247,8 @@ export function PpfStudio(props: StudioProps) {
       </section>
 
       {/* ── the choices ─────────────────────────────────────────── */}
-      <section className={styles.panel}>
+      {/* After the car search the car comes back; the form keeps its room, so nothing moves between fields. */}
+      <section className={styles.panel} onFocus={onFocus} onBlur={() => { if (building) setTypingOn(null); }}>
         <div className={styles.scroll} ref={scroller}>
           {result ? (
             <Result

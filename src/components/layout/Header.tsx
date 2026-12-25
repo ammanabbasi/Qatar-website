@@ -122,7 +122,7 @@ export function Header({
         <Link
           href={homeHref}
           onClick={() => setOpen(false)}
-          className="flex shrink-0 items-center gap-2.5"
+          className="relative flex shrink-0 items-center gap-2.5 before:absolute before:-inset-2 before:content-['']"
           aria-label={t("home")}
         >
           {dark ? (
@@ -225,7 +225,7 @@ export function Header({
             {hydrated && count > 0 ? (
               <span
                 aria-hidden
-                className="absolute -top-1 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--color-brand) px-1 text-[11px] font-bold leading-none text-(--color-ink) tabular-nums"
+                className="absolute start-[calc(50%+1px)] bottom-[calc(50%-1px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--color-brand) px-1 text-[11px] font-bold leading-none text-(--color-ink) tabular-nums"
               >
                 {badge}
               </span>
@@ -280,8 +280,8 @@ export function Header({
               >
                 <span aria-hidden className="ppf-blueprint absolute inset-0 -z-10" />
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-(--color-brand)">
-                    <span className="rounded-pill bg-(--color-brand) px-1.5 py-px text-[10px] leading-[1.5] tracking-[0.08em] text-black">
+                  <span className="flex items-center gap-2 text-caption font-bold uppercase tracking-[0.14em] text-(--color-brand)">
+                    <span className="rounded-pill bg-(--color-brand) px-1.5 py-px text-caption leading-[1.5] tracking-[0.08em] text-black">
                       {tp("newTag")}
                     </span>
                     {tp("menuEyebrow")}

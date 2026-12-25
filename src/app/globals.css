@@ -222,6 +222,17 @@ html[dir="rtl"] body * {
     align-items: center;
     gap: 0.3em;
   }
+  /* A line of text is too thin for a fingertip: the tap area reaches past it. */
+  @media (max-width: 767px) {
+    .text-link {
+      position: relative;
+    }
+    .text-link::before {
+      content: "";
+      position: absolute;
+      inset: -0.625rem 0;
+    }
+  }
   .text-link:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -490,5 +501,14 @@ html[dir="rtl"] body * {
   from {
     opacity: 0;
     transform: scaleX(0);
+  }
+}
+
+/* iPhones zoom the page in when a field smaller than 16px is tapped. */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

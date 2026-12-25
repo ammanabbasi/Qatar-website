@@ -221,6 +221,31 @@ const groups = {
     p = await visit(b, { at: "?payment=cancelled", reducedMotion: "reduce" }); check(await p.getByRole("status").filter({ hasText: /cancel/i }).first().waitFor({ timeout: 5000 }).then(() => true, () => false), "a cancelled payment is explained"); await p.end("cancelled payment");
   },
 
+  // With the phone's keyboard up, about half the screen is left: what is being typed has to stay in it.
+  async keyboard(b) {
+    for (const [width, height, left] of [[390, 760, 420], [360, 640, 340]]) {
+      const size = `${width}x${height}`, kb = (v) => { Object.defineProperty(window, "visualViewport", { value: Object.assign(new EventTarget(), { height: v, width: innerWidth, offsetTop: 0, offsetLeft: 0, scale: 1 }) }); };
+      const list = (p, scope) => p.evaluate(([v, at]) => { const rows = [...document.querySelectorAll(at + " [role=option]")]; const box = rows[0].parentElement; const seen = rows.filter((r) => r.getBoundingClientRect().bottom <= v).length; box.scrollTop = 1e4; return { seen, last: Math.round(rows.at(-1).getBoundingClientRect().bottom), v }; }, [left, scope]);
+      for (const l of ["en", "ar"]) {
+        const p = await visit(b, { l, viewport: { width, height } }); await p.addInitScript(kb, left); await p.reload(); await p.waitForTimeout(400);
+        const hero = p.locator('main input[type="search"]').first(); await hero.tap(); await hero.fill(l === "en" ? "toyota" : "تويوتا"); await p.waitForTimeout(900);
+        let o = await list(p, "main"); check(o.seen >= (left > 400 ? 4 : 2) && o.last <= left, `${l} ${size}: the page's car suggestions stay above the keyboard`, JSON.stringify(o));
+        await p.goto(`${base}/${l}${PAGE}#quote`); await p.reload(); await p.w.locator('[class*="__panel"]').waitFor();
+        const car = p.w.locator('input[type="search"]'); await car.tap(); await car.fill(l === "en" ? "toyota" : "تويوتا"); await p.waitForTimeout(400);
+        o = await list(p, "dialog"); check(o.seen >= (left > 400 ? 3 : 2) && o.last <= left, `${l} ${size}: the window's car suggestions stay above the keyboard`, JSON.stringify(o));
+        await car.fill(""); await p.w.locator('[class*="popular"] button').nth(1).tap(); await p.waitForTimeout(700);
+        check((await p.w.locator('input[type="search"]').count()) === 0 && digits(await p.bar()) === 5499 && (await p.w.locator('[class*="__bay"]').boundingBox()).height > 200, `${l} ${size}: a tap beside the search lands, and the car comes back`, await p.bar());
+        await p.w.locator('button[class*="__car"]').click(); await p.w.locator('[data-shape="sedan"]').click(); await p.go();
+        await p.w.locator("input[name=name]").tap(); await p.waitForTimeout(200); const first = await p.w.locator("input[name=name]").boundingBox(); await p.keyboard.type("Test Person"); await p.keyboard.press("Enter");
+        const now = await p.evaluate(() => ({ at: document.activeElement.name, bad: document.querySelectorAll('dialog [aria-invalid="true"]').length, bay: document.querySelector('dialog [class*="__bay"]').offsetHeight }));
+        check(now.at === "mobile" && now.bad === 0 && first.y + first.height < left && now.bay < 80 && p.bookings.length === 0, `${l} ${size}: "next" goes to the next field without errors, and the form has room`, JSON.stringify({ ...now, first }));
+        // Some browsers shrink the page itself for the keyboard; it must not turn into the sideways layout.
+        await p.setViewportSize({ width, height: left }); await p.waitForTimeout(200);
+        check((await p.w.locator('[class*="__panel"]').boundingBox()).width === width, `${l} ${size}: a page shortened by the keyboard keeps its layout`); await p.end(`${l} ${size} keyboard`);
+      }
+    }
+  },
+
   // What happens when saving goes wrong.
   async trouble(b) {
     const start = async (api, o = {}) => { const p = await visit(b, { at: "#quote", api, reducedMotion: "reduce", ...o }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Toyota Camry", pay: "online", email: "a@example.com" }); await p.submit(); return p; };

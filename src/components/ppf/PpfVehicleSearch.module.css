@@ -20,6 +20,8 @@
 .field {
   position: relative;
   color: var(--color-text);
+  /* Clear of the page header. */
+  scroll-margin-top: 3.5rem;
 }
 
 .control {
@@ -107,7 +109,7 @@
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-paddle);
   overflow-y: auto;
-  max-height: min(19rem, 42dvh);
+  max-height: min(19rem, var(--room, 42dvh));
   overscroll-behavior: contain;
   padding: 0.25rem;
 }

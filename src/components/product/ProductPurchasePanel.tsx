@@ -191,7 +191,7 @@ export function ProductPurchasePanel({
               {currentOriginalPriceDisplay ? t("specialOfferPrice") : t("retailOfficialPrice")}
             </span>
             {currentOriginalPriceDisplay && (
-              <span className="inline-flex w-fit items-center rounded-md bg-red-500/12 px-2 py-0.5 text-[11px] font-bold text-red-700 dark:text-red-400">
+              <span className="inline-flex w-fit items-center rounded-md bg-red-500/12 px-2 py-0.5 text-caption font-bold text-red-700 dark:text-red-400">
                 {t("saleBadge")}
               </span>
             )}
@@ -317,7 +317,7 @@ export function ProductPurchasePanel({
                   }`}
                 >
                   {badgeLabel && (
-                    <span className="absolute -top-2.5 end-2.5 rounded-full bg-(--color-brand-deep) px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+                    <span className="absolute -top-2.5 end-2.5 rounded-full bg-(--color-brand-deep) px-2 py-0.5 text-caption font-bold uppercase tracking-wider text-white shadow-xs">
                       {badgeLabel}
                     </span>
                   )}
@@ -401,14 +401,14 @@ export function ProductPurchasePanel({
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-(--color-brand) text-[11px] font-extrabold text-black">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-(--color-brand) text-caption font-extrabold text-black">
                 %
               </span>
               <h2 className="text-footnote sm:text-subhead font-bold uppercase tracking-wide text-amber-950 dark:text-amber-300">
                 {t("wholesaleTradePricing")}
               </h2>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-caption font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
               {locale === "ar" ? "جملة / تجاري" : "B2B / Trade"}
             </span>
           </div>
