@@ -1005,8 +1005,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "كم تكلفة تركيب أفلام الحماية VTEK PPF في الدوحة، قطر؟",
         },
         a: {
-          en: "Installed VTEK Weather Armor PRO starts at QAR 899 for a partial front kit, QAR 1,599 for full front, and QAR 3,999 for full body on a sedan/coupe (QAR 4,799 SUV, QAR 5,499 Large SUV). See all fixed prices and build your quote at /en/b2c/ppf-installation.",
-          ar: "تبدأ أسعار تركيب VTEK Weather Armor PRO من 899 ر.ق للواجهة الجزئية، و1,599 ر.ق للواجهة الكاملة، و3,999 ر.ق لكامل هيكل السيدان (4,799 ر.ق لسيارات SUV و5,499 ر.ق لسيارات الدفع الرباعي الكبيرة). يمكنك حساب السعر الفوري عبر صفحة تركيب PPF.",
+          en: "Installed VTEK Weather Armor PRO starts at QAR 899 for a partial front kit, QAR 1,599 for full front, and QAR 3,999 for full body on a sedan/coupe (QAR 4,799 SUV, QAR 5,499 Large SUV or sports car). See all fixed prices and build your quote at /en/b2c/ppf-installation.",
+          ar: "تبدأ أسعار تركيب VTEK Weather Armor PRO من 899 ر.ق للواجهة الجزئية، و1,599 ر.ق للواجهة الكاملة، و3,999 ر.ق لكامل هيكل السيدان (4,799 ر.ق لسيارات SUV و5,499 ر.ق لسيارات الدفع الرباعي الكبيرة والسيارات الرياضية). يمكنك حساب السعر الفوري عبر صفحة تركيب PPF.",
         },
       },
       {

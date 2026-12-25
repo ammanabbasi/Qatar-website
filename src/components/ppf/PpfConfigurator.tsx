@@ -998,6 +998,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           locale={locale}
           body={body}
           vehicle={shortCarName}
+          sports={body === "large-suv" && matchFullQatarCar(form.make, form.model)?.sports === true}
           onBodyChange={browseSize}
           onChoose={(key) => openSheet(body ?? "sedan", 2, key, "hero_package", "pro")}
           onCustom={() => {
@@ -1203,7 +1204,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
                     </p>
                     <button
                       type="button"
-                      onClick={() => selectMatchedCar(detectedFromCustomForm)}
+                      onClick={() => selectMatchedCar(detectedFromCustomForm, `${form.make} ${form.model}`)}
                       className="rounded-pill bg-(--color-brand) px-3.5 py-1.5 text-caption font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
                     >
                       {t("customCarUseDetected", { category: detectedCat.name[locale] })}

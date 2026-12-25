@@ -7,7 +7,7 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-12-22 (64 products, 10 guides)
+> **Last Synchronized:** 2026-12-24 (64 products, 10 guides)
 >
 > **Products and services:** The ABK catalogue has 64 listed products, including 6 coming soon and 1 by special order for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK currently supplies window film, ceramic coatings and detailing chemicals as products only. VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha.
 
@@ -989,9 +989,9 @@ Every chemical and film distributed by ABK is selected to withstand the extreme 
 
 ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment and stands behind the job; a VTEK-authorised installer in Doha does the fitting. ABK supplies the film from its own stock as VTEK's authorised distributor in Qatar (Mesaimeer showroom).
 
-### Installed prices (QAR, updated 4 October 2026)
+### Installed prices (QAR, updated 24 December 2026)
 
-| Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup |
+| Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup / Sports car |
 |---|---|---|---|---|
 | **Full body (all 12 exterior zones)** | Weather Armor PRO · Gloss · 10-yr VTEK warranty | **QAR 3,999** | **QAR 4,799** | **QAR 5,499** |
 | **Full body (all 12 exterior zones)** | Weather Armor PRO PLUS · Step-up gloss · 12-yr VTEK warranty | **QAR 4,799** | **QAR 5,699** | **QAR 6,499** |
@@ -1069,7 +1069,7 @@ If something goes wrong:
 - **Arabic Title:** كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-cost-qatar
-- **Published:** 2026-10-02 (Updated: 2026-12-22)
+- **Published:** 2026-10-02 (Updated: 2026-12-24)
 - **Summary:** PPF prices in Qatar (2026): VTEK film from QAR 899 (partial front), QAR 1,599 (full front) & QAR 3,999 (full body), plus quote tips.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
@@ -1133,7 +1133,7 @@ If something goes wrong:
 - **Arabic Title:** فيلم PPF المطفي والملوّن في قطر: الأسعار والتشطيبات والعناية (دليل 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/matte-colored-ppf-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/matte-colored-ppf-qatar
-- **Published:** 2026-10-20 (Updated: 2026-12-22)
+- **Published:** 2026-10-20 (Updated: 2026-12-24)
 - **Summary:** Matte & colored PPF in Qatar: installed VTEK MATTE from QAR 1,099 (partial front) to QAR 4,799 (full-body sedan), PRISM per car & warranty.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`, `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`
 
@@ -1229,7 +1229,7 @@ Yes. Tell us in the booking form; old film or wrap has to be removed first, and 
 VTEK says to wait about 7 days before an automatic car wash or pressure washing so the film dries completely, and to keep the pressure jet away from the film edges. Use ordinary car shampoo or detail spray, and avoid wax and sealants on the film. VTEK recommends a PPF-specific coating, such as Autotriz PPF & Vinyl Wrap Coating, once a year.
 
 ### PPF Q6: How much does PPF installation cost in Qatar, and can I get a full body under QAR 5,000?
-At ABK in Doha, installed VTEK Weather Armor PRO costs QAR 3,999 for a full body on a sedan or coupe, QAR 4,799 on a mid-size SUV or crossover and QAR 5,499 on a large SUV (Land Cruiser, Patrol, Defender), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at QAR 1,599 and a partial front at QAR 899. Prices include the film, the fitting, the 10-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.
+At ABK in Doha, installed VTEK Weather Armor PRO costs QAR 3,999 for a full body on a sedan or coupe, QAR 4,799 on a mid-size SUV or crossover and QAR 5,499 on a large SUV or sports car (Land Cruiser, Patrol, Porsche 911, Corvette), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at QAR 1,599 and a partial front at QAR 899. Prices include the film, the fitting, the 10-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.
 
 ### PPF Q7: Who installs the film?
 A VTEK-authorised installer in Doha, booked and managed by ABK. VTEK's warranty only covers film professionally installed by authorised installers. ABK supplies the genuine film, confirms your slot, photographs the car at drop-off, inspects the finish at handover and stays your single point of contact. The installer's details are recorded on your VTEK e-warranty.

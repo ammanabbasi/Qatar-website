@@ -38,7 +38,7 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
   {
     key: "sedan",
     name: { en: "Sedan / Coupe", ar: "سيدان / كوبيه" },
-    examples: { en: "e.g. Camry, Accord, Altima, Mustang, 911", ar: "مثل كامري، أكورد، ألتيما، موستانج، 911" },
+    examples: { en: "e.g. Camry, Accord, Altima, Elantra", ar: "مثل كامري، أكورد، ألتيما، إلنترا" },
   },
   {
     key: "suv",
@@ -46,9 +46,11 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
     examples: { en: "e.g. RAV4, Jetour T2, Cayenne, X5, Tucson", ar: "مثل راف فور، جيتور T2، كايين، X5، توسان" },
   },
   {
+    // Owner, 2026-12-24: sports cars take as much labour as a large SUV, so
+    // they share its price instead of getting a class of their own.
     key: "large-suv",
-    name: { en: "Large SUV", ar: "SUV كبيرة" },
-    examples: { en: "e.g. Land Cruiser, Patrol, Prado, Defender, Yukon", ar: "مثل لاند كروزر، باترول، برادو، ديفندر، يوكن" },
+    name: { en: "Large SUV / Sports car", ar: "SUV كبيرة / سيارة رياضية" },
+    examples: { en: "e.g. Land Cruiser, Patrol, Defender, 911, Corvette", ar: "مثل لاند كروزر، باترول، ديفندر، 911، كورفيت" },
   },
 ];
 
@@ -320,7 +322,7 @@ export function fromPrice(coverage: Exclude<CoverageKey, "custom">): number {
  * PRESET_PRICES_QAR or a film uplift changes — and update the same figures in
  * public/llms.txt and public/llms-full.txt, which are static files.
  */
-export const PRICES_UPDATED_AT = "2026-10-04";
+export const PRICES_UPDATED_AT = "2026-12-24";
 
 export type PresetCoverage = Exclude<CoverageKey, "custom">;
 export const PRESET_COVERAGES: PresetCoverage[] = ["front-end", "full-front", "full-body"];

@@ -184,7 +184,7 @@ const FILM_ORDER = ["pro", "pro-plus", "matte"];
 
 const ppfTable = `### Installed prices (QAR, updated ${longDate(PRICES_UPDATED_AT)})
 
-| Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup |
+| Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup / Sports car |
 |---|---|---|---|---|
 ${COVER_ORDER.flatMap((cov) =>
   FILM_ORDER.map(
@@ -244,7 +244,7 @@ ${SITE.name} (Google Business Profile: "${SITE.gbpName}") operates a retail show
 
 The ABK catalogue has ${listingCount(PRODUCTS)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
 
-ABK supplies car care products and currently books VTEK Weather Armor paint protection film installation at a VTEK-authorised partner centre in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+ABK supplies car care products and currently books VTEK Weather Armor paint protection film installation at a VTEK-authorised partner centre in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV or sports car; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ## Storefront & Services
 

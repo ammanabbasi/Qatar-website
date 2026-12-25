@@ -16,6 +16,8 @@ type Props = {
   locale: "en" | "ar";
   body: VehicleBodySelection | null;
   vehicle: string;
+  /** A sports car pays the large-SUV price but keeps the low-car drawing. */
+  sports: boolean;
   onBodyChange: (body: BodyType) => void;
   onChoose: (key: PresetCoverage) => void;
   onCustom: () => void;
@@ -25,7 +27,7 @@ type Props = {
 export const coverageSizes = {
   sedan: { en: "Sedan", ar: "سيدان" },
   suv: { en: "Mid SUV", ar: "SUV متوسطة" },
-  "large-suv": { en: "Large SUV", ar: "SUV كبيرة" },
+  "large-suv": { en: "Large SUV / Sports car", ar: "SUV كبيرة / سيارة رياضية" },
 };
 
 export const coveragePackages = {
@@ -55,11 +57,11 @@ export const coveragePackages = {
   },
 };
 
-export function PpfCoverage({ locale, body, vehicle, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
+export function PpfCoverage({ locale, body, vehicle, sports, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
   const estimate = size === "custom";
-  const shape = size === "sedan" ? "sedan" : "suv";
+  const shape = size === "sedan" || sports ? "sedan" : "suv";
   const description = estimate
     ? ar ? "أسعار تقريبية لفيلم VTEK PRO شاملة التركيب" : "Estimated VTEK PRO prices including fitting"
     : ar ? "أسعار فيلم VTEK PRO اللامع شاملة التركيب" : "Installed prices for VTEK PRO gloss film";
