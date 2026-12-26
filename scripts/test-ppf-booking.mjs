@@ -101,11 +101,12 @@ const groups = {
       p = await visit(b, { at }); await p.w.locator('[data-shape="sedan"]').click(); if (at.includes("custom")) await p.w.getByRole("button", { name: T.en.panel }).click();
       await p.go(); await p.w.locator("form").waitFor(); check((await p.w.locator('[class*="_swap"]').count()) === 0, `${at}: no payment switch`); await p.end(at);
     }
-    // The bar stays on top of the form, and never hides what needs fixing.
+    // The bar stays on top of the form, and never hides what needs fixing. A phone held sideways is too low for that: there the buttons wait at the end of the form.
     for (const viewport of [{ width: 320, height: 400 }, { width: 320, height: 568 }, { width: 740, height: 360 }]) {
       const size = `${viewport.width}x${viewport.height}`; p = await visit(b, { at: "#quote", viewport }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("form").waitFor();
-      const covered = await p.w.evaluate((d) => { const s = d.querySelector('[class*="_scroll"]'), out = [];
-        for (let y = 0; y <= s.scrollHeight - s.clientHeight; y += 25) { s.scrollTop = y; for (const e of d.querySelectorAll('[class*="_submit"] button')) { const r = e.getBoundingClientRect(); if ([0.1, 0.5, 0.9].some((h) => !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * h)))) out.push(y); } } return out; });
+      const covered = await p.w.evaluate((d, waits) => { const s = d.querySelector('[class*="_scroll"]'), end = s.scrollHeight - s.clientHeight, out = [];
+        const offScreen = (y, at) => { const box = s.getBoundingClientRect(); return waits && at < end && (y < box.top || y > box.bottom); };
+        for (let y = 0, last = false; !last; y += 25) { last = y >= end; y = Math.min(y, end); s.scrollTop = y; for (const e of d.querySelectorAll('[class*="_submit"] button')) { const r = e.getBoundingClientRect(); if ([0.1, 0.5, 0.9].some((h) => !offScreen(r.top + r.height * h, y) && !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * h)))) out.push(y); } } return out; }, viewport.width > viewport.height);
       check(covered.length === 0, `${size}: nothing covers the booking buttons`, covered.join());
       await p.fill({ car: "Toyota Camry", pay: "handover" }); await p.w.locator("input[name=consent]").uncheck(); await p.submit(); await p.waitForTimeout(400);
       const message = await p.w.locator('[id$="-consent-hint"]').boundingBox(), top = (await p.w.locator('[class*="_submit"]').boundingBox()).y;
