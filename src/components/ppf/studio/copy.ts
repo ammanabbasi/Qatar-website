@@ -23,6 +23,7 @@ type Text = {
   book: string; request: string; chooseCar: string; whatsapp: string;
   detailsTitle: string; name: string; mobile: string; mobileHint: string; carField: string; carFieldHint: string;
   payTitle: string; payNow: string; payNowHint: string; payLater: string; payLaterHint: string; save: (price: string) => string;
+  payLaterInstead: string; payNowInstead: string;
   payEstimate: string; payAsk: string; email: string; emailOptional: string; consent: string; year: string; yearHint: string;
   more: string; date: string; dateHint: string; condition: string; conditions: string[]; notes: string; notesHint: string;
   submitPay: (price: string) => string; submitLater: string; submitAsk: string; sending: string; opening: string;
@@ -87,6 +88,7 @@ const en: Text = {
   carField: "Your car", carFieldHint: "e.g. Toyota Land Cruiser 2024",
   payTitle: "How would you like to pay?", payNow: "Online now", payNowHint: "Card, Apple Pay, Google Pay or NAPS debit, secured by SADAD.",
   payLater: "At handover", payLaterHint: "Bank transfer, Fawran or cash when the job is done.", save: (p) => `You save ${p}`,
+  payLaterInstead: "Pay at handover instead", payNowInstead: "Pay online instead",
   payEstimate: "We confirm the exact price once we see the car. You pay at handover.",
   payAsk: "We price it for your car and send it on WhatsApp. Nothing to pay now.",
   email: "Email for your receipt", emailOptional: "Email (optional)", year: "Year of your car", yearHint: "e.g. 2024",
@@ -168,6 +170,7 @@ const ar: Text = {
   carField: "سيارتك", carFieldHint: "مثل: تويوتا لاند كروزر 2024",
   payTitle: "كيف تود الدفع؟", payNow: "الآن عبر الإنترنت", payNowHint: "بالبطاقة أو Apple Pay أو Google Pay أو بطاقة الخصم نابس، بحماية SADAD.",
   payLater: "عند التسليم", payLaterHint: "تحويل بنكي أو فوران أو نقداً عند انتهاء العمل.", save: (p) => `توفّر ${p}`,
+  payLaterInstead: "أفضّل الدفع عند التسليم", payNowInstead: "أفضّل الدفع عبر الإنترنت",
   payEstimate: "نؤكد السعر النهائي بعد معاينة السيارة، وتدفع عند التسليم.",
   payAsk: "نحدد السعر لسيارتك ونرسله عبر واتساب. لا تدفع شيئاً الآن.",
   email: "البريد الإلكتروني للإيصال", emailOptional: "البريد الإلكتروني (اختياري)", year: "سنة الصنع", yearHint: "مثل 2024",

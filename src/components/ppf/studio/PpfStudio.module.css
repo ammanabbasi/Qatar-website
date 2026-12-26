@@ -200,7 +200,7 @@
 .field label { display: block; margin-bottom: 0.3rem; font-size: 0.9375rem; font-weight: 600; }
 .field input, .field select, .field textarea {
   width: 100%; min-height: 3rem; padding: 0.6rem 0.8rem; border: 1px solid var(--color-text-subtle); border-radius: 0.625rem; background: #fff; font: inherit; font-size: 1rem;
-  scroll-margin-block: 3rem 6rem;
+  scroll-margin-block: 3rem 9rem;
 }
 :global([dir="rtl"]) .field input[dir="ltr"] { text-align: right; }
 .field p { margin: 0.3rem 0 0; font-size: 0.8125rem; color: var(--color-text-muted); }
@@ -238,9 +238,18 @@
 .problem p { display: flex; gap: 0.5rem; margin: 0; font-weight: 600; color: #c50000; }
 .problem svg { flex: none; }
 .wayOut { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-inline-start: 1.75rem; font-weight: 600; color: var(--color-link); }
-.submit { display: flex; gap: 0.75rem; position: sticky; bottom: -1.25rem; margin: 0.5rem -1rem -1.25rem; padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); background: var(--color-surface); border-top: 1px solid var(--color-border-soft); }
+/* Both are scrolled to when something needs fixing: keep them clear of the bar below. */
+.consent input, .problem { scroll-margin-block: 3rem 9rem; }
+.submit { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; position: sticky; z-index: 2; bottom: -1.25rem; margin: 0.5rem -1rem -1.25rem; padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); background: var(--color-surface); border-top: 1px solid var(--color-border-soft); }
 .submit .go { flex: 1; }
 .submit .go[aria-disabled="true"] { background: var(--color-fill); color: var(--color-text-muted); cursor: progress; }
+.swap {
+  flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; align-content: center; gap: 0 0.5rem;
+  min-height: 2.75rem; padding: 0.35rem 1rem; border: 1px solid var(--color-text-subtle); border-radius: 980px; font-size: 0.9375rem; font-weight: 600;
+}
+.swap:hover { border-color: var(--color-ink); }
+.swap:disabled { border-color: var(--color-border); color: var(--color-text-muted); cursor: progress; }
+.swap small { font-size: 0.875rem; font-weight: 400; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── booked ───────────────────────────────────────────────────────── */
 .done { padding-top: 1.5rem; }

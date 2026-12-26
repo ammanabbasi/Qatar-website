@@ -76,6 +76,42 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
 const on3d = (p) => p.w.locator('canvas[data-ready="true"]').waitFor({ timeout: 25000 });
 
 const groups = {
+  // The button under the main one switches how to pay. It never books by itself.
+  async payment(b) {
+    for (const l of ["en", "ar"]) {
+      const p = await visit(b, { l, at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go();
+      const swap = p.w.locator('[class*="__swap"]'), main = p.w.locator("form button[type=submit]"), online = p.w.locator('[class*="__pay"] input').first();
+      check((await online.isChecked()) && digits(await main.innerText()) === 3799 && digits(await swap.innerText()) === 3999, `${l}: online is preselected, handover is offered at the full price`, await swap.innerText());
+      await swap.click();
+      check(!(await online.isChecked()) && digits(await swap.innerText()) === 200 && p.bookings.length === 0, `${l}: one tap switches to handover and books nothing`, await swap.innerText());
+      await swap.click(); check(await online.isChecked(), `${l}: another tap goes back to paying online`);
+      await swap.click(); await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]), `${l}: then books as pay at handover, without an email`, JSON.stringify(p.bookings)); await p.end(`${l} payment switch`);
+    }
+    // Tapped straight from the car field: a price that changes in the same tap has to be seen first.
+    let p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("input[name=car]").fill("Nissan Patrol");
+    const swap = p.w.locator('[class*="__swap"]'), online = p.w.locator('[class*="__pay"] input').first(), hint = p.w.locator('[id$="-car-hint"]');
+    await swap.click(); await p.waitForTimeout(300);
+    const box = await hint.boundingBox(), bar = await p.w.locator('[class*="__submit"]').boundingBox();
+    check((await online.isChecked()) && digits(await swap.innerText()) === 5499 && box.y + box.height <= bar.y, "a price that changes in the same tap is shown before switching", await swap.innerText());
+    await swap.click(); check(!(await online.isChecked()), "and the next tap switches"); await p.end("switch after a typed car");
+    // Jobs without a fixed price are always paid at handover: nothing to switch.
+    for (const at of ["?film=prism#quote", "?coverage=custom#quote"]) {
+      p = await visit(b, { at }); await p.w.locator('[data-shape="sedan"]').click(); if (at.includes("custom")) await p.w.getByRole("button", { name: T.en.panel }).click();
+      await p.go(); await p.w.locator("form").waitFor(); check((await p.w.locator('[class*="__swap"]').count()) === 0, `${at}: no payment switch`); await p.end(at);
+    }
+    // The bar stays on top of the form, and never hides what needs fixing.
+    for (const viewport of [{ width: 320, height: 400 }, { width: 320, height: 568 }, { width: 740, height: 360 }]) {
+      const size = `${viewport.width}x${viewport.height}`; p = await visit(b, { at: "#quote", viewport }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("form").waitFor();
+      const covered = await p.w.evaluate((d) => { const s = d.querySelector('[class*="__scroll"]'), out = [];
+        for (let y = 0; y <= s.scrollHeight - s.clientHeight; y += 25) { s.scrollTop = y; for (const e of d.querySelectorAll('[class*="__submit"] button')) { const r = e.getBoundingClientRect(); if ([0.1, 0.5, 0.9].some((h) => !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * h)))) out.push(y); } } return out; });
+      check(covered.length === 0, `${size}: nothing covers the booking buttons`, covered.join());
+      await p.fill({ car: "Toyota Camry", pay: "handover" }); await p.w.locator("input[name=consent]").uncheck(); await p.submit(); await p.waitForTimeout(400);
+      const message = await p.w.locator('[id$="-consent-hint"]').boundingBox(), top = (await p.w.locator('[class*="__submit"]').boundingBox()).y;
+      check(message.y + message.height <= top + 1, `${size}: "Please tick to continue" is above the bar`, `${Math.round(message.y + message.height)} / ${Math.round(top)}`); await p.end(size);
+    }
+  },
+
   // A full booking, start to finish, in both languages and both sizes.
   async booking(b) {
     for (const l of ["en", "ar"]) for (const phone of [true, false]) {

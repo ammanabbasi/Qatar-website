@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { AlertIcon, CheckIcon, ChevronIcon } from "@/components/ui/Icons";
 import { ppfOnlinePriceQar } from "@/data/ppfInstall";
 import { TERMS_PPF_PATH } from "@/data/ppfEvidence";
@@ -100,6 +100,16 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
     const next = at.enterKeyHint === "next" && fields[fields.indexOf(at) + 1];
     if (next) next.focus();
     else at.blur();
+  }
+  function switchPayment(e: MouseEvent) {
+    // As in submit: a tap that also changed the price shows the new one first.
+    if (typed.movedAt > 0 && e.timeStamp - typed.movedAt < 1000) {
+      setTyped((was) => ({ ...was, movedAt: 0 }));
+      form.current?.querySelector('[name="car"]')?.scrollIntoView({ block: "center" });
+      return;
+    }
+    onContact({ payment: online ? "handover" : "online" });
+    onSay(online ? `${t.payLater}: ${formatQar(full!, locale)}` : `${t.payNow}: ${formatQar(ppfOnlinePriceQar(full!), locale)}`);
   }
   const field = (k: Exclude<FieldName, "consent">, label: string, hint: string, props: InputHTMLAttributes<HTMLInputElement> & { required?: boolean }) => (
     <div className={styles.field} data-bad={Boolean(shown(k))}>
@@ -207,6 +217,13 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
             : online && full !== undefined ? t.submitPay(formatQar(ppfOnlinePriceQar(full), locale))
               : price.kind === "ask" ? t.submitAsk : t.submitLater}
         </button>
+        {/* On a phone the payment choice has scrolled away by now, so the button above alone would read as "pay now or leave". */}
+        {canPayOnline && full !== undefined && (
+          <button type="button" className={styles.swap} disabled={sending} onClick={switchPayment}>
+            {online ? t.payLaterInstead : t.payNowInstead}
+            <small>{online ? formatQar(full, locale) : t.save(formatQar(full - ppfOnlinePriceQar(full), locale))}</small>
+          </button>
+        )}
       </div>
     </form>
   );
