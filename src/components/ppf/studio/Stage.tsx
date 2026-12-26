@@ -17,7 +17,8 @@ export type StageMode = "3d" | "still";
 export function preferredMode(): StageMode {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "still";
-  if (nav.connection?.saveData || /2g|3g/.test(nav.connection?.effectiveType ?? "")) return "still";
+  // "3g" stays 3D: Chrome reports it for fast connections too, because our server is far from Qatar. The pictures show until the car is in.
+  if (nav.connection?.saveData || /2g/.test(nav.connection?.effectiveType ?? "")) return "still";
   if ((nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 2) return "still";
   const probe = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   probe?.getExtension("WEBGL_lose_context")?.loseContext();

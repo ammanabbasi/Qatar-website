@@ -296,6 +296,19 @@ const groups = {
     p = await start(() => "drop"); await p.w.locator('[data-saved="false"]').waitFor(); check((await p.events("ppf_booking_attempt")).at(-1)?.outcome === "network_error", "a lost connection offers WhatsApp"); await p.end("offline");
     p = await start(async () => { await new Promise((r) => setTimeout(r, 700)); return { json: { ok: true, ref: "PPF-ONE", priceQar: 1, payment: "handover" } }; }).catch((e) => { throw e; });
     await p.submit().catch(() => {}); await p.w.locator('[class*="__done"]').waitFor(); check(p.bookings.length === 1, "a double tap books once", String(p.bookings.length)); await p.end("double tap");
+    // Chrome calls a far-away server "3g" even on fast internet: that is still a 3D car, with its picture shown while it loads.
+    for (const [type, saveData, want] of [["3g", false, "3d"], ["2g", false, "still"], ["4g", true, "still"]]) {
+      const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const s = await c.newPage();
+      await s.addInitScript((v) => Object.defineProperty(navigator, "connection", { value: Object.assign(new EventTarget(), v) }), { effectiveType: type, saveData });
+      await s.route((u) => u.origin !== base, (r) => r.abort()); await s.goto(`${base}/en${PAGE}#quote`); const w = s.locator("dialog.ppf-sheet[open]"); await w.locator('[data-shape="sedan"]').waitFor();
+      const net = await c.newCDPSession(s); await net.send("Network.enable"); await net.send("Network.emulateNetworkConditions", { offline: false, latency: 450, downloadThroughput: 1.3e6 / 8, uploadThroughput: 1e6 / 8 });
+      await w.locator('[data-shape="sedan"]').click(); const at = Date.now(), seen = () => Date.now() - at;
+      if (want === "3d") {
+        await s.waitForFunction(() => { const i = [...document.querySelectorAll('dialog.ppf-sheet[open] img[src*="/ppf/3d/"]')]; return i.length > 0 && i.every((x) => x.naturalWidth); }, null, { timeout: 20000 }).catch(() => {}); const picture = seen();
+        const ready = await w.locator('canvas[data-ready="true"]').waitFor({ timeout: 30000 }).then(() => true, () => false); check(ready && picture < 8000, `connection "${type}": a picture at once, then the 3D car`, `${ready} picture ${picture} ms, 3D ${seen()} ms`);
+      } else { await s.waitForTimeout(1500); check((await w.locator("canvas").count()) === 0 && await w.getByRole("button", { name: "Turn it in 3D" }).isVisible(), `connection "${type}"${saveData ? " with data saver" : ""}: pictures, and 3D on request`); }
+      await c.close();
+    }
     // The 3D file or the window's own code doesn't arrive.
     const context = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await context.newPage();
     await q.route((u) => u.origin !== base, (r) => r.abort()); await q.route("**/*.glb*", (r) => r.abort()); await q.goto(`${base}/en${PAGE}#quote`);
