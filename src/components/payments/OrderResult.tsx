@@ -181,7 +181,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                 {order.ppf.car ? (
                   <>
                     <dt className="text-(--color-text-muted)">{t("car")}</dt>
-                    <dd className="text-end text-(--color-text)">{order.ppf.car}</dd>
+                    <dd className="min-w-0 text-end wrap-break-word text-(--color-text)">{order.ppf.car}</dd>
                   </>
                 ) : null}
                 <dt className="text-(--color-text-muted)">{t("coverage")}</dt>
@@ -201,7 +201,7 @@ export function OrderResult({ order }: { order: OrderView }) {
               {order.subtotalQar !== null ? (
                 <>
                   <dt className="text-(--color-text-muted)">{t("subtotal")}</dt>
-                  <dd className="text-end tabular-nums text-(--color-text)">{qar(order.subtotalQar)}</dd>
+                  <dd className="text-end whitespace-nowrap tabular-nums text-(--color-text)">{qar(order.subtotalQar)}</dd>
                 </>
               ) : null}
               {order.discount ? (
@@ -211,7 +211,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                       percent: formatPercent(order.discount.percent, locale),
                     })}
                   </dt>
-                  <dd className="text-end tabular-nums text-(--color-brand-deep)">
+                  <dd className="text-end whitespace-nowrap tabular-nums text-(--color-brand-deep)">
                     −{qar(order.discount.amountQar)}
                   </dd>
                 </>
@@ -221,7 +221,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                   <dt className="text-(--color-text-muted)">
                     {order.fulfilment === "pickup" ? t("pickup") : t("deliverTo")}
                   </dt>
-                  <dd className="text-end text-(--color-text)">
+                  <dd className="min-w-0 text-end wrap-break-word text-(--color-text)">
                     {order.fulfilment === "pickup"
                       ? t("pickupPlace")
                       : [order.areaLabel, order.address].filter(Boolean).join(" — ")}
@@ -229,7 +229,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                   {order.fulfilment === "delivery" ? (
                     <>
                       <dt className="text-(--color-text-muted)">{t("delivery")}</dt>
-                      <dd className="text-end tabular-nums text-(--color-text)">
+                      <dd className="text-end whitespace-nowrap tabular-nums text-(--color-text)">
                         {order.deliveryFeeQar ? qar(order.deliveryFeeQar) : t("deliveryFree")}
                       </dd>
                     </>
@@ -239,7 +239,7 @@ export function OrderResult({ order }: { order: OrderView }) {
               <dt className="pt-1 text-body font-semibold text-(--color-text)">
                 {order.status === "paid" ? t("totalPaid") : t("total")}
               </dt>
-              <dd className="pt-1 text-end text-body font-bold tabular-nums text-(--color-text)">
+              <dd className="pt-1 text-end text-body font-bold whitespace-nowrap tabular-nums text-(--color-text)">
                 {qar(order.totalQar)}
               </dd>
             </dl>
@@ -251,7 +251,7 @@ export function OrderResult({ order }: { order: OrderView }) {
                     {t.rich("receiptSent", {
                       email: order.email,
                       // An LTR address inside an Arabic sentence needs isolating.
-                      addr: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
+                      addr: (chunks) => <bdi dir="ltr" className="wrap-anywhere">{chunks}</bdi>,
                     })}
                   </p>
                 ) : null}
@@ -279,9 +279,9 @@ export function OrderResult({ order }: { order: OrderView }) {
                   size="lg"
                   data-order-ref={order.ref}
                   data-placement="order_paid"
-                  className="plausible-event-name=whatsapp_click plausible-event-audience=b2c font-semibold"
+                  className="plausible-event-name=whatsapp_click plausible-event-audience=b2c font-semibold max-[374px]:px-3"
                 >
-                  <WhatsAppIcon className="h-5 w-5" />
+                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   {t("whatsApp")}
                 </ButtonLink>
                 <Link href="/b2c/products" className={`${buttonClasses("secondary", "lg")}`}>
@@ -293,8 +293,8 @@ export function OrderResult({ order }: { order: OrderView }) {
                 <Button size="lg" variant="secondary" onClick={() => router.refresh()}>
                   {t("refresh")}
                 </Button>
-                <ButtonLink href={order.helpUrl} target="_blank" rel="noopener noreferrer" size="lg" variant="secondary">
-                  <WhatsAppIcon className="h-5 w-5" />
+                <ButtonLink href={order.helpUrl} target="_blank" rel="noopener noreferrer" size="lg" variant="secondary" className="max-[374px]:px-3">
+                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   {t("whatsApp")}
                 </ButtonLink>
               </>
@@ -314,15 +314,15 @@ export function OrderResult({ order }: { order: OrderView }) {
                   data-order-ref={order.ref}
                   data-conversion-value={failedFallbackValueQar}
                   data-conversion-currency="QAR"
-                  className={`plausible-event-name=${order.kind === "ppf" ? "whatsapp_click" : "cart_whatsapp_send"} plausible-event-audience=b2c font-semibold`}
+                  className={`plausible-event-name=${order.kind === "ppf" ? "whatsapp_click" : "cart_whatsapp_send"} plausible-event-audience=b2c font-semibold max-[374px]:px-3 max-[374px]:text-footnote`}
                 >
-                  <WhatsAppIcon className="h-5 w-5" />
+                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   {order.kind === "ppf" ? t("whatsAppBook") : t("whatsAppOrder")}
                 </ButtonLink>
               </>
             ) : (
-              <ButtonLink href={order.helpUrl} target="_blank" rel="noopener noreferrer" size="lg">
-                <WhatsAppIcon className="h-5 w-5" />
+              <ButtonLink href={order.helpUrl} target="_blank" rel="noopener noreferrer" size="lg" className="max-[374px]:px-3">
+                <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 {t("whatsApp")}
               </ButtonLink>
             )}
