@@ -133,3 +133,15 @@ test("both languages carry the same wording", () => {
       ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, shape(x)])) : typeof v;
   assert.deepEqual(shape(COPY.ar), shape(COPY.en));
 });
+
+test("every film shows its warranty in both languages, and MATTE and PRISM show 8 years", () => {
+  const arabic = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  const years = (copy: { years: object }, n: number) => (copy.years as Record<number, string>)[n] ?? "";
+  for (const { key, warrantyYears } of FILMS) {
+    assert.match(years(COPY.en, warrantyYears), new RegExp(`^${warrantyYears}-year`), key);
+    assert.ok(years(COPY.ar, warrantyYears).includes(arabic(warrantyYears)), key);
+    if (key === "matte" || key === "prism") assert.equal(warrantyYears, 8);
+  }
+  // The 8 years are ABK's word: VTEK's own chart says 5, so the label names no maker.
+  for (const copy of [COPY.en, COPY.ar]) assert.doesNotMatch(copy.factsFilm, /VTEK/);
+});

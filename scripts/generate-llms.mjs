@@ -173,7 +173,7 @@ const sizeRow = (filmKey, coverage) => BODY_TYPES.map((b) => qar(quote(filmKey, 
 const FINISH = { pro: "Gloss", "pro-plus": "Step-up gloss", matte: "Satin matte" };
 const yrsOf = (k) => FILMS.find((f) => f.key === k).warrantyYears;
 const filmLong = (k) =>
-  `${FILMS.find((f) => f.key === k).name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr VTEK warranty`;
+  `${FILMS.find((f) => f.key === k).name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr film warranty`;
 const COVER_ORDER = ["full-body", "full-front", "front-end"];
 const COVER_SHORT = {
   "full-body": "Full body (all 12 exterior zones)",
@@ -217,7 +217,7 @@ ${marketNote}
 
 | Provider | Published price | Film, warranty and notes | Source |
 |---|---|---|---|
-| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${qar(fromPrice("front-end"))} front end and ${qar(fromPrice("full-body"))} full body (sedan, PRO film) | VTEK NFC e-Warranty: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
+| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${qar(fromPrice("front-end"))} front end and ${qar(fromPrice("full-body"))} full body (sedan, PRO film) | Film warranty: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; each job registered on VTEK's NFC e-Warranty; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
 ${PPF_MARKET.map((r) => `| ${r.provider} | ${r.published.en} | ${r.caveat.en} | ${r.sourceUrl} |`).join("\n")}`;
 
 // Deterministic "last synchronized": the newest date any input carries.
@@ -379,7 +379,7 @@ ${productSections}
 ## 3. Qatar Climate Adaptation & Detailing Challenges
 
 Every chemical and film distributed by ABK is selected to withstand the extreme environmental conditions of the Arabian Gulf:
-1. **Extreme Ambient Heat (45°C–50°C+):** Cheap PVC/TPH films can yellow, crack, and harden rapidly in Doha summer heat. TPU films such as VTEK Weather Armor carry a written manufacturer warranty of 5 to ${ULTIMATE_WARRANTY_YEARS} years by film.
+1. **Extreme Ambient Heat (45°C–50°C+):** Cheap PVC/TPH films can yellow, crack, and harden rapidly in Doha summer heat. TPU films such as VTEK Weather Armor carry a written warranty of ${yrsOf("matte")} to ${ULTIMATE_WARRANTY_YEARS} years by film.
 2. **Desert Sandstorm Abrasion:** Airborne sand acts as an abrasive grit on highways such as Al Shamal Road and Salwa Road. VTEK Weather Armor self-healing top layers close light swirl marks under heat.
 3. **Hard Tap Water & Mineral Etching:** Doha desalinated tap water carries dissolved minerals. Autotriz polysilazane and graphene-hybrid ceramic coatings create hydrophobic surfaces so rinse water beads and rolls off before baking into mineral rings.
 4. **Intense Solar UV Radiation:** High UV exposure fades exterior plastics and heats vehicle cabins. VTEK Solar Armor nano-ceramic window films cut infrared heat and block UV without signal interference (permitted on rear side doors with a QR 20 Traffic Department permit), while French-made ABK Rejuvenate restores sun-faded exterior trims for up to 6 months.
@@ -409,7 +409,7 @@ ${ppfTable}
 - **Full front (5 zones):** whole bonnet (edge-to-edge), front bumper, both front fenders, side mirrors, and headlights.
 - **Partial front:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
 - **Individual panels:** live estimate in the quote builder, from ${qar(CUSTOM_MINIMUM_QAR)}, capped at the full-body price; confirmed on WhatsApp.
-- **PRISM colour-change PPF (${yrsOf("prism")}-yr VTEK warranty):** priced per car (enquire on WhatsApp). **Old film or wrap removal:** quoted upfront and added to the confirmed price.
+- **PRISM colour-change PPF (${yrsOf("prism")}-yr film warranty):** priced per car (enquire on WhatsApp). **Old film or wrap removal:** quoted upfront and added to the confirmed price.
 
 ${marketTable}
 

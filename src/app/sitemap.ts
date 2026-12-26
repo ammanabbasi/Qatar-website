@@ -35,8 +35,8 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // contact (Footer/AR copy), and terms (5% online PPF discount + VORQN LABS).
   "": "2026-12-22",
   "/about": "2026-12-22",
-  "/b2c/ppf-installation": "2026-12-22",
-  "/b2c/products": "2026-12-22",
+  "/b2c/ppf-installation": "2026-12-25",
+  "/b2c/products": "2026-12-25",
   "/contact": "2026-12-22",
   "/terms": "2026-12-22",
   "/b2b/become-a-dealer": "2026-11-16",

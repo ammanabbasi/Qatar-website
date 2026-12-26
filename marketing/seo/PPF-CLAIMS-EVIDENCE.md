@@ -13,7 +13,7 @@ commitment ABK makes in its own booking terms. Everything else was removed (sect
 |---|---|---|
 | VTEK lists ABK's showroom address and phone as its Qatar contact | vtekfilms.com/contact-us, Qatar block: "Zone 56, Shop 2, Building 1306 Street 70, Mesaimer, Qatar", +974 3083 8355 | Verified. The page does not name ABK and does not use "distributor", "official" or "authorised". |
 | VTEK warranty covers film "professionally installed by authorized film installers" against "manufacturing defects such as bubbling, cracking, peeling and fading" | vtekfilms.com/warranty | Verified |
-| Terms by film: PRO 10, MATTE 5, PRISM 5, ULTIMATE 15 (NEX 5, not sold) | vtekfilms.com/warranty table | Verified. **PRO PLUS is not on the chart** (section 4, decision 1). |
+| Terms by film: PRO 10, MATTE 5, PRISM 5, ULTIMATE 15 (NEX 5, not sold) | vtekfilms.com/warranty table | Verified, re-read 25 December 2026: unchanged. **PRO PLUS is not on the chart, and the site's 8 years for MATTE and PRISM is ABK's term, not VTEK's** (section 4, decision 1). |
 | Claims start with the original installer; VTEK makes the final decision | vtekfilms.com/warranty, "Claim Process" | Verified |
 | Each job is registered on the NFC e-Warranty; the record shows vehicle, product installed, installation date, installer details, warranty terms and status | vtekfilms.com/warranty, "Your digital warranty" | Verified |
 | The portal checks coverage with plate number + phone number | nfc.vtekfilms.com/verify (form read live; nothing was entered) | Verified |
@@ -44,7 +44,7 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
 | "Check your roll UID on nfc.vtekfilms.com/verify" | The portal asks for plate number and phone number. |
 | "Wait 48 to 72 hours before the first wash" | VTEK says about 7 days before an automatic or pressure wash. |
 | "9H ceramic over PPF is the gold standard" | VTEK says only a PPF-specific coating goes on the film, and coatings go on after fitting. |
-| "5–12 year" warranty range, "12 years" for PRO PLUS | The full range is 5–15 years. ABK confirmed PRO PLUS at 12 years (decision 1). |
+| "5–12 year" warranty range | Installed films now run 8–12 years (15 for special-order ULTIMATE). ABK set PRO PLUS at 12 and MATTE and PRISM at 8 (decision 1). |
 
 ## 4. Decisions only the owner can make
 
@@ -52,6 +52,10 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
    The [PRO PLUS packaging](../../public/products/vtek/vtek-weather-armor-pro-plus.webp) also shows 12 years.
    VTEK's public warranty chart lists standard PRO at 10 years and omits PRO PLUS. The 12-year figure for
    this Qatar offer comes from ABK and the product artwork. The separate ABK fitting guarantee remains 12 months.
+   **MATTE and PRISM (8 years).** ABK's owner set both to 8 years on 25 December 2026. VTEK's public chart and its box
+   artwork both say 5. So the site never credits the 8 years to VTEK or links it to VTEK's chart, and the "5 YEARS"
+   badge was taken off the two product pictures and the line-up picture (it was not redrawn as 8).
+   **Still needed:** the 8-year term in writing from VTEK, or ABK's decision to cover years 6 to 8 itself.
 2. **Installer proof.** The partner centres stay unnamed, so the page points to what VTEK's own record shows (installer
    details on the e-warranty). To go further, ask VTEK for an authorisation letter or a crawlable installer listing, and
    decide whether a redacted certificate can be shown.

@@ -152,8 +152,8 @@ export const PRESET_PARTS: Record<Exclude<CoverageKey, "custom">, PartKey[]> = {
 /**
  * Films offered for installation. `uplift` is the price increase over PRO;
  * `null` means the job is quoted individually (PRISM colour change).
- * Terms follow the VTEK e-warranty chart except for PRO PLUS, which
- * ABK confirmed separately for the Qatar range.
+ * PRO's term follows the VTEK e-warranty chart. ABK confirmed PRO PLUS, MATTE
+ * and PRISM separately for the Qatar range (see PPF-CLAIMS-EVIDENCE.md).
  */
 export const FILMS: Array<{
   key: FilmKey;
@@ -195,7 +195,8 @@ export const FILMS: Array<{
       en: "Satin, non-reflective finish — turns gloss paint matte, or protects factory matte paint.",
       ar: "لمسة ساتان غير لامعة — تحوّل الطلاء اللامع إلى مطفي أو تحمي الطلاء المطفي الأصلي.",
     },
-    warrantyYears: 5,
+    // 8 years on ABK's instruction of 2026-12-25; VTEK's public chart says 5.
+    warrantyYears: 8,
     uplift: 0.18,
   },
   {
@@ -206,7 +207,8 @@ export const FILMS: Array<{
       en: "Change your car's colour and protect it at the same time. Priced per car on WhatsApp.",
       ar: "غيّر لون سيارتك واحمِها في الوقت نفسه. يُسعَّر لكل سيارة عبر واتساب.",
     },
-    warrantyYears: 5,
+    // As MATTE: ABK's term, not the one on VTEK's public chart.
+    warrantyYears: 8,
     uplift: null,
   },
 ];

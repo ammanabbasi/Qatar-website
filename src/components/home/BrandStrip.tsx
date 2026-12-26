@@ -16,7 +16,7 @@ const FEATURED_BRANDS: Array<{
     key: "VTEK",
     name: "VTEK",
     categoryKey: "brandTagVTEK",
-    image: "/products/vtek/vtek-weather-armor-lineup-v2.webp",
+    image: "/products/vtek/vtek-weather-armor-lineup-v3.webp",
   },
   {
     key: "Autotriz",

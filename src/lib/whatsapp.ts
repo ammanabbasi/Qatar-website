@@ -461,8 +461,8 @@ export function buildPpfCustomOfferWhatsAppMessage(c: PpfCustomOfferMessageConte
   const carText = c.vehicle?.trim() || (ar ? "يرجى تحديد نوع وطراز السيارة" : "please see my car details");
   const warrantyNote = c.warrantyYears
     ? ar
-      ? ` (ضمان VTEK لمدة ${formatNumber(c.warrantyYears, "ar")} ${c.warrantyYears >= 3 && c.warrantyYears <= 10 ? "سنوات" : "سنة"})`
-      : ` (${c.warrantyYears}-year VTEK e-warranty)`
+      ? ` (ضمان الفيلم ${formatNumber(c.warrantyYears, "ar")} ${c.warrantyYears >= 3 && c.warrantyYears <= 10 ? "سنوات" : "سنة"})`
+      : ` (${c.warrantyYears}-year film warranty)`
     : "";
 
   if (c.fixedPrice) {

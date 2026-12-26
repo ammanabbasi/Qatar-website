@@ -289,15 +289,15 @@ export const PRODUCTS: Product[] = [
       ar: "VTEK — فيلم حماية الطلاء Weather Armor MATTE (مطفي)",
     },
     shortDesc: {
-      en: "Stealth satin matte paint protection film for a bold non-reflective finish with a 5-year warranty.",
-      ar: "فيلم حماية طلاء مطفي ساتان لمظهر جريء غير عاكس مع حماية فائقة وضمان 5 سنوات.",
+      en: "Stealth satin matte paint protection film for a bold non-reflective finish with an 8-year warranty.",
+      ar: "فيلم حماية طلاء مطفي ساتان لمظهر جريء غير عاكس مع حماية فائقة وضمان 8 سنوات.",
     },
     longDesc: {
-      en: "For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. Backed by a 5-year VTEK warranty.",
-      ar: "لإطلالة جريئة وغير عاكسة، يمنح فيلم VTEK® Weather Armor™ MATTE حماية خفية دون المساس بالمتانة. وتصف VTEK لمسته الساتان المطفية بأنها تقاوم الأشعة فوق البنفسجية وملح الطرق والأوساخ وتحافظ على مظهر السيارة بأقل قدر من العناية. يحوّل الطلاء اللامع إلى مظهر ساتان مطفي أو يحمي الطلاء المطفي الأصلي، مع حماية من الحصى والخدوش وضمان VTEK لمدة ٥ سنوات.",
+      en: "For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. Backed by an 8-year film warranty.",
+      ar: "لإطلالة جريئة وغير عاكسة، يمنح فيلم VTEK® Weather Armor™ MATTE حماية خفية دون المساس بالمتانة. وتصف VTEK لمسته الساتان المطفية بأنها تقاوم الأشعة فوق البنفسجية وملح الطرق والأوساخ وتحافظ على مظهر السيارة بأقل قدر من العناية. يحوّل الطلاء اللامع إلى مظهر ساتان مطفي أو يحمي الطلاء المطفي الأصلي، مع حماية من الحصى والخدوش وضمان للفيلم لمدة ٨ سنوات.",
     },
     images: [
-      "/products/vtek/vtek-weather-armor-matte.webp",
+      "/products/vtek/vtek-weather-armor-matte-v2.webp",
     ],
     specs: [
       {
@@ -314,7 +314,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Warranty", ar: "الضمان" },
-        value: { en: "5-Year VTEK Warranty", ar: "ضمان VTEK لمدة ٥ سنوات" },
+        value: { en: "8-Year Film Warranty", ar: "ضمان الفيلم ٨ سنوات" },
       },
       {
         label: { en: "Warranty registration", ar: "تسجيل الضمان" },
@@ -328,7 +328,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-10-20",
+    updatedAt: "2026-12-25",
   },
   {
     slug: "vtek-ppf-weather-armor-prism",
@@ -344,11 +344,11 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء ملون يجمع بين تغيير لون السيارة الرياضي وحماية الطلاء الأصلية من الصدمات وثبات اللون.",
     },
     longDesc: {
-      en: "VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. Backed by a 5-year VTEK warranty.",
-      ar: "فيلم VTEK® Weather Armor™ PRISM فيلم ملوّن عالي الجودة لحماية الطلاء. وتصفه VTEK بحماية قوية من الخدوش والحصى والبقع، وتقنية لاصقة متقدمة تبقى ثابتة في الظروف الجوية القاسية، وفيلم مرن سهل التشكيل والتركيب. اختر لوناً يغيّر مظهر سيارتك بينما يبقى طلاء المصنع محمياً تحته، مع ضمان VTEK لمدة ٥ سنوات.",
+      en: "VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. Backed by an 8-year film warranty.",
+      ar: "فيلم VTEK® Weather Armor™ PRISM فيلم ملوّن عالي الجودة لحماية الطلاء. وتصفه VTEK بحماية قوية من الخدوش والحصى والبقع، وتقنية لاصقة متقدمة تبقى ثابتة في الظروف الجوية القاسية، وفيلم مرن سهل التشكيل والتركيب. اختر لوناً يغيّر مظهر سيارتك بينما يبقى طلاء المصنع محمياً تحته، مع ضمان للفيلم لمدة ٨ سنوات.",
     },
     images: [
-      "/products/vtek/vtek-weather-armor-prism.webp",
+      "/products/vtek/vtek-weather-armor-prism-v2.webp",
     ],
     specs: [
       {
@@ -365,7 +365,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Warranty", ar: "الضمان" },
-        value: { en: "5-Year VTEK Warranty", ar: "ضمان VTEK لمدة ٥ سنوات" },
+        value: { en: "8-Year Film Warranty", ar: "ضمان الفيلم ٨ سنوات" },
       },
       {
         label: { en: "Warranty registration", ar: "تسجيل الضمان" },
@@ -375,7 +375,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-10-20",
+    updatedAt: "2026-12-25",
   },
   // ───── VTEK — Solar Armor Window Tints (STAR)
   {
@@ -2633,7 +2633,7 @@ export function getRelatedProducts(
 
 /** Representative photo per category — drives the "Shop by category" shelf. */
 export const CATEGORY_THUMBS: Record<CategoryKey, string> = {
-  film: "/products/vtek/vtek-weather-armor-lineup-v2.webp",
+  film: "/products/vtek/vtek-weather-armor-lineup-v3.webp",
   shampoo: "/products/autotriz/autotriz-rich-foam-shampoo-20l.webp",
   polish: "/products/autotriz/autotriz-ultimate-polish-302.webp",
   ceramic: "/products/autotriz/autotriz-ion-plus-ceramic-coating.webp",
@@ -2647,8 +2647,8 @@ export const CATEGORY_THUMBS: Record<CategoryKey, string> = {
 
 /** Representative photo per brand — drives the "Brands we carry" shelf. */
 export const BRAND_IMAGES: Record<BrandKey, string> = {
-  VTEK: "/products/vtek/vtek-weather-armor-lineup-v2.webp",
-  Vertek: "/products/vtek/vtek-weather-armor-lineup-v2.webp",
+  VTEK: "/products/vtek/vtek-weather-armor-lineup-v3.webp",
+  Vertek: "/products/vtek/vtek-weather-armor-lineup-v3.webp",
   Autotriz: "/products/autotriz/autotriz-3d-matrix-ultra.webp",
   Briller: "/products/briller/briller-wash-and-wax.webp",
   Grizzly: "/products/grizzly/grizzly-glossy-ppf-premium-plus.webp",

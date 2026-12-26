@@ -54,8 +54,8 @@ export const FAQ: FaqEntry[] = [
       ar: "ما مدة عمر فيلم حماية الطلاء PPF؟",
     },
     a: {
-      en: "Installed VTEK Weather Armor films carry 5–12 year warranties depending on the film grade (with ULTIMATE carrying 15 years by special roll order), under normal use and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.",
-      ar: "تأتي أفلام VTEK Weather Armor المركَّبة بضمان من 5 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول) في الاستخدام الطبيعي مع العناية المناسبة. وتعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.",
+      en: "Installed VTEK Weather Armor films carry 8–12 year warranties depending on the film grade (with ULTIMATE carrying 15 years by special roll order), under normal use and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.",
+      ar: "تأتي أفلام VTEK Weather Armor المركَّبة بضمان من 8 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول) في الاستخدام الطبيعي مع العناية المناسبة. وتعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.",
     },
   },
   {
@@ -144,8 +144,8 @@ export const FAQ: FaqEntry[] = [
       ar: "هل أفلام VTEK لحماية الطلاء مشمولة بضمان؟",
     },
     a: {
-      en: "Yes. Genuine VTEK (formerly Vertek) PPF carries a 5 to 12-year manufacturer warranty on installed films (15 years on special-order ULTIMATE rolls), depending on the film, against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer following VTEK's procedures. ABK is the authorised Qatar distributor and supplies the film with official warranty documentation.",
-      ar: "نعم. تأتي أفلام VTEK (المعروفة سابقاً بـ Vertek) الأصلية بضمان مصنع لمدة 5 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص) حسب نوع الفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب من قِبل مُركّب معتمد وفق إجراءات VTEK. وABK هو الموزع المعتمد في قطر ويورّد الفيلم مع مستندات الضمان الرسمية.",
+      en: "Yes. Genuine VTEK (formerly Vertek) PPF from ABK carries an 8 to 12-year film warranty on installed films (15 years on special-order ULTIMATE rolls), depending on the film, against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer following VTEK's procedures. ABK is the authorised Qatar distributor and supplies the film with official warranty documentation.",
+      ar: "نعم. تأتي أفلام VTEK (المعروفة سابقاً بـ Vertek) الأصلية لدى ABK بضمان للفيلم من 8 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص) حسب نوع الفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب من قِبل مُركّب معتمد وفق إجراءات VTEK. وABK هو الموزع المعتمد في قطر ويورّد الفيلم مع مستندات الضمان الرسمية.",
     },
   },
   {
@@ -386,8 +386,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ما الفرق بين ضمان الفيلم وضمان التركيب؟",
     },
     a: {
-      en: `VTEK's film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order). Check the term on your registered e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
-      ar: `يغطي ضمان VTEK الفيلم ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عندما يركّبه مُركّب معتمد: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول). يمكنك التحقق من المدة في شهادة الضمان الإلكتروني. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
+      en: `The film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order). Each job is registered on VTEK's e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
+      ar: `يغطي ضمان الفيلم الفيلمَ نفسه ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عندما يركّبه مُركّب معتمد: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول). ويُسجَّل كل عمل في ضمان VTEK الإلكتروني. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
     },
   },
   {
@@ -436,8 +436,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ما الفرق بين فيلم TPU الأصلي وأفلام PVC أو TPH الرخيصة؟",
     },
     a: {
-      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VTEK Weather Armor is TPU-based, and VTEK backs it with a written 5 to 12-year warranty on installed films (15 years on special-order ULTIMATE rolls) that you can look up in its e-warranty system. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
-      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلم VTEK Weather Armor قائم على TPU، وتدعمه VTEK بضمان مكتوب من 5 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص) يمكنك الاطلاع عليه في نظام الضمان الإلكتروني لديها. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
+      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VTEK Weather Armor is TPU-based, and it comes with a written 8 to 12-year warranty on installed films (15 years on special-order ULTIMATE rolls). Each job is registered in VTEK's e-warranty system. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
+      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلم VTEK Weather Armor قائم على TPU، ويأتي بضمان مكتوب من 8 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص). ويُسجَّل كل عمل في نظام الضمان الإلكتروني لدى VTEK. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
     },
   },
   {

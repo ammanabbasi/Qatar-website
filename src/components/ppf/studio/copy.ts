@@ -54,7 +54,7 @@ const en: Text = {
   },
   filmTitle: "Choose the film",
   finish: { pro: "Clear gloss", "pro-plus": "Clear gloss, longer warranty", matte: "Satin, non-reflective", prism: "Changes the colour" },
-  years: { 5: "5-year warranty", 10: "10-year warranty", 12: "12-year warranty" },
+  years: { 8: "8-year warranty", 10: "10-year warranty", 12: "12-year warranty" },
   about: {
     pro: "A clear film that keeps your paint colour visible. The top layer is self-healing; a scratch right through it won't heal.",
     "pro-plus": "The same clear gloss look as PRO, with two more years of film warranty.",
@@ -62,7 +62,7 @@ const en: Text = {
     prism: "Changes your car's colour and protects the paint under it. We price it for your car on WhatsApp.",
   },
   filmDetails: "Film details", colours: "Example colours",
-  factsTime: "Fitting time", factsFilm: "VTEK film warranty", factsFitting: "ABK fitting guarantee", fittingMonths: "12 months",
+  factsTime: "Fitting time", factsFilm: "Film warranty", factsFitting: "ABK fitting guarantee", fittingMonths: "12 months",
   time: { "front-end": "5–7 hours", "full-front": "1 day", "full-body": "2–3 days", custom: "1–3 days" },
   paint: "Your paint colour",
   paints: { white: "White", silver: "Silver", grey: "Grey", black: "Black", blue: "Blue", red: "Red", sand: "Sand", green: "Green" },
@@ -106,7 +106,7 @@ const en: Text = {
     steps: [
       "We check film stock and the partner centre's calendar, then confirm your slot and final price on WhatsApp.",
       "If you paid online, your booking is already paid. Otherwise you pay at handover by bank transfer, Fawran or cash. Full refund if you cancel up to 48 hours before.",
-      "Drop the car at the confirmed location; we inspect it at handover and register your VTEK warranty.",
+      "Drop the car at the confirmed location; we inspect it at handover and register your film warranty.",
     ],
     again: "Start a new quote", send: "Send on WhatsApp",
   },
@@ -135,7 +135,7 @@ const ar: Text = {
   },
   filmTitle: "اختر الفيلم",
   finish: { pro: "شفاف لامع", "pro-plus": "شفاف لامع بضمان أطول", matte: "ساتان غير لامع", prism: "يغيّر اللون" },
-  years: { 5: "ضمان ٥ سنوات", 10: "ضمان ١٠ سنوات", 12: "ضمان ١٢ سنة" },
+  years: { 8: "ضمان ٨ سنوات", 10: "ضمان ١٠ سنوات", 12: "ضمان ١٢ سنة" },
   about: {
     pro: "فيلم شفاف يُبقي لون الطلاء ظاهراً، وطبقته العلوية ذاتية الإصلاح. الخدش الذي يخترقها لا يلتئم.",
     "pro-plus": "نفس مظهر PRO الشفاف اللامع، مع سنتين إضافيتين من ضمان الفيلم.",
@@ -143,7 +143,7 @@ const ar: Text = {
     prism: "يغيّر لون سيارتك ويحمي الطلاء تحته. نسعّره لسيارتك عبر واتساب.",
   },
   filmDetails: "تفاصيل الفيلم", colours: "ألوان للتوضيح",
-  factsTime: "مدة التركيب", factsFilm: "ضمان VTEK على الفيلم", factsFitting: "ضمان ABK على التركيب", fittingMonths: "١٢ شهراً",
+  factsTime: "مدة التركيب", factsFilm: "ضمان الفيلم", factsFitting: "ضمان ABK على التركيب", fittingMonths: "١٢ شهراً",
   time: { "front-end": "٥–٧ ساعات", "full-front": "يوم واحد", "full-body": "٢–٣ أيام", custom: "١–٣ أيام" },
   paint: "لون سيارتك",
   paints: { white: "أبيض", silver: "فضي", grey: "رمادي", black: "أسود", blue: "أزرق", red: "أحمر", sand: "رملي", green: "أخضر" },
@@ -187,7 +187,7 @@ const ar: Text = {
     steps: [
       "نتحقق من توفر الفيلم وجدول المركز الشريك، ثم نؤكد موعدك والسعر النهائي عبر واتساب.",
       "إذا دفعت عبر الإنترنت فحجزك مدفوع بالفعل، وإلا فتدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. استرداد كامل عند الإلغاء قبل 48 ساعة من الموعد.",
-      "تسلّم السيارة في الموقع المؤكد، ونفحصها عند التسليم ونسجّل ضمان VTEK الخاص بك.",
+      "تسلّم السيارة في الموقع المؤكد، ونفحصها عند التسليم ونسجّل ضمان الفيلم الخاص بك.",
     ],
     again: "ابدأ عرض سعر جديد", send: "أرسل عبر واتساب",
   },

@@ -205,8 +205,8 @@ export const ARTICLES: Article[] = [
           ar: "أسعار PPF في قطر باختصار",
         },
         body: {
-          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor PRO film (${pro.warrantyYears}-year warranty), as of ${pricesAsOf("en")}. Partial front kit: ${q(P["front-end"].sedan, "en")} for a sedan or coupe, ${q(P["front-end"].suv, "en")} for an SUV and ${q(P["front-end"]["large-suv"], "en")} for a large SUV, pickup or sports car. Full front: ${q(P["full-front"].sedan, "en")}, ${q(P["full-front"].suv, "en")} and ${q(P["full-front"]["large-suv"], "en")}. Full body: ${q(P["full-body"].sedan, "en")}, ${q(P["full-body"].suv, "en")} and ${q(P["full-body"]["large-suv"], "en")}. PRO PLUS film (${proPlus.warrantyYears}-year warranty) and MATTE film (5-year warranty) have fixed full-body prices of ${q(proPlusFullBodySedan, "en")} (sedan), ${q(proPlusFullBodySuv, "en")} (Mid SUV), and ${q(proPlusFullBodyLargeSuv, "en")} (Large SUV or sports car). PRISM colour film is priced per car. Every price includes the film, fitting at a VTEK-authorised centre in Doha, VTEK NFC e-Warranty registration and a 12-month ABK workmanship cover.`,
-          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي (ضمان ${pro.warrantyYears} سنوات)، حتى ${pricesAsOf("ar")}. الواجهة الجزئية: ${q(P["front-end"].sedan, "ar")} للسيدان أو الكوبيه، و${q(P["front-end"].suv, "ar")} لسيارات SUV، و${q(P["front-end"]["large-suv"], "ar")} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: ${q(P["full-front"].sedan, "ar")} و${q(P["full-front"].suv, "ar")} و${q(P["full-front"]["large-suv"], "ar")}. الهيكل بالكامل: ${q(P["full-body"].sedan, "ar")} و${q(P["full-body"].suv, "ar")} و${q(P["full-body"]["large-suv"], "ar")}. وتبلغ أسعار الهيكل الكامل الثابتة لفيلمي PRO PLUS (ضمان ${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) وMATTE (ضمان 5 سنوات): ${q(proPlusFullBodySedan, "ar")} للسيدان، و${q(proPlusFullBodySuv, "ar")} لـ SUV المتوسطة، و${q(proPlusFullBodyLargeSuv, "ar")} لـ SUV الكبيرة أو السيارة الرياضية. ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان تركيب من ABK لمدة 12 شهراً.`,
+          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor PRO film (${pro.warrantyYears}-year warranty), as of ${pricesAsOf("en")}. Partial front kit: ${q(P["front-end"].sedan, "en")} for a sedan or coupe, ${q(P["front-end"].suv, "en")} for an SUV and ${q(P["front-end"]["large-suv"], "en")} for a large SUV, pickup or sports car. Full front: ${q(P["full-front"].sedan, "en")}, ${q(P["full-front"].suv, "en")} and ${q(P["full-front"]["large-suv"], "en")}. Full body: ${q(P["full-body"].sedan, "en")}, ${q(P["full-body"].suv, "en")} and ${q(P["full-body"]["large-suv"], "en")}. PRO PLUS film (${proPlus.warrantyYears}-year warranty) and MATTE film (${matte.warrantyYears}-year warranty) have fixed full-body prices of ${q(proPlusFullBodySedan, "en")} (sedan), ${q(proPlusFullBodySuv, "en")} (Mid SUV), and ${q(proPlusFullBodyLargeSuv, "en")} (Large SUV or sports car). PRISM colour film is priced per car. Every price includes the film, fitting at a VTEK-authorised centre in Doha, VTEK NFC e-Warranty registration and a 12-month ABK workmanship cover.`,
+          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي (ضمان ${pro.warrantyYears} سنوات)، حتى ${pricesAsOf("ar")}. الواجهة الجزئية: ${q(P["front-end"].sedan, "ar")} للسيدان أو الكوبيه، و${q(P["front-end"].suv, "ar")} لسيارات SUV، و${q(P["front-end"]["large-suv"], "ar")} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: ${q(P["full-front"].sedan, "ar")} و${q(P["full-front"].suv, "ar")} و${q(P["full-front"]["large-suv"], "ar")}. الهيكل بالكامل: ${q(P["full-body"].sedan, "ar")} و${q(P["full-body"].suv, "ar")} و${q(P["full-body"]["large-suv"], "ar")}. وتبلغ أسعار الهيكل الكامل الثابتة لفيلمي PRO PLUS (ضمان ${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) وMATTE (ضمان ${matte.warrantyYears} سنوات): ${q(proPlusFullBodySedan, "ar")} للسيدان، و${q(proPlusFullBodySuv, "ar")} لـ SUV المتوسطة، و${q(proPlusFullBodyLargeSuv, "ar")} لـ SUV الكبيرة أو السيارة الرياضية. ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان تركيب من ABK لمدة 12 شهراً.`,
         },
         table: {
           caption: {
@@ -237,8 +237,8 @@ export const ARTICLES: Article[] = [
             ];
           }),
           source: {
-            en: `Source: ABK fixed installed price schedule, updated ${pricesAsOf("en")}. PRISM colour-change PPF (5-yr warranty) is quoted per vehicle.`,
-            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${pricesAsOf("ar")}. يُسعَّر فيلم PRISM الملوّن (ضمان 5 سنوات) حسب السيارة.`,
+            en: `Source: ABK fixed installed price schedule, updated ${pricesAsOf("en")}. PRISM colour-change PPF (${matte.warrantyYears}-yr warranty) is quoted per vehicle.`,
+            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${pricesAsOf("ar")}. يُسعَّر فيلم PRISM الملوّن (ضمان ${matte.warrantyYears} سنوات) حسب السيارة.`,
           },
         },
       },
@@ -366,8 +366,8 @@ export const ARTICLES: Article[] = [
           ar: "ماذا يشمل سعر تركيب PPF لدى ABK؟",
         },
         a: {
-          en: `Every published price includes genuine VTEK Weather Armor film from ABK's own stock, installation by a VTEK-authorised installer in Doha, VTEK NFC e-Warranty registered to your car (${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM), and ABK's 12-month fitting guarantee against edge lifting or bubbling.`,
-          ar: `يشمل كل سعر معلن فيلم VTEK Weather Armor الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد من VTEK في الدوحة، وتسجيل ضمان VTEK الإلكتروني NFC باسم سيارتك (${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM)، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.`,
+          en: `Every published price includes genuine VTEK Weather Armor film from ABK's own stock, installation by a VTEK-authorised installer in Doha, a film warranty (${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) with the job registered on VTEK's NFC e-Warranty, and ABK's 12-month fitting guarantee against edge lifting or bubbling.`,
+          ar: `يشمل كل سعر معلن فيلم VTEK Weather Armor الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد من VTEK في الدوحة، وضمان الفيلم (${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) مع تسجيل العمل في ضمان VTEK الإلكتروني NFC، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.`,
         },
       },
       {
@@ -1143,8 +1143,8 @@ export const ARTICLES: Article[] = [
           ar: "فيلم حماية الطلاء (PPF): خط الدفاع الأول",
         },
         body: {
-          en: "Paint protection film is a transparent urethane layer applied over your car's factory paint. Premium films like VTEK PPF Weather Armor feature self-healing technology — light scratches from sand and dust disappear with heat from the sun. Unlike wax or sealant, PPF physically blocks rock chips, key scratches, and abrasion from desert sand. A full-body PPF installation protects the entire vehicle, while partial front and full-front packages cover the bumper, bonnet, fenders and mirrors — the areas most exposed to road debris on Qatar's highways. Installed VTEK PPF carries a 5 to 12-year warranty depending on the film grade (with ULTIMATE carrying 15 years by special roll order), making it one of the most cost-effective long-term investments for car owners in Doha.",
-          ar: "فيلم حماية الطلاء هو طبقة يوريثان شفافة تُطبق فوق طلاء المصنع. تتميز الأفلام الفاخرة مثل VTEK PPF Weather Armor بتقنية الإصلاح الذاتي — تختفي الخدوش الخفيفة من الرمل والغبار بحرارة الشمس. على عكس الشمع أو مانع التسرب، يحجب PPF فعلياً رقائق الحصى وخدوش المفاتيح وتآكل الرمل الصحراوي. تركيب PPF للهيكل الكامل يحمي السيارة بالكامل، بينما تغطي باقات الواجهة الجزئية والواجهة الكاملة الصدام والكبوت والرفارف والمرايا — وهي المناطق الأكثر تعرضاً لحطام الطريق على طرق قطر السريعة. وتأتي أفلام VTEK PPF المركَّبة بضمان من 5 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول)، مما يجعله من أكثر الاستثمارات فعالية لأصحاب السيارات في الدوحة.",
+          en: "Paint protection film is a transparent urethane layer applied over your car's factory paint. Premium films like VTEK PPF Weather Armor feature self-healing technology — light scratches from sand and dust disappear with heat from the sun. Unlike wax or sealant, PPF physically blocks rock chips, key scratches, and abrasion from desert sand. A full-body PPF installation protects the entire vehicle, while partial front and full-front packages cover the bumper, bonnet, fenders and mirrors — the areas most exposed to road debris on Qatar's highways. Installed VTEK PPF carries an 8 to 12-year warranty depending on the film grade (with ULTIMATE carrying 15 years by special roll order), making it one of the most cost-effective long-term investments for car owners in Doha.",
+          ar: "فيلم حماية الطلاء هو طبقة يوريثان شفافة تُطبق فوق طلاء المصنع. تتميز الأفلام الفاخرة مثل VTEK PPF Weather Armor بتقنية الإصلاح الذاتي — تختفي الخدوش الخفيفة من الرمل والغبار بحرارة الشمس. على عكس الشمع أو مانع التسرب، يحجب PPF فعلياً رقائق الحصى وخدوش المفاتيح وتآكل الرمل الصحراوي. تركيب PPF للهيكل الكامل يحمي السيارة بالكامل، بينما تغطي باقات الواجهة الجزئية والواجهة الكاملة الصدام والكبوت والرفارف والمرايا — وهي المناطق الأكثر تعرضاً لحطام الطريق على طرق قطر السريعة. وتأتي أفلام VTEK PPF المركَّبة بضمان من 8 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول)، مما يجعله من أكثر الاستثمارات فعالية لأصحاب السيارات في الدوحة.",
         },
       },
       {
@@ -1296,7 +1296,7 @@ export const ARTICLES: Article[] = [
             ],
             [
               { en: "Warranty / typical lifespan", ar: "الضمان / العمر الافتراضي" },
-              { en: "5 to 12-year VTEK NFC e-Warranty on installed films (15 years on special-order ULTIMATE rolls)", ar: "ضمان VTEK إلكتروني من 5 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص)" },
+              { en: "8 to 12-year warranty on installed VTEK films (15 years on special-order ULTIMATE rolls)", ar: "ضمان من 8 إلى 12 سنة لأفلام VTEK المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص)" },
               { en: "2 to 5 years with pH-neutral wash care", ar: "من سنتين إلى 5 سنوات مع الغسيل المتوازن" },
             ],
             [
@@ -1320,8 +1320,8 @@ export const ARTICLES: Article[] = [
           label: { en: "Compare PPF prices by vehicle and coverage", ar: "قارن أسعار الحماية حسب السيارة والتغطية" },
         },
         body: {
-          en: "PPF excels at preventing physical damage that ceramic coating simply cannot stop. Rock chips from highway driving between Doha and Al Khor, door dings in tight parking lots, key scratches, and the constant micro-abrasion from sand particles — PPF handles all of these. Premium films like VTEK PPF Weather Armor feature self-healing top coats that repair light scratches when exposed to heat (which Qatar has in abundance). Installed VTEK PPF carries a 5 to 12-year warranty depending on the film grade (15 years on special-order ULTIMATE rolls) and can be removed cleanly without damaging the original paint. The downside is cost — full-body PPF installation is a significant investment, though partial front packages offer strong protection at a lower price point.",
-          ar: "يتفوق PPF في منع الضرر الفيزيائي الذي لا يستطيع الطلاء السيراميكي إيقافه ببساطة. رقائق الحصى من القيادة على الطريق السريع بين الدوحة والخور، خدوش الأبواب في المواقف الضيقة، خدوش المفاتيح، والتآكل المستمر من جزيئات الرمل — PPF يتعامل مع كل هذا. أفلام فاخرة مثل VTEK PPF Weather Armor تتميز بطبقات علوية ذاتية الإصلاح تُرمم الخدوش الخفيفة عند تعرضها للحرارة (وهو ما تمتلكه قطر بوفرة). وتحمل أفلام VTEK PPF المركَّبة ضماناً من 5 إلى 12 سنة حسب فئة الفيلم (و15 سنة لرولات ULTIMATE بالطلب الخاص) ويمكن إزالتها بنظافة دون إتلاف الطلاء الأصلي. الجانب السلبي هو التكلفة — تركيب PPF للهيكل الكامل استثمار كبير، لكن باقات الواجهة الجزئية توفر حماية ممتازة بسعر أقل.",
+          en: "PPF excels at preventing physical damage that ceramic coating simply cannot stop. Rock chips from highway driving between Doha and Al Khor, door dings in tight parking lots, key scratches, and the constant micro-abrasion from sand particles — PPF handles all of these. Premium films like VTEK PPF Weather Armor feature self-healing top coats that repair light scratches when exposed to heat (which Qatar has in abundance). Installed VTEK PPF carries an 8 to 12-year warranty depending on the film grade (15 years on special-order ULTIMATE rolls) and can be removed cleanly without damaging the original paint. The downside is cost — full-body PPF installation is a significant investment, though partial front packages offer strong protection at a lower price point.",
+          ar: "يتفوق PPF في منع الضرر الفيزيائي الذي لا يستطيع الطلاء السيراميكي إيقافه ببساطة. رقائق الحصى من القيادة على الطريق السريع بين الدوحة والخور، خدوش الأبواب في المواقف الضيقة، خدوش المفاتيح، والتآكل المستمر من جزيئات الرمل — PPF يتعامل مع كل هذا. أفلام فاخرة مثل VTEK PPF Weather Armor تتميز بطبقات علوية ذاتية الإصلاح تُرمم الخدوش الخفيفة عند تعرضها للحرارة (وهو ما تمتلكه قطر بوفرة). وتحمل أفلام VTEK PPF المركَّبة ضماناً من 8 إلى 12 سنة حسب فئة الفيلم (و15 سنة لرولات ULTIMATE بالطلب الخاص) ويمكن إزالتها بنظافة دون إتلاف الطلاء الأصلي. الجانب السلبي هو التكلفة — تركيب PPF للهيكل الكامل استثمار كبير، لكن باقات الواجهة الجزئية توفر حماية ممتازة بسعر أقل.",
         },
       },
       {
@@ -1607,8 +1607,8 @@ export const ARTICLES: Article[] = [
           ar: "الضمانات المكتوبة: ضمان خامة الفيلم مقابل ضمان جودة التركيب",
         },
         body: {
-          en: `A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the manufacturer film warranty: VTEK provides an NFC e-Warranty registered to your car (${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) against defects such as bubbling, cracking, peeling and fading. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.`,
-          ar: `الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان المصنع لخامة الفيلم؛ وتوفر VTEK ضماناً إلكترونياً NFC مسجلاً باسم سيارتك (${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.`,
+          en: `A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the film warranty (at ABK, ${pro.warrantyYears} years for PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) against defects such as bubbling, cracking, peeling and fading, with the job registered on VTEK's NFC e-Warranty. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.`,
+          ar: `الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان خامة الفيلم (لدى ABK: ${pro.warrantyYears} سنوات لفيلم PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون، مع تسجيل العمل في ضمان VTEK الإلكتروني NFC. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.`,
         },
       },
     ],
@@ -1626,8 +1626,8 @@ export const ARTICLES: Article[] = [
         ar: "احجز تركيب VTEK PPF بسعر ثابت (من 899 ر.ق)",
       },
       body: {
-        en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, backed by a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year VTEK NFC e-Warranty (by film) and a 12-month fitting guarantee.`,
-        ar: `يتم كل تركيب لدى ABK بفيلم VTEK Weather Armor الأصلي من مخزوننا المباشر، مع ضمان VTEK الإلكتروني NFC من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب الفيلم وضمان تركيب لمدة 12 شهراً.`,
+        en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, with a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration on VTEK's NFC e-Warranty and a 12-month fitting guarantee.`,
+        ar: `يتم كل تركيب لدى ABK بفيلم VTEK Weather Armor الأصلي من مخزوننا المباشر، مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب نوعه وتسجيل في ضمان VTEK الإلكتروني NFC وضمان تركيب لمدة 12 شهراً.`,
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "See Fixed Prices & Book Online", ar: "اعرف السعر الثابت واحجز أونلاين" },
@@ -1641,8 +1641,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف أتأكد أن مركز تركيب PPF في الدوحة يستخدم TPU أصلي وليس PVC أو TPH رخيص؟",
         },
         a: {
-          en: "Ask to see the physical roll box and lot number before installation, verify that the shop is an authorized installer for the brand, and ensure the manufacturer warranty (5 to 12 years on installed VTEK films, or 15 years on special-order ULTIMATE rolls) is registered to your car. At ABK Trading & Service, the VTEK Weather Armor film comes directly from our own stock as VTEK's authorised Qatar distributor.",
-          ar: "اطلب رؤية صندوق الرول ورقم التشغيلة قبل التركيب، وتأكد من اعتماد المركز لدى العلامة التجارية وتسجيل الضمان المصنعي (من 5 إلى 12 سنة لأفلام VTEK المركَّبة، أو 15 سنة لرولات ULTIMATE بالطلب الخاص) باسم سيارتك. في ABK يأتي فيلم VTEK Weather Armor مباشرة من مخزوننا بصفتنا الموزع المعتمد في قطر.",
+          en: "Ask to see the physical roll box and lot number before installation, verify that the shop is an authorized installer for the brand, and ensure the film warranty (8 to 12 years on installed VTEK films, or 15 years on special-order ULTIMATE rolls) is registered to your car. At ABK Trading & Service, the VTEK Weather Armor film comes directly from our own stock as VTEK's authorised Qatar distributor.",
+          ar: "اطلب رؤية صندوق الرول ورقم التشغيلة قبل التركيب، وتأكد من اعتماد المركز لدى العلامة التجارية وتسجيل ضمان الفيلم (من 8 إلى 12 سنة لأفلام VTEK المركَّبة، أو 15 سنة لرولات ULTIMATE بالطلب الخاص) باسم سيارتك. في ABK يأتي فيلم VTEK Weather Armor مباشرة من مخزوننا بصفتنا الموزع المعتمد في قطر.",
         },
       },
       {
@@ -1661,8 +1661,8 @@ export const ARTICLES: Article[] = [
           ar: "ماذا يحدث إذا ارتفعت حافة الفيلم بعد التركيب؟",
         },
         a: {
-          en: `Every ABK PPF installation includes an ABK inspection at handover and a written 12-month ABK fitting guarantee on top of VTEK's ${INSTALLED_FILM_YEARS.min} to ${INSTALLED_FILM_YEARS.max}-year film warranty (by film). Any edge lifting or slip-solution bubble is rectified free of charge.`,
-          ar: `يشمل كل تركيب لدى ABK فحصاً من ABK عند التسليم وضمان تركيب كتابي لمدة 12 شهراً بالإضافة إلى ضمان المصنع (من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب الفيلم)، وتُعالج أي ملاحظة في الحواف مجاناً.`,
+          en: `Every ABK PPF installation includes an ABK inspection at handover and a written 12-month ABK fitting guarantee on top of the ${INSTALLED_FILM_YEARS.min} to ${INSTALLED_FILM_YEARS.max}-year film warranty (by film). Any edge lifting or slip-solution bubble is rectified free of charge.`,
+          ar: `يشمل كل تركيب لدى ABK فحصاً من ABK عند التسليم وضمان تركيب كتابي لمدة 12 شهراً بالإضافة إلى ضمان الفيلم (من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب الفيلم)، وتُعالج أي ملاحظة في الحواف مجاناً.`,
         },
       },
     ],
@@ -1841,8 +1841,8 @@ export const ARTICLES: Article[] = [
           ar: "كم يدوم PPF المطفي في قطر؟",
         },
         a: {
-          en: `VTEK MATTE carries a ${matte.warrantyYears}-year NFC e-Warranty against defects such as bubbling, cracking, peeling and fading (see vtekfilms.com/warranty) when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.`,
-          ar: `يحمل VTEK MATTE ضماناً إلكترونياً NFC لمدة ${matte.warrantyYears} سنوات ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون (راجع vtekfilms.com/warranty) عند تركيبه لدى مركز معتمد، بينما يحمل PRO اللامع ${pro.warrantyYears} سنوات.`,
+          en: `ABK supplies VTEK MATTE with a ${matte.warrantyYears}-year film warranty against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.`,
+          ar: `توفّر ABK فيلم VTEK MATTE بضمان ${matte.warrantyYears} سنوات للفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه لدى مركز معتمد، بينما يحمل PRO اللامع ${pro.warrantyYears} سنوات.`,
         },
       },
       {
@@ -1978,7 +1978,7 @@ export const ARTICLES: Article[] = [
             ],
             [
               { en: "VTEK Weather Armor", ar: "VTEK Weather Armor" },
-              { en: "ULTIMATE 15 years, PRO 10, MATTE 5, PRISM 5", ar: "ULTIMATE: 15 سنة، PRO: 10، MATTE: 5، PRISM: 5" },
+              { en: "ULTIMATE 15 years, PRO 10. From ABK in Qatar: MATTE 8, PRISM 8", ar: "ULTIMATE: 15 سنة، PRO: 10. لدى ABK في قطر: MATTE: 8، PRISM: 8" },
               { en: "Film professionally installed by authorised installers; roll checked through the NFC e-Warranty portal", ar: "فيلم يُركَّب باحتراف لدى مُركّبين معتمدين؛ ويُتحقق من الرول عبر بوابة الضمان الإلكتروني NFC" },
               { en: "vtekfilms.com/warranty", ar: "vtekfilms.com/warranty" },
             ],
