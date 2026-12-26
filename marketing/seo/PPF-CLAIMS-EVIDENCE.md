@@ -53,7 +53,8 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
    VTEK's public warranty chart lists standard PRO at 10 years and omits PRO PLUS. The 12-year figure for
    this Qatar offer comes from ABK and the product artwork. The separate ABK fitting guarantee remains 12 months.
    **MATTE and PRISM (8 years).** ABK's owner set both to 8 years on 25 December 2026. VTEK's public chart and its box
-   artwork both say 5. So the site never credits the 8 years to VTEK or links it to VTEK's chart, and the "5 YEARS"
+   artwork both say 5. So the site calls the 8 years a "film warranty", never a VTEK warranty. The PPF page still links
+   to VTEK's warranty page for its terms, and a customer who opens it will see 5 years there. The "5 YEARS"
    badge was taken off the two product pictures and the line-up picture (it was not redrawn as 8).
    **Still needed:** the 8-year term in writing from VTEK, or ABK's decision to cover years 6 to 8 itself.
 2. **Installer proof.** The partner centres stay unnamed, so the page points to what VTEK's own record shows (installer
