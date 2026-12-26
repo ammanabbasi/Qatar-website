@@ -7,10 +7,10 @@
  * millimetres inside each panel, where a real film edge sits.
  */
 import {
-  BackSide, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CustomBlending, DoubleSide, Group, HalfFloatType,
-  LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, OneFactor,
-  OneMinusSrcAlphaFactor, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4,
-  WebGLRenderer, WebGLRenderTarget, ZeroFactor, type IUniform, type Material, type Object3D, type WebGLProgramParametersWithUniforms,
+  BackSide, BufferAttribute, BufferGeometry, CircleGeometry, Color, CustomBlending, DataTexture, DoubleSide, Group, HalfFloatType,
+  LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, OneFactor,
+  OneMinusSrcAlphaFactor, PerspectiveCamera, PMREMGenerator, Raycaster, RedFormat, Scene, ShaderMaterial, SphereGeometry, TextureLoader, Vector2, Vector3, Vector4,
+  WebGLRenderer, WebGLRenderTarget, ZeroFactor, type IUniform, type Material, type Object3D, type Texture, type WebGLProgramParametersWithUniforms,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -25,6 +25,8 @@ export type StudioState = {
   prism: string;
   /** Film held off the car, so its shape can be seen. */
   lifted: boolean;
+  /** Covered panels in solid gold, to show what is protected; off shows the film as it really looks. */
+  marked: boolean;
 };
 export type StudioEvents = {
   onPick?: (part: PartKey) => void;
@@ -43,6 +45,9 @@ type Car = {
   /** Rear x, front x, half width, height at the front, height at the rear. */
   outline: [number, number, number, number, number];
   lookAt: number;
+  shade: Shade;
+  /** Radius of the tyre and of the rim. */
+  tyre: [number, number];
 };
 const REACH = 0.06;
 /** A long lens keeps the car's proportions, as in a car maker's own photographs. */
@@ -81,7 +86,7 @@ const VIEWS: Record<ViewKey, { yaw: number; pitch: number; dist: number }> = {
   front: { yaw: 0.62, pitch: 0.135, dist: 0.96 },
   side: { yaw: Math.PI / 2, pitch: 0.06, dist: 1.02 },
   rear: { yaw: Math.PI - 0.66, pitch: 0.16, dist: 0.96 },
-  top: { yaw: 0.62, pitch: 0.82, dist: 1.1 },
+  top: { yaw: 0.62, pitch: 0.82, dist: 1.3 },
 };
 
 type PanelUniforms = {
@@ -107,86 +112,92 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const approach = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt);
 
 /**
- * The studio the paint reflects, drawn as light per direction. It turns with
- * the camera, so the car seems to stand on a turntable: +x is the viewer,
- * +y the viewer's right, +z up.
+ * The studio the paint reflects: a real photo studio, measured in full
+ * brightness (scripts/ppf-3d/light.mjs), with a big cloth hung over the car.
+ * It turns with the camera, so the car seems to stand on a turntable: +x is
+ * the viewer, +y the viewer's right, +z up.
  */
 const STUDIO = /* glsl */ `
+uniform sampler2D tRoom;
+uniform float uRoom;
 varying vec3 vDir;
 float soft(float v, float c, float h, float s) { return smoothstep(h + s, h, abs(v - c)); }
 void main() {
   vec3 d = normalize(vDir);
-  vec3 light = vec3(0.0);
+  float el = asin(clamp(d.z, -1.0, 1.0));
+  vec3 room = vec3(0.42);
+  if (uRoom > 0.5) {
+    vec2 at = vec2(atan(d.y, d.x) / 6.2831853, el / 3.14159265 + 0.5);
+    room = vec3(0.0);
+    float all = 0.0;
+    vec3 sharp = vec3(0.0), blurred = vec3(0.0), fill = vec3(0.0);
+    for (float i = -4.0; i < 4.5; i++) for (float j = -3.0; j < 3.5; j++) {
+      float w = exp(-(i * i + j * j) / 7.0);
+      vec2 p = at + vec2(i * 0.011, j * 0.016);
+      // The brighter of the two sides, so the car is lit the same from the left and the right.
+      vec3 kept = max(textureLod(tRoom, vec2(0.5 + p.x, p.y), 0.0).rgb, textureLod(tRoom, vec2(0.5 - p.x, p.y), 0.0).rgb * 0.97);
+      kept *= kept;
+      kept = kept / max(1.0 - kept, vec3(0.015));
+      if (abs(i) + abs(j) < 0.5) sharp = kept;
+      blurred += w * min(kept, vec3(4.0));
+      fill += w * min(kept, vec3(1.4));
+      all += w;
+    }
+    room = max(sharp, 0.4 * fill / all);
+    // Beside the car the walls are out of focus, or stands and cables would look like dents in the doors. Higher up they hang
+    // in shade, so doors and side glass keep their own colour.
+    float beside = abs(atan(d.y, d.x));
+    beside = smoothstep(0.8, 1.2, beside) * smoothstep(2.85, 2.4, beside);
+    room = mix(room, 0.75 * blurred / all, beside) * (1.0 - 0.7 * beside * smoothstep(0.02, 0.2, el));
+  }
+  vec3 light = room;
   if (d.z > 0.0) {
     // Lamps hang in a plane overhead: q is where this ray meets it.
     vec2 q = d.xy / max(d.z, 0.02);
-    // Walls: dark, a little lighter towards the floor line.
-    light += vec3(0.04, 0.0425, 0.047) * (0.5 + 0.9 * exp(-d.z * 7.0));
-    // The big cloth over the car, brightest above its middle and falling off towards the viewer.
-    light += vec3(1.0, 0.995, 0.985) * soft(q.x, -0.2, 0.6, 0.75) * soft(q.y, 0.0, 1.3, 1.2) * (1.75 - 0.6 * abs(q.x + 0.35));
-    // A long tube between the viewer and the car: the line that runs along the flanks.
-    light += vec3(1.0, 0.99, 0.97) * soft(q.x, 2.1, 0.1, 0.05) * soft(q.y, 0.0, 5.2, 1.6) * 7.0;
-    // Its softer twin behind the car, for a bright edge along the roof.
-    light += vec3(0.94, 0.97, 1.0) * soft(q.x, -2.9, 0.45, 0.5) * soft(q.y, 0.0, 4.6, 2.0) * 3.0;
+    // The big cloth over the car, brightest above its middle: it draws the bonnet, the roof and the shoulders.
+    float cloth = soft(q.x, -0.35, 0.75, 0.35) * soft(q.y, 0.0, 1.7, 0.5);
+    light = mix(light, vec3(1.0, 0.995, 0.985) * (1.9 - 0.7 * abs(q.x + 0.35)), cloth);
+    // A low screen behind the viewer: seen from the side, the doors get their shape from its upper edge.
     float az = atan(d.y, d.x);
-    float el = asin(clamp(d.z, -1.0, 1.0));
-    // A tall cloth on the viewer's left and a slimmer, cooler one on the right.
-    light += vec3(1.0, 0.985, 0.96) * soft(az, -1.1, 0.24, 0.36) * smoothstep(0.03, 0.4, el) * smoothstep(1.0, 0.6, el) * 1.5;
-    light += vec3(0.9, 0.95, 1.0) * soft(az, 1.32, 0.07, 0.07) * smoothstep(0.02, 0.25, el) * smoothstep(1.0, 0.6, el) * 2.2;
-    // The wall behind the viewer, washed from below the tube.
-    light += vec3(0.98, 0.99, 1.0) * soft(az, 0.0, 0.7, 1.0) * smoothstep(-0.05, 0.36, el) * smoothstep(0.52, 0.36, el) * 0.48;
-    // A low white screen on the same wall: its foot is the horizon line across the doors, and dark paint gets its shape from it.
-    light += vec3(0.97, 0.985, 1.0) * soft(az, 0.0, 0.75, 0.75) * smoothstep(0.02, 0.05, el) * smoothstep(0.3, 0.06, el) * 1.2;
+    light += vec3(0.97, 0.985, 1.0) * soft(az, 0.0, 0.75, 0.6) * smoothstep(0.0, 0.1, el) * smoothstep(0.62, 0.05, el) * 0.95;
+    // The lit backdrop behind the car: the bonnet and the roof, seen almost edge-on, mirror nothing else.
+    light += vec3(0.98, 0.99, 1.0) * soft(abs(az), 3.1416, 0.6, 0.75) * (0.82 * smoothstep(0.42, 0.0, el) + 0.3 * smoothstep(1.0, 0.3, el));
+    // A tube between the viewer and the car: the line along the flanks.
+    light += vec3(1.0, 0.99, 0.97) * soft(q.x, 1.7, 0.06, 0.14) * soft(q.y, 0.0, 3.4, 1.8) * 2.9;
   } else {
-    // The floor: dark under the car, a pool of light round it, dark again further out.
+    // The floor: the car stands in its own shade, the studio's white floor starts beyond it.
     float r = 0.8 / max(-d.z, 0.012);
-    float pool = smoothstep(0.9, 2.6, r) * exp(-max(0.0, r - 3.2) * 0.17);
-    light += vec3(0.03, 0.031, 0.034) + vec3(0.27, 0.274, 0.284) * pool;
+    light = mix(vec3(0.05), room * 0.85, smoothstep(0.7, 3.4, r));
   }
+  // One long lamp on each side, just above the horizon: a crisp line along the shoulder. The floor fades below it.
+  float flank = abs(atan(d.y, d.x));
+  flank = soft(flank, 1.85, 0.6, 0.55);
+  light += vec3(1.0, 0.995, 0.985) * flank * smoothstep(-0.28200000000000003, -0.27, el) * smoothstep(-0.17, -0.19, el) * 1.5;
+  light *= 1.0 + flank * step(d.z, 0.0) * (0.5 * smoothstep(-0.32, -0.02, el) - 0.3);
   gl_FragColor = vec4(light, 1.0);
 }`;
-function buildStudio(): Scene {
+function buildStudio(room: Texture | null): Scene {
   const studio = new Scene();
   studio.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({
-    side: BackSide, depthWrite: false, fragmentShader: STUDIO,
+    side: BackSide, depthWrite: false, fragmentShader: STUDIO, uniforms: { tRoom: { value: room }, uRoom: { value: room ? 1 : 0 } },
     vertexShader: "varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
   })));
   return studio;
 }
 
-/** Soft shadow under the car: red is how dark the floor is. */
-const SHADOW = { w: 7.4, h: 3.9 };
-function shadowTexture(car: Car): CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, 512, 256);
-  const px = 512 / SHADOW.w;
-  const py = 256 / SHADOW.h;
-  const blob = (x: number, y: number, w: number, h: number, blur: number, a: number) => {
-    g.save();
-    // Only the blurred shadow of an off-canvas shape: Safari has no canvas filters.
-    const away = 4096;
-    g.shadowColor = `rgba(255,0,0,${a})`;
-    g.shadowBlur = blur * 2;
-    g.shadowOffsetX = away;
-    g.fillRect(256 + (x - w / 2) * px - away, 128 + (y - h / 2) * py, w * px, h * py);
-    g.restore();
-  };
-  const [rear, front, side] = car.outline;
-  const mid = (rear + front) / 2;
-  blob(mid, 0, front - rear + 0.3, side * 2 + 0.1, 30, 0.5);
-  blob(mid, 0, front - rear - 0.2, side * 2 - 0.3, 12, 0.82);
-  car.axles.forEach((x, i) => { for (const s of [-1, 1]) { blob(x, s * car.track[i], 0.6, 0.34, 7, 0.75); blob(x, s * car.track[i], 0.3, 0.25, 3, 1); } });
-  return new CanvasTexture(c);
+/** How much light the car keeps off the floor, traced from its real shape (scripts/ppf-3d/build.mjs): a grid over one half of it. */
+type Shade = { nx: number; ny: number; x: [number, number]; y: number; data: string };
+function shadowTexture({ nx, ny, data }: Shade): DataTexture {
+  const t = new DataTexture(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)), nx, ny, RedFormat);
+  t.minFilter = t.magFilter = LinearFilter;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
 }
 
 /**
- * Polished studio floor: a pool of light, the car's shadow and its mirror
- * image, sharp at the tyres and softer further away. It fades out before its
- * edge, so whatever is behind the canvas carries on as the wall.
+ * Polished studio floor: only the car's shadow and its mirror image, sharp at
+ * the tyres and softer further away, laid over whatever is behind the canvas.
  */
 const FLOOR_VERT = /* glsl */ `
 uniform mat4 uMirror;
@@ -203,35 +214,41 @@ void main() {
 const FLOOR_FRAG = /* glsl */ `
 uniform sampler2D tMirror;
 uniform sampler2D tShadow;
+uniform vec4 uShade;
+uniform vec2 uGrid;
 uniform vec4 uBox;
 uniform float uGloss;
-uniform float uPlain;
 varying vec4 vMirror;
 varying vec2 vAt;
 varying vec3 vEye;
+/** Smooth between the grid's points: straight lines from one to the next would show. */
+float shadeAt(vec2 uv) {
+  vec2 p = uv * uGrid - 0.5, i = floor(p), f = p - i;
+  vec2 a = f * f, b = a * f, w0 = (1.0 - 3.0 * f + 3.0 * a - b) / 6.0, w1 = (4.0 - 6.0 * a + 3.0 * b) / 6.0, w3 = b / 6.0, w2 = 1.0 - w0 - w1 - w3;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, h0 = (i - 0.5 + w1 / g0) / uGrid, h1 = (i + 1.5 + w3 / g1) / uGrid;
+  return g0.y * (g0.x * texture2D(tShadow, h0).r + g1.x * texture2D(tShadow, vec2(h1.x, h0.y)).r)
+    + g1.y * (g0.x * texture2D(tShadow, vec2(h0.x, h1.y)).r + g1.x * texture2D(tShadow, h1).r);
+}
 void main() {
   vec2 at = vAt - uBox.xy;
-  float shade = texture2D(tShadow, vAt / vec2(${SHADOW.w.toFixed(2)}, ${SHADOW.h.toFixed(2)}) + 0.5).r;
-  float dark = 1.0 - pow(1.0 - shade, 1.35);
-  if (uPlain > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, dark * 0.86); return; }
-  float r = length(at * vec2(0.62, 1.0));
-  float fade = smoothstep(5.2, 1.6, r);
-  vec3 light = vec3(0.071, 0.075, 0.082) * (0.35 + 1.25 * exp(-r * r * 0.14));
-  vec3 colour = light * (1.0 - 0.94 * dark);
+  // The grid covers half the floor: the other half is the same.
+  vec2 uv = vec2((vAt.x - uShade.x) * uShade.y, abs(vAt.y) * uShade.z);
+  vec2 rim = smoothstep(vec2(0.0), vec2(0.12, 0.2), vec2(min(uv.x, 1.0 - uv.x), 1.0 - uv.y));
+  float dark = 0.94 * shadeAt(uv) * rim.x * rim.y;
+  vec4 floor = vec4(vec3(0.004, 0.0045, 0.005) * dark, dark);
   if (uGloss > 0.0) {
     vec2 q = abs(at) - uBox.zw;
     float off = length(max(q, 0.0));
     float grazing = 1.0 - normalize(vEye).z;
     float lod = 1.0 + min(off * 3.0, 2.8);
-    vec2 uv = vMirror.xy / vMirror.w;
-    vec4 seen = textureLod(tMirror, uv, lod);
-    float strength = mix(0.1, 0.62, pow(grazing, 2.0)) * exp(-off * 0.9) * uGloss;
-    colour = mix(colour, min(seen.rgb, vec3(0.9)), seen.a * strength);
+    vec4 seen = textureLod(tMirror, vMirror.xy / vMirror.w, lod);
+    float strength = mix(0.05, 0.34, pow(grazing, 2.0)) * exp(-off * 1.1) * uGloss * seen.a;
+    floor = mix(floor, vec4(min(seen.rgb, vec3(0.9)), 1.0), strength);
   }
-  gl_FragColor = vec4(colour, 1.0);
+  gl_FragColor = vec4(floor.rgb / max(floor.a, 1e-4), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  gl_FragColor = vec4(gl_FragColor.rgb * fade, fade);
+  gl_FragColor = vec4(gl_FragColor.rgb * floor.a, floor.a);
 }`;
 
 const VERT_HEAD = /* glsl */ `
@@ -255,6 +272,8 @@ uniform float uTintMix;
 uniform vec3 uEdge;
 uniform float uEdgeOn;
 uniform float uFlake;
+uniform float uMark;
+uniform vec2 uTyre;
 /** The point seen "deep" metres behind a nose or tail surface: lamps and grilles get their depth from it. */
 vec2 behind(float deep) {
   vec3 v = normalize(vLook);
@@ -265,6 +284,25 @@ float filmIn;
 float filmLine;
 float layLine;
 float gapOpen;
+float filmMark;
+/** Sheet metal rolls over at the edge of every panel and is never dead flat: both bend what it mirrors. */
+vec3 pressed(vec3 n, vec3 eye, float facing) {
+  float e = vSurface.x * ${REACH.toFixed(3)};
+  vec3 px = dFdx(vLook), py = dFdy(vLook);
+  float size = max(length(px), length(py));
+  float roll = max(0.0065, size * 1.6);
+  float slope = 0.8 * min(1.0, 0.00002 / (size * size)) * pow(clamp(1.0 - e / roll, 0.0, 1.0), 1.5);
+  vec2 d = vec2(dFdx(e), dFdy(e)) * slope;
+  vec3 sx = dFdx(-eye), sy = dFdy(-eye);
+  vec3 r1 = cross(sy, n), r2 = cross(n, sx);
+  float det = dot(sx, r1) * facing;
+  vec3 grad = sign(det) * (d.x * r1 + d.y * r2);
+  vec3 w = 0.0011 * vec3(sin(vObj.y * 23.0 + vObj.z * 17.0 + sin(vObj.x * 9.0)), sin(vObj.y * 14.0) * sin(vObj.x * 19.0 + vObj.z * 21.0), sin(vObj.x * 15.0 - vObj.y * 18.0));
+  n = normalize(normalize(abs(det) * n - grad) + (viewMatrix * vec4(w, 0.0)).xyz);
+  // On the rim of a curve the smoothed direction can point just away from the viewer and would mirror the floor: a dotted line.
+  vec3 v = normalize(eye);
+  return normalize(n - v * min(0.0, dot(n, v) - 0.04));
+}
 void readSurface() {
   bodyEdge = vSurface.x * ${REACH.toFixed(3)};
   float px = max(length(vec2(dFdx(vObj.x), dFdy(vObj.x))), max(length(vec2(dFdx(vObj.y), dFdy(vObj.y))), length(vec2(dFdx(vObj.z), dFdy(vObj.z)))));
@@ -280,6 +318,7 @@ void readSurface() {
   filmIn = clamp(inset / pe + 0.5, 0.0, 1.0) * laid * step(0.001, uProgress);
   float w = max(0.0022, pe * 0.62);
   filmLine = (1.0 - smoothstep(w * 0.6, w * 1.4, abs(inset - w * 0.5))) * filmIn * clamp(0.02 / pe, 0.0, 1.0);
+  filmMark = clamp(min(bodyEdge - 0.001, vObj.x - uCut) / pe + 0.5, 0.0, 1.0) * laid * step(0.001, uProgress) * uMark;
   layLine = (1.0 - smoothstep(0.0, 0.05, front * (uRange.y - uRange.x))) * filmIn * step(uProgress, 0.999);
 }
 `;
@@ -308,6 +347,9 @@ export class StudioEngine {
     uEdge: { value: new Color("#f5a623") },
     uEdgeOn: { value: 1 },
     uFlake: { value: 0 },
+    uMark: { value: 0 },
+    /** Radius of the tyre and of the rim. */
+    uTyre: { value: new Vector2(0.38, 0.26) },
   };
   private paint = new Color("#ffffff");
   private paintTarget = new Color("#ffffff");
@@ -323,6 +365,7 @@ export class StudioEngine {
   private last = 0;
   private alive = true;
   private loads = 0;
+  private lamps: Promise<void> | null = null;
   private visible = true;
   private ray = new Raycaster();
   private hovered: PartKey | null = null;
@@ -331,6 +374,7 @@ export class StudioEngine {
   private targetSatin = 0;
   private targetTint = 0;
   private targetFlake = 0;
+  private targetMark = 0;
   private insets = { top: 0, bottom: 0 };
   private slow = 0;
   private ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -339,6 +383,8 @@ export class StudioEngine {
     private canvas: HTMLCanvasElement,
     private events: StudioEvents,
     private reducedMotion: boolean,
+    /** Where the picture of the studio is. */
+    private room: string,
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(this.ratio);
@@ -346,17 +392,12 @@ export class StudioEngine {
     this.renderer.toneMappingExposure = 1;
     this.camera.up.set(0, 0, 1);
     this.below.layers.set(MIRRORED);
-    const pmrem = new PMREMGenerator(this.renderer);
-    const studio = buildStudio();
-    this.scene.environment = pmrem.fromScene(studio, 0, 0.1, 60, { size: 512 }).texture;
-    pmrem.dispose();
-    this.scrap(studio);
     this.floor = new Mesh(new CircleGeometry(9, 64), new ShaderMaterial({
       vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG, transparent: true, depthWrite: false,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
       uniforms: {
         tMirror: { value: this.mirror.texture }, tShadow: { value: null }, uMirror: { value: new Matrix4() },
-        uBox: { value: new Vector4() }, uGloss: { value: 1 }, uPlain: { value: 0 },
+        uShade: { value: new Vector4() }, uGrid: { value: new Vector2() }, uBox: { value: new Vector4() }, uGloss: { value: 1 },
       },
     }));
     this.floor.renderOrder = -1;
@@ -369,20 +410,36 @@ export class StudioEngine {
   }
 
   // ── loading ───────────────────────────────────────────────────────────
+  /** Hangs the lamps. Without its picture the studio is plain grey walls, and the car still shows. */
+  private async light(room: string) {
+    const picture = await new TextureLoader().loadAsync(room).catch(() => null);
+    if (!this.alive) return;
+    if (picture) picture.minFilter = LinearFilter;
+    const pmrem = new PMREMGenerator(this.renderer);
+    const studio = buildStudio(picture);
+    this.scene.environment = pmrem.fromScene(studio, 0, 0.1, 60, { size: 512 }).texture;
+    pmrem.dispose();
+    this.scrap(studio);
+    picture?.dispose();
+  }
   /** Loads a car, or swaps the one on stage. False when a later load overtook this one. */
   async load(source: string | ArrayBuffer): Promise<boolean> {
     const run = ++this.loads;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const gltf = typeof source === "string" ? await loader.loadAsync(source) : await loader.parseAsync(source, "");
+    this.lamps ??= this.light(this.room);
+    const [gltf] = await Promise.all([typeof source === "string" ? loader.loadAsync(source) : loader.parseAsync(source, ""), this.lamps]);
     if (!this.alive || run !== this.loads) return false;
     this.clear();
     const car = (this.size = gltf.scene.userData.car as Car);
     const [rear, front, half] = car.outline;
     const ground = this.floor.material.uniforms;
     ground.tShadow.value?.dispose();
-    ground.tShadow.value = shadowTexture(car);
+    ground.tShadow.value = shadowTexture(car.shade);
+    ground.uShade.value.set(car.shade.x[0], 1 / (car.shade.x[1] - car.shade.x[0]), 1 / car.shade.y, 0);
+    ground.uGrid.value.set(car.shade.nx, car.shade.ny);
     ground.uBox.value.set((rear + front) / 2, 0, (front - rear) / 2 - 0.35, half - 0.28);
     this.floor.visible = true;
+    this.shared.uTyre.value.set(car.tyre[0], car.tyre[1]);
     const wheel: Mesh[] = [];
     gltf.scene.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -495,7 +552,7 @@ export class StudioEngine {
     m.envMapRotation = this.scene.environmentRotation;
     return m;
   }
-  private patch(material: MeshPhysicalMaterial, panel: Panel | null, body: { vertex?: string; color: string; metal?: string; surface: string; end?: string; key: string }) {
+  private patch(material: MeshPhysicalMaterial, panel: Panel | null, body: { vertex?: string; color: string; metal?: string; normal?: string; surface: string; end?: string; key: string }) {
     const uniforms = { ...(panel?.u ?? { uProgress: { value: 0 }, uLay: { value: new Vector3(1, 0, 0) }, uRange: { value: new Vector2(0, 1) }, uCut: { value: -99 }, uHover: { value: 0 } }), ...this.shared };
     material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
       Object.assign(shader.uniforms, uniforms);
@@ -512,6 +569,7 @@ export class StudioEngine {
       shader.fragmentShader = FRAG_HEAD + shader.fragmentShader
         .replace("#include <color_fragment>", `#include <color_fragment>\nreadSurface();\n${body.color}`)
         .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n${body.metal ?? ""}`)
+        .replace("#include <clearcoat_normal_fragment_maps>", `#include <clearcoat_normal_fragment_maps>\n${body.normal ?? ""}`)
         .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>\n${body.surface}`)
         .replace("#include <opaque_fragment>", `${body.end ?? ""}\n#include <opaque_fragment>`);
     };
@@ -520,31 +578,36 @@ export class StudioEngine {
   }
 
   private paintMaterial(panel: Panel) {
-    const m = this.lit(new MeshPhysicalMaterial({ color: this.paint, metalness: 0, roughness: 0.46, clearcoat: 1, clearcoatRoughness: 0.03, side: DoubleSide }));
+    const m = this.lit(new MeshPhysicalMaterial({ color: this.paint, metalness: 0, roughness: 0.46, clearcoat: 1, clearcoatRoughness: 0.065, side: DoubleSide }));
     this.paintMaterials.push(m);
     return this.patch(m, panel, {
       key: "paint",
       color: /* glsl */ `
-        ${INSIDE}
+        // The far side of a raised edge, turned only just away, is still paint: black there would draw a dotted line.
+        if (!gl_FrontFacing && dot(normalize(vNormal), normalize(vViewPosition)) < -0.12) { gl_FragColor = vec4(0.003, 0.003, 0.004, 1.0); return; }
         float gap = gapOpen;
         // Solid colours have no flakes to catch the light: lift them a little.
         diffuseColor.rgb *= mix(1.02, 1.0, min(1.0, uFlake * 1.4));
         diffuseColor.rgb = mix(diffuseColor.rgb, uTint, filmIn * uTintMix);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.29, 0.0), filmMark);
         diffuseColor.rgb = mix(diffuseColor.rgb * 0.02, diffuseColor.rgb, gap);
         diffuseColor.rgb = mix(diffuseColor.rgb, uEdge, uHover * 0.16 * gap);
       `,
       // Metal flakes under the lacquer: they make the colour deepen as a panel turns away.
-      metal: "metalnessFactor = mix(uFlake, 0.6, filmIn * uTintMix) * gap;",
+      metal: "metalnessFactor = mix(mix(uFlake, 0.6, filmIn * uTintMix), 0.0, filmMark) * gap;",
+      normal: "if (!gl_FrontFacing) normal = -normal; normal = pressed(normal, vViewPosition, gl_FrontFacing ? 1.0 : -1.0); clearcoatNormal = normal;",
       surface: /* glsl */ `
         float satin = filmIn * uSatin;
         material.roughness = mix(material.roughness, 0.5, satin);
         material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.46, satin);
         material.clearcoat = mix(material.clearcoat, 0.55, satin) * gap;
+        // Fresh gloss film is wetter than the lacquer under it.
+        material.clearcoatRoughness = max(0.012, material.clearcoatRoughness - 0.053 * filmIn * (1.0 - uSatin));
+        // Coverage is a marking, not a paint: less shine keeps its colour plain.
+        material.clearcoat *= 1.0 - 0.6 * filmMark;
       `,
       end: /* glsl */ `
-        float upward = inverseTransformDirection(normal, viewMatrix).z;
-        outgoingLight *= mix(0.62, 1.0, smoothstep(0.1, 1.0, vObj.z)) * mix(mix(0.7, 0.88, uFlake), 1.0, smoothstep(-0.12, 0.42, upward));
-        outgoingLight *= mix(0.2, 1.0, vSurface.y) * mix(1.0, 0.82 + 0.18 * smoothstep(0.0, 0.016, bodyEdge), gap);
+        outgoingLight *= mix(0.12, 1.0, vSurface.y) * mix(1.0, 0.88 + 0.12 * smoothstep(0.0, 0.012, bodyEdge), gap);
         outgoingLight = mix(outgoingLight, uEdge * 1.15, filmLine * uEdgeOn * 0.5);
         outgoingLight += uEdge * layLine * 0.9;
       `,
@@ -561,8 +624,8 @@ export class StudioEngine {
         // A lens that lies back mirrors the big cloth: hold it back, so the lamp inside stays readable.
         outgoingLight *= mix(1.0, 0.32, smoothstep(0.15, 0.55, inverseTransformDirection(normal, viewMatrix).z));
         diffuseColor.a = clamp(0.02 + dot(outgoingLight, vec3(0.33)) * 0.6, 0.0, 0.8);
-        outgoingLight = mix(outgoingLight, uEdge * 1.15, filmLine * uEdgeOn);
-        diffuseColor.a = max(diffuseColor.a, max(filmLine * uEdgeOn, uHover * 0.25));
+        outgoingLight = mix(outgoingLight, uEdge * 1.15, max(filmLine * uEdgeOn, filmMark * 0.75));
+        diffuseColor.a = max(diffuseColor.a, max(max(filmLine * uEdgeOn, uHover * 0.25), filmMark * 0.62));
         outgoingLight += uEdge * uHover * 0.15;
       `,
     });
@@ -606,14 +669,14 @@ export class StudioEngine {
     let m: Material;
     switch (kind) {
       case "glass":
-        m = this.patch(p({ color: "#0b0e11", roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.01, transparent: true, opacity: 0.84 }), null, {
+        m = this.patch(p({ color: "#07090b", roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.01, transparent: true, opacity: 0.9 }), null, {
           key: "glass", color: "", surface: "",
           // Sloping glass mirrors the big cloth: hold it back, or the screen goes milky.
           end: /* glsl */ `
             float slope = inverseTransformDirection(normal, viewMatrix).z;
-            outgoingLight *= mix(1.0, 0.36, smoothstep(0.3, 0.62, slope));
+            outgoingLight *= mix(1.45, 0.8, smoothstep(0.3, 0.62, slope));
             // Dark privacy glass: a lamp shows in it, but never as a white patch.
-            outgoingLight /= 1.0 + 1.6 * max(0.0, dot(outgoingLight, vec3(0.333)) - 0.12);
+            outgoingLight /= 1.0 + 0.9 * max(0.0, dot(outgoingLight, vec3(0.333)) - 0.12);
             diffuseColor.a = max(diffuseColor.a, max(1.0 - smoothstep(0.018, 0.026, bodyEdge), dot(outgoingLight, vec3(0.6))));`,
         });
         break;
@@ -664,9 +727,23 @@ export class StudioEngine {
           float frame = max(abs(vObj.y) - 0.253, abs(vObj.z - (vObj.x > 0.0 ? ${(this.size?.plates[0] ?? 0.7).toFixed(4)} : ${(this.size?.plates[1] ?? 0.9).toFixed(4)})) - 0.0495);
           diffuseColor.rgb *= mix(1.0, 0.06, step(0.0, frame));`,
       }); break;
-      case "interior": m = s({ color: "#2a2724", roughness: 0.9, envMapIntensity: 0.6 }); break;
-      case "tyre": m = s({ color: "#1b1c1e", roughness: 0.78, envMapIntensity: 0.95 }); break;
-      case "rim": m = shade(p({ color: "#b9bdc3", metalness: 0.9, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.08, envMapIntensity: 1.05 }), "shade"); break;
+      case "interior": m = s({ color: "#1c1a18", roughness: 0.9, envMapIntensity: 0.6 }); break;
+      // Rubber: a worn, slightly dusty tread with cross cuts, fine ribs on the shoulder and raised rings on the wall.
+      case "tyre": m = this.patch(p({ color: "#1a1b1d", roughness: 0.82, specularIntensity: 0.6 }), null, {
+        key: "tyre", surface: "",
+        color: /* glsl */ `
+          float ring = length(vObj.xz), turn = atan(vObj.z, vObj.x), out1 = abs(vObj.y);
+          float grip = smoothstep(uTyre.x - 0.03, uTyre.x - 0.016, ring);
+          float cut = fract(turn * 11.1408 + out1 * 9.0);
+          float block = smoothstep(0.0, 0.1, cut) * smoothstep(1.0, 0.9, cut);
+          float wall = 1.0 - grip;
+          float t = (ring - uTyre.y) / (uTyre.x - uTyre.y);
+          float ribs = smoothstep(0.62, 0.68, t) * smoothstep(0.9, 0.84, t) * (0.5 + 0.5 * sin(turn * 300.0));
+          float word = smoothstep(0.32, 0.36, t) * smoothstep(0.56, 0.52, t) * step(0.42, fract(turn * 0.3183)) * smoothstep(0.35, 0.5, abs(fract(turn * 9.0) - 0.5) * 2.0);
+          diffuseColor.rgb *= mix(1.0, mix(0.25, 1.35, block), grip) * (1.0 + wall * (0.55 * ribs + 0.9 * word));`,
+        end: "outgoingLight *= mix(0.25, 1.0, vSurface.y) * mix(0.45, 1.0, smoothstep(0.0, 0.5, out1 * 8.0));",
+      }); break;
+      case "rim": m = shade(p({ color: "#9da2a8", metalness: 0.95, roughness: 0.27, clearcoat: 0.4, clearcoatRoughness: 0.08, envMapIntensity: 0.85 }), "shade"); break;
       case "rim-dark": m = shade(p({ color: "#1d1f22", metalness: 0.5, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 }), "shade"); break;
       case "disc": m = shade(p({ color: "#9a9da1", metalness: 0.85, roughness: 0.42, envMapIntensity: 1.5 }), "shade"); break;
       case "caliper": m = shade(p({ color: "#5a5e63", metalness: 0.5, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.12 }), "shade"); break;
@@ -708,6 +785,7 @@ export class StudioEngine {
     if (tint) this.shared.uTint.value.set(next.prism);
     this.targetSatin = satin;
     this.targetTint = tint;
+    this.targetMark = next.marked ? 1 : 0;
     let order = 0;
     for (const part of PARTS_3D) {
       const panel = this.panels.get(part);
@@ -733,6 +811,7 @@ export class StudioEngine {
     this.shared.uSatin.value = this.targetSatin;
     this.shared.uTintMix.value = this.targetTint;
     this.shared.uFlake.value = this.targetFlake;
+    this.shared.uMark.value = this.targetMark;
     this.paint.copy(this.paintTarget);
     this.lift = this.state?.lifted ? 1 : 0;
     this.yaw = this.goal.yaw;
@@ -919,6 +998,7 @@ export class StudioEngine {
     this.shared.uSatin.value = step(this.shared.uSatin.value, this.targetSatin, 5);
     this.shared.uTintMix.value = step(this.shared.uTintMix.value, this.targetTint, 5);
     this.shared.uFlake.value = step(this.shared.uFlake.value, this.targetFlake, 9);
+    this.shared.uMark.value = step(this.shared.uMark.value, this.targetMark, 6);
     this.paint.r = step(this.paint.r, this.paintTarget.r, 9);
     this.paint.g = step(this.paint.g, this.paintTarget.g, 9);
     this.paint.b = step(this.paint.b, this.paintTarget.b, 9);
@@ -953,12 +1033,13 @@ export class StudioEngine {
 
   private draw() {
     if (!this.alive) return;
-    // Dark paint is photographed with more light: its shape is all in the lacquer, and the colour under it stays deep.
+    // White is photographed with less light, or it burns out; under dark lacquer the colour stays deep.
     const { r, g, b } = this.paint;
     const dark = Math.pow(1 - Math.min(1, Math.max(r, g, b) / 0.12), 2);
+    const pale = Math.min(1, Math.max(0, (Math.min(r, g, b) - 0.35) / 0.5));
     for (const m of this.paintMaterials) {
       m.color.copy(this.paint);
-      m.envMapIntensity = 1 + 1.3 * dark;
+      m.envMapIntensity = 1 - 0.16 * pale - 0.12 * dark;
       m.specularIntensity = 1 - 0.85 * dark;
     }
     // Keep the whole car in frame on tall phones and wide desktops alike.
@@ -1017,7 +1098,6 @@ export class StudioEngine {
   /** For pictures laid on other backgrounds: only the car and its shadow. */
   cutout() {
     this.gloss = false;
-    this.floor.material.uniforms.uPlain.value = 1;
     this.draw();
   }
 

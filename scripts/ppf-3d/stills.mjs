@@ -28,6 +28,7 @@ const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--u
 /** Draws one car and says which panels show in each view. */
 async function draw(model) {
   const srv = http.createServer((q, r) => {
+    if (q.url === "/studio.webp") return r.end(fs.readFileSync(path.join(root, "public/ppf/3d/studio.webp")));
     if (q.url === "/m.glb") return r.end(fs.readFileSync(path.join(root, "public/ppf/3d", model + ".glb")));
     r.setHeader("content-type", "text/html");
     r.end('<!doctype html><body style="margin:0"><div style="width:' + W + "px;height:" + H + 'px"><canvas></canvas></div>');
@@ -36,10 +37,10 @@ async function draw(model) {
   p.on("pageerror", (e) => { console.error(String(e)); process.exitCode = 1; });
   await p.goto("http://localhost:" + srv.address().port);
   await p.addScriptTag({ content: js });
-  await p.evaluate(async () => { window.e = new StudioEngine(document.querySelector("canvas"), {}, true); await e.load("/m.glb"); e.setInsets(40, 60); e.cutout(); });
+  await p.evaluate(async () => { window.e = new StudioEngine(document.querySelector("canvas"), {}, true, "/studio.webp"); await e.load("/m.glb"); e.setInsets(40, 60); e.cutout(); });
   const shot = async (view, o) => {
     const url = await p.evaluate(([view, o]) => {
-      e.set({ paint: o.paint || "#eef0f1", parts: new Set(o.parts || []), coverage: o.coverage || "custom", film: o.film || "pro", prism: o.prism || "#1d4b52", lifted: false });
+      e.set({ paint: o.paint || "#eef0f1", parts: new Set(o.parts || []), coverage: o.coverage || "custom", film: o.film || "pro", prism: o.prism || "#1d4b52", lifted: false, marked: o.marked || false });
       e.view(view);
       return e.snapshot("image/png");
     }, [view, o]);
@@ -57,10 +58,11 @@ async function draw(model) {
     const base = await shot(view, {});
     const a = await sharp(base).ensureAlpha().raw().toBuffer();
     await save(feather(Buffer.from(a)), view, 82);
-    for (const part of [...PARTS, "partial"]) for (const [finish, film] of [["colour", "prism"], ["gloss", "pro"], ["satin", "matte"]]) {
-      // The colour change is the easiest to see: a panel it does not show is out of sight.
-      if (finish !== "colour" && !seen[view].includes(part)) continue;
-      const png = await shot(view, part === "partial" ? { coverage: "front-end", film } : { parts: [part], film });
+    for (const part of [...PARTS, "partial"]) for (const [finish, film] of [["marked", "pro"], ["colour", "prism"], ["gloss", "pro"], ["satin", "matte"]]) {
+      // Solid gold is the easiest to see: a panel it does not show is out of sight.
+      const marked = finish === "marked";
+      if (!marked && !seen[view].includes(part)) continue;
+      const png = await shot(view, part === "partial" ? { coverage: "front-end", film, marked } : { parts: [part], film, marked });
       const c = await sharp(png).ensureAlpha().raw().toBuffer();
       let changed = 0;
       for (let i = 0; i < c.length; i += 4) {
@@ -69,7 +71,7 @@ async function draw(model) {
         if (k > 0) changed++;
         c[i + 3] = Math.round(c[i + 3] * k);
       }
-      if (finish === "colour" && changed > 40) seen[view].push(part);
+      if (marked && changed > 40) seen[view].push(part);
       if (seen[view].includes(part)) await save(sharp(c, { raw: { width: W, height: H, channels: 4 } }), view + "-" + finish + "-" + part, 78);
     }
   }
@@ -78,7 +80,7 @@ async function draw(model) {
   await p.evaluate(() => { document.querySelector("div").style.cssText = "width:900px;height:540px"; });
   for (const [coverage, parts] of [["front-end", ["front-bumper", "headlights", "mirrors"]], ["full-front", PARTS.slice(0, 5)], ["full-body", PARTS]]) {
     await p.evaluate(() => e.setInsets(0, 40));
-    await save(feather(await sharp(await shot("front", { coverage, parts, film: "prism", prism: "#f5a623" })).ensureAlpha().raw().toBuffer(), 900, 540), coverage, 80);
+    await save(feather(await sharp(await shot("front", { coverage, parts, marked: true })).ensureAlpha().raw().toBuffer(), 900, 540), coverage, 80);
   }
   // The car chooser: the bare car, cropped to what is drawn.
   const bare = await sharp(await shot("front", { paint: "#8b9096" })).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 60 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

@@ -6,8 +6,9 @@ import pictures from "./pictures.json";
 import styles from "./PpfStudio.module.css";
 
 /** Raise after rebuilding anything in public/ppf/3d: the files are cached for a year. */
-const VERSION = 2;
+const VERSION = 3;
 const modelUrl = (model: Model) => `/ppf/3d/${model}.glb?v=${VERSION}`;
+const roomUrl = `/ppf/3d/studio.webp?v=${VERSION}`;
 export const pictureUrl = (model: Model, name: string) => `/ppf/3d/${model}/${name}.webp?v=${VERSION}`;
 
 export type StageMode = "3d" | "still";
@@ -66,7 +67,7 @@ export function Stage({ mode, model, active, state, view, reveal, insets, descri
           setHover(part ? { part, x: x - box.left, y: y - box.top } : null);
         },
         onStruggle: () => latest.current.onFail(),
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches, roomUrl);
       setEngine(mine);
     }).catch((error) => {
       if (gone) return;
@@ -101,7 +102,7 @@ export function Stage({ mode, model, active, state, view, reveal, insets, descri
   }, [engine, model]);
 
   const ready = loaded === model;
-  const look = [state.paint, state.coverage, state.film, state.prism, state.lifted, ...state.parts].join();
+  const look = [state.paint, state.coverage, state.film, state.prism, state.lifted, state.marked, ...state.parts].join();
   useEffect(() => { if (loaded) engine?.set(latest.current.state); }, [engine, loaded, look]);
   useEffect(() => engine?.setInsets(insets.top, insets.bottom), [engine, insets.top, insets.bottom]);
   useEffect(() => engine?.setVisible(active), [engine, active]);
@@ -124,7 +125,7 @@ export function Stage({ mode, model, active, state, view, reveal, insets, descri
   );
 }
 
-const finishOf = (film: FilmKey) => (film === "matte" ? "satin" : film === "prism" ? "colour" : "gloss");
+const finishOf = (film: FilmKey, marked: boolean) => (marked ? "marked" : film === "matte" ? "satin" : film === "prism" ? "colour" : "gloss");
 const layersOf = (coverage: CoverageKey, parts: ReadonlySet<PartKey>): string[] => [...parts, ...(coverage === "front-end" ? ["partial"] : [])];
 
 /** The same car as pictures: one base image and one overlay per covered panel (scripts/ppf-3d/stills.mjs). */
@@ -132,7 +133,7 @@ function Pictures({ model, state, view }: { model: Model; state: StudioState; vi
   const side = view === "rear" ? "rear" : "front";
   const names = layersOf(state.coverage, state.parts)
     .filter((part) => (pictures[model][side] as string[]).includes(part))
-    .map((part) => `${side}-${finishOf(state.film)}-${part}`);
+    .map((part) => `${side}-${finishOf(state.film, state.marked)}-${part}`);
   return [side, ...names].map((name) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img key={`${model}-${name}`} src={pictureUrl(model, name)} alt="" width={1000} height={600} />

@@ -84,7 +84,7 @@ const car = makeCar({
     return w + 0.028 * (1 - ss(FLARE - 0.03, FLARE + 0.034, r)) * ss(0.28, 0.42, z) + 0.012 * (1 - ss(0.5, 1.0, r)) * ss(0.4, 0.7, z);
   },
   // Two raised sides run down the bonnet with a hollow between them that narrows to the front.
-  top: (x, ay) => deck(x) - 0.03 * sq(ay / 0.9) - 0.016 * ss(2.4, 1.35, x) * (1 - ss(-0.09, 0.09, ay - 0.12 - 0.24 * (2.2 - x)))
+  top: (x, ay) => deck(x) - 0.03 * sq(ay / 0.9) - 0.011 * ss(2.4, 1.35, x) * (1 - ss(-0.12, 0.12, ay - 0.12 - 0.24 * (2.2 - x)))
     + 0.1 * ss(-2.28, -2.4, x) * (1 - ss(0.72, 0.86, ay)),
   shoulder: (x) => 0.07 + 0.02 * ss(1.4, 2.2, x) - 0.025 * ss(-1.7, -2.3, x),
   nose, tail, noseRound: 0.085, tailRound: 0.055,

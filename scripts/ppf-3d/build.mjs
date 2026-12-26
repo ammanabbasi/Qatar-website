@@ -1,6 +1,6 @@
 /**
  * Builds public/ppf/3d/<car>.glb from <car>.mjs.
- *   node scripts/ppf-3d/build.mjs <car> [cell size in mm] [output]
+ *   node scripts/ppf-3d/build.mjs <car> [cell size in mm, 6 unless given] [output]
  */
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -12,7 +12,7 @@ import * as M from "./mesher.mjs";
 const car = process.argv[2];
 if (!/^[a-z0-9-]+$/.test(car ?? "") || !existsSync(new URL(`./${car}.mjs`, import.meta.url))) throw new Error("Which car? Give the name of its file here, such as land-cruiser");
 const C = await import(`./${car}.mjs`);
-const cellMm = Number(process.argv[3] ?? 8);
+const cellMm = Number(process.argv[3] ?? 6);
 const out = process.argv[4] ?? `public/ppf/3d/${car}.glb`;
 await MeshoptSimplifier.ready;
 await MeshoptEncoder.ready;
@@ -27,15 +27,62 @@ const wheelD = (x, y, z) => {
   const xa = x > 0 ? C.AXLES[0] : C.AXLES[1];
   return Math.max(Math.hypot(x - xa, z - C.WHEEL.z) - C.WHEEL.radius, Math.abs(Math.abs(y) - C.WHEEL.track[x > 0 ? 0 : 1]) - C.WHEEL.width / 2);
 };
-const sceneD = (x, y, z) => Math.min(C.body(x, y, z), wheelD(x, y, z), z);
-function occlusion(p, n) {
-  let o = 0, w = 0;
-  for (const [s, k] of [[0.02, 1], [0.05, 0.9], [0.11, 0.8], [0.22, 0.6], [0.42, 0.45]]) {
-    const d = sceneD(p[0] + n[0] * s, p[1] + n[1] * s, p[2] + n[2] * s);
-    o += k * M.clamp((s - d) / s, 0, 1);
-    w += k;
+const carD = (x, y, z) => Math.min(C.body(x, y, z), wheelD(x, y, z));
+/** Even directions over the upper half of a ball, most of them near the top: what a matt surface sees. */
+const fan = (n) => Array.from({ length: n }, (_, i) => {
+  const u = (i + 0.5) / n, a = i * 2.399963, r = Math.sqrt(u);
+  return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - u)];
+});
+/** Follows one ray until it meets the car or has gone `far`: returns how far it got. The shape's value is up to a few times the real distance, so steps are short. */
+function travel(p, d, from, far, f) {
+  let t = from;
+  for (let i = 0; i < 26 && t < far; i++) {
+    const v = f(p[0] + d[0] * t, p[1] + d[1] * t, p[2] + d[2] * t);
+    if (v < 0.001) return t;
+    t += Math.max(0.008 + t * 0.06, v * 0.55);
   }
-  return M.clamp(1 - 1.25 * (o / w), 0.08, 1);
+  return Infinity;
+}
+const FAN = fan(28), FAR = 1.1;
+const [REAR, FRONT_END, HALF] = C.SPEC.outline;
+/** Share of the studio's light that reaches a point: rays stopped by the car count as dark, rays that end on the floor as what the floor gives back there. */
+function occlusion(p, n) {
+  const t = Math.abs(n[2]) < 0.9 ? unit([n[1], -n[0], 0]) : unit([0, n[2], -n[1]]);
+  const b = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
+  let light = 0;
+  for (const [x, y, z] of FAN) {
+    const d = [0, 1, 2].map((k) => t[k] * x + b[k] * y + n[k] * z);
+    const floor = d[2] < -0.02 ? p[2] / -d[2] : Infinity;
+    const got = travel(p, d, 0.012, Math.min(FAR, floor), carD);
+    if (got < Infinity) { light += 0.35 * M.smoothstep(0.1, FAR, got); continue; }
+    if (floor === Infinity) { light += 1; continue; }
+    const fx = p[0] + d[0] * floor, fy = Math.abs(p[1] + d[1] * floor);
+    const out = Math.hypot(Math.max(0, fx - FRONT_END, REAR - fx), Math.max(0, fy - HALF));
+    light += 0.1 + 0.6 * M.smoothstep(-0.05, 1.1, out);
+  }
+  return M.clamp(light / FAN.length, 0.04, 1);
+}
+/** The floor's own shade: how much of the studio each point of it cannot see. */
+function floorShade() {
+  const nx = 168, ny = 52, x = [REAR - 0.95, FRONT_END + 0.95], y = HALF + 0.95, rays = fan(130);
+  const data = Buffer.alloc(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const p = [x[0] + ((i + 0.5) / nx) * (x[1] - x[0]), ((j + 0.5) / ny) * y, 0.002];
+    let shut = 0, all = 0;
+    // The big cloth overhead counts for more than the walls.
+    for (const d of rays) { const w = 0.45 + d[2] * d[2]; all += w; if (travel(p, d, 0.004, 2.6, carD) < Infinity) shut += w; }
+    data[j * nx + i] = Math.round((255 * shut) / all);
+  }
+  // The rays are few: even out what is left of their pattern, less so right beside the tyres.
+  const at = (i, j) => data[Math.abs(j) % ny * nx + M.clamp(i, 0, nx - 1)];
+  const soft = Buffer.from(data);
+  for (let j = 0; j < ny - 2; j++) for (let i = 0; i < nx; i++) {
+    let sum = 0, all = 0;
+    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const w = Math.exp(-(u * u + v * v) / 2.6); sum += w * at(i + u, j + v < 0 ? -(j + v) - 1 : j + v); all += w; }
+    const k = M.smoothstep(245, 190, data[j * nx + i]);
+    soft[j * nx + i] = Math.round(data[j * nx + i] * (1 - k) + (sum / all) * k);
+  }
+  return { nx, ny, x, y, data: soft.toString("base64") };
 }
 const unit = (g) => {
   const l = Math.hypot(...g) || 1;
@@ -65,7 +112,7 @@ function addSurface(f, label, box, h, materialOf, ratio = 1) {
         position.push(...p);
         normal.push(...unit(g));
         edge.push(border(p));
-        ao.push(occlusion(p, unit(g)));
+        ao.push(NaN);
       }
       index.push(n);
     }
@@ -167,7 +214,7 @@ const add = (name, material, geometries, { ao, single = false } = {}) => {
   meshes.push({
     name, material, position: P, normal: N, index, ratio: 1, single,
     edge: new Array(count).fill(REACH),
-    ao: Array.from({ length: count }, (_, i) => (typeof ao === "function" ? ao(...P.slice(i * 3, i * 3 + 3)) : ao) ?? Math.max(0.2, occlusion(P.slice(i * 3, i * 3 + 3), N.slice(i * 3, i * 3 + 3)))),
+    ao: Array.from({ length: count }, (_, i) => (typeof ao === "function" ? ao(...P.slice(i * 3, i * 3 + 3)) : ao) ?? NaN),
   });
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -395,20 +442,24 @@ for (const m of meshes) {
   if (surface && index.length > 600) {
     const A = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { A.set([m.normal[i * 3], m.normal[i * 3 + 1], m.normal[i * 3 + 2], Math.min(m.edge[i], 0.03) * 20], i * 4); }
-    // Paint, glass and lamps draw lines from the border distance, so it must survive.
+    // Paint, glass and lamps draw lines from the border distance, so it must survive. Paint also mirrors the lamps: a normal that is a little off shows as a dent.
     const strict = m.material === "paint" || m.material === "glass" || m.material === "lamp-rear";
-    const [si, err] = MeshoptSimplifier.simplifyWithAttributes(index, P, 3, A, 4, strict ? [0.05, 0.05, 0.05, 0.25] : [0.05, 0.05, 0.05, 0.08], null, 0, strict ? 0.00028 : 0.0012, ["ErrorAbsolute"]);
+    const [si, err] = MeshoptSimplifier.simplifyWithAttributes(index, P, 3, A, 4, m.material === "paint" ? [0.2, 0.2, 0.2, 0.25] : strict ? [0.05, 0.05, 0.05, 0.25] : [0.05, 0.05, 0.05, 0.08], null, 0, strict ? 0.00028 : 0.0012, ["ErrorAbsolute"]);
     index = si; m.err = err;
   }
   const [remap, unique] = MeshoptEncoder.reorderMesh(index, true, true);
   const pick = (src, w) => { const d = new Float32Array(unique * w); for (let i = 0; i < n; i++) if (remap[i] !== 0xffffffff) for (let k = 0; k < w; k++) d[remap[i] * w + k] = src[i * w + k]; return d; };
   Object.assign(m, { index, position: pick(m.position, 3), normal: pick(m.normal, 3), edge: pick(m.edge, 1), ao: pick(m.ao, 1), count: unique });
+  // Traced last, for the points that are left.
+  for (let i = 0; i < unique; i++) if (Number.isNaN(m.ao[i])) m.ao[i] = Math.max(surface ? 0 : 0.2, occlusion([...m.position.subarray(i * 3, i * 3 + 3)], [...m.normal.subarray(i * 3, i * 3 + 3)]));
   tris += index.length / 3;
 }
 log("half-model triangles", tris);
+const shade = floorShade();
+log("floor shade");
 
 const SCALE = 3; // int16 positions cover ±3 m, i.e. about 0.1 mm steps
-const json = { asset: { version: "2.0", generator: "ABK ppf-3d", copyright: "ABK Trading & Service. Original unbranded model." }, extensionsUsed: ["KHR_mesh_quantization", "EXT_meshopt_compression"], extensionsRequired: ["KHR_mesh_quantization", "EXT_meshopt_compression"], scene: 0, scenes: [{ nodes: [], extras: { car: { ...C.SPEC, axles: C.AXLES, wheelZ: C.WHEEL.z, track: C.WHEEL.track } } }], nodes: [], meshes: [], materials: [], accessors: [], bufferViews: [], buffers: [{ byteLength: 0 }, { byteLength: 0, extensions: { EXT_meshopt_compression: { fallback: true } } }] };
+const json = { asset: { version: "2.0", generator: "ABK ppf-3d", copyright: "ABK Trading & Service. Original unbranded model." }, extensionsUsed: ["KHR_mesh_quantization", "EXT_meshopt_compression"], extensionsRequired: ["KHR_mesh_quantization", "EXT_meshopt_compression"], scene: 0, scenes: [{ nodes: [], extras: { car: { ...C.SPEC, axles: C.AXLES, wheelZ: C.WHEEL.z, track: C.WHEEL.track, tyre: [C.WHEEL.radius, C.WHEEL.rim], shade } } }], nodes: [], meshes: [], materials: [], accessors: [], bufferViews: [], buffers: [{ byteLength: 0 }, { byteLength: 0, extensions: { EXT_meshopt_compression: { fallback: true } } }] };
 const chunks = [];
 let size = 0, fallback = 0;
 const pad = (n) => (4 - (n % 4)) % 4;
@@ -428,7 +479,9 @@ for (const m of meshes) {
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < m.count; i++) {
     for (let k = 0; k < 3; k++) {
-      const q = Math.round((m.position[i * 3 + k] / SCALE) * 32767);
+      // The two halves overlap by a third of a millimetre, so no light shows between them.
+      const seam = k === 1 && m.position[i * 3 + 1] === 0 && !m.single && !WHEEL_PARTS.has(m.name);
+      const q = seam ? -4 : Math.round((m.position[i * 3 + k] / SCALE) * 32767);
       pos[i * 4 + k] = q; lo[k] = Math.min(lo[k], q); hi[k] = Math.max(hi[k], q);
       nor[i * 4 + k] = Math.round(M.clamp(m.normal[i * 3 + k], -1, 1) * 32767);
     }
