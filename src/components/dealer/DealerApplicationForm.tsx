@@ -114,12 +114,14 @@ export function DealerApplicationForm({ locale }: Props) {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {/* Company Name */}
               <div className="sm:col-span-2">
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-company" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formCompany")} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="dealer-company"
                   type="text"
                   required
+                  autoComplete="organization"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   placeholder={t("formCompanyPlaceholder")}
@@ -129,12 +131,14 @@ export function DealerApplicationForm({ locale }: Props) {
 
               {/* Contact Person */}
               <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-contact" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formContact")} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="dealer-contact"
                   type="text"
                   required
+                  autoComplete="name"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder={t("formContactPlaceholder")}
@@ -144,25 +148,29 @@ export function DealerApplicationForm({ locale }: Props) {
 
               {/* Phone Number */}
               <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-phone" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formPhone")} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="dealer-phone"
                   type="tel"
+                  dir="ltr"
                   required
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={t("formPhonePlaceholder")}
-                  className="mt-2 w-full rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-white/5"
+                  className="mt-2 w-full rtl:text-right rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-white/5"
                 />
               </div>
 
               {/* Business Type */}
               <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-type" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formBusinessType")}
                 </label>
                 <select
+                  id="dealer-type"
                   value={businessType}
                   onChange={(e) => setBusinessType(e.target.value)}
                   className="mt-2 w-full rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-black/40"
@@ -176,10 +184,11 @@ export function DealerApplicationForm({ locale }: Props) {
 
               {/* Location */}
               <div>
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-location" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formLocation")}
                 </label>
                 <input
+                  id="dealer-location"
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -212,10 +221,11 @@ export function DealerApplicationForm({ locale }: Props) {
 
               {/* Estimated Monthly Volume */}
               <div className="sm:col-span-2">
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-volume" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formVolume")}
                 </label>
                 <select
+                  id="dealer-volume"
                   value={estimatedVolume}
                   onChange={(e) => setEstimatedVolume(e.target.value)}
                   className="mt-2 w-full rounded-xl border border-black/12 bg-white px-4 py-3 text-body text-(--color-text) outline-hidden transition-all focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20 dark:border-white/15 dark:bg-black/40"
@@ -255,10 +265,11 @@ export function DealerApplicationForm({ locale }: Props) {
 
               {/* Additional Requirements */}
               <div className="sm:col-span-2">
-                <label className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
+                <label htmlFor="dealer-notes" className="text-caption font-bold uppercase tracking-wider text-(--color-text)">
                   {t("formNotes")}
                 </label>
                 <textarea
+                  id="dealer-notes"
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -272,9 +283,9 @@ export function DealerApplicationForm({ locale }: Props) {
             <div className="mt-8 pt-6 border-t border-(--color-border-soft)">
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-8 py-4 text-headline-sm font-bold text-black shadow-md transition-all hover:bg-(--color-brand-hover) hover:scale-[1.01] active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-5 py-4 text-balance sm:px-8 text-headline-sm font-bold text-black shadow-md transition-all hover:bg-(--color-brand-hover) hover:scale-[1.01] active:scale-[0.99]"
               >
-                <WhatsAppIcon className="h-6 w-6" />
+                <WhatsAppIcon className="h-6 w-6 shrink-0" />
                 <span>{t("formSubmit")}</span>
               </button>
             </div>

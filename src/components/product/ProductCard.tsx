@@ -121,7 +121,7 @@ export function ProductCard({
             placement="wholesale_card"
             className={`relative inline-flex items-center justify-center gap-1.5 rounded-pill font-semibold transition-colors duration-150 ease-soft text-footnote ${
               product.price
-                ? "h-11 w-11 shrink-0 border border-black/10 bg-(--color-surface) text-(--color-text) hover:border-(--color-brand) hover:bg-(--color-brand)/10 dark:border-white/15 dark:hover:border-(--color-brand) sm:h-9 sm:w-full"
+                ? "h-11 w-11 shrink-0 border border-black/10 bg-(--color-surface) text-(--color-text) hover:border-(--color-brand) hover:bg-(--color-brand)/10 dark:border-white/15 dark:hover:border-(--color-brand) sm:w-full sm:pointer-fine:h-9"
                 : "h-11 w-full bg-(--color-brand) text-black hover:bg-(--color-brand-hover) shadow-xs"
             }`}
           >

@@ -23,9 +23,9 @@ export function FloatingWhatsApp({ audience, locale, label, href: hrefOverride }
       // mobile sheet covers it. `floating-wa` (globals.css) owns the
       // transition and lifts the bubble above the product page's sticky
       // "Add to cart" bar on phones.
-      className={`plausible-event-name=whatsapp_floating_click plausible-event-audience=${audience} floating-wa fixed bottom-5 end-5 z-30 inline-flex h-14 w-14 items-center justify-center gap-2.5 rounded-pill bg-(--color-brand) text-(--color-ink) shadow-[0_8px_24px_rgba(245,166,35,0.4)] hover:bg-(--color-brand-hover) sm:w-auto sm:ps-4 sm:pe-5`}
+      className={`plausible-event-name=whatsapp_floating_click plausible-event-audience=${audience} floating-wa fixed bottom-5 end-5 z-30 inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-pill bg-(--color-brand) text-(--color-ink) shadow-[0_8px_24px_rgba(245,166,35,0.4)] hover:bg-(--color-brand-hover) sm:h-14 sm:w-auto sm:ps-4 sm:pe-5`}
     >
-      <WhatsAppIcon className="h-6 w-6" />
+      <WhatsAppIcon className="h-6 w-6 shrink-0" />
       <span className="hidden text-footnote font-medium sm:inline">{label}</span>
     </a>
   );

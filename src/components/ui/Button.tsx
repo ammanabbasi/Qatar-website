@@ -20,7 +20,7 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-pill whitespace-nowrap select-none transition-colors duration-200 ease-soft disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 aria-busy:pointer-events-none";
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-footnote",
+  sm: "h-11 px-4 text-footnote sm:pointer-fine:h-9",
   md: "h-11 px-[22px] text-body",
   lg: "h-12 px-7 text-body",
 };

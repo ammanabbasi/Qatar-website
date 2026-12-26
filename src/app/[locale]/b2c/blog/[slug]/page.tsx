@@ -11,6 +11,7 @@ import { TextLink } from "@/components/ui/TextLink";
 import { ChevronIcon } from "@/components/ui/Icons";
 import { Link } from "@/i18n/navigation";
 import { ARTICLES, getArticleBySlug, relatedGuides } from "@/data/articles";
+import { ArticleTable } from "@/components/blog/ArticleTable";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import { getProductBySlug } from "@/data/products";
 import { clampDescription, defaultSocialImage, fitTitle, pageMeta } from "@/lib/seo";
@@ -120,7 +121,7 @@ export default async function ArticlePage({
     .map((s) => getProductBySlug(s))
     .filter(Boolean);
 
-  const crumb = "text-caption text-white/60 transition-colors hover:text-white";
+  const crumb = "tap-area text-caption text-white/60 transition-colors hover:text-white";
 
   return (
     <Shell audience="b2c" locale={l}>
@@ -147,10 +148,11 @@ export default async function ArticlePage({
                   {t("title")}
                 </Link>
               </li>
-              <li aria-hidden>
+              {/* The title sits right below: phones skip the repeat. */}
+              <li aria-hidden className="max-sm:hidden">
                 <ChevronIcon className="h-2.5 w-2.5 text-white/40 rtl:-scale-x-100" />
               </li>
-              <li className="text-caption text-white/90">{article.title[l]}</li>
+              <li className="text-caption text-white/90 max-sm:hidden">{article.title[l]}</li>
             </ol>
           </nav>
         }
@@ -214,51 +216,7 @@ export default async function ArticlePage({
                     </Link>
                   )}
                   {section.table ? (
-                    <div className="mt-5 overflow-x-auto rounded-tile border border-(--color-border) bg-(--color-surface)">
-                      <table className="w-full min-w-[34rem] border-collapse text-start text-caption">
-                        <caption className="px-4 py-3 text-start text-caption text-(--color-text-muted)">
-                          {section.table.caption[l]}
-                          {section.table.source ? ` ${section.table.source[l]}` : ""}
-                        </caption>
-                        <thead>
-                          <tr className="border-y border-(--color-border) bg-(--color-bg)/60">
-                            {section.table.head.map((h, hi) => (
-                              <th
-                                key={hi}
-                                scope="col"
-                                className="px-4 py-3 text-start font-semibold"
-                              >
-                                {h[l]}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-(--color-border-soft)">
-                          {section.table.rows.map((row, ri) => (
-                            <tr key={ri} className="hover:bg-(--color-bg)/50">
-                              {row.map((cell, ci) =>
-                                ci === 0 ? (
-                                  <th
-                                    key={ci}
-                                    scope="row"
-                                    className="px-4 py-3 text-start font-semibold text-(--color-text)"
-                                  >
-                                    {cell[l]}
-                                  </th>
-                                ) : (
-                                  <td
-                                    key={ci}
-                                    className="px-4 py-3 text-start text-(--color-text-muted)"
-                                  >
-                                    {cell[l]}
-                                  </td>
-                                ),
-                              )}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <ArticleTable table={section.table} locale={l} />
                   ) : null}
                 </section>
                 {i === 1 && article.inlineCta ? (
@@ -282,14 +240,14 @@ export default async function ArticlePage({
                           target="_blank"
                           rel="noopener noreferrer"
                           data-placement="blog_inline_cta"
-                          className={`${article.inlineCta.primaryHref.startsWith("https://wa.me/") || article.inlineCta.primaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)`}
+                          className={`${article.inlineCta.primaryHref.startsWith("https://wa.me/") || article.inlineCta.primaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex min-h-11 items-center justify-center rounded-pill py-2 text-center bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)`}
                         >
                           {article.inlineCta.primaryLabel[l]}
                         </a>
                       ) : (
                         <Link
                           href={article.inlineCta.primaryHref}
-                          className="inline-flex h-11 items-center justify-center rounded-pill bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)"
+                          className="inline-flex min-h-11 items-center justify-center rounded-pill py-2 text-center bg-(--color-brand) px-6 text-footnote font-semibold text-(--color-ink) transition-colors duration-200 hover:bg-(--color-brand-hover)"
                         >
                           {article.inlineCta.primaryLabel[l]}
                         </Link>
@@ -302,14 +260,14 @@ export default async function ArticlePage({
                             target="_blank"
                             rel="noopener noreferrer"
                             data-placement="blog_inline_cta"
-                            className={`${article.inlineCta.secondaryHref.startsWith("https://wa.me/") || article.inlineCta.secondaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)`}
+                            className={`${article.inlineCta.secondaryHref.startsWith("https://wa.me/") || article.inlineCta.secondaryHref.startsWith("https://api.whatsapp.com/") ? "plausible-event-name=whatsapp_click " : ""}plausible-event-audience=b2c inline-flex min-h-11 items-center justify-center rounded-pill py-2 text-center border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)`}
                           >
                             {article.inlineCta.secondaryLabel[l]}
                           </a>
                         ) : (
                           <Link
                             href={article.inlineCta.secondaryHref}
-                            className="inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)"
+                            className="inline-flex min-h-11 items-center justify-center rounded-pill py-2 text-center border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors duration-200 hover:bg-(--color-fill)"
                           >
                             {article.inlineCta.secondaryLabel[l]}
                           </Link>
@@ -356,7 +314,7 @@ export default async function ArticlePage({
                     open={idx === 0}
                     className="tile group p-5 transition-all"
                   >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-body font-semibold text-(--color-text)">
+                    <summary className="-my-2.5 flex cursor-pointer py-2.5 list-none items-center justify-between gap-4 text-body font-semibold text-(--color-text)">
                       <span>{faq.q[l]}</span>
                       <ChevronIcon className="h-3.5 w-3.5 shrink-0 rotate-90 text-(--color-text-subtle) transition-transform group-open:-rotate-90" />
                     </summary>
@@ -394,7 +352,7 @@ export default async function ArticlePage({
                             />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-footnote font-semibold text-(--color-text)">
+                            <p className="line-clamp-2 text-footnote font-semibold text-(--color-text)">
                               {p.name[l]}
                             </p>
                             <p className="line-clamp-1 text-caption text-(--color-text-muted)">

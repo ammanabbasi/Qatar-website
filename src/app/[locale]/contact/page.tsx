@@ -51,7 +51,9 @@ export default async function ContactPage({
   const waHref = `https://wa.me/${SITE.whatsapp}`;
 
   return (
-    <Shell audience="b2c" locale={l}>
+    // No floating bubble: it covered the email address on phones, and this page
+    // already has a WhatsApp button and number.
+    <Shell audience="b2c" locale={l} floatingWhatsApp={false}>
       <JsonLd id="ld-localbusiness-contact" data={jsonLd} />
       <JsonLd id="ld-contact-crumb" data={bcLd} />
 
@@ -62,7 +64,7 @@ export default async function ContactPage({
       />
       <section className="pb-8 pt-10 sm:pt-12">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
             <div className="lg:col-span-2">
               <div className="tile flex flex-col gap-5 p-6">
                 <InfoRow
@@ -78,7 +80,8 @@ export default async function ContactPage({
                       <p>
                         {t("Contact.hoursSatToThu")}:{" "}
                         <span className="ltr-nums">
-                          {SITE.hours.weekdaysMorning} &middot; {SITE.hours.weekdaysEvening}
+                          <span className="whitespace-nowrap">{SITE.hours.weekdaysMorning}</span> &middot;{" "}
+                          <span className="whitespace-nowrap">{SITE.hours.weekdaysEvening}</span>
                         </span>
                       </p>
                       <p className="text-(--color-text-muted)">
@@ -121,9 +124,10 @@ export default async function ContactPage({
                   value={
                     <a
                       href={`mailto:${SITE.email}`}
-                      className="transition-colors hover:text-(--color-link) max-md:flex max-md:min-h-11 max-md:items-center"
+                      className="wrap-anywhere transition-colors hover:text-(--color-link) max-md:inline-block max-md:py-2.5 max-[374px]:text-[16px]"
                     >
-                      {SITE.email}
+                      {SITE.email.split("@")[0]}@<wbr />
+                      {SITE.email.split("@")[1]}
                     </a>
                   }
                 />

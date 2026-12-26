@@ -52,7 +52,7 @@ export function PageHero({
         {breadcrumb}
         <p
           className={`text-caption font-bold uppercase tracking-[0.16em] text-(--color-brand) ${
-            breadcrumb ? "mt-6" : ""
+            breadcrumb ? (compact ? "mt-4 sm:mt-6" : "mt-6") : ""
           }`}
         >
           {eyebrow}
@@ -61,7 +61,7 @@ export function PageHero({
           className={
             compact
               ? "mt-1 max-w-3xl text-title font-bold tracking-tight text-balance sm:mt-3 sm:text-display"
-              : "mt-3 max-w-3xl text-headline font-bold tracking-tight text-balance sm:text-display"
+              : "mt-3 max-w-3xl text-headline font-bold tracking-tight text-balance max-sm:text-[34px] max-sm:leading-[1.15] sm:text-display"
           }
         >
           {title}

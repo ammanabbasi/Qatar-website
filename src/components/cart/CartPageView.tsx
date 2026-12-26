@@ -125,7 +125,7 @@ export function CartPageView({
   } else {
     const suggestions = suggestAddOns(lines, catalogue, totals.pricedSubtotal, popularSlugs);
     body = (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="cart-items" className="tile px-4 sm:px-6">
             <h2 id="cart-items" className="sr-only">
@@ -265,7 +265,7 @@ export function CartPageView({
 
 function CartSkeleton({ label }: { label: string }) {
   return (
-    <div role="status" className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+    <div role="status" className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
       <span className="sr-only">{label}</span>
       <div aria-hidden className="tile flex flex-col gap-5 p-6">
         {[0, 1, 2].map((i) => (

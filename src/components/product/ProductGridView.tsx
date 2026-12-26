@@ -437,7 +437,7 @@ function RetailToolbar({ tools }: { tools: RetailTools }) {
               document.getElementById("catalogue-search")?.focus();
             }}
             aria-label={t("searchClear")}
-            className="absolute end-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-text)"
+            className="absolute end-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-text)"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

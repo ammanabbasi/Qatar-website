@@ -37,6 +37,11 @@ export function Header({
   const open = openFor === page;
   const setOpen = (next: boolean) => setOpenFor(next ? page : null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  // The sheet starts where the header bar ends. That is lower than the bar's own
+  // height while the offer strip is still above it, at the top of retail pages.
+  const bar = useRef<HTMLDivElement>(null);
+  const [sheetTop, setSheetTop] = useState(48);
+  const placeSheet = () => setSheetTop(Math.round(bar.current?.getBoundingClientRect().bottom ?? 48));
   const { lines: cartLines, hydrated } = useCart(audience);
   const { openDrawer, drawerOpen, catalogue } = useCartUi();
   // Only lines whose product still exists count (the provider prunes the rest).
@@ -81,7 +86,8 @@ export function Header({
   useEffect(() => {
     if (!open) return;
     const wide = window.matchMedia("(min-width: 48rem)");
-    const onResize = () => { if (wide.matches) setOpenFor(null); };
+    const onWide = () => { if (wide.matches) setOpenFor(null); };
+    const onResize = () => placeSheet();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpenFor(null);
@@ -89,13 +95,15 @@ export function Header({
     };
     const covered = document.querySelectorAll<HTMLElement>("main:not([inert]), footer:not([inert])");
     covered.forEach((element) => { element.inert = true; });
-    wide.addEventListener("change", onResize);
+    wide.addEventListener("change", onWide);
+    window.addEventListener("resize", onResize);
     window.addEventListener("keydown", onKey);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       covered.forEach((element) => { element.inert = false; });
-      wide.removeEventListener("change", onResize);
+      wide.removeEventListener("change", onWide);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
     };
@@ -110,6 +118,7 @@ export function Header({
           turns an element into the containing block for fixed descendants,
           which would trap the mobile sheet inside the 48px bar. */}
       <div
+        ref={bar}
         className={
           installation || home
             ? "border-b border-white/10 bg-[#101113]"
@@ -225,7 +234,7 @@ export function Header({
             {hydrated && count > 0 ? (
               <span
                 aria-hidden
-                className="absolute start-[calc(50%+1px)] bottom-[calc(50%-1px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--color-brand) px-1 text-[11px] font-bold leading-none text-(--color-ink) tabular-nums"
+                className="absolute start-[calc(50%+1px)] bottom-[calc(50%-1px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--color-brand) px-1 text-caption font-bold leading-none text-(--color-ink) tabular-nums"
               >
                 {badge}
               </span>
@@ -250,7 +259,10 @@ export function Header({
             aria-expanded={open}
             ref={menuButton}
             aria-controls="mobile-menu"
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              placeSheet();
+              setOpen(!open);
+            }}
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 ease-soft md:hidden ${
               dark
                 ? "text-white hover:bg-white/10"
@@ -267,11 +279,12 @@ export function Header({
       {open && (
         <div
           id="mobile-menu"
-          className={`fixed inset-x-0 top-12 bottom-0 overflow-y-auto md:hidden ${
+          style={{ top: sheetTop }}
+          className={`fixed inset-x-0 bottom-0 overflow-y-auto overscroll-contain md:hidden ${
             dark ? "bg-(--color-hero-dark)" : "bg-white"
           }`}
         >
-          <Container className="flex flex-col gap-3 py-4">
+          <Container className="flex flex-col gap-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {isRetail && !home && (
               <Link
                 href={PPF_HREF}

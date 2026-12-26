@@ -196,7 +196,7 @@ export function ProductPurchasePanel({
               </span>
             )}
           </div>
-          <div className="flex flex-col items-end gap-0.5">
+          <div className="flex flex-col items-end gap-0.5 max-sm:items-start">
             <span className="text-title font-bold text-(--color-brand-deep) sm:text-display">
               {currentPriceDisplay}
             </span>
@@ -250,7 +250,7 @@ export function ProductPurchasePanel({
 
       {/* DIY Application Tip (for retail items) */}
       {currentPriceDisplay && (
-        <div className="rounded-xl border border-blue-500/15 bg-blue-500/5 p-3.5 text-footnote">
+        <div className="rounded-xl border border-blue-500/15 bg-blue-500/5 p-3.5 text-footnote max-lg:order-last">
           <div className="flex items-center gap-2 font-semibold text-blue-900 dark:text-blue-200">
             <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
@@ -298,7 +298,7 @@ export function ProductPurchasePanel({
           <div
             role="radiogroup"
             aria-label={t("selectSize")}
-            className="grid grid-cols-2 gap-2.5"
+            className="mt-1 grid grid-cols-2 gap-2.5"
           >
             {variants!.map((v) => {
               const isSelected = v.id === selectedVariantId;
@@ -310,18 +310,18 @@ export function ProductPurchasePanel({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => handleSelectVariant(v.id)}
-                  className={`group relative flex flex-col items-start justify-between rounded-xl p-3 text-start transition-all duration-200 cursor-pointer ${
+                  className={`group relative flex flex-col items-start justify-between rounded-xl p-3 text-start max-[374px]:px-2.5 transition-all duration-200 cursor-pointer ${
                     isSelected
                       ? "border-2 border-(--color-brand) bg-(--color-surface) shadow-sm ring-1 ring-(--color-brand)"
                       : "border border-(--color-border-soft) bg-(--color-surface) hover:border-(--color-border) hover:bg-(--color-fill)/50 active:scale-[0.98]"
                   }`}
                 >
                   {badgeLabel && (
-                    <span className="absolute -top-2.5 end-2.5 rounded-full bg-(--color-brand-deep) px-2 py-0.5 text-caption font-bold uppercase tracking-wider text-white shadow-xs">
+                    <span className="absolute -top-3 end-2.5 whitespace-nowrap rounded-full bg-(--color-brand-deep) px-2 py-0.5 text-caption font-bold uppercase tracking-wider max-[374px]:end-1 max-[374px]:px-1.5 max-[374px]:tracking-normal text-white shadow-xs">
                       {badgeLabel}
                     </span>
                   )}
-                  <div className="flex w-full items-center justify-between gap-1">
+                  <div className="flex w-full items-center justify-between gap-1 whitespace-nowrap">
                     <span
                       className={`text-body font-bold transition-colors ${
                         isSelected ? "text-(--color-brand-deep)" : "text-(--color-text)"
@@ -340,7 +340,7 @@ export function ProductPurchasePanel({
                     </span>
                   </div>
                   <div className="mt-1 flex items-baseline gap-1">
-                    <span className="text-callout font-bold text-(--color-text)">
+                    <span className="whitespace-nowrap text-callout font-bold text-(--color-text) max-[374px]:text-footnote">
                       {v.price[locale]}
                     </span>
                   </div>
@@ -372,7 +372,7 @@ export function ProductPurchasePanel({
               ref={addButtonRef}
               type="button"
               onClick={handleAdd}
-              className={`${buttonClasses("primary", "lg")} w-full font-semibold active:bg-(--color-brand-deep) active:text-white`}
+              className={`${buttonClasses("primary", "lg")} w-full font-semibold active:bg-(--color-brand-deep) active:text-white max-[374px]:px-3`}
             >
               {justAdded ? <CheckIcon className="h-5 w-5" /> : <BagIcon className="h-5 w-5" />}
               <span>{justAdded ? tc("addedViewCart") : tc("addToCart")}</span>
@@ -383,7 +383,7 @@ export function ProductPurchasePanel({
               rel="noopener noreferrer"
               className={`${retailWaTag} inline-flex min-h-11 items-center justify-center gap-2 rounded-pill text-footnote font-medium text-(--color-link) underline-offset-2 transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:underline`}
             >
-              <WhatsAppIcon className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
               <span>{t("orderJustThis")}</span>
             </a>
             <StickyAddToCart
@@ -401,14 +401,14 @@ export function ProductPurchasePanel({
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-(--color-brand) text-caption font-extrabold text-black">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-(--color-brand) text-caption font-extrabold text-black">
                 %
               </span>
               <h2 className="text-footnote sm:text-subhead font-bold uppercase tracking-wide text-amber-950 dark:text-amber-300">
                 {t("wholesaleTradePricing")}
               </h2>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-caption font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 max-sm:hidden py-0.5 text-caption font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
               {locale === "ar" ? "جملة / تجاري" : "B2B / Trade"}
             </span>
           </div>
@@ -429,9 +429,9 @@ export function ProductPurchasePanel({
             defaultUnit={defaultWholesaleUnit(product.category)}
             retail={!isB2b && currentPriceDisplay ? {} : undefined}
             placement="wholesale_product_page"
-            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-6 py-3.5 text-body font-bold text-black shadow-md transition-all hover:bg-(--color-brand-hover) active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-4 py-3.5 text-body font-bold text-black sm:px-6 shadow-md transition-all hover:bg-(--color-brand-hover) active:scale-[0.99]"
           >
-            <WhatsAppIcon className="h-5 w-5 text-black" />
+            <WhatsAppIcon className="h-5 w-5 shrink-0 text-black" />
             <span>{t("inquireWholesale")}</span>
           </WholesaleInquiryButton>
         </div>

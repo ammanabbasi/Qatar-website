@@ -230,7 +230,18 @@ html[dir="rtl"] body * {
     .text-link::before {
       content: "";
       position: absolute;
-      inset: -0.625rem 0;
+      inset: -0.75rem 0;
+    }
+  }
+  /* The same for small links that are not .text-link (breadcrumbs). */
+  @media (pointer: coarse) {
+    .tap-area {
+      position: relative;
+    }
+    .tap-area::before {
+      content: "";
+      position: absolute;
+      inset: -0.9375rem -0.375rem;
     }
   }
   .text-link:hover {

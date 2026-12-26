@@ -318,7 +318,7 @@ function RetailDrawer({ titleId, onClose }: { titleId: string; onClose: () => vo
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 items-center justify-center rounded-pill text-footnote font-medium text-(--color-link) transition-colors duration-150 ease-soft hover:bg-(--color-fill)"
+            className="inline-flex h-11 items-center justify-center rounded-pill text-footnote font-medium text-(--color-link) transition-colors duration-150 ease-soft hover:bg-(--color-fill)"
           >
             {t("continueShopping")}
           </button>
@@ -521,7 +521,7 @@ function QuoteDrawer({ titleId, onClose }: { titleId: string; onClose: () => voi
           <button
             type="button"
             onClick={clearQuoteTray}
-            className="inline-flex h-10 items-center justify-center rounded-pill text-caption font-medium text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-danger)"
+            className="inline-flex h-11 items-center justify-center rounded-pill text-caption font-medium text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-danger)"
           >
             {t("clear")}
           </button>

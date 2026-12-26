@@ -101,7 +101,7 @@ export default async function CategoryLandingPage({
     })),
   );
 
-  const crumb = "text-caption text-white/60 transition-colors hover:text-white";
+  const crumb = "tap-area text-caption text-white/60 transition-colors hover:text-white";
 
   return (
     <Shell audience="b2c" locale={l}>
@@ -114,6 +114,7 @@ export default async function CategoryLandingPage({
         eyebrow={data.eyebrow[l]}
         title={data.h1[l]}
         subtitle={data.subtitle[l]}
+        compact
         breadcrumb={
           <nav aria-label={t("Nav.breadcrumb")}>
             <ol className="flex flex-wrap items-center gap-1.5">
@@ -145,11 +146,13 @@ export default async function CategoryLandingPage({
             {/* Category Switcher Navigation */}
             <nav
               aria-label={t("Products.filterCategory")}
-              className="flex flex-wrap items-center gap-2"
+              // One swipeable row on phones, starting with "All" and the page you
+              // are on, so the products are not pushed down by five rows of pills.
+              className="hide-scrollbar flex items-center gap-2 max-sm:-mx-6 max-sm:-my-1 max-sm:overflow-x-auto max-sm:px-6 max-sm:py-1 sm:flex-wrap"
             >
               <Link
                 href="/b2c/products"
-                className="inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
+                className="inline-flex h-11 shrink-0 items-center rounded-pill sm:pointer-fine:h-9 max-sm:-order-2 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
               >
                 {t("Products.filterAll")}
               </Link>
@@ -162,8 +165,8 @@ export default async function CategoryLandingPage({
                     aria-current={active ? "page" : undefined}
                     className={
                       active
-                        ? "inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-ink) px-4 text-caption font-semibold text-white"
-                        : "inline-flex h-11 items-center rounded-pill sm:h-9 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
+                        ? "inline-flex h-11 shrink-0 items-center rounded-pill sm:pointer-fine:h-9 max-sm:-order-1 bg-(--color-ink) px-4 text-caption font-semibold text-white"
+                        : "inline-flex h-11 shrink-0 items-center rounded-pill sm:pointer-fine:h-9 bg-(--color-surface) px-4 text-caption font-medium text-(--color-text-muted) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:text-(--color-text)"
                     }
                   >
                     {t(`Categories.${c.slug}`)}
@@ -219,7 +222,7 @@ export default async function CategoryLandingPage({
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/b2c/ppf-installation"
-                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:min-h-10 bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
+                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:pointer-fine:min-h-10 bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
                 >
                   {l === "ar"
                     ? "باقات وأسعار تركيب VTEK PPF (من 899 ر.ق)"
@@ -227,7 +230,7 @@ export default async function CategoryLandingPage({
                 </Link>
                 <Link
                   href="/b2b/become-a-dealer"
-                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:min-h-10 bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex min-h-11 items-center rounded-pill py-2 sm:pointer-fine:min-h-10 bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {l === "ar"
                     ? "طلب تسعير الجملة للمراكز والمغاسل"
@@ -248,7 +251,7 @@ export default async function CategoryLandingPage({
                     open={idx === 0}
                     className="tile group p-4"
                   >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-footnote font-semibold text-(--color-text)">
+                    <summary className="-my-3 flex cursor-pointer py-3 list-none items-center justify-between gap-3 text-footnote font-semibold text-(--color-text)">
                       <span>{faq.q[l]}</span>
                       <ChevronIcon className="h-3.5 w-3.5 shrink-0 rotate-90 text-(--color-text-muted) transition-transform group-open:-rotate-90" />
                     </summary>
@@ -282,7 +285,7 @@ export default async function CategoryLandingPage({
                 <Link
                   key={b.slug}
                   href={`/b2c/brands/${b.slug}`}
-                  className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex h-11 items-center rounded-pill sm:pointer-fine:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {t(`Brands.${b.brandKey}`)}
                 </Link>

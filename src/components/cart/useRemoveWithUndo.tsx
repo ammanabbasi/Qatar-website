@@ -88,7 +88,7 @@ export function RemovedNotice({
         ref={undoRef}
         type="button"
         onClick={onUndo}
-        className="inline-flex h-10 shrink-0 items-center rounded-pill px-4 font-semibold text-(--color-link) transition-colors duration-150 ease-soft hover:bg-(--color-fill-hover) active:bg-(--color-border)"
+        className="inline-flex h-11 shrink-0 items-center rounded-pill px-4 font-semibold text-(--color-link) transition-colors duration-150 ease-soft hover:bg-(--color-fill-hover) active:bg-(--color-border)"
       >
         {t("undo")}
       </button>

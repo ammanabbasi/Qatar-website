@@ -12,7 +12,7 @@ export function Chip({ active = false, className = "", children, ...rest }: Prop
       type="button"
       aria-pressed={active}
       {...rest}
-      className={`inline-flex h-11 shrink-0 items-center rounded-pill px-4 text-footnote font-medium transition-colors duration-200 ease-soft max-[374px]:px-3.5 sm:h-9 ${
+      className={`inline-flex h-11 shrink-0 items-center rounded-pill px-4 text-footnote font-medium transition-colors duration-200 ease-soft max-[374px]:px-3.5 sm:pointer-fine:h-9 ${
         active
           ? "bg-(--color-ink) text-white"
           : "bg-(--color-surface) text-(--color-text) shadow-[0_0_0_1px_var(--color-border-soft)] hover:bg-(--color-fill)"

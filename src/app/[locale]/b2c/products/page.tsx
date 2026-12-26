@@ -129,7 +129,7 @@ export default async function B2cProductsPage({
                   <Link
                     key={c.slug}
                     href={`/b2c/categories/${c.slug}`}
-                    className="rounded-pill border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 text-caption font-medium text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand-deep)"
+                    className="inline-flex items-center rounded-pill border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 pointer-coarse:min-h-11 text-caption font-medium text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand-deep)"
                   >
                     {c.h1[l]}
                   </Link>
@@ -145,7 +145,7 @@ export default async function B2cProductsPage({
                   <Link
                     key={b.slug}
                     href={`/b2c/brands/${b.slug}`}
-                    className="rounded-pill border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 text-caption font-medium text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand-deep)"
+                    className="inline-flex items-center rounded-pill border border-(--color-border) bg-(--color-surface) px-3.5 py-1.5 pointer-coarse:min-h-11 text-caption font-medium text-(--color-text) transition-colors hover:border-(--color-brand) hover:text-(--color-brand-deep)"
                   >
                     {b.h1[l]}
                   </Link>

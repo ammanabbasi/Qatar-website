@@ -96,7 +96,7 @@ export function ProductTile({ product, locale, eager = false }: Props) {
           defaultUnit={defaultWholesaleUnit(product.category)}
           retail={product.price ? { href: `/b2c/products/${product.slug}` } : undefined}
           placement="wholesale_tile"
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-pill border border-black/10 bg-white/95 px-3.5 text-footnote font-semibold text-black transition-colors hover:border-(--color-brand) hover:bg-(--color-brand)/15 shadow-tile backdrop-blur-xs"
+          className="inline-flex h-11 items-center sm:pointer-fine:h-10 justify-center gap-1.5 rounded-pill border border-black/10 bg-white/95 px-3.5 text-footnote font-semibold text-black transition-colors hover:border-(--color-brand) hover:bg-(--color-brand)/15 shadow-tile backdrop-blur-xs"
         >
           <WhatsAppIcon className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>{t("Products.inquireWholesale")}</span>

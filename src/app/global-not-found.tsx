@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={`${fontSans.variable} ${fontArabic.variable}`}>
-      <body className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-(--color-hero-dark) px-6 text-center text-white antialiased">
+      {/* The dark ground sits on an inner box: globals.css paints <body> outside
+          any layer, which beats utilities set on <body> itself. */}
+      <body>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-(--color-hero-dark) px-6 py-10 text-center text-white">
         <span className="rounded-pill border border-white/15 bg-white/8 px-3 py-1 text-caption font-bold uppercase tracking-widest text-(--color-brand)">
           404 · ABK Trading &amp; Service
         </span>
@@ -49,6 +52,7 @@ export default function GlobalNotFound() {
             PPF Installation Doha
           </Link>
         </div>
+      </div>
       </body>
     </html>
   );

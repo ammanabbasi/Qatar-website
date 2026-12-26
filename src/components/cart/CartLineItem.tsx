@@ -94,7 +94,7 @@ export function CartLineItem({
                 <div
                   role="radiogroup"
                   aria-label={t("Products.selectSize")}
-                  className="inline-flex rounded-lg bg-(--color-fill) p-0.5 shadow-xs max-md:grid max-md:grow max-md:grid-cols-2"
+                  className="inline-flex rounded-lg bg-(--color-fill) p-0.5 shadow-xs max-md:grid max-md:grow max-md:auto-cols-fr max-md:grid-cols-2 max-[374px]:-me-9"
                 >
                   {product.variants.map((v) => {
                     const isCurrent =
@@ -141,7 +141,8 @@ export function CartLineItem({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        {/* Wraps on the narrowest phones, where a long total ran out of the card. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <QuantityStepper
             value={qty}
             name={name}
@@ -157,7 +158,7 @@ export function CartLineItem({
             }}
           />
           {showPrices && priced ? (
-            <span className="whitespace-nowrap text-footnote font-semibold tabular-nums text-(--color-text)">
+            <span className="ms-auto whitespace-nowrap text-footnote font-semibold tabular-nums text-(--color-text)">
               {formatQar(product.priceQar! * qty, locale)}
             </span>
           ) : null}

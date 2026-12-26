@@ -116,7 +116,7 @@ export function DealerPartnershipTiers() {
               <div className="mt-8 pt-4 border-t border-(--color-border-soft)">
                 <a
                   href="#apply-form"
-                  className={`flex w-full items-center justify-center rounded-full px-4 py-2.5 text-footnote font-bold transition-colors ${
+                  className={`flex min-h-11 w-full items-center justify-center rounded-full px-4 py-2.5 text-footnote font-bold transition-colors ${
                     tier.highlight
                       ? "bg-(--color-brand) text-black hover:bg-(--color-brand-hover)"
                       : "bg-(--color-fill) text-(--color-text) hover:bg-(--color-fill-hover)"

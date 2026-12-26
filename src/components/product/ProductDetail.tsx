@@ -71,7 +71,7 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
     { name, url: productUrl },
   ]);
 
-  const crumb = "text-caption text-white/60 transition-colors hover:text-white";
+  const crumb = "tap-area text-caption text-white/60 transition-colors hover:text-white";
 
   return (
     <>
@@ -84,6 +84,7 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
         eyebrow={`${brandLabel} · ${categoryLabel}`}
         title={name}
         subtitle={shortDesc}
+        compact
         breadcrumb={
           <nav aria-label={t("Nav.breadcrumb")}>
             <ol className="flex flex-wrap items-center gap-1.5">
@@ -111,10 +112,11 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                   {categoryLabel}
                 </Link>
               </li>
-              <li aria-hidden>
+              {/* The title sits right below: phones skip the repeat. */}
+              <li aria-hidden className="max-sm:hidden">
                 <ChevronIcon className="h-2.5 w-2.5 text-white/40 rtl:-scale-x-100" />
               </li>
-              <li className="text-caption text-white/90">{name}</li>
+              <li className="text-caption text-white/90 max-sm:hidden">{name}</li>
             </ol>
           </nav>
         }
@@ -122,7 +124,7 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
 
       <section className="py-8 sm:py-10">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
             <ProductGallery images={product.images} alt={name} />
 
             <div className="flex flex-col gap-6">
@@ -132,14 +134,14 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/b2c/categories/${product.category}`}
-                  className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                  className="inline-flex h-11 items-center rounded-pill sm:pointer-fine:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {categoryLabel}
                 </Link>
                 {brandSlug ? (
                   <Link
                     href={`/b2c/brands/${brandSlug}`}
-                    className="inline-flex h-11 items-center rounded-pill sm:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
+                    className="inline-flex h-11 items-center rounded-pill sm:pointer-fine:h-8 bg-(--color-surface) px-3.5 text-caption font-medium text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                   >
                     {brandLabel}
                   </Link>
@@ -168,13 +170,16 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                 </ul>
               )}
 
-              {/* Differentiated Purchase & Quote Panel */}
-              <ProductPurchasePanel
-                product={product}
-                audience={audience}
-                locale={locale}
-                productUrl={productUrl}
-              />
+              {/* Differentiated Purchase & Quote Panel. While the page is one
+                  column, price and "Add to cart" come straight after the photo. */}
+              <div className="max-lg:-order-1">
+                <ProductPurchasePanel
+                  product={product}
+                  audience={audience}
+                  locale={locale}
+                  productUrl={productUrl}
+                />
+              </div>
 
               <PpfInstallBanner slug={product.slug} locale={locale} />
 

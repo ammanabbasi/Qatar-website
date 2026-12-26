@@ -51,18 +51,18 @@ function ToastCard({ toast }: { toast: AddedToast }) {
 
   return (
     <div
-      className="cart-toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-tile bg-(--color-surface) p-2.5 shadow-paddle"
+      className="cart-toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-tile bg-(--color-surface) p-2.5 max-[374px]:gap-1.5 max-[374px]:ps-3.5 shadow-paddle"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-(--color-surface) shadow-[0_0_0_1px_var(--color-border-soft)]">
+      <span className="relative h-12 w-12 shrink-0 overflow-hidden max-[374px]:hidden rounded-xl bg-(--color-surface) shadow-[0_0_0_1px_var(--color-border-soft)]">
         <Image src={product.image} alt="" fill sizes="48px" className="object-cover" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1 text-caption font-semibold text-(--color-brand-deep)">
-          <CheckIcon className="h-3.5 w-3.5" />
+          <CheckIcon className="h-3.5 w-3.5 shrink-0" />
           {t("added")}
         </p>
         <p className="truncate text-footnote font-medium text-(--color-text)">
@@ -72,7 +72,7 @@ function ToastCard({ toast }: { toast: AddedToast }) {
       <button
         type="button"
         onClick={openDrawer}
-        className="inline-flex h-10 shrink-0 items-center rounded-pill bg-(--color-ink) px-4 text-footnote font-semibold text-white transition-colors duration-150 ease-soft hover:bg-black"
+        className="inline-flex h-11 shrink-0 items-center rounded-pill bg-(--color-ink) px-4 text-footnote font-semibold text-white transition-colors duration-150 ease-soft hover:bg-black"
       >
         {t("viewCart")}
       </button>
@@ -80,7 +80,7 @@ function ToastCard({ toast }: { toast: AddedToast }) {
         type="button"
         onClick={dismissToast}
         aria-label={nav("close")}
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-text)"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-(--color-text-muted) transition-colors duration-150 ease-soft hover:bg-(--color-fill) hover:text-(--color-text)"
       >
         <CloseIcon className="h-4 w-4" />
       </button>

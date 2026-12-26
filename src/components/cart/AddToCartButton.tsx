@@ -9,7 +9,7 @@ type Variant = "card" | "compact" | "primary";
 
 const SHAPE: Record<Variant, string> = {
   card: "h-11 w-full px-4 text-footnote",
-  compact: "h-10 px-4 text-footnote",
+  compact: "h-11 px-4 text-footnote sm:pointer-fine:h-10",
   primary: "h-11 px-[22px] text-body",
 };
 

@@ -393,9 +393,10 @@ export function CheckoutPanel({
               return (
                 <div key={l.slug} className="flex flex-col gap-1.5 py-2.5 text-caption">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold text-(--color-text) line-clamp-1">
-                      {l.product.name[locale]}
-                      <span className="font-normal text-(--color-text-muted)"> × {formatNumber(l.qty, locale)}</span>
+                    <span className="font-semibold text-(--color-text)">
+                      <span className="line-clamp-2">{l.product.name[locale]}</span>
+                      {/* On its own line, so a long name never hides how many are ordered. */}
+                      <span className="block font-normal text-(--color-text-muted)">× {formatNumber(l.qty, locale)}</span>
                     </span>
                     <span className="shrink-0 font-bold tabular-nums text-(--color-text)">
                       {l.product.priceQar !== undefined
