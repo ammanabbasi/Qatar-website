@@ -34,6 +34,17 @@ test("an exact model wins over longer variants, even when several options match"
   assert.equal(matchQatarCar("لاندكروزر")?.id, "toyota-land-cruiser");
 });
 
+test("a model name typed in full comes first and is selected, with or without its make", () => {
+  for (const car of QATAR_CARS) for (const label of ["en", "ar"] as const) for (const name of models(car.model[label])) {
+    for (const typed of [name, `${car.make[label]} ${name}`, `${car.make[label].split(/[ -]/)[0]} ${name}`]) {
+      assert.equal(matchQatarCar(typed)?.id, car.id, typed);
+      assert.equal(searchQatarCars(typed)[0].id, car.id, typed);
+    }
+  }
+  // The Defender 90 and 110 cost different amounts, so this one has to be chosen.
+  for (const typed of ["Land Rover Defender", "defender", "mercedes", "mercedes c"]) assert.equal(matchQatarCar(typed), null, typed);
+});
+
 test("shared prefixes, unknown cars and empty searches do not select a vehicle", () => {
   for (const query of ["Toyota", "نيسان", "Defender", "ديفندر", "Toyota Venza", "  "]) {
     assert.equal(matchQatarCar(query), null, query);

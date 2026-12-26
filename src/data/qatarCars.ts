@@ -252,6 +252,23 @@ function modelsOf({ model, also = [] }: QatarCarEntry): Array<LocalizedText & { 
   }));
 }
 
+const hasWords = (text: string, words: string) => ` ${text} `.includes(` ${words} `);
+
+/** "911 / Cayman" -> the whole label plus each model in it. */
+function modelNames(car: QatarCarEntry): string[] {
+  return [...[car.model.en, car.model.ar].map(normaliseSearch), ...modelsOf(car).flatMap((m) => m.names)];
+}
+
+/** Whether a search is one of the entry's models written out in full: "S-Class", "Mercedes S-Class" or "Mercedes-Benz S-Class". */
+function namesModel(car: QatarCarEntry, q: string): boolean {
+  const makes = [car.make.en, car.make.ar].map((make) => `${normaliseSearch(make)} `);
+  return modelNames(car).some((name) => {
+    if (q === name) return true;
+    const make = q.endsWith(` ${name}`) && q.slice(0, -name.length);
+    return Boolean(make) && makes.some((full) => full.startsWith(make as string));
+  });
+}
+
 /**
  * Searches the Qatar vehicle database by make, model, or keyword in English or Arabic.
  */
@@ -288,6 +305,8 @@ export function searchQatarCars(query: string, limit = 6): QatarCarEntry[] {
     else if (`${makeEn} ${modelEn}`.startsWith(q) || `${makeAr} ${modelAr}`.startsWith(q)) score += 35;
 
     if ([...(entry.also ?? []), ...(entry.keywords ?? [])].some((k) => normaliseSearch(k) === q)) score += 25;
+    // The "s" of "Mercedes S-Class" is found in every Mercedes: the one with that name comes first.
+    if (namesModel(entry, q)) score += 60;
 
     scored.push({ entry, score });
   }
@@ -296,13 +315,6 @@ export function searchQatarCars(query: string, limit = 6): QatarCarEntry[] {
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((s) => s.entry);
-}
-
-const hasWords = (text: string, words: string) => ` ${text} `.includes(` ${words} `);
-
-/** "911 / Cayman" -> the whole label plus each model in it. */
-function modelNames(car: QatarCarEntry): string[] {
-  return [...[car.model.en, car.model.ar].map(normaliseSearch), ...modelsOf(car).flatMap((m) => m.names)];
 }
 
 /**
@@ -333,11 +345,7 @@ export function matchQatarCar(query: string, matches = searchQatarCars(query)): 
   const q = normaliseSearch(query);
   if (!q) return null;
   if (matches.length === 1) return matches[0];
-  const exact = matches.filter(({ make, model }) =>
-    [model.en, model.ar, make.en + " " + model.en, make.ar + " " + model.ar].some(
-      (name) => normaliseSearch(name) === q,
-    ),
-  );
+  const exact = matches.filter((car) => namesModel(car, q));
   return exact.length === 1 ? exact[0] : null;
 }
 
