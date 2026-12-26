@@ -284,6 +284,11 @@
   .studio[data-step] .note { display: block; }
   .studio[data-step] .controls { display: flex; }
 }
+/* A phone held sideways is too low for a bar that stays: it covered the box being
+   filled in. The buttons wait at the end of the form instead. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .submit { position: static; }
+}
 @media (min-width: 900px) {
   .scroll { padding-inline: 1.5rem; }
   .cards[data-films] { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
