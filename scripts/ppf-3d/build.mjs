@@ -12,7 +12,7 @@ import * as M from "./mesher.mjs";
 const car = process.argv[2];
 if (!/^[a-z0-9-]+$/.test(car ?? "") || !existsSync(new URL(`./${car}.mjs`, import.meta.url))) throw new Error("Which car? Give the name of its file here, such as land-cruiser");
 const C = await import(`./${car}.mjs`);
-const cellMm = Number(process.argv[3] ?? 11);
+const cellMm = Number(process.argv[3] ?? 8);
 const out = process.argv[4] ?? `public/ppf/3d/${car}.glb`;
 await MeshoptSimplifier.ready;
 await MeshoptEncoder.ready;
@@ -43,10 +43,11 @@ const unit = (g) => {
 };
 
 const REACH = 0.06;
+const paint = new Set(C.PAINT);
 function addSurface(f, label, box, h, materialOf, ratio = 1) {
   const net = M.polygonise(f, { ...box, h: h / 1000, half: true });
   log("cells", net.P.length, "triangles", net.T.length);
-  const { P, parts, segments } = M.cutByLabel(net, f, label);
+  const { P, parts, segments } = M.cutByLabel(net, f, label, paint);
   const border = M.borderDistance(P, segments, REACH);
   for (const [name, idx] of parts) {
     const material = materialOf(name);
@@ -72,9 +73,8 @@ function addSurface(f, label, box, h, materialOf, ratio = 1) {
   }
 }
 
-const paint = new Set(C.PAINT);
 addSurface(C.body, C.label, C.BOX, cellMm, (n) =>
-  paint.has(n) ? "paint" : n.startsWith("glass") ? "glass" : n === "lamp-rear" ? "lamp-rear" : n === "plate" ? "metal" : n === "well" ? "well" : n.startsWith("bright") ? "silver" : "trim");
+  paint.has(n) ? "paint" : n.startsWith("glass") ? "glass" : n === "lamp-rear" ? "lamp-rear" : n === "plate" ? "metal" : n === "well" ? "well" : n.startsWith("bright") ? "silver" : n.startsWith("mesh-") || n === "gloss" ? n : "trim");
 log("body done");
 
 // Lamp lens: the untouched skin across the lamp opening.
@@ -96,14 +96,14 @@ addSurface(
     d = M.smax(d, u - 0.045 + 1.6 * v * v + 1.2 * w * w, 0.05);
     return d;
   };
-  const lab = (x, y, z) => (x < cx - mx + 0.026 ? "mirror-glass" : z < cz - mz + 0.03 ? "mirror-base" : "mirrors");
+  const lab = (x, y, z) => (x < cx - mx + 0.03 && M.rbox2(y, z, cy, cz, my - 0.013, mz - 0.013, 0.03) < 0 ? "mirror-glass" : z < cz - mz + 0.03 ? "mirror-base" : "mirrors");
   const saved = meshes.length;
   const net = M.polygonise(f, { min: [cx - 0.12, cy - 0.17, cz - 0.13], max: [cx + 0.12, cy + 0.17, cz + 0.13], h: 0.009 });
   const { P, parts, segments } = M.cutByLabel(net, f, lab);
   const border = M.borderDistance(P, segments, REACH);
   for (const [name, idx] of parts) {
     const map = new Map();
-    const m = { name, material: name === "mirrors" ? "paint" : name === "mirror-glass" ? "chrome" : "trim", position: [], normal: [], edge: [], ao: [], index: [], ratio: 1 };
+    const m = { name, material: name === "mirrors" ? "paint" : name === "mirror-glass" ? "mirror" : "trim", position: [], normal: [], edge: [], ao: [], index: [], ratio: 1 };
     for (const v of idx) {
       let n = map.get(v);
       if (n === undefined) {
@@ -119,7 +119,30 @@ addSurface(
 }
 
 // ── parts made from simple solids ──
-const add = (name, material, geometries, ao = 1) => {
+function glows(name, material, paths) {
+  const m = { name: name + "-glow", material, position: [], normal: [], edge: [], ao: [], index: [], ratio: 1 };
+  for (const { points, forward, half } of paths) {
+    const first = points[0], last = points[points.length - 1], spread = half + 0.028;
+    // At the middle of the car the mirrored half carries on, so the light doesn't end there.
+    const run = [...(first[1] > 0.001 ? [[first, -1, 0]] : []), ...points.map((p) => [p, 0, 1]), [last, 1, 0]];
+    const at = m.position.length / 3;
+    run.forEach(([p, end, lit]) => {
+      for (const [k, a] of [[-1, 0], [-0.35, 0.45], [0, 1], [0.35, 0.45], [1, 0]]) {
+        m.position.push(p[0] + forward * 0.006, p[1] + end * spread, p[2] + k * spread);
+        m.normal.push(forward, 0, 0); m.edge.push(REACH); m.ao.push(a * lit);
+      }
+    });
+    for (let i = 0; i + 1 < run.length; i++) for (let k = 0; k < 4; k++) {
+      const a = at + i * 5 + k;
+      m.index.push(a, a + 1, a + 6, a, a + 6, a + 5);
+    }
+  }
+  if (m.index.length) meshes.push(m);
+}
+/** ao: how open each point is, as a number or a function of the point: worked out from the car's shape unless given. Both sides get a copy unless `single`. */
+const add = (name, material, geometries, { ao, single = false } = {}) => {
+  // A lit strip gets a soft halo.
+  if (material.startsWith("led")) glows(name, material === "led" ? "glow" : "glow-red", geometries.map((g) => g.userData.path).filter(Boolean));
   const list = geometries.map((g) => {
     const q = g.index ? g : mergeGeometries([g]);
     for (const k of Object.keys(q.attributes)) if (k !== "position" && k !== "normal") q.deleteAttribute(k);
@@ -142,9 +165,9 @@ const add = (name, material, geometries, ao = 1) => {
   }
   const count = P.length / 3;
   meshes.push({
-    name, material, position: P, normal: N, index, ratio: 1,
+    name, material, position: P, normal: N, index, ratio: 1, single,
     edge: new Array(count).fill(REACH),
-    ao: Array.from({ length: count }, (_, i) => (typeof ao === "function" ? ao(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) : ao)),
+    ao: Array.from({ length: count }, (_, i) => (typeof ao === "function" ? ao(...P.slice(i * 3, i * 3 + 3)) : ao) ?? Math.max(0.2, occlusion(P.slice(i * 3, i * 3 + 3), N.slice(i * 3, i * 3 + 3)))),
   });
 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -155,63 +178,112 @@ const frontX = (y, z) => march((x) => C.skin(x, y, z), 2.98, -0.001, 1);
 const rearX = (y, z) => march((x) => C.skin(x, y, z), -2.98, 0.001, -1);
 const roofZ = (x, y) => march((z) => C.skin(x, y, z), 2, -0.001, 0.4);
 const sideY = (x, z) => march((y) => C.skin(x, y, z), 1.1, -0.001, 0.4);
-/** A thin bar that follows the nose or the tail across the car (only the y >= 0 half). */
-function crossBar({ z, half, to, from = 0, depth = 0.02, thick = 0.02, rear = false, steps = 28 }) {
-  const pos = [], idx = [];
-  const s = rear ? -1 : 1;
+/** A bar that follows the nose or the tail across the car (only the y >= 0 half): rounded in front, closed at its ends. */
+function crossBar({ z, half, to, from = 0, depth = 0.02, thick = 0.02, rear = false, steps = 24 }) {
+  const s = rear ? -1 : 1, bulge = thick * 0.35, FRONT = 7;
   const height = typeof z === "function" ? z : () => z;
-  for (let i = 0; i <= steps; i++) {
-    const y = from + ((to - from) * i) / steps;
-    const h = height(y);
-    const x = (rear ? rearX(y, h) : frontX(y, h)) - s * depth;
-    pos.push([x, y, h - half], [x + s * thick * 0.35, y, h - half * 0.4], [x + s * thick * 0.35, y, h + half * 0.4], [x, y, h + half], [x - s * thick, y, h + half], [x - s * thick, y, h - half]);
-  }
-  for (let i = 0; i < steps; i++) for (let k = 0; k < 6; k++) {
-    const a = i * 6 + k, b = i * 6 + ((k + 1) % 6), c = a + 6, d = b + 6;
-    idx.push(...(rear ? [a, b, d, a, d, c] : [a, d, b, a, c, d]));
+  const pos = [], nor = [], idx = [], centre = [];
+  const ys = [from + (to - from) * 0.0015, ...Array.from({ length: steps + 1 }, (_, i) => from + (to - from) * (0.012 + (0.976 * i) / steps)), to - (to - from) * 0.0015];
+  if (from === 0) ys[0] = 0;
+  ys.forEach((y, i) => {
+    const h = height(y), x = (rear ? rearX(y, h) : frontX(y, h)) - s * depth;
+    // The two end sections close down to a small round tip.
+    const k = (i === 0 && from > 0) || i === ys.length - 1 ? 0.35 : 1;
+    if (k === 1) centre.push([x + s * bulge, y, h]);
+    for (let n = 0; n < FRONT; n++) {
+      const t = -Math.PI / 2 + (Math.PI * n) / (FRONT - 1), c = Math.cos(t), q = Math.sin(t);
+      pos.push(x + s * bulge * c * k, y, h + half * q * k);
+      nor.push(...unit([(s * c) / bulge, 0, q / half]));
+    }
+    for (const q of [1, -1]) for (const back of [0, 1]) { pos.push(x - s * thick * back, y, h + half * q * k); nor.push(0, 0, q); }
+  });
+  const ring = FRONT + 4;
+  const quad = (p, q, r, t) => idx.push(...(rear ? [p, r, q, q, r, t] : [p, q, r, q, t, r]));
+  for (let i = 0; i + 1 < ys.length; i++) {
+    const o = i * ring, u = o + ring;
+    for (let n = 0; n + 1 < FRONT; n++) quad(o + n, u + n, o + n + 1, u + n + 1);
+    quad(o + FRONT, u + FRONT, o + FRONT + 1, u + FRONT + 1);
+    quad(o + FRONT + 3, u + FRONT + 3, o + FRONT + 2, u + FRONT + 2);
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos.flat(), 3));
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setIndex(idx);
-  const flat = g.toNonIndexed();
-  flat.computeVertexNormals();
-  return flat;
+  g.userData.path = { points: centre, forward: s, half };
+  return g;
+}
+/** Any implicit shape as triangles, thinned where it is flat. */
+function solid(f, min, max, mm, error = 0.0003) {
+  const { P, T } = M.polygonise(f, { min, max, h: mm / 1000 });
+  const n = P.length, pos = new Float32Array(P.flat()), nor = new Float32Array(n * 3);
+  P.forEach((p, i) => nor.set(unit(M.gradient(f, ...p, 0.0008)), i * 3));
+  const [index] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(T.flat()), pos, 3, nor, 3, [0.012, 0.012, 0.012], null, 0, error, ["ErrorAbsolute"]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  return g.toNonIndexed();
 }
 const box = (w, d, h, x, y, z) => new THREE.BoxGeometry(w, d, h).translate(x, y, z);
-/** Lamp blocks set behind the lens, turned to face the way the nose faces there. */
+/** Lamp units set behind the lens, turned to face the way the nose faces there: a dark housing, a bright ring and a glass eye. */
 function projectors(list, { size = [0.05, 0.066, 0.056], lens = 0.019, depth = 0.045 } = {}) {
-  const housings = [], optics = [];
+  const housings = [], rings = [], eyes = [];
   for (const [y, z] of list) {
     const x = frontX(y, z) - depth;
     const yaw = Math.atan2(frontX(y - 0.03, z) - frontX(y + 0.03, z), 0.06);
-    housings.push(new THREE.BoxGeometry(...size).rotateZ(yaw).translate(x, y, z));
-    optics.push(new THREE.CylinderGeometry(lens, lens, 0.012, 20).rotateZ(Math.PI / 2).translate(size[0] * 0.6, 0, 0).rotateZ(yaw).translate(x, y, z));
+    const put = (g) => g.rotateZ(yaw).translate(x, y, z);
+    const [l, w, h] = size;
+    housings.push(put(solid((a, b, c) => M.smax(M.rbox3(a, b, c, l / 2, w / 2, h / 2, 0.006), 0.8 * lens - Math.hypot(b, c) + (l / 2 - a) * 0.35, 0.003), [-l / 2 - 0.004, -w / 2 - 0.004, -h / 2 - 0.004], [l / 2 + 0.004, w / 2 + 0.004, h / 2 + 0.004], 4)));
+    rings.push(put(new THREE.TorusGeometry(lens * 0.98, lens * 0.11, 8, 28).rotateY(Math.PI / 2).translate(l / 2 - 0.001, 0, 0)));
+    eyes.push(put(new THREE.SphereGeometry(lens * 1.25, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.3).rotateZ(-Math.PI / 2).translate(l / 2 - lens * 0.98, 0, 0)));
   }
   add("lamp-housing", "satin", housings);
-  add("lamp-optic", "optic", optics);
+  add("lamp-ring", "chrome", rings);
+  add("lamp-optic", "optic", eyes);
 }
-function handles(xs, z, material = "handle") {
-  const list = [];
-  for (const x of xs) {
+/** Pull handles: a slim bar bowed off the door, standing over the hollow the car file cuts (`handles` in makeCar). */
+function handles(xs, z, material = "body") {
+  const doors = ["front-doors", "rear-doors"];
+  xs.forEach((x, i) => {
     const h = typeof z === "function" ? z(x) : z;
-    const y = sideY(x, h);
-    list.push(new THREE.CapsuleGeometry(0.0115, 0.15, 6, 12).rotateZ(Math.PI / 2).scale(1, 0.8, 1.05).translate(x, y + 0.02, h), ...[-0.07, 0.07].map((o) => box(0.018, 0.03, 0.018, x + o, y + 0.007, h)));
-  }
-  add("handles", material, list);
+    const at = (u) => (sideY(x + u, h - 0.05) + sideY(x + u, h + 0.05)) / 2;
+    const y0 = at(0), lean = (at(0.1) - at(-0.1)) / 0.2, reach = 0.112;
+    const g = solid((a, b, c) => {
+      const bow = 0.02 * (1 - Math.pow(Math.abs(a / reach), 3.5)) - 0.012;
+      return M.smax(Math.abs(a) - reach, Math.hypot(Math.max(0, Math.abs(c) - 0.007), (b - bow) * 1.25) - 0.0085, 0.006);
+    }, [-reach - 0.006, -0.03, -0.022], [reach + 0.006, 0.024, 0.022], 5, 0.0002).rotateZ(Math.atan(lean)).translate(x, y0, h);
+    if (material === "body") add(doors[i], "paint", [g]);
+    else add("handles", material, [g]);
+  });
 }
+/** Our initials, so the plate is nobody's: drawn in strokes, x to the reader's right. */
+const LETTERS = [
+  [[[-0.021, -0.026], [-0.0045, 0.026], [0.0045, 0.026], [0.021, -0.026], [0.0125, -0.026], [0.0085, -0.012], [-0.0085, -0.012], [-0.0125, -0.026]], [[-0.006, -0.0045], [0.006, -0.0045], [0, 0.0145]]],
+  [[[-0.018, -0.026], [-0.018, 0.026], [0.006, 0.026], [0.0145, 0.022], [0.0165, 0.0135], [0.0145, 0.005], [0.0095, 0.0015], [0.0165, -0.003], [0.019, -0.0115], [0.0155, -0.022], [0.006, -0.026]], [[-0.0095, 0.0045], [0.004, 0.0045], [0.0078, 0.0085], [0.0075, 0.016], [0.004, 0.019], [-0.0095, 0.019]], [[-0.0095, -0.019], [0.005, -0.019], [0.0098, -0.015], [0.0098, -0.007], [0.005, -0.003], [-0.0095, -0.003]]],
+  [[[-0.018, -0.026], [-0.018, 0.026], [-0.0095, 0.026], [-0.0095, 0.0045], [0.0085, 0.026], [0.019, 0.026], [0.0015, 0.0045], [0.0205, -0.026], [0.0105, -0.026], [-0.0042, -0.0025], [-0.0095, -0.0085], [-0.0095, -0.026]]],
+];
 function plates() {
-  add("plate-front", "plate-blank", [box(0.012, 0.26, 0.112, frontX(0, C.SPEC.plates[0]) + 0.006, 0.13, C.SPEC.plates[0])]);
-  add("plate-rear", "plate-blank", [box(0.012, 0.26, 0.112, march((x) => C.body(x, 0, C.SPEC.plates[1]), -2.98, 0.001, -1) - 0.008, 0.13, C.SPEC.plates[1])]);
+  const [zf, zr] = C.SPEC.plates;
+  const front = frontX(0, zf) + 0.006, rear = march((x) => C.body(x, 0, zr), -2.98, 0.001, -1) - 0.008;
+  add("plate-front", "plate-blank", [box(0.012, 0.26, 0.112, front, 0.13, zf)], { ao: 1 });
+  add("plate-rear", "plate-blank", [box(0.012, 0.26, 0.112, rear, 0.13, zr)], { ao: 1 });
+  const text = (x, z, turn) => LETTERS.map(([outline, ...holes], i) => {
+    const s = new THREE.Shape(outline.map(([a, b]) => new THREE.Vector2(a, b)));
+    s.holes = holes.map((h) => new THREE.Path(h.map(([a, b]) => new THREE.Vector2(a, b))));
+    // The maroon band is on the reader's left, so the letters sit right of centre.
+    return new THREE.ExtrudeGeometry(s, { depth: 0.0015, bevelEnabled: false }).translate(0.05 + (i - 1) * 0.062, 0, 0).rotateX(Math.PI / 2).rotateZ(turn).translate(x, 0, z);
+  });
+  add("plate-text", "ink", [...text(front + 0.0062, zf, Math.PI / 2), ...text(rear - 0.0062, zr, -Math.PI / 2)], { ao: 1, single: true });
 }
-C.fittings({ THREE, M, add, tube, box, crossBar, projectors, handles, plates, frontX, rearX, roofZ, sideY });
+C.fittings({ THREE, M, add, tube, box, solid, crossBar, projectors, handles, plates, frontX, rearX, roofZ, sideY });
 
 // ── interior: enough shape to read through tinted glass ──
 {
   const soft = (hx, hy, hz, r, x, y, z, tilt = 0) => {
-    const net = M.polygonise((a, b, c) => M.rbox3(a, b, c, hx, hy, hz, r), { min: [-hx - 0.05, -hy - 0.05, -hz - 0.05], max: [hx + 0.05, hy + 0.05, hz + 0.05], h: 0.045 });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(net.P.flat(), 3));
-    g.setIndex(net.T.flat());
+    const net = M.polygonise((a, b, c) => M.rbox3(a, b, c, hx, hy, hz, r), { min: [-hx - 0.05, -hy - 0.05, -hz - 0.05], max: [hx + 0.05, hy + 0.05, hz + 0.05], h: 0.03 });
+    const g = new THREE.BufferGeometry(), at = new Float32Array(net.P.flat());
+    g.setAttribute("position", new THREE.BufferAttribute(at, 3));
+    g.setIndex(Array.from(MeshoptSimplifier.simplify(new Uint32Array(net.T.flat()), at, 3, 0, 0.004, ["ErrorAbsolute"])[0]));
     g.computeVertexNormals();
     return g.rotateY(tilt).translate(x, y, z);
   };
@@ -222,53 +294,97 @@ C.fittings({ THREE, M, add, tube, box, crossBar, projectors, handles, plates, fr
   }
   add("cabin", "interior", [
     ...seats,
-    box(...dash), box(...floor), box(...bulkhead),
-  ]);
+    soft(dash[0] / 2, dash[1] / 2, dash[2] / 2, 0.06, ...dash.slice(3)), box(...floor), box(...bulkhead),
+  ], { ao: 0.9 });
+  // Qatar drives on the right: the wheel is on the car's left.
+  const [sx, sy] = rows[0], wheelZ = dash[5] + 0.01, wheelX = Math.min(dash[3] - dash[0] / 2 - 0.09, sx + 0.52);
+  add("steering", "interior", [
+    new THREE.TorusGeometry(0.18, 0.016, 10, 40).rotateY(Math.PI / 2 - 0.42).translate(wheelX, sy, wheelZ),
+    new THREE.CapsuleGeometry(0.045, 0.24, 4, 10).scale(0.5, 1, 1).rotateY(-0.42).translate(wheelX + 0.02, sy, wheelZ),
+    new THREE.CylinderGeometry(0.035, 0.035, 0.25, 12).rotateZ(Math.PI / 2 - 0.42).translate(wheelX + 0.13, sy, wheelZ - 0.05),
+    box(0.012, 0.3, 0.13, dash[3] - dash[0] / 2 - 0.02, 0, dash[5] + dash[2] / 2 + 0.02),
+  ], { ao: 0.9, single: true });
 }
 
 // ── wheel (one, reused four times) ──
 {
   const R = C.WHEEL.radius, W = C.WHEEL.width / 2, rim = C.WHEEL.rim;
   const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-  // y is the axle here; +y faces outwards. Turned to the car's y at the end.
-  const tyre = lathe([
-    [rim - 0.012, -W * 0.8], [rim + 0.02, -W * 0.98], [R - 0.055, -W], [R - 0.018, -W * 0.93], [R - 0.003, -W * 0.78],
+  // y is the axle here; +y faces outwards. Turned to the car's y in the engine.
+  const wall = R - rim, up = (t) => rim + wall * t;
+  add("tyre", "tyre", [lathe([
+    [rim - 0.012, -W * 0.8], [rim + 0.02, -W * 0.97], [R - 0.055, -W], [R - 0.018, -W * 0.93], [R - 0.003, -W * 0.78],
     [R, -W * 0.6], [R, -W * 0.36], [R - 0.009, -W * 0.34], [R - 0.009, -W * 0.28], [R, -W * 0.26], [R, -W * 0.04],
     [R - 0.009, -W * 0.02], [R - 0.009, W * 0.04], [R, W * 0.06], [R, W * 0.28], [R - 0.009, W * 0.3], [R - 0.009, W * 0.36], [R, W * 0.38],
-    [R, W * 0.6], [R - 0.003, W * 0.78], [R - 0.018, W * 0.93], [R - 0.055, W], [rim + 0.02, W * 0.98], [rim - 0.002, W * 0.86], [rim - 0.012, W * 0.8],
-  ], 72);
-  add("tyre", "tyre", [tyre]);
-  const barrel = lathe([[rim, W * 0.88], [rim - 0.012, W * 0.93], [rim - 0.024, W * 0.86], [rim - 0.03, W * 0.6], [rim - 0.045, 0], [rim - 0.04, -W * 0.8]], 64);
-  const spokes = [];
-  const { count: n = 7, spread = [0.028, 0.088], width: [w0, w1] = [0.022, 0.013], dish = 0.03 } = C.WHEEL.spokes ?? {};
-  for (let i = 0; i < n; i++) {
-    for (const side of [-1, 1]) {
-      const s = new THREE.Shape();
-      const a = side * spread[0], b = side * spread[1];
-      s.moveTo(0.05, a - w0); s.lineTo(rim - 0.012, b - w1); s.lineTo(rim - 0.012, b + w1); s.lineTo(0.05, a + w0); s.closePath();
-      const g = new THREE.ExtrudeGeometry(s, { depth: 0.022, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.008, bevelSegments: 2, steps: 1 });
-      // Shape lies in x-y with depth on z; lay it on the wheel face, dished inwards at the hub.
-      const p = g.attributes.position;
-      for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + 0.075 + W - 0.1425 + dish * M.smoothstep(0.05, rim - 0.025, p.getX(k)));
-      g.computeVertexNormals();
-      spokes.push(g.rotateX(-Math.PI / 2).rotateY((i * 2 * Math.PI) / n));
-    }
+    [R, W * 0.6], [R - 0.002, W * 0.74], [R - 0.008, W * 0.85], [R - 0.0135, W * 0.905], [R - 0.0165, W * 0.9], [R - 0.0195, W * 0.935], [R - 0.03, W * 0.972],
+    [up(0.6), W * 0.996], [up(0.56), W * 1.0], [up(0.55), W * 1.007], [up(0.535), W * 1.007], [up(0.525), W * 0.999], [up(0.34), W * 0.985],
+    [up(0.33), W * 0.992], [up(0.315), W * 0.992], [up(0.305), W * 0.982], [up(0.16), W * 0.955], [up(0.1), W * 0.955], [up(0.05), W * 0.92], [rim - 0.012, W * 0.86],
+  ], 88)], { ao: 1 });
+  // The face: pairs of spokes between a turned rim and a drilled hub, each a section swept outwards, so every edge is clean and every ring is round.
+  const { count: n = 7, spread = [0.028, 0.088], width = [0.022, 0.013], dish = 0.03, tone = "two", bow = 0 } = C.WHEEL.spokes ?? {};
+  const face = (r) => W - 0.013 - dish * (1 - M.smoothstep(0.03, rim + 0.03, r)) - bow * Math.sin(Math.PI * M.clamp((r - 0.07) / (rim - 0.09), 0, 1));
+  const bright = tone === "dark" ? "rim-dark" : "rim", pocket = tone === "silver" ? "rim" : "rim-dark";
+  const lip = W * 0.86 + 0.008, inner = rim - 0.0185, hub = 0.0745, top = face(0) + 0.002;
+  const faces = [], sides = [];
+  const strip = (rows) => {
+    const g = new THREE.BufferGeometry(), c = rows[0].length, idx = [];
+    for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k + 1 < c; k++) { const o = i * c + k; idx.push(o, o + 1, o + c, o + 1, o + c + 1, o + c); }
+    g.setAttribute("position", new THREE.Float32BufferAttribute(rows.flat(2), 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  /** Rounded corners where a spoke meets the hub and the rim. */
+  const flare = (d, size) => { const u = M.clamp(1 - d / size, 0, 1); return size * 0.85 * (1 - Math.sqrt(1 - u * u * 0.98)); };
+  const near = [0, 0.0007, 0.002, 0.0045, 0.0085, 0.014], mid = 6;
+  const stations = [hub - 0.012, ...near.map((d) => hub + d), ...Array.from({ length: mid }, (_, i) => hub + 0.014 + ((inner - hub - 0.028) * (i + 1)) / (mid + 1)), ...near.map((d) => inner - d).reverse(), inner + 0.003];
+  const crown = tone === "two" ? 0 : 0.0025;
+  for (let i = 0; i < n; i++) for (const s of spread[0] + spread[1] < 0.006 ? [0] : [-1, 1]) {
+    const turn = (i * 2 * Math.PI) / n, section = stations.map((r) => {
+      const t = M.clamp((r - 0.05) / (rim - 0.062), 0, 1.1), y = face(r), deep = 0.04 + 0.014 * (1 - t);
+      const half = width[0] + (width[1] - width[0]) * t + flare(r - hub, 0.012) + flare(inner - r, 0.014), off = s * (spread[0] + (spread[1] - spread[0]) * t);
+      const at = (u, h) => { const o = off + u, along = Math.sqrt(Math.max(0, r * r - o * o)); return [along * Math.cos(turn) - o * Math.sin(turn), h, along * Math.sin(turn) + o * Math.cos(turn)]; };
+      const flat = half - 0.0034, edge = (e) => [[flat, 0], [half - 0.001, 0.001], [half, 0.0036]].map(([u, d]) => at(e * u, y - crown - d));
+      return {
+        face: (crown ? [-1, -0.5, 0, 0.5, 1] : [-1, 1]).map((u) => at(u * flat, y - crown * u * u)),
+        // The flanks lean out, like a casting.
+        left: [at(-half - deep * 0.3, y - deep), at(-half, y - crown - 0.0036)], right: [at(half, y - crown - 0.0036), at(half + deep * 0.3, y - deep)],
+        bevelL: edge(-1).reverse(), bevelR: edge(1),
+      };
+    });
+    faces.push(strip(section.map((q) => q.face)));
+    for (const k of ["left", "bevelL", "bevelR", "right"]) sides.push(strip(section.map((q) => q[k])));
   }
-  const hub = lathe([[0, 0.128], [0.03, 0.127], [0.036, 0.121], [0.04, 0.108], [0.078, 0.106], [0.086, 0.098], [0.086, 0.05]].map(([r, y]) => [r, y + W - 0.1425]), 40);
-  add("rim", "rim", [barrel, ...spokes, hub]);
+  // The rim: a flat flange, then the drop into the barrel.
+  faces.push(lathe([[rim + 0.002, lip - 0.014], [rim + 0.0022, lip - 0.005], [rim + 0.0005, lip - 0.001], [rim - 0.003, lip], [rim - 0.0125, lip - 0.0005], [rim - 0.0155, lip - 0.0025]], 96));
+  sides.push(lathe([[rim - 0.0155, lip - 0.0025], [rim - 0.0175, lip - 0.0065], [inner - 0.0005, lip - 0.02], [rim - 0.0205, lip - 0.075]], 96));
+  // The hub, with a hole for the cap and five for the nuts.
+  const bolts = Array.from({ length: 5 }, (_, i) => (i * 2 * Math.PI) / 5 + Math.PI / n);
+  const plate = new THREE.Shape().absarc(0, 0, hub - 0.004, 0, Math.PI * 2);
+  for (const [x, y, r] of [[0, 0, 0.0305], ...bolts.map((a) => [0.056 * Math.cos(a), 0.056 * Math.sin(a), 0.0122])]) plate.holes.push(new THREE.Path().absarc(x, y, r, 0, Math.PI * 2, true));
+  faces.push(new THREE.ShapeGeometry(plate, 20).rotateX(-Math.PI / 2).translate(0, top, 0));
+  sides.push(lathe([[hub + 0.004, top - 0.045], [hub, top - 0.005], [hub - 0.0015, top - 0.0012], [hub - 0.004, top]], 48));
+  for (const a of bolts) sides.push(lathe([[0.0122, top], [0.0116, top - 0.02], [0, top - 0.02]], 16).translate(0.056 * Math.cos(a), 0, -0.056 * Math.sin(a)));
+  const open = (x, y, z) => M.clamp(1.05 - Math.max(0, face(Math.hypot(x, z)) - 0.003 - y) * 17, 0.2, 1);
+  add("rim-face", bright, faces, { ao: open });
+  add("rim-side", pocket, sides, { ao: open });
+  add("rim-barrel", "rim-dark", [lathe([[rim - 0.002, W * 0.88], [rim - 0.02, W * 0.8], [rim - 0.026, W * 0.5], [rim - 0.034, 0], [rim - 0.034, -W * 0.7]], 56)], { ao: 0.5 });
+  add("rim-cap", "rim-dark", [lathe([[0.0305, top - 0.006], [0.0302, top + 0.002], [0.029, top + 0.0038], [0.027, top + 0.0044], [0.024, top + 0.0045], [0, top + 0.0045]].reverse(), 32)], { ao: 1 });
   const nuts = [];
-  for (let i = 0; i < 6; i++) nuts.push(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6).translate(0.059, 0.112 + W - 0.1425, 0).rotateY((i * Math.PI) / 3));
-  add("nuts", "satin", nuts);
-  add("disc", "disc", [lathe([[0.1, 0.012], [0.195, 0.012], [0.195, -0.014], [0.1, -0.014]], 48), lathe([[0, 0.05], [0.098, 0.05], [0.1, 0.012]], 32)]);
-  {
-    const s = new THREE.Shape();
-    s.absarc(0, 0, 0.222, 0.35, 1.35, false); s.absarc(0, 0, 0.13, 1.35, 0.35, true); s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 10 });
-    add("caliper", "caliper", [g.translate(0, 0, -0.03).rotateX(-Math.PI / 2)]);
-  }
-  add("wheel-back", "well", [lathe([[0, -0.03], [rim - 0.04, -0.03]], 32)]);
+  for (const a of bolts) nuts.push(new THREE.CylinderGeometry(0.0085, 0.0092, 0.014, 6).translate(0.056, top - 0.016, 0).rotateY(a));
+  add("nuts", "chrome", nuts, { ao: 0.7 });
+  // Brakes, sized to the rim.
+  const d = rim - 0.052;
+  add("disc", "disc", [lathe([[d - 0.075, -0.002], [d - 0.002, -0.002], [d, -0.004], [d, -0.028], [d - 0.075, -0.028]].reverse(), 64), lathe([[0, 0.03], [0.075, 0.03], [d - 0.078, 0.016], [d - 0.075, -0.002]].reverse(), 40)], { ao: 0.75 });
+  const pad = solid((x, y, z) => {
+    const r = Math.hypot(x, z), a = Math.atan2(z, x);
+    return M.smax(M.smax(Math.abs(r - (d - 0.026)) - 0.042, (Math.abs(a - 0.85) - 0.5) * d * 0.9, 0.012), Math.abs(y + 0.012) - 0.034 - 0.006 * Math.cos((a - 0.85) * 3), 0.01);
+  }, [-0.02, -0.07, -0.02], [rim, 0.04, rim], 6);
+  add("caliper", "caliper", [pad], { ao: 0.9 });
+  // Closed at the back, so nothing shines through from under the car.
+  add("wheel-back", "well", [lathe([[0, -0.034], [d - 0.07, -0.034], [rim - 0.034, -W * 0.7]].reverse(), 40), lathe([[0, -W * 0.72], [rim, -W * 0.74], [rim, -W * 0.8]], 40)], { ao: 0.6 });
 }
-const WHEEL_PARTS = new Set(["tyre", "rim", "nuts", "disc", "caliper", "wheel-back"]);
+const WHEEL_PARTS = new Set(["tyre", "rim-face", "rim-side", "rim-barrel", "rim-cap", "nuts", "disc", "caliper", "wheel-back"]);
 
 // ── simplify, compress, write ──
 let tris = 0;
@@ -276,7 +392,7 @@ for (const m of meshes) {
   const P = new Float32Array(m.position), n = P.length / 3;
   let index = new Uint32Array(m.index);
   const surface = m.edge.some((e) => e < REACH * 0.99);
-  if (surface && index.length > 600 && m.material !== "lens") {
+  if (surface && index.length > 600) {
     const A = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { A.set([m.normal[i * 3], m.normal[i * 3 + 1], m.normal[i * 3 + 2], Math.min(m.edge[i], 0.03) * 20], i * 4); }
     // Paint, glass and lamps draw lines from the border distance, so it must survive.
@@ -308,13 +424,13 @@ function view(data, count, stride, mode, target) {
 const materials = [...new Set(meshes.map((m) => m.material))];
 json.materials = materials.map((name) => ({ name }));
 for (const m of meshes) {
-  const pos = new Int16Array(m.count * 4), nor = new Int8Array(m.count * 4), extra = new Uint8Array(m.count * 4);
+  const pos = new Int16Array(m.count * 4), nor = new Int16Array(m.count * 4), extra = new Uint8Array(m.count * 4);
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < m.count; i++) {
     for (let k = 0; k < 3; k++) {
       const q = Math.round((m.position[i * 3 + k] / SCALE) * 32767);
       pos[i * 4 + k] = q; lo[k] = Math.min(lo[k], q); hi[k] = Math.max(hi[k], q);
-      nor[i * 4 + k] = Math.round(M.clamp(m.normal[i * 3 + k], -1, 1) * 127);
+      nor[i * 4 + k] = Math.round(M.clamp(m.normal[i * 3 + k], -1, 1) * 32767);
     }
     extra[i * 4] = Math.round(M.clamp(m.edge[i] / REACH, 0, 1) * 255);
     extra[i * 4 + 1] = Math.round(M.clamp(m.ao[i], 0, 1) * 255);
@@ -322,14 +438,14 @@ for (const m of meshes) {
   const acc = (o) => json.accessors.push(o) - 1;
   const attributes = {
     POSITION: acc({ bufferView: view(pos, m.count, 8, "ATTRIBUTES", 34962), componentType: 5122, normalized: true, count: m.count, type: "VEC3", min: lo, max: hi }),
-    NORMAL: acc({ bufferView: view(nor, m.count, 4, "ATTRIBUTES", 34962), componentType: 5120, normalized: true, count: m.count, type: "VEC3" }),
+    NORMAL: acc({ bufferView: view(nor, m.count, 8, "ATTRIBUTES", 34962), componentType: 5122, normalized: true, count: m.count, type: "VEC3" }),
     _SURFACE: acc({ bufferView: view(extra, m.count, 4, "ATTRIBUTES", 34962), componentType: 5121, normalized: true, count: m.count, type: "VEC2" }),
   };
   const small = m.count < 65536;
   const idx = small ? new Uint16Array(m.index) : m.index;
   const indices = acc({ bufferView: view(idx, idx.length, small ? 2 : 4, "TRIANGLES", 34963), componentType: small ? 5123 : 5125, count: idx.length, type: "SCALAR" });
   json.meshes.push({ name: m.name, primitives: [{ attributes, indices, material: materials.indexOf(m.material) }] });
-  json.nodes.push({ name: m.name, mesh: json.meshes.length - 1, scale: [SCALE, SCALE, SCALE], extras: { group: WHEEL_PARTS.has(m.name) ? "wheel" : "body" } });
+  json.nodes.push({ name: m.name, mesh: json.meshes.length - 1, scale: [SCALE, SCALE, SCALE], extras: { group: WHEEL_PARTS.has(m.name) ? "wheel" : "body", ...(m.single ? { single: true } : {}) } });
   json.scenes[0].nodes.push(json.nodes.length - 1);
 }
 json.buffers[0].byteLength = size;
@@ -344,6 +460,6 @@ const bh = Buffer.alloc(8); bh.writeUInt32LE(bin.length, 0); bh.writeUInt32LE(0x
 const glb = Buffer.concat([head, text, bh, bin]);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, glb);
-const full = meshes.reduce((s, m) => s + (m.index.length / 3) * (WHEEL_PARTS.has(m.name) ? 4 : 2), 0);
+const full = meshes.reduce((s, m) => s + (m.index.length / 3) * (WHEEL_PARTS.has(m.name) ? 4 : m.single ? 1 : 2), 0);
 log("wrote", out, (glb.length / 1024).toFixed(0) + " KB;", full, "triangles on screen");
 for (const m of meshes) console.log(" ", m.name.padEnd(16), m.material.padEnd(12), m.index.length / 3);

@@ -7,9 +7,26 @@
 import { clamp, pnorm, polygon2, smax, smin, smoothstep as ss } from "./mesher.mjs";
 
 export const sq = (v) => v * v;
+/** A character line: a crest of `height` along d = 0 that dies away over `reach` on both sides; `soft` is its radius. */
+export const ridge = (d, height, reach, soft = 0.008) => height * Math.exp(-(Math.hypot(d, soft) - soft) / reach);
 
-/** Smooth curve through [x, value] points, sorted by x; flat outside them. */
-export function curve(points) {
+/** Smooth curve near [x, value] points, sorted by x: drawn through them, then faired so reflections run along it without kinks. */
+export function curve(points, fair = 0.035) {
+  const raw = through(points);
+  if (!fair) return raw;
+  const xs = points.map((p) => p[0]), step = fair / 3;
+  const from = Math.min(...xs) - 0.6, count = Math.ceil((Math.max(...xs) + 0.6 - from) / step) + 1;
+  const kernel = Array.from({ length: 19 }, (_, i) => Math.exp(-0.5 * ((i - 9) / 3) ** 2));
+  const sum = kernel.reduce((a, b) => a + b);
+  const at = Array.from({ length: count }, (_, i) => kernel.reduce((v, k, j) => v + k * raw(from + (i + j - 9) * step), 0) / sum);
+  return (x) => {
+    const u = clamp((x - from) / step, 1, count - 3), i = Math.floor(u), t = u - i, q = 1 - t;
+    if (u !== (x - from) / step) return raw(x);
+    // Uniform cubic B-spline through the faired samples.
+    return (q * q * q * at[i - 1] + (4 - 6 * t * t + 3 * t * t * t) * at[i] + (4 - 6 * q * q + 3 * q * q * q) * at[i + 1] + t * t * t * at[i + 2]) / 6;
+  };
+}
+function through(points) {
   const p = [...points].sort((a, b) => a[0] - b[0]);
   const n = p.length;
   const m = p.map((_, i) => {
@@ -47,7 +64,15 @@ export function makeCar(d) {
     return pnorm(x - AXLES[i], Math.max(0, z - WHEEL.z), arch.power ?? 2.1);
   };
   const well = (x, y, z) => smax(archRadius(x, z) - arch.r, arch.inner - Math.abs(y), 0.03);
-  const side = (x, z) => d.side(x, z, archRadius(x, z));
+  /** The hollow behind each pull handle, given as `handles: [[x, z], ...]`. */
+  const side = (x, z) => {
+    let w = d.side(x, z, archRadius(x, z));
+    for (const [hx, hz] of d.handles ?? []) {
+      const u = 1 - sq((x - hx) / 0.1) - sq((z - hz) / 0.036);
+      if (u > 0) w -= 0.024 * u * u * u;
+    }
+    return w;
+  };
 
   function lower(x, y, z) {
     const ay = Math.abs(y);

@@ -7,14 +7,15 @@
  */
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+/** Steps and blends keep their curvature continuous: polished paint shows every place where it jumps. */
 export const smoothstep = (a, b, v) => {
   const t = clamp((v - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
+  return t * t * t * (t * (t * 6 - 15) + 10);
 };
 /** Smooth maximum: an intersection with a rounded edge of about k. */
 export const smax = (a, b, k) => {
-  const h = k - Math.abs(a - b);
-  return h > 0 ? Math.max(a, b) + (h * h) / (4 * k) : Math.max(a, b);
+  const h = 1 - Math.abs(a - b) / (1.5 * k);
+  return h > 0 ? Math.max(a, b) + (h * h * h * k) / 4 : Math.max(a, b);
 };
 export const smin = (a, b, k) => -smax(-a, -b, k);
 export const pnorm = (a, b, p) => Math.pow(Math.pow(Math.abs(a), p) + Math.pow(Math.abs(b), p), 1 / p);
@@ -94,7 +95,8 @@ export function polygonise(f, { min, max, h, half = false }) {
   const cell = new Int32Array(nx * ny * nz).fill(-1);
   const P = [];
   const B = 5;
-  const reach = h * B * 0.87 * 1.7;
+  // Room for shapes whose value changes up to four times faster than the distance: a skipped block is a hole.
+  const reach = h * B * 0.87 * 4;
   const cells = [];
   for (let bk = 0; bk < nz - 1; bk += B)
     for (let bj = 0; bj < ny - 1; bj += B)
@@ -151,10 +153,12 @@ export function polygonise(f, { min, max, h, half = false }) {
 /**
  * Cuts the triangles along the borders between labels, so each panel ends in
  * a clean line instead of a zigzag. Returns one mesh per label plus the border
- * segments used for the gap distance.
+ * segments used for the gap distance. A speck of one of the `panels` caught
+ * inside others joins the panel around it.
  */
-export function cutByLabel({ P, T }, f, label) {
+export function cutByLabel({ P, T }, f, label, panels) {
   const L = P.map((p) => label(p[0], p[1], p[2]));
+  if (panels) absorbSpecks(L, T, panels);
   const out = new Map();
   const segments = [];
   const cuts = new Map();
@@ -204,6 +208,24 @@ export function cutByLabel({ P, T }, f, label) {
     segments.push([ou, ow]);
   }
   return { P, parts: out, segments };
+}
+
+function absorbSpecks(L, T, panels) {
+  const near = L.map(() => new Set());
+  for (const t of T) for (const a of t) for (const b of t) if (a !== b) near[a].add(b);
+  const seen = new Uint8Array(L.length);
+  for (let i = 0; i < L.length; i++) {
+    if (seen[i] || !panels.has(L[i])) continue;
+    const speck = [i], round = new Map();
+    seen[i] = 1;
+    for (let n = 0; n < speck.length; n++) for (const b of near[speck[n]]) {
+      if (L[b] !== L[i]) round.set(L[b], (round.get(L[b]) ?? 0) + 1);
+      else if (!seen[b]) { seen[b] = 1; speck.push(b); }
+    }
+    if (speck.length > 40 || !round.size || [...round.keys()].some((l) => !panels.has(l))) continue;
+    const [to] = [...round].sort((a, b) => b[1] - a[1])[0];
+    for (const v of speck) L[v] = to;
+  }
 }
 
 /** Distance from any point to the nearest panel border, up to `reach` metres. */

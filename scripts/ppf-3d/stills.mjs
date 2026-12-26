@@ -36,7 +36,7 @@ async function draw(model) {
   p.on("pageerror", (e) => { console.error(String(e)); process.exitCode = 1; });
   await p.goto("http://localhost:" + srv.address().port);
   await p.addScriptTag({ content: js });
-  await p.evaluate(async () => { window.e = new StudioEngine(document.querySelector("canvas"), {}, true); await e.load("/m.glb"); e.setInsets(40, 60); });
+  await p.evaluate(async () => { window.e = new StudioEngine(document.querySelector("canvas"), {}, true); await e.load("/m.glb"); e.setInsets(40, 60); e.cutout(); });
   const shot = async (view, o) => {
     const url = await p.evaluate(([view, o]) => {
       e.set({ paint: o.paint || "#eef0f1", parts: new Set(o.parts || []), coverage: o.coverage || "custom", film: o.film || "pro", prism: o.prism || "#1d4b52", lifted: false });

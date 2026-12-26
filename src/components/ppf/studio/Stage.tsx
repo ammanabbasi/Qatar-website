@@ -6,7 +6,7 @@ import pictures from "./pictures.json";
 import styles from "./PpfStudio.module.css";
 
 /** Raise after rebuilding anything in public/ppf/3d: the files are cached for a year. */
-const VERSION = 1;
+const VERSION = 2;
 const modelUrl = (model: Model) => `/ppf/3d/${model}.glb?v=${VERSION}`;
 export const pictureUrl = (model: Model, name: string) => `/ppf/3d/${model}/${name}.webp?v=${VERSION}`;
 
