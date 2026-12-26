@@ -15,7 +15,7 @@
     "test:payments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias-hooks.mjs --test scripts/test-payments.mts scripts/test-orders.mts scripts/test-emails.mts scripts/test-whatsapp.mts scripts/test-wholesale.mts scripts/test-ads-user-data.mts"
   },
   "dependencies": {
-    "next": "16.3.6",
+    "next": "16.5.3",
     "next-intl": "^4.9.2",
     "nodemailer": "^10.6.0",
     "pg": "^8.23.1",
@@ -33,7 +33,7 @@
     "@types/three": "0.187.0",
     "esbuild": "0.28.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "16.5.3",
     "meshoptimizer": "1.3.0",
     "tailwindcss": "^4",
     "typescript": "^5"
