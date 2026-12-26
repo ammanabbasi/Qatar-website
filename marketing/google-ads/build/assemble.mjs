@@ -207,8 +207,9 @@ function checkDilutionClaims(where, url, texts) {
     }
 
     // Warranty duration: the official VTEK chart (2026-09-01) moved every
-    // grade — MATTE and PRISM went DOWN to 5 years, so a stale ad OVERSTATES
-    // a warranty, the worst kind of wrong. Matches "10-Year", "10 Year",
+    // grade (ABK itself set MATTE and PRISM to 8 years on 2026-12-25; VTEK's
+    // chart still says 5), so a stale ad can misstate a warranty, the worst
+    // kind of wrong. Matches "10-Year", "10 Year",
     // Arabic "10 سنوات" etc.
     for (const m of toWestern(raw).matchAll(/\b(\d{1,2})[- ]?(?:year|yr|سنة|سنوات|عام(?:اً)?)/gi)) {
       const specYears = [...specText.matchAll(/(\d{1,2})-Year/gi)].map((x) => x[1]);
