@@ -12,10 +12,10 @@ type Text = {
   factsTime: string; factsFilm: string; factsFitting: string; fittingMonths: string;
   time: Record<CoverageKey, string>;
   paint: string; paints: Record<string, string>;
-  lift: string; lay: string;
+  lift: string; lay: string; showCover: string; showFinish: string;
   views: Record<"front" | "side" | "rear" | "top", string>; turn: string;
   noteCar: (model: string) => string; showOn: string;
-  noteFilm: Record<FilmKey, string>; notePartial: string;
+  noteMarked: string; noteFilm: Record<FilmKey, string>; notePartial: string;
   start3d: string; loading3d: string;
   covered: (part: string, coverage: string) => string; notCovered: (part: string, coverage: string) => string; choosePanels: string;
   from: string; ask: string; askHint: string; emptyHint: string; estimate: string; estimateHint: string; fixedHint: string;
@@ -29,7 +29,7 @@ type Text = {
   submitPay: (price: string) => string; submitLater: string; submitAsk: string; sending: string; opening: string;
   terms: string[]; termsLink: string;
   problem: Record<"price_changed" | "invalid_fields", string>; viaWhatsApp: string;
-  done: { saved: string; savedBody: string; failed: string; failedBody: string; noOnline: string; ref: string; next: string; steps: string[]; again: string; send: string };
+  done: { saved: string; savedBody: string; failed: string; failedBody: string; noOnline: string; ref: string; covered: string; next: string; steps: string[]; again: string; send: string };
   priceLabel: string;
   errRequired: string; errMobile: string; errEmail: string; errConsent: string; errYear: string; errForm: string;
   repriced: (car: string) => string;
@@ -67,13 +67,14 @@ const en: Text = {
   time: { "front-end": "5–7 hours", "full-front": "1 day", "full-body": "2–3 days", custom: "1–3 days" },
   paint: "Your paint colour",
   paints: { white: "White", silver: "Silver", grey: "Grey", black: "Black", blue: "Blue", red: "Red", sand: "Sand", green: "Green" },
-  lift: "Lift the film off", lay: "Put the film back",
+  lift: "Lift the film off", lay: "Put the film back", showCover: "Show coverage", showFinish: "Show film look",
   views: { front: "Front", side: "Side", rear: "Rear", top: "Top" }, turn: "Turn the car",
-  noteCar: (m) => `Shown on our own drawing of a ${m}, not your exact car.`, showOn: "See it on",
+  noteCar: (m) => `Drawing of a ${m}, not your exact car.`, showOn: "See it on",
+  noteMarked: "Gold panels are covered by film.",
   noteFilm: {
-    pro: "The gold line shows the film's edge. The film is clear.",
-    "pro-plus": "The gold line shows the film's edge. The film is clear.",
-    matte: "The gold line shows the film's edge. The finish is an illustration.",
+    pro: "Clear film. The gold line is its edge.",
+    "pro-plus": "Clear film. The gold line is its edge.",
+    matte: "Satin film. The gold line is its edge.",
     prism: "Example colour. Ask us which PRISM colours we have.",
   },
   notePartial: "On Partial Front the film ends about 40 cm up the bonnet, leaving a visible line.",
@@ -104,7 +105,7 @@ const en: Text = {
   done: {
     saved: "Request received.", savedBody: "We've saved your booking. Send it on WhatsApp now and we'll confirm your slot. If you chose to pay at handover, nothing is due until the job is done.",
     failed: "One more step.", failedBody: "Send your request on WhatsApp to finish booking — it already contains everything we need.",
-    noOnline: "Online payment wasn't available, so we saved your booking as pay at handover.", ref: "Booking reference", next: "What happens next",
+    noOnline: "Online payment wasn't available, so we saved your booking as pay at handover.", ref: "Booking reference", covered: "Covered", next: "What happens next",
     steps: [
       "We check film stock and the partner centre's calendar, then confirm your slot and final price on WhatsApp.",
       "If you paid online, your booking is already paid. Otherwise you pay at handover by bank transfer, Fawran or cash. Full refund if you cancel up to 48 hours before.",
@@ -149,13 +150,14 @@ const ar: Text = {
   time: { "front-end": "٥–٧ ساعات", "full-front": "يوم واحد", "full-body": "٢–٣ أيام", custom: "١–٣ أيام" },
   paint: "لون سيارتك",
   paints: { white: "أبيض", silver: "فضي", grey: "رمادي", black: "أسود", blue: "أزرق", red: "أحمر", sand: "رملي", green: "أخضر" },
-  lift: "ارفع الفيلم عن السيارة", lay: "أعد الفيلم",
+  lift: "ارفع الفيلم عن السيارة", lay: "أعد الفيلم", showCover: "اعرض التغطية", showFinish: "اعرض شكل الفيلم",
   views: { front: "الأمام", side: "الجانب", rear: "الخلف", top: "الأعلى" }, turn: "أدر السيارة",
-  noteCar: (m) => `للتوضيح على رسم من إعدادنا لسيارة ${m}، وليست سيارتك نفسها.`, showOn: "شاهده على",
+  noteCar: (m) => `رسم توضيحي: ${m}، وليس سيارتك نفسها.`, showOn: "شاهده على",
+  noteMarked: "القطع الذهبية يغطيها الفيلم.",
   noteFilm: {
-    pro: "الخط الذهبي يوضح حافة الفيلم. الفيلم نفسه شفاف.",
-    "pro-plus": "الخط الذهبي يوضح حافة الفيلم. الفيلم نفسه شفاف.",
-    matte: "الخط الذهبي يوضح حافة الفيلم. مظهر الساتان للتوضيح.",
+    pro: "فيلم شفاف، والخط الذهبي حافته.",
+    "pro-plus": "فيلم شفاف، والخط الذهبي حافته.",
+    matte: "فيلم ساتان، والخط الذهبي حافته.",
     prism: "لون للتوضيح. اسألنا عن ألوان PRISM المتوفرة.",
   },
   notePartial: "في الواجهة الجزئية ينتهي الفيلم بعد ٤٠ سم تقريباً من الكبوت، وتبقى حافته ظاهرة.",
@@ -186,7 +188,7 @@ const ar: Text = {
   done: {
     saved: "تم استلام طلبك.", savedBody: "حفظنا طلب الحجز. أرسله الآن عبر واتساب وسنؤكد لك الموعد. وإذا اخترت الدفع عند التسليم فلا يُستحق أي مبلغ قبل انتهاء العمل.",
     failed: "خطوة أخيرة.", failedBody: "أرسل طلبك عبر واتساب لإتمام الحجز — فهو يتضمن كل ما نحتاجه.",
-    noOnline: "لم يكن الدفع الإلكتروني متاحاً، لذا حفظنا حجزك على أن تدفع عند التسليم.", ref: "رقم الحجز", next: "ماذا بعد؟",
+    noOnline: "لم يكن الدفع الإلكتروني متاحاً، لذا حفظنا حجزك على أن تدفع عند التسليم.", ref: "رقم الحجز", covered: "التغطية", next: "ماذا بعد؟",
     steps: [
       "نتحقق من توفر الفيلم وجدول المركز الشريك، ثم نؤكد موعدك والسعر النهائي عبر واتساب.",
       "إذا دفعت عبر الإنترنت فحجزك مدفوع بالفعل، وإلا فتدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. استرداد كامل عند الإلغاء قبل 48 ساعة من الموعد.",

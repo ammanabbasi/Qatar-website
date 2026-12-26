@@ -4,8 +4,8 @@ import { WhatsApp } from "./WhatsApp";
 import type { BookingResult, StudioProps } from "./booking";
 import styles from "./PpfStudio.module.css";
 
-export function Result({ locale, result, summary, car, price, priceQar, heading, bookingHref, onWhatsApp, onStartOver }: {
-  result: BookingResult; summary: string; car: string; price: string; priceQar?: number;
+export function Result({ locale, result, summary, car, covered, price, priceQar, heading, bookingHref, onWhatsApp, onStartOver }: {
+  result: BookingResult; summary: string; car: string; covered: string; price: string; priceQar?: number;
   heading: React.RefObject<HTMLHeadingElement | null>;
 } & Pick<StudioProps, "locale" | "bookingHref" | "onWhatsApp" | "onStartOver">) {
   const t = COPY[locale].done;
@@ -25,6 +25,7 @@ export function Result({ locale, result, summary, car, price, priceQar, heading,
       <dl className={styles.receipt}>
         <div><dt>{t.ref}</dt><dd dir="ltr">{ref}</dd></div>
         <div><dt><bdi>{car}</bdi></dt><dd>{summary}</dd></div>
+        <div><dt>{t.covered}</dt><dd>{covered}</dd></div>
         <div><dt>{COPY[locale].priceLabel}</dt><dd>{price}</dd></div>
       </dl>
       <h2>{t.next}</h2>

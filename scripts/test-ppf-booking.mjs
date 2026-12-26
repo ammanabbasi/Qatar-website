@@ -4,6 +4,7 @@
  *
  *   npm run build && npx next start -p 3418        (SADAD_MERCHANT_ID and PAYMENTS_PUBLIC=1 set for the build)
  *   node scripts/test-ppf-booking.mjs <path to playwright-core> http://localhost:3418 [group]
+ *   HALF=1 or HALF=2 runs half the cars of the group "every", so two can run side by side.
  *
  * Refuses to run against the live site.
  */
@@ -339,6 +340,68 @@ const groups = {
     check(/Ford Mustang/.test(await shown()) && files().includes("mustang"), "choosing another car shows it", await shown());
     check((await p.bar()) === price && /Challenger/.test(await p.w.locator('button[class*="__car"]').innerText()), "the price and the customer's own car stay");
     await type("lexus es"); check(/Lexus ES/.test(await shown()), "their own car replaces the example"); await p.end("cars");
+  },
+
+  // Every drawn car, in both languages and both sizes: each coverage and film costs what the server's price list says, and both ways to pay book it.
+  async every(b) {
+    const { quotePpf, ppfOnlinePriceQar } = await import("../src/data/ppfInstall.ts");
+    const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = ["pro", "pro-plus", "matte", "prism"];
+    const cars = [
+      ["Toyota Camry", "تويوتا كامري", "sedan", "camry"], ["Lexus ES", "لكزس ES", "sedan", "lexus-es"], ["Mercedes S-Class", "مرسيدس إس كلاس", "sedan", "s-class"],
+      ["Toyota RAV4", "تويوتا راف فور", "suv", "rav4"], ["BMW X5", "بي إم دبليو X5", "suv", "bmw-x5"], ["Porsche Cayenne", "بورش كايين", "suv", "cayenne"],
+      ["Toyota Land Cruiser", "تويوتا لاند كروزر", "large-suv", "land-cruiser"], ["Nissan Patrol", "نيسان باترول", "large-suv", "patrol"], ["Land Rover Defender", "لاند روفر ديفندر", "large-suv", "defender"],
+      ["Porsche 911", "بورش 911", "large-suv", "porsche-911"], ["Chevrolet Corvette", "شيفروليه كورفيت", "large-suv", "corvette"], ["Ford Mustang", "فورد موستانج", "large-suv", "mustang"],
+    ];
+    const half = Number(process.env.HALF ?? 0);
+    const jobs = cars.filter((_, i) => !half || i % 2 === half - 1).flatMap((car, i) => ["en", "ar"].flatMap((l) => [true, false].map((phone) => ({ car, i, l, phone }))));
+    const one = async ({ car: [en, ar, body, file], i, l, phone }) => {
+      const own = l === "en" ? en : ar, typed = file === "defender" ? `${own} 110` : own;
+      const name = `${en} ${l} ${phone ? "phone" : "desktop"}`, online = (i + (l === "ar") + phone) % 2 === 0;
+      const p = await visit(b, { l, phone, at: "#quote", api: (o) => ({ json: o.payment === "online"
+        ? { ok: true, ref: "PPF-EVERY1", priceQar: o.expectedPriceQar, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-EVERY1"]] } }
+        : { ok: true, ref: "PPF-EVERY1", priceQar: 1, payment: "handover" } }) });
+      await p.w.locator("input[type=search]").fill(typed); await p.w.locator("input[type=search]").press("Enter"); await on3d(p);
+      check(p.three.some((u) => u.includes(`/${file}.glb`)) && (await p.w.locator('[class*="__note"]').innerText()).includes(own), `${name}: its own drawing`, await p.w.locator('[class*="__note"]').innerText());
+      const shown = (await p.w.locator('button[class*="__car"]').innerText()).split("\n")[0].trim();
+      const wrong = [], price = async (sel, what) => {
+        const { priceQar } = quotePpf({ body, ...sel }), bar = await p.bar();
+        if (priceQar === null ? /\d|[٠-٩]/.test(bar) : digits(bar) !== priceQar) wrong.push(`${what}: ${bar}, not ${priceQar}`);
+      };
+      for (const coverage of ["front-end", "full-front", "full-body"]) { await p.pick(coverage); for (const film of films) { await p.film(film); await price({ coverage, parts: [], film }, `${coverage} ${film}`); } }
+      // Panels: the front of the car, picked one by one, is the package; one more is a job of its own.
+      await p.pick("full-front"); await p.pick("custom"); for (const film of films) { await p.film(film); await price({ coverage: "full-front", parts: [], film }, `panels ${film}`); }
+      await p.w.getByRole("button", { name: l === "en" ? "Roof" : "السقف" }).click();
+      for (const film of films) { await p.film(film); await price({ coverage: "custom", parts: [...front, "roof"], film }, `panels and roof ${film}`); }
+      check(wrong.length === 0, `${name}: 20 prices match the price list`, wrong.join(" | "));
+      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 3], due = quotePpf({ body, coverage, parts: [], film }).priceQar;
+      await p.pick(coverage); await p.film(film); await p.go(); await p.fill({ pay: online ? "online" : "handover", email: online ? "test@example.com" : "" }); await p.submit();
+      await (online ? p.getByText("SADAD stand-in") : p.w.locator('[class*="__done"]')).waitFor();
+      const sent = p.bookings[0];
+      check(p.bookings.length === 1 && sent.body === body && sent.coverage === coverage && sent.film === film && sent.payment === (online ? "online" : "handover") && (!online || sent.expectedPriceQar === ppfOnlinePriceQar(due))
+        && `${sent.make} ${sent.model}` === shown, `${name}: ${coverage} ${film} is booked, paid ${online ? "online" : "at handover"}`, JSON.stringify(sent));
+      await p.end(name);
+    };
+    await Promise.all([0, 1, 2, 3].map(async () => { for (let next; (next = jobs.shift());) await one(next).catch((e) => check(false, `${next.car[0]} ${next.l} ${next.phone} stopped`, String(e).split("\n")[0])); }));
+  },
+
+  // What is covered shows in gold the moment it is chosen; choosing a film shows the film.
+  async look(b) {
+    for (const [phone, x, y] of [[true, 120, 138], [false, 330, 380]]) {
+      const name = phone ? "phone" : "desktop", p = await visit(b, { phone, at: "#quote" }); await on3d(p);
+      await p.w.locator('[data-shape="large-suv"]').click();
+      const button = p.w.locator('[class*="__look"]'), note = () => p.w.locator('[class*="__note"]').innerText();
+      // The bonnet's own colour, from the page as it is drawn: gold is far redder than it is blue.
+      const gold = async () => { await p.waitForTimeout(1600); const png = (await p.screenshot({ clip: { x, y, width: 4, height: 4 } })).toString("base64"); const [r, , bl] = await p.evaluate(async (src) => { const i = new Image(); i.src = "data:image/png;base64," + src; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = 4; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return [...g.getImageData(1, 1, 1, 1).data]; }, png); return r - bl > 60; };
+      check(!(await gold()), `${name}: a car opens in its own paint`);
+      await p.pick("full-front"); check(await gold() && /Gold/.test(await note()), `${name}: Full Front turns the bonnet gold`, await note());
+      await p.w.locator('[data-film="matte"] input').check({ force: true }); check(!(await gold()) && /Satin/.test(await note()), `${name}: choosing a film shows the film`, await note());
+      await button.click(); check(await gold(), `${name}: the button shows the coverage again`);
+      await button.click(); check(!(await gold()), `${name}: and the film again`);
+      await p.go(); await p.w.locator("form").waitFor(); if (!phone) check(await gold(), `${name}: the form keeps the covered panels in view`);
+      await p.fill({ car: "Patrol", pay: "handover" }); await p.submit(); await p.w.locator('[class*="__done"]').waitFor();
+      check(/Covered\s+Front bumper, Bonnet, Front fenders, Headlights, Side mirrors/.test(await p.w.locator('[class*="__receipt"]').innerText()), `${name}: the receipt lists the covered panels`, await p.w.locator('[class*="__receipt"]').innerText());
+      await p.end(`look ${name}`);
+    }
   },
 
   // Nothing cut off, too small to tap or too small to read.

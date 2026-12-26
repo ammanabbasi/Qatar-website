@@ -121,7 +121,7 @@ test("every car has its 3D file and every picture the page can ask for", () => {
     const names = ["thumb", ...PRESET_COVERAGES];
     for (const side of ["front", "rear"]) {
       names.push(side);
-      for (const part of pictures[model][side]) for (const finish of ["gloss", "satin", "colour"]) names.push(`${side}-${finish}-${part}`);
+      for (const part of pictures[model][side]) for (const finish of ["marked", "gloss", "satin", "colour"]) names.push(`${side}-${finish}-${part}`);
     }
     assert.ok(existsSync(`public/ppf/3d/${model}.glb`), model);
     for (const name of names) assert.ok(existsSync(`public/ppf/3d/${model}/${name}.webp`), `${model}/${name}`);

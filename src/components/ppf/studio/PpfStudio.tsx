@@ -53,6 +53,8 @@ export function PpfStudio(props: StudioProps) {
   const [paint, setPaint] = useState<Paint>("white");
   const [prism, setPrism] = useState(PRISM_EXAMPLES[0]);
   const [lifted, setLifted] = useState(false);
+  /** Covered panels in solid gold, or the film as it looks. Null: whichever says more about the choice made so far. */
+  const [showCover, setShowCover] = useState<boolean | null>(null);
   const [view, setView] = useState<{ key: ViewKey; n: number }>({ key: "front", n: 0 });
   const [reveal, setReveal] = useState<{ part: PartKey; n: number } | null>(null);
   const [mode, setMode] = useState<StageMode | null>(null);
@@ -95,7 +97,9 @@ export function PpfStudio(props: StudioProps) {
   const building = step === "build" && !result;
   const typing = typingOn === screen;
 
-  const state: StudioState = { paint: PAINTS[paint], parts, coverage: booked, film, prism, lifted };
+  // With the whole car covered there is nothing to tell apart, so it shows the finish.
+  const marked = !lifted && ((building ? showCover : null) ?? booked !== "full-body");
+  const state: StudioState = { paint: PAINTS[paint], parts, coverage: booked, film, prism, lifted, marked };
 
   // ── choices ─────────────────────────────────────────────────────────
   const partName = (key: PartKey) => PARTS.find((p) => p.key === key)!.name[locale].replace(/ \((full|كامل)\)/, "");
@@ -105,6 +109,7 @@ export function PpfStudio(props: StudioProps) {
     if (adding) next.add(part);
     const delta = partDelta(quote, part);
     onQuote({ picked: next });
+    setShowCover(true);
     const text = (adding ? t.added : t.removed).replace("{part}", partName(part));
     setSaid(text);
     if (fromCar) setBubble({ text: delta ? `${text}${comma}${adding ? "+" : "−"}${money(Math.abs(delta))}` : text, offer: false, n: Date.now() });
@@ -122,10 +127,12 @@ export function PpfStudio(props: StudioProps) {
   function choosePanels() {
     // Start from what is already covered, so nothing has to be picked twice.
     onQuote({ coverage: "custom", ...(coverage === "full-front" && picked.size === 0 && { picked: new Set(PRESET_PARTS["full-front"]) }) });
+    setShowCover(true);
     setBubble(null);
   }
   function chooseCoverage(key: CoverageKey) {
     onQuote({ coverage: key });
+    setShowCover(true);
     setBubble(null);
     if (key === "front-end" || key === "full-front") setView((v) => (v.key === "front" ? v : { key: "front", n: v.n + 1 }));
   }
@@ -207,7 +214,7 @@ export function PpfStudio(props: StudioProps) {
             </button>
           )}
           <p className={styles.note}>
-            <span>{t.noteFilm[film]}</span> <span>{note}</span>
+            <span>{marked ? t.noteMarked : t.noteFilm[film]}</span> <span>{note}</span>
           </p>
           <button type="button" className={styles.round} aria-label={t.close} onClick={onClose}><CloseIcon className="size-5" /></button>
         </div>
@@ -226,6 +233,9 @@ export function PpfStudio(props: StudioProps) {
           <div className={styles.moves}>
             {mode === "3d" ? (
               <>
+                <button type="button" className={styles.look} disabled={parts.size === 0} onClick={() => { setLifted(false); setShowCover(!marked); }}>
+                  {marked ? t.showFinish : t.showCover}
+                </button>
                 <button type="button" className={styles.lift} aria-pressed={lifted} disabled={parts.size === 0} onClick={() => setLifted(!lifted)}>
                   {lifted ? t.lay : t.lift}
                 </button>
@@ -236,7 +246,7 @@ export function PpfStudio(props: StudioProps) {
                   <TurnIcon />
                 </button>
               </>
-            ) : <button type="button" className={styles.lift} onClick={() => setMode("3d")}>{t.start3d}</button>}
+            ) : <button type="button" className={styles.look} onClick={() => setMode("3d")}>{t.start3d}</button>}
             <div className={styles.views} role="group" aria-label={t.turn}>
               {VIEW_ORDER.filter((k) => mode === "3d" || k === "front" || k === "rear").map((key) => (
                 <button key={key} type="button" aria-pressed={view.key === key} onClick={() => setView((v) => ({ key, n: v.n + 1 }))}>{t.views[key]}</button>
@@ -253,6 +263,7 @@ export function PpfStudio(props: StudioProps) {
           {result ? (
             <Result
               {...props} result={result} heading={heading} summary={summary} car={carName(car) || t.shapes[car?.shape ?? "large-suv"]}
+              covered={booked === "front-end" ? t.coverage["front-end"].line : partList.map(partName).join(comma)}
               price={wording(price)} priceQar={"qar" in price ? price.qar : undefined}
             />
           ) : step === "details" && car ? (
@@ -327,7 +338,7 @@ export function PpfStudio(props: StudioProps) {
                   <div className={styles.parts}>
                     <div className={styles.partsHead}>
                       <p>{t.panelsTitle}</p>
-                      <button type="button" onClick={() => onQuote({ picked: new Set(pickedHere.length === panels.length ? [] : panels) })}>
+                      <button type="button" onClick={() => { onQuote({ picked: new Set(pickedHere.length === panels.length ? [] : panels) }); setShowCover(true); }}>
                         {pickedHere.length === panels.length ? t.clear : t.selectAll}
                       </button>
                     </div>
@@ -354,7 +365,7 @@ export function PpfStudio(props: StudioProps) {
                 <div className={styles.cards} data-films="true">
                   {FILMS.map(({ key, name, warrantyYears }) => (
                     <label key={key} className={styles.card} data-film={key}>
-                      <input type="radio" name={`${uid}-film`} checked={film === key} onChange={() => onQuote({ film: key })} />
+                      <input type="radio" name={`${uid}-film`} checked={film === key} onChange={() => { onQuote({ film: key }); setShowCover(false); }} />
                       <span className={styles.name}><bdi>{shortFilm(name.en)}</bdi></span>
                       <span className={styles.finish}>{key === "pro-plus" ? t.finish.pro : t.finish[key]}</span>
                       <span className={styles.years}>{t.years[warrantyYears]}</span>
@@ -370,7 +381,7 @@ export function PpfStudio(props: StudioProps) {
                   <div className={styles.prism} role="group" aria-label={t.colours}>
                     <span>{t.colours}</span>
                     {PRISM_EXAMPLES.map((c, i) => (
-                      <button key={c} type="button" aria-label={`${t.colours} ${i + 1}`} aria-pressed={prism === c} style={{ background: c }} onClick={() => setPrism(c)} />
+                      <button key={c} type="button" aria-label={`${t.colours} ${i + 1}`} aria-pressed={prism === c} style={{ background: c }} onClick={() => { setPrism(c); setShowCover(false); }} />
                     ))}
                   </div>
                 )}
