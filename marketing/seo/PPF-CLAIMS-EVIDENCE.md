@@ -56,7 +56,8 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
    artwork both say 5. So the site calls the 8 years a "film warranty", never a VTEK warranty. The PPF page still links
    to VTEK's warranty page for its terms, and a customer who opens it will see 5 years there. The "5 YEARS"
    badge was taken off the two product pictures and the line-up picture (it was not redrawn as 8).
-   **Still needed:** the 8-year term in writing from VTEK, or ABK's decision to cover years 6 to 8 itself.
+   Terms section 4 now says so openly: VTEK publishes 5 years, and ABK itself covers the same defects from then until
+   8 years from the fitting date. If VTEK confirms 8 years in writing, shorten that paragraph to VTEK's warranty alone.
 2. **Installer proof.** The partner centres stay unnamed, so the page points to what VTEK's own record shows (installer
    details on the e-warranty). To go further, ask VTEK for an authorisation letter or a crawlable installer listing, and
    decide whether a redacted certificate can be shown.

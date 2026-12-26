@@ -1050,7 +1050,7 @@ Who fits the car:
 If something goes wrong:
 1. Message ABK on WhatsApp with photos of the problem.
 2. We inspect it and arrange the repair with the installer. Covered fitting problems in the first 12 months are put right at no cost.
-3. For a film defect we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect.
+3. For a film defect we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends.
 
 ### Booking terms
 - Typical fitting time: partial front same day (5–7 hrs); full front 1 day; full body 2–3 days.
@@ -1250,7 +1250,7 @@ Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The e
 The film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO 10 years, PRO PLUS 12 years, MATTE and PRISM 8 years, and ULTIMATE 15 years (special roll order). Each job is registered on VTEK's e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 ### PPF Q13: What if something goes wrong with the film or the fitting?
-Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. VTEK also says its warranty can be transferred to a new owner with proof of purchase.
+Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends. VTEK also says its warranty can be transferred to a new owner with proof of purchase.
 
 ### PPF Q14: Can I fit PPF on a new car, or after a repaint?
 Yes on a new car: VTEK says factory paint is fully cured when the car leaves the assembly line. After a respray VTEK recommends waiting about 2 months so the paint cures fully. Tell us in the booking form if the car was recently repainted.

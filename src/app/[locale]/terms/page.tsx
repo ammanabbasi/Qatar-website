@@ -10,6 +10,8 @@ import { LegalSection } from "@/components/legal/LegalSection";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { SITE } from "@/lib/constants";
+import { FILMS, type FilmKey } from "@/data/ppfInstall";
+import { VTEK_MATTE_PRISM_YEARS } from "@/data/ppfEvidence";
 import {
   DELIVERY,
   DISCOUNT_ENTRY,
@@ -56,7 +58,14 @@ export default async function TermsPage({
   // Sections 9 (retail orders) and 10 (returns) came later; they read best
   // after product information, and renumbering would move the PPF terms' anchor.
   const sections = [1, 2, 9, 10, 3, 4, 5, 6, 7, 8] as const;
-  const offer = {
+  // Western digits, as in the rest of the PPF terms.
+  const years = (n: number) => (l === "ar" ? `${n} ${n <= 10 ? "سنوات" : "سنة"}` : `${n} years`);
+  const filmYears = (key: FilmKey) => years(FILMS.find((f) => f.key === key)!.warrantyYears);
+  const values = {
+    pro: filmYears("pro"),
+    proPlus: filmYears("pro-plus"),
+    matte: filmYears("matte"),
+    vtekMatte: years(VTEK_MATTE_PRISM_YEARS),
     freeAmount: formatQar(DELIVERY.freeThresholdQar, l),
     fee: formatQar(DELIVERY.feeQar, l),
     low: formatPercent(DISCOUNT_ENTRY.percent, l),
@@ -94,7 +103,7 @@ export default async function TermsPage({
                         : undefined
                 }
                 title={t(`section${i}Title`)}
-                body={t(`section${i}Body`, offer)}
+                body={t(`section${i}Body`, values)}
               />
             ))}
           </article>

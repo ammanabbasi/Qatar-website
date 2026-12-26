@@ -396,8 +396,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ماذا لو حدثت مشكلة في الفيلم أو التركيب؟",
     },
     a: {
-      en: "Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. VTEK also says its warranty can be transferred to a new owner with proof of purchase.",
-      ar: "راسل ABK على واتساب مع صور للمشكلة. نفحصها ونرتّب الإصلاح مع المُركّب؛ وتُعالج مشكلات التركيب المشمولة خلال أول 12 شهراً دون أي تكلفة. وفي حال عيب في الفيلم نرفع المطالبة إلى VTEK: تبدأ شروطها كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. كما تذكر VTEK أن ضمانها يمكن نقله إلى مالك جديد مع إثبات الشراء.",
+      en: "Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends. VTEK also says its warranty can be transferred to a new owner with proof of purchase.",
+      ar: "راسل ABK على واتساب مع صور للمشكلة. نفحصها ونرتّب الإصلاح مع المُركّب؛ وتُعالج مشكلات التركيب المشمولة خلال أول 12 شهراً دون أي تكلفة. وفي حال عيب في الفيلم نرفع المطالبة إلى VTEK: تبدأ شروطها كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. وبعد انتهاء مدة VTEK لفيلمي MATTE وPRISM، تتولى ABK المطالبة بنفسها حتى نهاية مدة ضمان الفيلم. كما تذكر VTEK أن ضمانها يمكن نقله إلى مالك جديد مع إثبات الشراء.",
     },
   },
   {

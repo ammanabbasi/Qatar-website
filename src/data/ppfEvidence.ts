@@ -58,6 +58,12 @@ export function yearsPhrase(n: number, locale: "en" | "ar"): string {
   return `${formatNumber(n, "ar")} ${n >= 3 && n <= 10 ? "سنوات" : "سنة"}`;
 }
 
+/**
+ * VTEK's own published term for MATTE and PRISM (its warranty chart, re-read
+ * 2026-12-26). The 8 years sold are ABK's term: Terms section 4 says who covers which years.
+ */
+export const VTEK_MATTE_PRISM_YEARS = 5;
+
 /** Stable anchor on /terms for the PPF booking terms (Terms section 4). */
 export const TERMS_PPF_PATH = "/terms#ppf-bookings";
 
@@ -170,8 +176,8 @@ export const CLAIM_STEPS: LocalizedText[] = [
     ar: "نفحصها ونرتّب الإصلاح مع المُركّب. مشكلات التركيب المشمولة خلال أول 12 شهراً تُعالج دون أي تكلفة.",
   },
   {
-    en: "For a film defect we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect.",
-    ar: "في حال عيب في الفيلم نرفع المطالبة إلى VTEK. تبدأ شروط VTEK كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع.",
+    en: "For a film defect we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends.",
+    ar: "في حال عيب في الفيلم نرفع المطالبة إلى VTEK. تبدأ شروط VTEK كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. وبعد انتهاء مدة VTEK لفيلمي MATTE وPRISM، تتولى ABK المطالبة بنفسها حتى نهاية مدة ضمان الفيلم.",
   },
 ];
 

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   BODY_TYPES, CUSTOM_MINIMUM_QAR, FILMS, PART_KEYS, PRESET_COVERAGES, PRESET_PARTS, quotePpf, quotePpfRange, type PartKey,
 } from "../src/data/ppfInstall.ts";
+import { VTEK_MATTE_PRISM_YEARS } from "../src/data/ppfEvidence.ts";
 import { QATAR_CARS } from "../src/data/qatarCars.ts";
 import { COPY } from "../src/components/ppf/studio/copy.ts";
 import { MODELS, modelFor, modelsOf, ownModel, type Model } from "../src/components/ppf/studio/models.ts";
@@ -144,4 +145,16 @@ test("every film shows its warranty in both languages, and MATTE and PRISM show 
   }
   // The 8 years are ABK's word: VTEK's own chart says 5, so the label names no maker.
   for (const copy of [COPY.en, COPY.ar]) assert.doesNotMatch(copy.factsFilm, /VTEK/);
+});
+
+test("the booking terms take every film's years from the film list, in both languages", () => {
+  const years = (key: string) => FILMS.find((f) => f.key === key)!.warrantyYears;
+  assert.equal(years("matte"), years("prism"), "the terms give MATTE and PRISM one figure");
+  assert.ok(VTEK_MATTE_PRISM_YEARS < years("matte"), "the terms say ABK covers the years after VTEK's");
+  for (const locale of ["en", "ar"]) {
+    const body: string = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")).Terms.section4Body;
+    for (const key of ["pro", "proPlus", "matte", "vtekMatte"]) assert.ok(body.includes(`{${key}}`), `${locale} ${key}`);
+    const film = body.split("\n\n").find((p) => p.includes("{proPlus}"))!;
+    assert.doesNotMatch(film, /[0-9٠-٩]/, `${locale}: no year typed by hand`);
+  }
 });
