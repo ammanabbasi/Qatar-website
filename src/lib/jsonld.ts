@@ -1,7 +1,7 @@
 import { SITE } from "./constants";
 import { defaultSocialImage } from "./seo";
 import { BODY_TYPES, COVERAGES, FILMS, type PresetPrice } from "@/data/ppfInstall";
-import { PRODUCTS } from "@/data/products";
+import { PRODUCTS, type CategoryKey, type UseKey } from "@/data/products";
 import { DELIVERY } from "./pricing";
 
 /**
@@ -16,6 +16,7 @@ const IDS = {
   business: `${SITE.url}#business`,
   website: `${SITE.url}#website`,
   shipping: `${SITE.url}#shipping`,
+  returns: `${SITE.url}#returns`,
 } as const;
 
 /**
@@ -55,6 +56,13 @@ function shippingServiceJsonLd() {
     ],
   };
 }
+
+/**
+ * Offers point at the organization's return policy by @id alone, the form
+ * Google documents for a store-wide policy. Without it Search Console flags
+ * "Missing field 'hasMerchantReturnPolicy' (in 'offers')" on every product.
+ */
+const OFFER_RETURNS = { "@id": IDS.returns };
 
 const OFFER_SHIPPING = {
   "@type": "OfferShippingDetails",
@@ -154,6 +162,7 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
     hasShippingService: shippingServiceJsonLd(),
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",
+      "@id": IDS.returns,
       applicableCountry: "QA",
       returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
       merchantReturnDays: 7,
@@ -310,13 +319,68 @@ export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
  * per-SKU reviews, so emitting `WebPage` keeps Rich Results 100% valid while
  * preserving full entity metadata for search and AI crawlers.
  */
+/**
+ * Google Product Category ids (taxonomy 2021-09-21) by product use, else by
+ * catalogue category. Where no leaf fits the product, the parent does.
+ */
+const GPC = {
+  care: "913", // Vehicle Maintenance, Care & Decor
+  cleaning: "2895", // … > Vehicle Cleaning
+  wash: "2590", // … > Vehicle Cleaning > Car Wash Solutions
+  protect: "2643", // … > Vehicle Cleaning > Vehicle Waxes, Polishes & Protectants
+  glass: "2846", // … > Vehicle Cleaning > Vehicle Glass Cleaners
+  homeFragrance: "592", // Home & Garden > Decor > Home Fragrances
+} as const;
+const GPC_BY_USE: Partial<Record<UseKey, string>> = {
+  "wash-wax": GPC.wash,
+  "foam-wash": GPC.wash,
+  compound: GPC.protect,
+  "spray-wax": GPC.protect,
+  "trim-dressing": GPC.protect,
+  restorer: GPC.protect,
+  "tyre-shine": GPC.protect,
+  "interior-protect": GPC.protect,
+  "glass-care": GPC.glass,
+};
+const GPC_BY_CATEGORY: Record<CategoryKey, string> = {
+  film: GPC.care,
+  shampoo: GPC.wash,
+  polish: GPC.cleaning,
+  ceramic: GPC.protect,
+  dressing: GPC.protect,
+  tyre: GPC.cleaning,
+  interior: GPC.cleaning,
+  cleaners: GPC.cleaning,
+  tools: GPC.cleaning,
+  fragrance: GPC.homeFragrance,
+};
+
+/**
+ * schema.org `category`: Google's code, plus the shop's own label when it has
+ * Latin letters. Google rejects Arabic-only text ("Invalid value in field
+ * 'category'" in Search Console), so Arabic pages carry the code alone.
+ */
+function productCategoryJsonLd(category: CategoryKey, use: UseKey | undefined, label: string) {
+  return [
+    {
+      "@type": "CategoryCode",
+      inCodeSet: "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt",
+      codeValue: (use && GPC_BY_USE[use]) || GPC_BY_CATEGORY[category],
+    },
+    ...(/[a-z]/i.test(label) ? [label] : []),
+  ];
+}
+
 export function productJsonLd(opts: {
   name: string;
   description: string;
   brand: string;
   /** The brand's own website, when ABK's brand hub names one. */
   brandUrl?: string;
-  category: string;
+  category: CategoryKey;
+  use?: UseKey;
+  /** The category's name in the page's language. */
+  categoryLabel: string;
   sku: string;
   images: string[];
   url: string;
@@ -356,7 +420,7 @@ export function productJsonLd(opts: {
     name: opts.name,
     description: opts.description,
     sku: opts.sku,
-    category: opts.category,
+    category: productCategoryJsonLd(opts.category, opts.use, opts.categoryLabel),
     brand: { "@type": "Brand", name: opts.brand, ...(opts.brandUrl ? { url: opts.brandUrl } : {}) },
     image: opts.images,
     url: opts.url,
@@ -393,6 +457,7 @@ export function productJsonLd(opts: {
               seller: { "@id": IDS.organization },
               areaServed: { "@type": "Country", name: "Qatar" },
               shippingDetails: OFFER_SHIPPING,
+              hasMerchantReturnPolicy: OFFER_RETURNS,
             })),
           },
         }
@@ -408,6 +473,7 @@ export function productJsonLd(opts: {
               seller: { "@id": IDS.organization },
               areaServed: { "@type": "Country", name: "Qatar" },
               shippingDetails: OFFER_SHIPPING,
+              hasMerchantReturnPolicy: OFFER_RETURNS,
             },
           }
         : {}),
