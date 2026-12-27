@@ -42,6 +42,7 @@ import {
   captureSessionAttribution,
   markAiVisitReported,
 } from "@/lib/attribution";
+import { SITE } from "@/lib/constants";
 
 type GtagArgs = IArguments | unknown[];
 type PlausibleFn = ((event: string, opts?: { props?: Record<string, string> }) => void) & {
@@ -258,6 +259,16 @@ function onClick(event: MouseEvent) {
   // inconsistently across browsers.
   const href = anchor.getAttribute("href") || "";
   let key = classify(href);
+
+  // Opening the Google listing (map, directions, reviews) is the nearest thing
+  // to a showroom visit the site can see. GA4 only: not an Ads conversion.
+  if (!key && href.startsWith(SITE.mapsUrl)) {
+    (window as WindowWithGtag).gtag?.("event", "google_maps_click", {
+      ...attributionEventParams(),
+      page_path: window.location.pathname,
+    });
+    return;
+  }
   if (!key) return;
 
   // A paid order's "send on WhatsApp" follows a purchase that trackPurchase

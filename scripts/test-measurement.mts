@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ADS_CONVERSION_ID, GA_MEASUREMENT_IDS } from "../src/lib/ads-conversions.ts";
 import { attributionEventParams, captureSessionAttribution, readBookingAttribution } from "../src/lib/attribution.ts";
+import { SITE } from "../src/lib/constants.ts";
 import { setAdsUserData, trackDealerEnquiry, trackPpfBooking, trackPurchase } from "../src/lib/analytics.ts";
 
 function memory() {
@@ -72,6 +73,19 @@ function tap(placement: string) {
   };
   click({ target: { closest: () => anchor } });
 }
+
+test("a Google Maps tap is a GA4 event and never an Ads conversion", () => {
+  visit("https://www.google.com/");
+  const anchor = {
+    dataset: {},
+    classList: Object.assign([], { contains: () => false }),
+    getAttribute: () => SITE.mapsUrl,
+  };
+  click({ target: { closest: () => anchor } });
+  assert.equal(events("google_maps_click").length, 1);
+  assert.equal(events("google_maps_click")[0].page_path, "/ar");
+  assert.equal(events("conversion").length, 0);
+});
 
 test("Copilot visits register, lookalike hostnames never count as AI citations", () => {
   for (const host of ["copilot.com", "copilot.microsoft.com", "copilot.cloud.microsoft"]) {
