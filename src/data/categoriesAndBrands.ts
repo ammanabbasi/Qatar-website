@@ -240,7 +240,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
   {
     slug: "shampoo",
     title: {
-      en: "Car Wash Shampoos & 20L Snow Foam in Doha, Qatar | ABK",
+      en: "Car Shampoo & Car Wash Foam in Qatar, 473 ml–20 L | ABK",
       ar: "شامبو غسيل السيارات ورغوة الثلج 20 لتر في الدوحة، قطر | ABK",
     },
     description: {
@@ -269,7 +269,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "غسيل آمن ورغوة كثيفة للمغاسل والأفراد",
     },
     h1: {
-      en: "Car Wash Shampoos, Snow Foams & 20L Commercial Drums in Qatar",
+      en: "Car Wash Shampoo & Snow Foam in Qatar, from 473 ml to 20 Litres",
       ar: "شامبوهات غسيل السيارات، الرغوة الكثيفة وعبوات الورش 20 لتر في قطر",
     },
     subtitle: {

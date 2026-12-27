@@ -185,6 +185,12 @@ export const ARTICLES: Article[] = [
       en: "How Much Does PPF Cost in Qatar? (2026 Price Guide)",
       ar: "كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)",
     },
+    // Arabic searches ask for "سعر" (price); this page had 137 impressions and
+    // no click in the three months to 25 Dec 2026. English stays as it was.
+    seoTitle: {
+      en: "How Much Does PPF Cost in Qatar? (2026 Price Guide)",
+      ar: "سعر حماية PPF للسيارات في قطر 2026: الأمامية والهيكل الكامل",
+    },
     description: {
       en: `PPF prices in Qatar (2026): VTEK film from ${q(fromPrice("front-end"), "en")} (partial front), ${q(fromPrice("full-front"), "en")} (full front) & ${q(fromPrice("full-body"), "en")} (full body), plus quote tips.`,
       ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
@@ -775,8 +781,10 @@ export const ARTICLES: Article[] = [
       ar: "كم تكلفة الطلاء السيراميكي في قطر؟ (دليل أسعار 2026 للسيدان والدفع الرباعي)",
     },
     seoTitle: {
-      en: "How Much Does Ceramic Coating Cost in Qatar? (2026)",
-      ar: "كم تكلفة الطلاء السيراميكي في قطر؟ (دليل أسعار 2026)",
+      // "price" gets 13 times the search impressions of "cost" (GSC, 3 months
+      // to 25 Dec 2026: 129 vs 10); the H1 keeps the question.
+      en: "Ceramic Coating Price in Qatar (2026): Costs by Car Size",
+      ar: "سعر النانو سيراميك للسيارات في قطر 2026 حسب حجم السيارة",
     },
     description: {
       en: "2026 ceramic coating prices in Qatar: Doha studio estimates QAR 800–3,200 (sedans to large 4x4s), Autotriz kits QAR 250–280, and how to compare quotes.",
