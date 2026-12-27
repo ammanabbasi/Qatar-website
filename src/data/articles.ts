@@ -576,7 +576,7 @@ export const ARTICLES: Article[] = [
               { en: "ILoveQatar.net", ar: "ILoveQatar.net" },
               { en: "20%", ar: "20%" },
               { en: "Up to 100%", ar: "حتى 100%" },
-              { en: "July 2021", ar: "يوليو 2021" },
+              { en: "April 2025, citing the Madinat Khalifa Traffic Department", ar: "أبريل 2025، نقلاً عن إدارة المرور في مدينة خليفة" },
             ],
             [
               { en: "YallaMotor", ar: "YallaMotor" },
@@ -592,8 +592,8 @@ export const ARTICLES: Article[] = [
             ],
           ],
           source: {
-            en: "Read 3 November 2026.",
-            ar: "قُرئت في 3 نوفمبر 2026.",
+            en: "ILoveQatar.net read 26 December 2026; the others 3 November 2026.",
+            ar: "قُرئ ILoveQatar.net في 26 ديسمبر 2026، والبقية في 3 نوفمبر 2026.",
           },
         },
       },
