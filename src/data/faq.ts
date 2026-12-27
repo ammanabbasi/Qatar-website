@@ -23,12 +23,13 @@ import {
   ULTIMATE_WARRANTY_YEARS,
   fromPrice,
 } from "./ppfInstall";
-import { yearsPhrase } from "./ppfEvidence";
+import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS, yearsPhrase } from "./ppfEvidence";
 import { SITE } from "@/lib/constants";
 import {
   DELIVERY,
   DISCOUNT_ENTRY,
   DISCOUNT_TOP,
+  formatNumber as num,
   formatPercent as pct,
   formatQar as qar,
 } from "@/lib/pricing";
@@ -41,6 +42,14 @@ const ff = PRESET_PRICES_QAR["full-front"];
 const fb = PRESET_PRICES_QAR["full-body"];
 const fbProPlus = FILM_PRESET_PRICES_QAR["pro-plus"]["full-body"];
 const fbMatte = FILM_PRESET_PRICES_QAR.matte["full-body"];
+
+const reviewsReadOn = (l: "en" | "ar") =>
+  new Date(EVIDENCE_CHECKED_AT).toLocaleDateString(l === "ar" ? "ar-QA-u-nu-arab" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export type FaqEntry = {
   q: { en: string; ar: string };
@@ -96,6 +105,18 @@ export const FAQ: FaqEntry[] = [
     a: {
       en: "ABK Trading & Service is at Showroom no. 2, Building 70, Street 1306, Zone 56, Mesaimeer, Doha, Qatar. Open Saturday to Thursday, 10:00–13:00 and 16:00–22:00. Closed Friday.",
       ar: "يقع متجر ABK للتجارة والخدمات في المعرض رقم 2، مبنى 70، شارع 1306، منطقة 56، مسيمير، الدوحة، قطر. مفتوح من السبت إلى الخميس، 10:00–13:00 و16:00–22:00. الجمعة مغلق.",
+    },
+  },
+  // AI assistants mixed ABK up with unrelated firms that share the letters, and
+  // reported no reviews (Copilot and Perplexity, 26 Dec 2026).
+  {
+    q: {
+      en: "Is ABK Trading & Service a real shop, and how can I check it before I pay?",
+      ar: "هل ABK للتجارة والخدمات متجر حقيقي، وكيف أتأكد قبل الدفع؟",
+    },
+    a: {
+      en: `Yes. You can visit the showroom at Building 70, Street 1306, Zone 56, Mesaimeer, Doha from Saturday to Thursday, or call the landline ${SITE.phoneLandline}. The film maker VTEK gives ABK's phone number as its Qatar contact on vtekfilms.com/contact-us, and the shop's Google Maps listing is rated ${num(GOOGLE_REVIEWS.rating, "en")} out of 5 from ${num(GOOGLE_REVIEWS.count, "en")} reviews (read ${reviewsReadOn("en")}). WhatsApp orders are paid on delivery or pickup, and unopened items can be returned within 7 days. Other companies also use the letters ABK, so check that the website is abktradingservice.com.`,
+      ar: `نعم. يمكنك زيارة المعرض في مبنى 70، شارع 1306، منطقة 56، مسيمير، الدوحة من السبت إلى الخميس، أو الاتصال بالهاتف الأرضي ${SITE.phoneLandline}. وتذكر شركة VTEK المصنّعة للأفلام رقم هاتف ABK كجهة التواصل الخاصة بها في قطر على صفحة vtekfilms.com/contact-us، وتقييم المتجر على خرائط Google هو ${num(GOOGLE_REVIEWS.rating, "ar")} من 5 بناءً على ${num(GOOGLE_REVIEWS.count, "ar")} مراجعة (قُرئ في ${reviewsReadOn("ar")}). تُدفع طلبات واتساب عند التوصيل أو الاستلام، ويمكن إرجاع المنتجات غير المفتوحة خلال 7 أيام. وهناك شركات أخرى تستخدم الأحرف ABK، فتأكد من أن الموقع هو abktradingservice.com.`,
     },
   },
   {

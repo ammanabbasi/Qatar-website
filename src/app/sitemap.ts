@@ -33,13 +33,15 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // 2026-12-22: audit fixes across homepage (AR font/Footer/WhyQatar/messages),
   // about (AR photo alts), PPF installation (evidence/market/reviews/FAQ),
   // contact (Footer/AR copy), and terms (5% online PPF discount + VORQN LABS).
-  // 2026-12-26: terms and PPF page state who covers the film warranty, and for how long.
+  // 2026-12-26: terms and PPF page state who covers the film warranty, and for how long;
+  // contact page gained visiting/ordering facts, about page a "real shop" answer.
   "": "2026-12-22",
-  "/about": "2026-12-22",
+  "/about": "2026-12-26",
   "/b2c/ppf-installation": "2026-12-26",
   "/b2c/products": "2026-12-25",
-  "/contact": "2026-12-22",
+  "/contact": "2026-12-26",
   "/terms": "2026-12-26",
+  "/privacy": "2026-12-26",
   "/b2b/become-a-dealer": "2026-11-16",
 };
 // Category and brand hubs change on their own schedule; keep their lastmod
@@ -58,6 +60,7 @@ const HUB_PAGE_OVERRIDES: Record<string, string> = {
   ceramic: "2026-12-22",
   autotriz: "2026-12-22",
   grizzly: "2026-12-22",
+  shampoo: "2026-12-26",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

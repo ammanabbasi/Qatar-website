@@ -11,6 +11,7 @@ import { TextLink } from "@/components/ui/TextLink";
 import { PinIcon, ClockIcon, PhoneIcon, MailIcon } from "@/components/ui/Icons";
 import { LazyMapEmbed } from "@/components/contact/LazyMapEmbed";
 import { SITE } from "@/lib/constants";
+import { DELIVERY, formatQar } from "@/lib/pricing";
 import { breadcrumbJsonLd, localBusinessJsonLd } from "@/lib/jsonld";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 
@@ -164,6 +165,29 @@ export default async function ContactPage({
         </Container>
       </section>
 
+      {/* Facts people ask before a visit. The address note is there because the
+          Google listing and VTEK's contact page still show the two numbers
+          swapped (26 Dec 2026): drop it once both are corrected. */}
+      <section className="py-6 lg:py-8">
+        <Container>
+          <h2 className="text-title-sm font-semibold">{t("Contact.goodToKnowTitle")}</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <InfoTile title={t("Contact.findTitle")} body={t("Contact.findBody")} />
+            <InfoTile
+              title={t("Contact.orderTitle")}
+              body={t("Contact.orderBody", {
+                fee: formatQar(DELIVERY.feeQar, l),
+                freeAmount: formatQar(DELIVERY.freeThresholdQar, l),
+              })}
+            />
+            <InfoTile title={t("Contact.fittingTitle")} body={t("Contact.fittingBody")} />
+            <InfoTile title={t("Contact.returnsTitle")} body={t("Contact.returnsBody")}>
+              <TextLink href="/terms#returns">{t("Contact.returnsLink")}</TextLink>
+            </InfoTile>
+          </div>
+        </Container>
+      </section>
+
       {/* Internal cross-links from Contact — common SEO weakness is that
           Contact is a leaf page with no outbound links. Keyword-rich
           anchors give Google a topical map without disrupting the page's
@@ -198,6 +222,24 @@ export default async function ContactPage({
         </Container>
       </section>
     </Shell>
+  );
+}
+
+function InfoTile({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="tile p-6">
+      <h3 className="text-body font-semibold">{title}</h3>
+      <p className="mt-1.5 text-body text-(--color-text-muted)">{body}</p>
+      {children ? <div className="mt-3">{children}</div> : null}
+    </div>
   );
 }
 
