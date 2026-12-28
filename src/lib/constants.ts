@@ -1,3 +1,5 @@
+export const UAE_PPF_PATH = "/b2c/ppf-installation/uae";
+
 export const SITE = {
   name: "ABK Trading & Service",
   shortName: "ABK",

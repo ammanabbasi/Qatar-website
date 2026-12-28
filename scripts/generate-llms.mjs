@@ -21,7 +21,7 @@ registerHooks({
   },
 });
 
-const { SITE } = await import(pathToFileURL(path.join(repoRoot, "src/lib/constants.ts")).href);
+const { SITE, UAE_PPF_PATH } = await import(pathToFileURL(path.join(repoRoot, "src/lib/constants.ts")).href);
 const { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP } = await import(
   pathToFileURL(path.join(repoRoot, "src/lib/pricing.ts")).href
 );
@@ -252,6 +252,7 @@ ABK supplies car care products and currently books VTEK Weather Armor paint prot
 - [ABK Storefront Home (Arabic)](${SITE.url}/ar): الصفحة الرئيسية لمعرض ومنتجات شركة ABK للتجارة والخدمات في مسيمير، الدوحة.
 - [All Detailing & Film Products (${PRODUCTS.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
 - [Installed VTEK PPF in Doha — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed VTEK PPF (from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-body"))} full-body sedan).
+- [PPF installation in the UAE](${SITE.url}/en${UAE_PPF_PATH}) ([العربية](${SITE.url}/ar${UAE_PPF_PATH})) — Request a VTEK installation quote in AED and check availability by emirate on WhatsApp.
 - [Become an Authorized Wholesale Partner (B2B)](${SITE.url}/en/b2b/become-a-dealer): Trade account application for detailing studios, car washes, tint shops, and GCC distributors.
 
 ## Product Categories
@@ -428,6 +429,10 @@ ${ppfEvidence}
 - Payment: for fixed-price packages, pay online at booking via SADAD with a ${PPF_ONLINE_DISCOUNT_PERCENT}% online payment discount (rounded down to whole riyals), or pay the full package price at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
 - Cancellation: full refund up to 48 hours before the confirmed slot (online payments go back to the card used); one free reschedule with 48 hours' notice.
 - Quote builder and booking: ${SITE.url}/en/b2c/ppf-installation (Arabic: ${SITE.url}/ar/b2c/ppf-installation). WhatsApp: ${SITE.phone}.
+
+### UAE installation enquiries
+
+Car owners in the United Arab Emirates can [request a VTEK PPF quote in AED](${SITE.url}/en${UAE_PPF_PATH}) ([بالعربية](${SITE.url}/ar${UAE_PPF_PATH})). Choose an emirate, car, coverage and preferred film. ABK checks availability and fitting details on WhatsApp at ${SITE.phone}. The published prices and online booking terms above apply only in Qatar.
 
 ---
 

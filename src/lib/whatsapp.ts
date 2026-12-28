@@ -532,6 +532,31 @@ export function buildPpfCustomOfferWhatsAppUrl(ctx: PpfCustomOfferMessageContext
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildPpfCustomOfferWhatsAppMessage(ctx))}`;
 }
 
+/** UAE customers ask for a local quote. No Doha price, booking reference or payment. */
+export function buildUaePpfWhatsAppUrl(locale: WALocale, details: {
+  emirate?: string;
+  vehicle?: string;
+  coverage?: string;
+  panels?: string[];
+  film?: string;
+} = {}) {
+  const ar = locale === "ar";
+  const lines = [
+    ar
+      ? "السلام عليكم، أود الحصول على عرض سعر لتركيب فيلم حماية الطلاء VTEK في الإمارات."
+      : "Hi ABK, I’d like a quote for VTEK PPF installation in the UAE.",
+  ];
+  if (details.emirate) lines.push(`${ar ? "الإمارة" : "Emirate"}: ${details.emirate}`);
+  if (details.vehicle?.trim()) lines.push(`${ar ? "السيارة" : "Car"}: ${details.vehicle.trim()}`);
+  if (details.coverage) lines.push(`${ar ? "التغطية" : "Coverage"}: ${details.coverage}`);
+  if (details.panels?.length) lines.push(`${ar ? "الأجزاء" : "Panels"}: ${details.panels.join(ar ? "، " : ", ")}`);
+  if (details.film) lines.push(`${ar ? "الفيلم" : "Film"}: ${details.film}`);
+  lines.push(ar
+    ? "هل يمكن تأكيد السعر بالدرهم شاملاً التركيب، والموقع والمواعيد المتاحة؟"
+    : "Could you confirm the price in AED including fitting, the location and available dates?");
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(lines.join("\n"))}`;
+}
+
 /** Floating bubble on the installation page — an installation enquiry, not a generic "car care products" one. */
 export function buildPpfEnquiryWhatsAppUrl(locale: WALocale): string {
   const text =

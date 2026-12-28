@@ -5,7 +5,8 @@ import {
   BRAND_LANDING_PAGES,
   CATEGORY_LANDING_PAGES,
 } from "@/data/categoriesAndBrands";
-import { SITE } from "@/lib/constants";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
+import { pageLanguages as languages } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 
 // Bump when static-page content meaningfully changes. Pinned (not `new Date()`)
@@ -37,7 +38,8 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // contact page gained visiting/ordering facts, about page a "real shop" answer.
   "": "2026-12-22",
   "/about": "2026-12-26",
-  "/b2c/ppf-installation": "2026-12-26",
+  "/b2c/ppf-installation": "2026-12-28",
+  [UAE_PPF_PATH]: "2026-12-28",
   "/b2c/products": "2026-12-25",
   "/contact": "2026-12-26",
   "/terms": "2026-12-26",
@@ -67,15 +69,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
   const staticLastMod = new Date(STATIC_PAGES_UPDATED_AT);
   const hubLastMod = new Date(HUB_PAGES_UPDATED_AT);
-  // hreflang cluster for one path: both locales plus x-default → English,
-  // mirroring `pageMeta()` so the sitemap and the page <head> never disagree.
-  const languages = (path: string) => ({
-    en: `${base}/en${path}`,
-    "en-QA": `${base}/en${path}`,
-    ar: `${base}/ar${path}`,
-    "ar-QA": `${base}/ar${path}`,
-    "x-default": `${base}/${routing.defaultLocale}${path}`,
-  });
 
   // `""` is the locale root (`/en`, `/ar`) — the B2C homepage renders there
   // directly (it previously lived at `/b2c`, which now 308s to the root).
@@ -85,6 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/b2c/products",
     "/b2c/ppf-installation",
+    UAE_PPF_PATH,
     "/b2c/blog",
     "/b2b/become-a-dealer",
     "/about",
@@ -106,7 +100,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority:
           path === ""
             ? 1.0
-            : path === "/b2c/ppf-installation"
+            : path === "/b2c/ppf-installation" || path === UAE_PPF_PATH
               ? 0.9
               : path === "/privacy" || path === "/terms"
                 ? 0.3

@@ -45,6 +45,10 @@ See `.env.example` for the full set. Two variables matter at build time:
 
 For owner-action launch steps, read `PREFLIGHT.md`. Online payments add their own variables — see the next section.
 
+## UAE installation enquiries
+
+The English and Arabic pages at `/{locale}/b2c/ppf-installation/uae` use the shared vehicle illustrations and VTEK film list. `UaePpfQuote.tsx` hands the selected emirate, car, coverage and film to `buildUaePpfWhatsAppUrl` on ABK’s existing WhatsApp line for an AED quote. This flow does not submit to the Doha booking API or take payments. UAE prices, locations and warranty terms are confirmed individually.
+
 ## Online payments (SADAD)
 
 Customers can pay online through **SADAD Web Checkout** (Qatar; card, Apple Pay, Google Pay, NAPS debit) in two places:

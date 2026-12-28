@@ -576,6 +576,33 @@ export function serviceJsonLd(opts: {
   };
 }
 
+/** Quote requests only. The provider is ABK, with no UAE storefront or published offers. */
+export function uaePpfServiceJsonLd(opts: {
+  name: string;
+  description: string;
+  url: string;
+  imageUrl: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${opts.url}#service`,
+    name: opts.name,
+    description: opts.description,
+    serviceType: "Paint protection film installation",
+    url: opts.url,
+    image: [opts.imageUrl],
+    brand: { "@type": "Brand", name: "VTEK" },
+    provider: { "@id": IDS.organization },
+    areaServed: { "@type": "Country", name: "United Arab Emirates" },
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: `${opts.url}#quote`,
+      availableLanguage: ["en", "ar"],
+    },
+  };
+}
+
 /**
  * WebPage node for the installation page. It ties the page to the Service it
  * describes and carries the freshness dates AI answer engines weigh:
@@ -588,7 +615,9 @@ export function webPageJsonLd(opts: {
   url: string;
   locale: "en" | "ar";
   dateModified: string;
-  lastReviewed: string;
+  lastReviewed?: string;
+  region?: "AE" | "QA";
+  imageUrl?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -597,13 +626,13 @@ export function webPageJsonLd(opts: {
     url: opts.url,
     name: opts.name,
     description: opts.description,
-    inLanguage: opts.locale === "ar" ? "ar-QA" : "en-QA",
+    inLanguage: `${opts.locale}-${opts.region ?? "QA"}`,
     isPartOf: { "@id": IDS.website },
     about: { "@id": `${opts.url}#service` },
     mainEntity: { "@id": `${opts.url}#service` },
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: defaultSocialImage(opts.locale).url,
+      url: opts.imageUrl ?? defaultSocialImage(opts.locale).url,
     },
     dateModified: opts.dateModified,
     lastReviewed: opts.lastReviewed,

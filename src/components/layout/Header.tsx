@@ -9,7 +9,8 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, BagIcon, MenuIcon, CloseIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { HEADER_CART_BUTTON_ID, useCartUi } from "@/components/cart/CartProvider";
-import { buildPpfEnquiryWhatsAppUrl, buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
+import { buildPpfEnquiryWhatsAppUrl, buildUaePpfWhatsAppUrl, buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
+import { UAE_PPF_PATH } from "@/lib/constants";
 import { useCart } from "@/lib/cart";
 import { findProduct, formatNumber, formatQar } from "@/lib/pricing";
 import { installedFromQar } from "@/lib/ppfOffer";
@@ -30,6 +31,7 @@ export function Header({
   const c = useTranslations("Cta");
   const locale = useLocale() as WALocale;
   const pathname = usePathname();
+  const uae = pathname === UAE_PPF_PATH;
   // The sheet is "open for" a pathname, so any navigation (including one
   // started from inside the sheet) closes it without needing an effect.
   const [openFor, setOpenFor] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function Header({
   const primaryLinks = [
     { href: "/", label: t("home") },
     { href: "/b2c/products", label: t("products") },
-    { href: PPF_HREF, label: t("ppfInstall") },
+    { href: uae ? UAE_PPF_PATH : PPF_HREF, label: t("ppfInstall") },
     ...(home ? [
       { href: "/b2c/products?pack=trade", label: t("wholesale") },
       { href: "/#showroom", label: t("visitUs") },
@@ -109,8 +111,9 @@ export function Header({
     };
   }, [open]);
 
-  const installation = pathname === PPF_HREF;
-  const waHref = installation ? buildPpfEnquiryWhatsAppUrl(locale) : buildWhatsAppUrl({ audience, locale });
+  const installation = pathname === PPF_HREF || uae;
+  const waHref = uae ? buildUaePpfWhatsAppUrl(locale)
+    : installation ? buildPpfEnquiryWhatsAppUrl(locale) : buildWhatsAppUrl({ audience, locale });
 
   return (
     <header className="sticky top-0 z-40">
@@ -141,7 +144,7 @@ export function Header({
             // duplicate the text label.
             <Image
               src="/logo-dark.webp"
-              alt="ABK Trading & Service — Car Care & PPF Qatar"
+              alt={uae ? "ABK Trading & Service" : "ABK Trading & Service — Car Care & PPF Qatar"}
               width={42}
               height={28}
               loading="eager"
@@ -285,7 +288,7 @@ export function Header({
           }`}
         >
           <Container className="flex flex-col gap-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {isRetail && !home && (
+            {isRetail && !home && !uae && (
               <Link
                 href={PPF_HREF}
                 onClick={() => setOpen(false)}

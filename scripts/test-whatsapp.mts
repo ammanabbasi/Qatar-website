@@ -9,10 +9,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { buildCartWhatsAppMessage, buildOrderWhatsAppMessage, buildPaidOrderWhatsAppMessage } = await import(
+const { buildCartWhatsAppMessage, buildOrderWhatsAppMessage, buildPaidOrderWhatsAppMessage, buildUaePpfWhatsAppUrl, WHATSAPP_PHONE } = await import(
   "../src/lib/whatsapp.ts"
 );
 const { rescueWhatsAppMessage } = await import("../src/lib/whatsapp-rescue.ts");
+
+test("UAE installation links request AED quotes on the ABK line, with or without selections", () => {
+  for (const locale of ["en", "ar"] as const) {
+    const ar = locale === "ar";
+    const enquiry = new URL(buildUaePpfWhatsAppUrl(locale));
+    const details = {
+      emirate: ar ? "أبوظبي" : "Abu Dhabi",
+      vehicle: "Patrol 2025 & NISMO +",
+      coverage: ar ? "أجزاء محددة" : "Individual panels",
+      panels: ar ? ["المرايا الجانبية", "السقف والأعمدة"] : ["Side mirrors", "Roof & pillars"],
+      film: "Weather Armor MATTE",
+    };
+    const quote = new URL(buildUaePpfWhatsAppUrl(locale, details));
+    for (const url of [enquiry, quote]) {
+      assert.equal(url.origin + url.pathname, `https://wa.me/${WHATSAPP_PHONE}`);
+      const message = url.searchParams.get("text")!;
+      assert.match(message, ar ? /الإمارات.*\n[\s\S]*بالدرهم/ : /UAE.*\n[\s\S]*AED/);
+      assert.doesNotMatch(message, /QAR|ر\.ق|الدوحة|Doha|SADAD|undefined/);
+    }
+    const message = quote.searchParams.get("text")!;
+    for (const item of [details.emirate, details.vehicle, details.coverage, details.film, details.panels.join(ar ? "، " : ", ")]) {
+      assert.ok(message.includes(item), item);
+    }
+  }
+});
 
 const cart = {
   locale: "en" as const,

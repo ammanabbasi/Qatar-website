@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
-import { CheckIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { CheckIcon, ChevronIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import { Link } from "@/i18n/navigation";
+import { UAE_PPF_PATH } from "@/lib/constants";
 import { PRESET_PRICES_QAR, type VehicleBodySelection } from "@/data/ppfInstall";
 import { formatQar } from "@/lib/pricing";
 import { coverageSizes } from "./PpfCoverage";
@@ -34,7 +36,17 @@ export function PpfHero({ locale, body, vehicle, children }: Props) {
         </div>
         <Container>
           <div className={styles.intro}>
-            <p className={styles.eyebrow}><bdi dir="ltr">VTEK Weather Armor</bdi></p>
+            <p className={styles.eyebrow}>
+              <bdi dir="ltr">VTEK Weather Armor</bdi>
+              <Link
+                href={UAE_PPF_PATH}
+                aria-label={ar ? "تركيب أفلام حماية الطلاء في الإمارات" : "PPF installation in the UAE"}
+                className="inline-flex items-center gap-1 py-3 -my-3 font-medium tracking-normal text-white normal-case whitespace-nowrap before:me-2 before:h-4 before:border-s before:border-white/30 hover:underline"
+              >
+                {ar ? "في الإمارات؟" : "In the UAE?"}
+                <ChevronIcon className="size-3 rtl:-scale-x-100" />
+              </Link>
+            </p>
             <h1 id="ppf-title" className={styles.title}>
               {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>

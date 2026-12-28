@@ -136,6 +136,10 @@ assert(fs.existsSync(appOut), "Production build (.next/server/app) exists — ru
 const smXml = fs.readFileSync(path.join(appOut, "sitemap.xml.body"), "utf8");
 const rbTxt = fs.readFileSync(path.join(appOut, "robots.txt.body"), "utf8");
 const sitemapUrls = [...smXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const { SITE, UAE_PPF_PATH } = await import(pathToFileURL(path.join(repoRoot, "src/lib/constants.ts")).href);
+for (const locale of ["en", "ar"]) {
+  assert(sitemapUrls.includes(`${SITE.url}/${locale}${UAE_PPF_PATH}`), `UAE PPF page in sitemap (${locale})`);
+}
 assert(sitemapUrls.length >= 190 && sitemapUrls.length % 2 === 0, `Balanced EN/AR sitemap URLs (${sitemapUrls.length})`);
 assert(!sitemapUrls.some((u) => u.includes("sitrett")), "Retired sitrett hub must not be in sitemap.xml");
 assert((rbTxt.match(/^User-Agent:/gim) || []).length === 24, "24 User-Agent blocks in robots.txt");
@@ -213,6 +217,14 @@ for (const prodUrl of sitemapUrls) {
 
   const lds = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
   assert(lds.length >= 2, `Missing JSON-LD on ${rel}`);
+  if (rel.endsWith(UAE_PPF_PATH)) {
+    const service = lds.map((m) => JSON.parse(m[1])).find((node) => node["@type"] === "Service");
+    assert(service?.areaServed?.name === "United Arab Emirates" && !service.offers, `Quote-only UAE service on ${rel}`);
+    assert(hreflangs.some((m) => m[1] === "en-AE") && hreflangs.some((m) => m[1] === "ar-AE"), `UAE hreflang on ${rel}`);
+    assert(!/<meta name="(?:geo\.position|ICBM)"/i.test(html), `Doha coordinates must not appear on ${rel}`);
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+    assert(!/QAR|ر\.ق|SADAD/.test(main), `Qatar price or checkout on ${rel}`);
+  }
   for (const m of lds) {
     const parsed = JSON.parse(m[1]);
     if (product?.comingSoon || product?.specialOrder) {

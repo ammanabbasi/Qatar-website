@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { FooterGroup } from "./FooterGroup";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
-import { SITE } from "@/lib/constants";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import {
   InstagramIcon,
   FacebookIcon,
@@ -40,7 +40,7 @@ const FOOTER_GUIDES = [
   { slug: "window-tinting-rules-qatar-guide", labelKey: "guideTintRules" },
 ] as const;
 
-export function Footer({ flush = false, compact = false }: { audience: Audience; flush?: boolean; compact?: boolean }) {
+export function Footer({ flush = false, compact = false, tagline }: { audience: Audience; flush?: boolean; compact?: boolean; tagline?: string }) {
   const t = useTranslations();
   const isAr = useLocale() === "ar";
   const year = new Date().getFullYear();
@@ -60,7 +60,10 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
         {t("Nav.products")}
       </Link>
       <Link className={linkCls} href="/b2c/ppf-installation">
-        {t("Nav.ppfInstall")}
+        {t("Nav.ppfInstallQatar")}
+      </Link>
+      <Link className={linkCls} href={UAE_PPF_PATH}>
+        {t("Nav.ppfInstallUae")}
       </Link>
       {SHOP_CATEGORIES.map((c) => (
         <Link
@@ -143,7 +146,7 @@ export function Footer({ flush = false, compact = false }: { audience: Audience;
         {/* Top brand tagline */}
         <div className="flex flex-col gap-2 pb-8 border-b border-white/10">
           <p className="text-body font-medium text-white/90">
-            {t("Footer.tagline")}
+            {tagline ?? t("Footer.tagline")}
           </p>
         </div>
 

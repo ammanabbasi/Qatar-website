@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
-import { SITE } from "@/lib/constants";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 
 /**
  * Every social card is 1200×630 (1.91:1) — the size Facebook, WhatsApp,
@@ -42,6 +42,16 @@ type PageMetaOptions = {
   article?: { publishedTime: string; modifiedTime?: string };
 };
 
+const regionFor = (path: string) => path === UAE_PPF_PATH ? "AE" : "QA";
+
+/** Keep regional alternates identical in the sitemap and page head. */
+export function pageLanguages(path: string) {
+  const region = regionFor(path);
+  const en = `${SITE.url}/en${path}`;
+  const ar = `${SITE.url}/ar${path}`;
+  return { en, [`en-${region}`]: en, ar, [`ar-${region}`]: ar, "x-default": en };
+}
+
 /**
  * Per-page canonical + hreflang + social tags.
  *
@@ -71,23 +81,18 @@ export function pageMeta(
   const base = SITE.url;
   const canonical = `${base}/${locale}${pathWithoutLocale}`;
   const image = opts.image ?? defaultSocialImage(locale);
+  const region = regionFor(pathWithoutLocale);
   const shared = {
     url: canonical,
     siteName: SITE.name,
-    locale: locale === "ar" ? "ar_QA" : "en_QA",
-    alternateLocale: locale === "ar" ? "en_QA" : "ar_QA",
+    locale: `${locale}_${region}`,
+    alternateLocale: `${locale === "ar" ? "en" : "ar"}_${region}`,
     images: [image],
   };
   return {
     alternates: {
       canonical,
-      languages: {
-        en: `${base}/en${pathWithoutLocale}`,
-        "en-QA": `${base}/en${pathWithoutLocale}`,
-        ar: `${base}/ar${pathWithoutLocale}`,
-        "ar-QA": `${base}/ar${pathWithoutLocale}`,
-        "x-default": `${base}/en${pathWithoutLocale}`,
-      },
+      languages: pageLanguages(pathWithoutLocale),
     },
     openGraph: opts.article
       ? {

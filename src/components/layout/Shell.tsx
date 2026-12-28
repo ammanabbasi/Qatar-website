@@ -22,6 +22,7 @@ type Props = {
   retailPromo?: boolean;
   flushFooter?: boolean;
   compactFooter?: boolean;
+  footerTagline?: string;
   children: React.ReactNode;
 };
 
@@ -33,6 +34,7 @@ export function Shell({
   retailPromo = true,
   flushFooter = false,
   compactFooter = false,
+  footerTagline,
   children,
 }: Props) {
   const t = useTranslations("Cta");
@@ -52,7 +54,7 @@ export function Shell({
         <CartDrawer />
         <CartToast />
       </main>
-      <Footer audience={audience} flush={flushFooter} compact={compactFooter} />
+      <Footer audience={audience} flush={flushFooter} compact={compactFooter} tagline={footerTagline} />
     </CartProvider>
   );
 }
