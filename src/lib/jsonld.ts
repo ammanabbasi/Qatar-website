@@ -128,8 +128,8 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
     // alone is ambiguous (Google's AI Mode raises a Qatari produce trader).
     description:
       locale === "ar"
-        ? "مورّد وموزع منتجات العناية بالسيارات وأفلام حماية الطلاء (PPF) في مسيمير، الدوحة، قطر: بيع بالتجزئة والجملة، مع باقات تركيب VTEK PPF بأسعار ثابتة لدى مراكز معتمدة من VTEK. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
-        : "Car care and paint protection film supplier in Mesaimeer, Doha, Qatar: retail and wholesale, plus installed VTEK PPF at fixed prices, fitted at VTEK-authorised centres. Window tint and ceramic coatings are sold as products only.",
+        ? "تبيع ABK منتجات العناية بالسيارات وأفلام حماية الطلاء بالتجزئة والجملة في مسيمير، الدوحة، قطر. تتوفر باقات تركيب VTEK PPF بأسعار ثابتة في الدوحة. لأصحاب السيارات في الإمارات، تتحقق ABK من توفّر التركيب حسب الإمارة وتقدّم عرض سعر بالدرهم عبر واتساب. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
+        : "ABK supplies car care products and paint protection film at retail and wholesale in Mesaimeer, Doha, Qatar. VTEK PPF fitting in Doha has fixed package prices. For car owners in the UAE, ABK checks installation availability by emirate and quotes in AED on WhatsApp. Window tint and ceramic coatings are sold as products only.",
     email: SITE.email,
     telephone: SITE.phoneE164,
     address: postalAddress(),

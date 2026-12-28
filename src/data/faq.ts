@@ -491,6 +491,16 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: `ابحث بالماركة أو الطراز واختر سيارتك لمعرفة فئتها والأسعار شاملة التركيب. إذا لم تجدها، اختر «سيارتي غير مدرجة» وأدخل البيانات لتصلك تسعيرة مخصصة عبر واتساب.`,
     },
   },
+  {
+    q: {
+      en: "Can I get a UAE PPF quote for my own car?",
+      ar: "هل يمكنني طلب سعر تركيب PPF لسيارتي في الإمارات؟",
+    },
+    a: {
+      en: `Yes. WhatsApp ABK at ${SITE.phone} with your emirate, car model, year and coverage. Our Doha team checks UAE fitting availability and location and quotes in AED. Prices, warranties and online booking on this page apply to Qatar.`,
+      ar: `نعم. تستقبل ABK طلبات الأفراد لتركيب أفلام الحماية في الإمارات عبر واتساب على الرقم \u200e${SITE.phone}\u200e. أرسل لنا إمارتك وطراز سيارتك وسنة الصنع والأجزاء التي تريد حمايتها. يتحقق فريقنا في الدوحة من التوفر ويؤكد موقع التركيب والسعر بالدرهم. الأسعار والضمانات والحجز الإلكتروني في هذه الصفحة تخص قطر.`,
+    },
+  },
 ];
 
 export const PPF_INSTALL_FAQ = [...PPF_BOOKING_FAQ, ...PPF_MORE_FAQ];

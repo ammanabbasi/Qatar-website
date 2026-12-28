@@ -37,14 +37,14 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // 2026-12-26: terms and PPF page state who covers the film warranty, and for how long;
   // contact page gained visiting/ordering facts, about page a "real shop" answer.
   "": "2026-12-28",
-  "/about": "2026-12-26",
+  "/about": "2026-12-28",
   "/b2c/ppf-installation": "2026-12-28",
   [UAE_PPF_PATH]: "2026-12-28",
   "/b2c/products": "2026-12-28",
   "/contact": "2026-12-28",
   "/terms": "2026-12-26",
   "/privacy": "2026-12-28",
-  "/b2b/become-a-dealer": "2026-11-16",
+  "/b2b/become-a-dealer": "2026-12-28",
 };
 // Category and brand hubs change on their own schedule; keep their lastmod
 // separate so a hub edit doesn't claim the legal pages changed too.

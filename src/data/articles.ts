@@ -11,6 +11,7 @@ import {
   quotePpf,
 } from "./ppfInstall";
 import { QATAR_CARS } from "./qatarCars";
+import { UAE_PPF_PATH } from "@/lib/constants";
 import {
   DELIVERY,
   DISCOUNT_ENTRY,
@@ -196,7 +197,7 @@ export const ARTICLES: Article[] = [
       ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
-    updated: "2026-12-24",
+    updated: "2026-12-28",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -213,6 +214,13 @@ export const ARTICLES: Article[] = [
         body: {
           en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor PRO film (${pro.warrantyYears}-year warranty), as of ${pricesAsOf("en")}. Partial front kit: ${q(P["front-end"].sedan, "en")} for a sedan or coupe, ${q(P["front-end"].suv, "en")} for an SUV and ${q(P["front-end"]["large-suv"], "en")} for a large SUV, pickup or sports car. Full front: ${q(P["full-front"].sedan, "en")}, ${q(P["full-front"].suv, "en")} and ${q(P["full-front"]["large-suv"], "en")}. Full body: ${q(P["full-body"].sedan, "en")}, ${q(P["full-body"].suv, "en")} and ${q(P["full-body"]["large-suv"], "en")}. PRO PLUS film (${proPlus.warrantyYears}-year warranty) and MATTE film (${matte.warrantyYears}-year warranty) have fixed full-body prices of ${q(proPlusFullBodySedan, "en")} (sedan), ${q(proPlusFullBodySuv, "en")} (Mid SUV), and ${q(proPlusFullBodyLargeSuv, "en")} (Large SUV or sports car). PRISM colour film is priced per car. Every price includes the film, fitting at a VTEK-authorised centre in Doha, VTEK NFC e-Warranty registration and a 12-month ABK workmanship cover.`,
           ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي (ضمان ${pro.warrantyYears} سنوات)، حتى ${pricesAsOf("ar")}. الواجهة الجزئية: ${q(P["front-end"].sedan, "ar")} للسيدان أو الكوبيه، و${q(P["front-end"].suv, "ar")} لسيارات SUV، و${q(P["front-end"]["large-suv"], "ar")} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: ${q(P["full-front"].sedan, "ar")} و${q(P["full-front"].suv, "ar")} و${q(P["full-front"]["large-suv"], "ar")}. الهيكل بالكامل: ${q(P["full-body"].sedan, "ar")} و${q(P["full-body"].suv, "ar")} و${q(P["full-body"]["large-suv"], "ar")}. وتبلغ أسعار الهيكل الكامل الثابتة لفيلمي PRO PLUS (ضمان ${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) وMATTE (ضمان ${matte.warrantyYears} سنوات): ${q(proPlusFullBodySedan, "ar")} للسيدان، و${q(proPlusFullBodySuv, "ar")} لـ SUV المتوسطة، و${q(proPlusFullBodyLargeSuv, "ar")} لـ SUV الكبيرة أو السيارة الرياضية. ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان تركيب من ABK لمدة 12 شهراً.`,
+        },
+        link: {
+          href: UAE_PPF_PATH,
+          label: {
+            en: "Fitting in the UAE? Request a separate PPF quote in AED and check availability in your emirate.",
+            ar: "هل تريد التركيب في الإمارات؟ اطلب عرض سعر منفصلاً بالدرهم وتحقّق من التوفّر في إمارتك.",
+          },
         },
         table: {
           caption: {

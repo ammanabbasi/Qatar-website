@@ -12,7 +12,7 @@ import { FaqSection } from "@/components/home/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FAQ } from "@/data/faq";
 import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS } from "@/data/ppfEvidence";
-import { SITE } from "@/lib/constants";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { formatNumber } from "@/lib/pricing";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/seo";
@@ -84,6 +84,14 @@ export default async function AboutPage({
             <div className="flex flex-col gap-5">
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph1")}</p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph2")}</p>
+              <p className="text-body-lg text-(--color-text-muted)">
+                {l === "ar"
+                  ? "يستقبل فريقنا في الدوحة أيضاً طلبات أصحاب السيارات في الإمارات. أرسل إمارتك وطراز سيارتك عبر واتساب لنتحقق من توفّر التركيب وموقعه ونحدّد السعر بالدرهم. "
+                  : "Our Doha team also handles enquiries from individual car owners in the UAE. Send us your emirate and car model on WhatsApp so we can check fitting availability and location and quote in AED. "}
+                <TextLink href={UAE_PPF_PATH} icon="none" size="body-lg">
+                  {l === "ar" ? "اطلب سعر تركيب أفلام VTEK PPF في الإمارات" : "Request a VTEK PPF installation quote in the UAE"}
+                </TextLink>
+              </p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph3")}</p>
               <p className="text-body-lg text-(--color-text-muted)">
                 {t.rich("paragraph4", {

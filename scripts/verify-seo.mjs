@@ -218,7 +218,7 @@ for (const prodUrl of sitemapUrls) {
   const lds = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
   assert(lds.length >= 2, `Missing JSON-LD on ${rel}`);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
-  if (/^(en|ar)(?:\/contact|\/b2c\/(?:products|categories\/film|brands\/vtek|ppf-installation))?$/.test(rel)) {
+  if (/^(en|ar)(?:\/about|\/contact|\/b2b\/become-a-dealer|\/b2c\/(?:products|categories\/film|brands\/vtek|ppf-installation|blog\/ppf-cost-qatar))?$/.test(rel)) {
     assert(main.includes(`href="/${rel.slice(0, 2)}${UAE_PPF_PATH}"`), `Missing contextual UAE link on ${rel}`);
   }
   if (rel.endsWith(UAE_PPF_PATH)) {

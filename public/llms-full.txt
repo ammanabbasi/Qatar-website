@@ -7,9 +7,9 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-12-25 (64 products, 10 guides)
+> **Last Synchronized:** 2026-12-28 (64 products, 10 guides)
 >
-> **Products and services:** The ABK catalogue has 64 listed products, including 6 coming soon and 1 by special order for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). ABK currently supplies window film, ceramic coatings and detailing chemicals as products only. VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha.
+> **Products and services:** The ABK catalogue has 64 listed products, including 6 coming soon and 1 by special order for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). Individual car owners can also [request a UAE PPF installation quote](https://abktradingservice.com/en/b2c/ppf-installation/uae) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only. VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha.
 
 ---
 
@@ -1073,7 +1073,7 @@ Car owners in the United Arab Emirates can [request a VTEK PPF quote in AED](htt
 - **Arabic Title:** كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-cost-qatar
-- **Published:** 2026-10-02 (Updated: 2026-12-24)
+- **Published:** 2026-10-02 (Updated: 2026-12-28)
 - **Summary:** PPF prices in Qatar (2026): VTEK film from QAR 899 (partial front), QAR 1,599 (full front) & QAR 3,999 (full body), plus quote tips.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
@@ -1279,3 +1279,6 @@ At a VTEK-authorised installer's centre in Doha, chosen by ABK. We confirm the l
 
 ### PPF Q20: I'm not sure which category my car falls under. How can I get an exact offer?
 Search by make or model and select your vehicle to see its size and installed prices. If it is missing, select “My car isn’t listed” and enter your vehicle details for a custom offer on WhatsApp.
+
+### PPF Q21: Can I get a UAE PPF quote for my own car?
+Yes. WhatsApp ABK at +974 3083 8355 with your emirate, car model, year and coverage. Our Doha team checks UAE fitting availability and location and quotes in AED. Prices, warranties and online booking on this page apply to Qatar.
