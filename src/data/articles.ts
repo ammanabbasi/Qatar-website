@@ -2128,7 +2128,7 @@ export const ARTICLES: Article[] = [
       },
       {
         label: { en: "3M Qatar: Scotchgard Paint Protection Film Pro Series 200", ar: "3M قطر: فيلم حماية الطلاء Scotchgard Pro Series 200" },
-        url: "https://www.3m.com.qa/3M/en_QA/p/d/b5005524006/",
+        url: "https://www.3m.com.qa/3M/en_QA/p/d/b5005352002/",
       },
       {
         label: { en: "STEK Automotive: DYNO film range (DYNOshield, DYNOmatte)", ar: "STEK Automotive: تشكيلة أفلام DYNO (DYNOshield وDYNOmatte)" },
