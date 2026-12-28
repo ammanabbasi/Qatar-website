@@ -127,6 +127,12 @@ export type Product = {
 // entries are revised.
 export const PRODUCT_DEFAULT_UPDATED_AT = "2026-04-22";
 
+// Section 4 of the booking terms distinguishes the manufacturer's period from ABK's total.
+const mattePrismWarranty = {
+  en: "VTEK covers manufacturing defects for 5 years. For installations booked through ABK in Doha, ABK then covers the same defects until 8 years from the fitting date.",
+  ar: "تغطي VTEK عيوب التصنيع لمدة ٥ سنوات. عند حجز التركيب عبر ABK في الدوحة، تتولى ABK بعدها تغطية العيوب نفسها حتى اكتمال ٨ سنوات من تاريخ التركيب.",
+};
+
 export const PRODUCTS: Product[] = [
   // ───── VTEK (formerly Vertek) — Paint Protection Film (STAR)
   {
@@ -289,12 +295,12 @@ export const PRODUCTS: Product[] = [
       ar: "VTEK — فيلم حماية الطلاء Weather Armor MATTE (مطفي)",
     },
     shortDesc: {
-      en: "Stealth satin matte paint protection film for a bold non-reflective finish with an 8-year warranty.",
-      ar: "فيلم حماية طلاء مطفي ساتان لمظهر جريء غير عاكس مع حماية فائقة وضمان 8 سنوات.",
+      en: "Satin matte paint protection film with 8 years of film cover when you book installation through ABK in Doha.",
+      ar: "فيلم حماية طلاء بلمسة ساتان مطفية مع ضمان للفيلم لمدة ٨ سنوات عند حجز التركيب عبر ABK في الدوحة.",
     },
     longDesc: {
-      en: "For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. Backed by an 8-year film warranty.",
-      ar: "لإطلالة جريئة وغير عاكسة، يمنح فيلم VTEK® Weather Armor™ MATTE حماية خفية دون المساس بالمتانة. وتصف VTEK لمسته الساتان المطفية بأنها تقاوم الأشعة فوق البنفسجية وملح الطرق والأوساخ وتحافظ على مظهر السيارة بأقل قدر من العناية. يحوّل الطلاء اللامع إلى مظهر ساتان مطفي أو يحمي الطلاء المطفي الأصلي، مع حماية من الحصى والخدوش وضمان للفيلم لمدة ٨ سنوات.",
+      en: `For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. ${mattePrismWarranty.en}`,
+      ar: `لإطلالة جريئة وغير عاكسة، يمنح فيلم VTEK® Weather Armor™ MATTE حماية خفية دون المساس بالمتانة. وتصف VTEK لمسته الساتان المطفية بأنها تقاوم الأشعة فوق البنفسجية وملح الطرق والأوساخ وتحافظ على مظهر السيارة بأقل قدر من العناية. يحوّل الطلاء اللامع إلى مظهر ساتان مطفي أو يحمي الطلاء المطفي الأصلي، مع حماية من الحصى والخدوش. ${mattePrismWarranty.ar}`,
     },
     images: [
       "/products/vtek/vtek-weather-armor-matte-v2.webp",
@@ -314,7 +320,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Warranty", ar: "الضمان" },
-        value: { en: "8-Year Film Warranty", ar: "ضمان الفيلم ٨ سنوات" },
+        value: { en: "5 years from VTEK, 8 years total with ABK installation in Doha", ar: "٥ سنوات من VTEK، وإجمالي ٨ سنوات عند التركيب عبر ABK في الدوحة" },
       },
       {
         label: { en: "Warranty registration", ar: "تسجيل الضمان" },
@@ -328,7 +334,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-12-25",
+    updatedAt: "2026-12-28",
   },
   {
     slug: "vtek-ppf-weather-armor-prism",
@@ -344,8 +350,8 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء ملون يجمع بين تغيير لون السيارة الرياضي وحماية الطلاء الأصلية من الصدمات وثبات اللون.",
     },
     longDesc: {
-      en: "VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. Backed by an 8-year film warranty.",
-      ar: "فيلم VTEK® Weather Armor™ PRISM فيلم ملوّن عالي الجودة لحماية الطلاء. وتصفه VTEK بحماية قوية من الخدوش والحصى والبقع، وتقنية لاصقة متقدمة تبقى ثابتة في الظروف الجوية القاسية، وفيلم مرن سهل التشكيل والتركيب. اختر لوناً يغيّر مظهر سيارتك بينما يبقى طلاء المصنع محمياً تحته، مع ضمان للفيلم لمدة ٨ سنوات.",
+      en: `VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. ${mattePrismWarranty.en}`,
+      ar: `فيلم VTEK® Weather Armor™ PRISM فيلم ملوّن عالي الجودة لحماية الطلاء. وتصفه VTEK بحماية قوية من الخدوش والحصى والبقع، وتقنية لاصقة متقدمة تبقى ثابتة في الظروف الجوية القاسية، وفيلم مرن سهل التشكيل والتركيب. اختر لوناً يغيّر مظهر سيارتك بينما يبقى طلاء المصنع محمياً تحته. ${mattePrismWarranty.ar}`,
     },
     images: [
       "/products/vtek/vtek-weather-armor-prism-v2.webp",
@@ -365,7 +371,7 @@ export const PRODUCTS: Product[] = [
       },
       {
         label: { en: "Warranty", ar: "الضمان" },
-        value: { en: "8-Year Film Warranty", ar: "ضمان الفيلم ٨ سنوات" },
+        value: { en: "5 years from VTEK, 8 years total with ABK installation in Doha", ar: "٥ سنوات من VTEK، وإجمالي ٨ سنوات عند التركيب عبر ABK في الدوحة" },
       },
       {
         label: { en: "Warranty registration", ar: "تسجيل الضمان" },
@@ -375,7 +381,7 @@ export const PRODUCTS: Product[] = [
     audience: "both",
     featured: true,
     highlight: "vertek-premium",
-    updatedAt: "2026-12-25",
+    updatedAt: "2026-12-28",
   },
   // ───── VTEK — Solar Armor Window Tints (STAR)
   {

@@ -123,9 +123,9 @@
 - **Brand:** VTEK (formerly Vertek)
 - **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
-- **Summary:** Stealth satin matte paint protection film for a bold non-reflective finish with an 8-year warranty.
-- **Description:** For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. Backed by an 8-year film warranty.
-- **Technical Specs:** Finish: Satin matte, non-reflective | Material: TPU (VTEK Weather Armor) | Technology: Self-healing top layer | Warranty: 8-Year Film Warranty | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify) | Maintenance: Low maintenance, easy wash
+- **Summary:** Satin matte paint protection film with 8 years of film cover when you book installation through ABK in Doha.
+- **Description:** For a bold, non-reflective look, VTEK® Weather Armor™ MATTE provides stealthy protection without sacrificing durability. VTEK describes its satin matte finish as resisting UV rays, road salt and grime, keeping the vehicle looking fresh with minimal upkeep. MATTE turns factory gloss paint into a satin finish, or protects factory matte paint, while guarding against stone chips and scratches. VTEK covers manufacturing defects for 5 years. For installations booked through ABK in Doha, ABK then covers the same defects until 8 years from the fitting date.
+- **Technical Specs:** Finish: Satin matte, non-reflective | Material: TPU (VTEK Weather Armor) | Technology: Self-healing top layer | Warranty: 5 years from VTEK, 8 years total with ABK installation in Doha | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify) | Maintenance: Low maintenance, easy wash
 
 #### 5. VTEK PPF — Weather Armor PRISM (Color PPF) (VTEK — فيلم حماية الطلاء الملون Weather Armor PRISM)
 - **SKU:** `vtek-ppf-weather-armor-prism`
@@ -135,8 +135,8 @@
 - **Pack Tier:** Trade / Workshop Bulk
 - **Price:** Trade / wholesale quote via WhatsApp (+974 3083 8355)
 - **Summary:** Premium colored paint protection film combining dynamic restyling with rock chip defense and color stability.
-- **Description:** VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. Backed by an 8-year film warranty.
-- **Technical Specs:** Material: Colour TPU (VTEK Weather Armor) | Colors Available: Gloss Piano Black, Matte Black, Nardo Grey, Metallic Blue, Pearl White, Satin Metals | Adhesion: Advanced adhesive for extreme weather (VTEK) | Warranty: 8-Year Film Warranty | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify)
+- **Description:** VTEK® Weather Armor™ PRISM is a premium-grade coloured paint protection film. VTEK describes strong defence against scratches, chips and stains, advanced adhesive technology that stays in place in extreme weather, and flexible, conformable film that is easy to install. Choose a colour to restyle your vehicle while the factory paint stays protected underneath. VTEK covers manufacturing defects for 5 years. For installations booked through ABK in Doha, ABK then covers the same defects until 8 years from the fitting date.
+- **Technical Specs:** Material: Colour TPU (VTEK Weather Armor) | Colors Available: Gloss Piano Black, Matte Black, Nardo Grey, Metallic Blue, Pearl White, Satin Metals | Adhesion: Advanced adhesive for extreme weather (VTEK) | Warranty: 5 years from VTEK, 8 years total with ABK installation in Doha | Warranty registration: VTEK NFC e-Warranty (check: nfc.vtekfilms.com/verify)
 
 #### 6. VTEK Solar Armor VUE — Nano-Ceramic Window Tint (VTEK Solar Armor VUE — فيلم تظليل النوافذ نانو سيراميك)
 - **SKU:** `vtek-window-tints`
@@ -1257,7 +1257,7 @@ Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The e
 The film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO 10 years, PRO PLUS 12 years, MATTE and PRISM 8 years, and ULTIMATE 15 years (special roll order). Each job is registered on VTEK's e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 ### PPF Q13: What if something goes wrong with the film or the fitting?
-Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer; covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK: its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends. VTEK also says its warranty can be transferred to a new owner with proof of purchase.
+Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer. Covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK. Its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM fitted through ABK in Doha, VTEK covers the first 5 years. ABK then covers the same film defects for a total of 8 years from installation. VTEK also says its warranty can be transferred to a new owner with proof of purchase.
 
 ### PPF Q14: Can I fit PPF on a new car, or after a repaint?
 Yes on a new car: VTEK says factory paint is fully cured when the car leaves the assembly line. After a respray VTEK recommends waiting about 2 months so the paint cures fully. Tell us in the booking form if the car was recently repainted.

@@ -24,12 +24,12 @@ const meta = {
   en: {
     name: "PPF Installation in the UAE | VTEK Paint Protection Film",
     description: "Compare partial front, full front and full body VTEK PPF. Ask ABK on WhatsApp for a fitted price in AED and check availability in your emirate.",
-    alt: "Clear paint protection film being fitted to a car with the Dubai skyline behind it",
+    alt: "Illustration of clear paint protection film being fitted to a car against the Dubai skyline",
   },
   ar: {
     name: "تركيب أفلام حماية الطلاء PPF في الإمارات",
     description: "قارن بين حماية الواجهة وحماية السيارة بالكامل بأفلام VTEK PPF. اطلب من ABK عبر واتساب سعر الفيلم والتركيب بالدرهم وتحقق من التوفر في إمارتك.",
-    alt: "تركيب فيلم حماية شفاف على سيارة وخلفها أفق دبي",
+    alt: "صورة توضيحية لتركيب فيلم حماية شفاف على سيارة وخلفها أبراج دبي",
   },
 };
 
@@ -146,7 +146,7 @@ export default async function UaePpfPage({ params }: Props) {
 
       <section className={styles.hero} aria-labelledby="ppf-uae">
         <div className={styles.photo}>
-          <Image src={hero} alt="" fill preload sizes="100vw" className="object-cover" />
+          <Image src={hero} alt={meta[locale].alt} fill preload sizes="100vw" className="object-cover" />
         </div>
         <Container>
           <div className={styles.intro}>

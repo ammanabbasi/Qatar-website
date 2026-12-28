@@ -78,7 +78,7 @@ function Preview({ locale, model, coverage, film, parts, onPick }: {
           mode={mode} model={model} active view={view} reveal={null} insets={{ top: 0, bottom: 10 }}
           state={{ paint: "#eef0f1", parts, coverage, film: film || "pro", prism: "#1d4b52", lifted: false, marked }}
           loadingLabel={ar ? "جارٍ تحميل السيارة" : "Loading 3D view"}
-          describe={coverage === "custom" ? [...parts].map(name).join(ar ? "، " : ", ") : coveragePackages[coverage].title[locale]}
+          describe={coverage === "custom" ? [...parts].map(name).join(ar ? "، " : ", ") : coveragePackages[coverage].summary[locale]}
           tip={name}
           onPick={(part) => { if (coverage === "custom") { setFinish(false); onPick(part); } }}
           onFail={() => { setMode("still"); setFailed(true); }}
@@ -175,7 +175,11 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
               const pack = coveragePackages[key];
               return (
                 <a key={key} href="#quote" onClick={() => { startQuote(); setCoverage(key); }} className={styles.option}>
-                  <Image src={`/ppf/3d/${sample}/${key}.webp`} alt="" width={900} height={540} sizes="(min-width: 900px) 300px, 32vw" />
+                  <Image
+                    src={`/ppf/3d/${sample}/${key}.webp`}
+                    alt={ar ? `الأجزاء المحمية باللون الذهبي على سيارة ${MODELS[sample].ar}` : `Gold highlights the protected panels on a ${MODELS[sample].en}`}
+                    width={900} height={540} sizes="(min-width: 900px) 300px, 32vw"
+                  />
                   <h3>
                     {pack.title[locale]}
                     <ArrowRightIcon className="rtl:-scale-x-100" />
