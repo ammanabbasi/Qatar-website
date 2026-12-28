@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { ADS_CONVERSION_ID, GA_MEASUREMENT_IDS } from "../src/lib/ads-conversions.ts";
 import { attributionEventParams, captureSessionAttribution, readBookingAttribution } from "../src/lib/attribution.ts";
 import { SITE } from "../src/lib/constants.ts";
-import { setAdsUserData, trackDealerEnquiry, trackPpfBooking, trackPurchase } from "../src/lib/analytics.ts";
+import { setAdsUserData, trackDealerEnquiry, trackPpfBooking, trackPurchase, trackUaePpfQuote } from "../src/lib/analytics.ts";
 
 function memory() {
   const store = new Map<string, string>();
@@ -73,6 +73,21 @@ function tap(placement: string) {
   };
   click({ target: { closest: () => anchor } });
 }
+
+test("UAE quote diagnostics keep referral attribution separate from payments and bookings", () => {
+  visit("https://chatgpt.com/");
+  trackUaePpfQuote("ppf_uae_quote_start");
+  trackUaePpfQuote("ppf_uae_quote_handoff");
+  assert.equal(events("ppf_uae_quote_start").length, 1);
+  assert.equal(events("ppf_uae_quote_handoff")[0].traffic_channel, "ai_referral");
+  assert.equal(events("conversion").length, 0);
+  tap("ppf_uae_quote");
+  assert.equal(events("whatsapp_enquiry").length, 1);
+  assert.equal(events("ppf_booking_request").length, 0);
+  assert.equal(events("purchase").length, 0);
+  assert.equal(events("ppf_quote_complete").length, 0);
+  assert.equal(JSON.stringify(dataLayer).includes("PRIVATE"), false);
+});
 
 test("a Google Maps tap is a GA4 event and never an Ads conversion", () => {
   visit("https://www.google.com/");

@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 import { PinIcon, ClockIcon, PhoneIcon, MailIcon } from "@/components/ui/Icons";
 import { LazyMapEmbed } from "@/components/contact/LazyMapEmbed";
-import { SITE } from "@/lib/constants";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { DELIVERY, formatQar } from "@/lib/pricing";
 import { breadcrumbJsonLd, localBusinessJsonLd } from "@/lib/jsonld";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
@@ -205,6 +205,11 @@ export default async function ContactPage({
               <li>
                 <TextLink href="/b2c/ppf-installation">
                   {t("Contact.explorePpfLabel")}
+                </TextLink>
+              </li>
+              <li>
+                <TextLink href={UAE_PPF_PATH}>
+                  {locale === "ar" ? "استفسر عن تركيب VTEK PPF في الإمارات وسعره بالدرهم" : "Check UAE availability and request a VTEK PPF quote in AED"}
                 </TextLink>
               </li>
               <li>

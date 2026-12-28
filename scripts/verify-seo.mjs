@@ -217,12 +217,17 @@ for (const prodUrl of sitemapUrls) {
 
   const lds = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
   assert(lds.length >= 2, `Missing JSON-LD on ${rel}`);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+  if (/^(en|ar)(?:\/contact|\/b2c\/(?:products|categories\/film|brands\/vtek|ppf-installation))?$/.test(rel)) {
+    assert(main.includes(`href="/${rel.slice(0, 2)}${UAE_PPF_PATH}"`), `Missing contextual UAE link on ${rel}`);
+  }
   if (rel.endsWith(UAE_PPF_PATH)) {
     const service = lds.map((m) => JSON.parse(m[1])).find((node) => node["@type"] === "Service");
     assert(service?.areaServed?.name === "United Arab Emirates" && !service.offers, `Quote-only UAE service on ${rel}`);
     assert(hreflangs.some((m) => m[1] === "en-AE") && hreflangs.some((m) => m[1] === "ar-AE"), `UAE hreflang on ${rel}`);
     assert(!/<meta name="(?:geo\.position|ICBM)"/i.test(html), `Doha coordinates must not appear on ${rel}`);
-    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+    assert(main.includes(SITE.phone) && main.includes("VTEK") && /AED|بالدرهم/.test(main), `UAE phone and quote terms on ${rel}`);
+    assert(main.includes('id="quote"') && main.includes('data-placement="ppf_uae_quote"'), `UAE enquiry path on ${rel}`);
     assert(!/QAR|ر\.ق|SADAD/.test(main), `Qatar price or checkout on ${rel}`);
   }
   for (const m of lds) {

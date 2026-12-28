@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import type { Locale } from "@/i18n/routing";
 import { Container } from "@/components/ui/Container";
@@ -10,6 +10,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { FILMS, PARTS, PRESET_COVERAGES, PRESET_PARTS, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
 import { searchQatarCars } from "@/data/qatarCars";
 import { buildUaePpfWhatsAppUrl } from "@/lib/whatsapp";
+import { trackUaePpfQuote } from "@/lib/analytics";
 import { coveragePackages } from "./PpfCoverage";
 import { MODELS, modelFor, modelsOf, type Model } from "./studio/models";
 import { panelsOf, readCar, SHAPES, type Shape } from "./studio/selection";
@@ -125,8 +126,24 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
   const panels = PARTS.filter((p) => available.includes(p.key));
   const parts = new Set(available.filter((key) => (custom ? picked : PRESET_PARTS[coverage]).includes(key)));
   const filmName = FILMS.find((f) => f.key === film)?.name[locale];
+  const started = useRef(false);
+  const handedOff = useRef(false);
+  const hasDetails = Boolean(emirate && vehicle.trim() && (!custom || parts.size > 0));
+
+  function startQuote() {
+    if (started.current) return;
+    started.current = true;
+    trackUaePpfQuote("ppf_uae_quote_start");
+  }
+
+  function handOffQuote() {
+    if (!hasDetails || handedOff.current) return;
+    handedOff.current = true;
+    trackUaePpfQuote("ppf_uae_quote_handoff");
+  }
 
   function togglePanel(part: PartKey) {
+    startQuote();
     setPicked((current) => current.includes(part) ? current.filter((key) => key !== part) : [...current, part]);
   }
 
@@ -157,7 +174,7 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
             {PRESET_COVERAGES.map((key) => {
               const pack = coveragePackages[key];
               return (
-                <a key={key} href="#quote" onClick={() => setCoverage(key)} className={styles.option}>
+                <a key={key} href="#quote" onClick={() => { startQuote(); setCoverage(key); }} className={styles.option}>
                   <Image src={`/ppf/3d/${sample}/${key}.webp`} alt="" width={900} height={540} sizes="(min-width: 900px) 300px, 32vw" />
                   <h3>
                     {pack.title[locale]}
@@ -172,7 +189,7 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
           </div>
           <div className={styles.more}>
             <p>{ar ? "تشمل الباقات الثلاث المرايا الجانبية والمصابيح الأمامية." : "All three packages include side mirrors and headlights."}</p>
-            <a href="#quote" onClick={() => setCoverage("custom")}>
+            <a href="#quote" onClick={() => { startQuote(); setCoverage("custom"); }}>
               <SlidersIcon className="size-4" />
               {ar ? "اختر أجزاء محددة" : "Choose individual panels"}
               <ChevronIcon className="size-3 rtl:-scale-x-100" />
@@ -183,7 +200,7 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
 
       <section id="quote" tabIndex={-1} className={styles.quote} aria-labelledby="uae-quote">
         <Container className={styles.layout}>
-          <div className={styles.fields}>
+          <div className={styles.fields} onChange={startQuote}>
             <div className="col-span-full">
               <h2 id="uae-quote" className={styles.heading}>{ar ? "عرض سعر بالدرهم" : "Get a quote in AED"}</h2>
               <p className={styles.sub}>
@@ -246,13 +263,19 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
 
           <div className={styles.send}>
             <a
-              href={href} data-placement="ppf_uae_quote" target="_blank" rel="noopener noreferrer"
+              href={href} data-placement="ppf_uae_quote" target="_blank" rel="noopener noreferrer" onClick={handOffQuote}
               className={`plausible-event-name=whatsapp_click plausible-event-audience=b2c ${buttonClasses("primary", "lg")}`}
             >
               <WhatsAppIcon className="size-5 shrink-0" />
               {ar ? "اطلب السعر عبر واتساب" : "Request quote on WhatsApp"}
             </a>
-            <p>{ar ? "راجع الرسالة قبل إرسالها. لا يلزم الدفع." : "Review your message before sending. No payment required."}</p>
+            <p>
+              {hasDetails
+                ? ar ? "راجع الرسالة وأرسلها إلى فريق ABK في الدوحة. لا يلزم الدفع." : "Review and send your message to ABK’s Doha team. No payment required."
+                : custom && parts.size === 0
+                  ? ar ? "حدّد الأجزاء هنا أو اذكرها في رسالة واتساب." : "Select the panels here or describe them in your WhatsApp message."
+                  : ar ? "أضف إمارتك وطراز سيارتك هنا أو في واتساب لنعطيك سعراً أدق." : "For an accurate quote, add your emirate and car model here or in WhatsApp."}
+            </p>
           </div>
         </Container>
       </section>

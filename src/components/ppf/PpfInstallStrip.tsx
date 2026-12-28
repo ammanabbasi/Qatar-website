@@ -4,6 +4,7 @@ import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
 import { WORKMANSHIP_COVER_MONTHS, installHref, installedFromQar } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
+import { UAE_PPF_PATH } from "@/lib/constants";
 
 /**
  * Catalogue banner for the installed-PPF service: a slim carbon strip above
@@ -61,6 +62,13 @@ export function PpfInstallStrip({ locale }: { locale: "en" | "ar" }) {
           </Link>
         </div>
       </div>
+      <Link
+        href={UAE_PPF_PATH}
+        className="flex min-h-11 items-center justify-center gap-2 border-t border-white/15 px-3 py-2 text-center text-footnote font-semibold text-(--color-brand) hover:underline"
+      >
+        {locale === "ar" ? "تركيب PPF في الإمارات؟ اطلب سعراً بالدرهم" : "PPF installation in the UAE? Get an AED quote"}
+        <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
+      </Link>
     </aside>
   );
 }

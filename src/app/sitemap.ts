@@ -36,14 +36,14 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // contact (Footer/AR copy), and terms (5% online PPF discount + VORQN LABS).
   // 2026-12-26: terms and PPF page state who covers the film warranty, and for how long;
   // contact page gained visiting/ordering facts, about page a "real shop" answer.
-  "": "2026-12-22",
+  "": "2026-12-28",
   "/about": "2026-12-26",
   "/b2c/ppf-installation": "2026-12-28",
   [UAE_PPF_PATH]: "2026-12-28",
-  "/b2c/products": "2026-12-25",
-  "/contact": "2026-12-26",
+  "/b2c/products": "2026-12-28",
+  "/contact": "2026-12-28",
   "/terms": "2026-12-26",
-  "/privacy": "2026-12-26",
+  "/privacy": "2026-12-28",
   "/b2b/become-a-dealer": "2026-11-16",
 };
 // Category and brand hubs change on their own schedule; keep their lastmod
@@ -57,8 +57,8 @@ const HUB_PAGES_UPDATED_AT = "2026-11-16";
 //             fixes, and Grizzly hub cleanup (removed VTEK PPF strip, AR alt).
 const HUB_PAGE_OVERRIDES: Record<string, string> = {
   vorqn: "2026-12-22",
-  film: "2026-12-22",
-  vtek: "2026-12-22",
+  film: "2026-12-28",
+  vtek: "2026-12-28",
   ceramic: "2026-12-22",
   autotriz: "2026-12-22",
   grizzly: "2026-12-22",

@@ -23,12 +23,12 @@ const hero = "/ppf/uae-installation.webp";
 const meta = {
   en: {
     name: "PPF Installation in the UAE | VTEK Paint Protection Film",
-    description: "Compare VTEK paint protection film for your car. Request an installation quote in AED and check availability in your emirate with ABK on WhatsApp.",
+    description: "Compare partial front, full front and full body VTEK PPF. Ask ABK on WhatsApp for a fitted price in AED and check availability in your emirate.",
     alt: "Clear paint protection film being fitted to a car with the Dubai skyline behind it",
   },
   ar: {
     name: "تركيب أفلام حماية الطلاء PPF في الإمارات",
-    description: "قارن باقات حماية طلاء السيارة بأفلام VTEK واطلب عرض سعر بالدرهم يشمل الفيلم والتركيب. تواصل مع ABK عبر واتساب لمعرفة المواعيد المتاحة في إمارتك.",
+    description: "قارن بين حماية الواجهة وحماية السيارة بالكامل بأفلام VTEK PPF. اطلب من ABK عبر واتساب سعر الفيلم والتركيب بالدرهم وتحقق من التوفر في إمارتك.",
     alt: "تركيب فيلم حماية شفاف على سيارة وخلفها أفق دبي",
   },
 };
@@ -74,7 +74,7 @@ export default async function UaePpfPage({ params }: Props) {
   const faq = ar ? [
     {
       question: "هل يتوفر التركيب في إمارتي؟",
-      answer: "اختر إمارتك وأرسل لنا منطقتك عبر واتساب. سنتحقق من إمكانية التركيب ونؤكد لك موقع المركز والموعد قبل أن تتوجه إليه.",
+      answer: "نؤكد التوفر لكل طلب على حدة. اختر إمارتك من القائمة وأضف اسم منطقتك في رسالة واتساب. انتظر تأكيد موقع التركيب والموعد قبل التوجه إلى المركز.",
     },
     {
       question: "كيف أعرف تكلفة تركيب فيلم الحماية في الإمارات؟",
@@ -89,13 +89,21 @@ export default async function UaePpfPage({ params }: Props) {
       answer: "يحافظ فيلما PRO وPRO PLUS على لون الطلاء ولمعانه، ويمنح MATTE الطلاء مظهراً مطفياً، بينما يغيّر PRISM لون السيارة. يمكننا تأكيد الخيارات المتاحة عند طلب عرض السعر.",
     },
     {
+      question: "لماذا أتواصل مع رقم قطري لطلب التركيب في الإمارات؟",
+      answer: `يتولى فريق ABK في الدوحة متابعة طلبات الإمارات عبر واتساب على الرقم ${SITE.phone}. نؤكد معك السعر بالدرهم وموقع التركيب في الإمارات حسب التوفر. الأسعار وشروط الحجز المنشورة لقطر تخصّ التركيب في الدوحة فقط.`,
+    },
+    {
+      question: "كيف أقارن بين عرضين لتركيب أفلام الحماية؟",
+      answer: "قارن نوع الفيلم والأجزاء المشمولة في كل عرض. تأكد مثلاً من تغطية الكبوت بالكامل أو جزء منه فقط، واسأل عن تكلفة إزالة الفيلم القديم ومن يتحمل ضمان الفيلم وضمان التركيب في الإمارات ومدة كل منهما.",
+    },
+    {
       question: "هل يُعدّ طلب السعر حجزاً؟",
       answer: "لا. تفتح رسالة جاهزة في واتساب لتراجعها وترسلها بنفسك. اسأل عن مدة التركيب وضمان الفيلم وضمان التركيب قبل تأكيد الموعد. لا يلزم الدفع لطلب عرض السعر.",
     },
   ] : [
     {
       question: "Is installation available in my emirate?",
-      answer: "Select your emirate and mention your neighbourhood in the WhatsApp message. We’ll check availability and confirm the fitting location and date before you travel.",
+      answer: "We check availability for each enquiry. Select your emirate and add your neighbourhood to the WhatsApp message. Wait for confirmation of the fitting location and date before you travel.",
     },
     {
       question: "How much does PPF installation cost in the UAE?",
@@ -108,6 +116,14 @@ export default async function UaePpfPage({ params }: Props) {
     {
       question: "What’s the difference between gloss, matte and colour film?",
       answer: "PRO and PRO PLUS keep the original paint colour and gloss visible. MATTE softens reflections for a satin finish. PRISM changes the colour. Ask which finishes are available for your car when you request a quote.",
+    },
+    {
+      question: "Why does ABK use a Qatar number for UAE quotes?",
+      answer: `ABK’s Doha team handles UAE enquiries on WhatsApp at ${SITE.phone}. The team checks the fitting location in the UAE and quotes in AED. Our published Qatar prices and booking terms apply to installation in Doha only.`,
+    },
+    {
+      question: "How do I compare two PPF quotes?",
+      answer: "Match the film and covered panels first. For example, check whether each quote covers the whole bonnet or just its leading edge. Ask about old film removal, who covers film defects and fitting issues in the UAE, and how long each warranty lasts.",
     },
     {
       question: "Does requesting a quote book an appointment?",
@@ -136,12 +152,12 @@ export default async function UaePpfPage({ params }: Props) {
           <div className={styles.intro}>
             <p className={styles.eyebrow}><bdi dir="ltr">VTEK Weather Armor</bdi></p>
             <h1 id="ppf-uae" className={styles.title}>
-              {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء في <span>الإمارات</span></> : <>PPF installation{" "}<br />in the <span>UAE</span></>}
+              {ar ? <>تركيب أفلام حماية الطلاء{" "}<br /><bdi dir="ltr">PPF</bdi> في <span>الإمارات</span></> : <>PPF installation{" "}<br />in the <span>UAE</span></>}
             </h1>
             <p className={styles.description}>
               {ar
-                ? "احمِ طلاء سيارتك من الحصى والرمال بأفلام PPF. قارن الباقات واطلب عرض سعر بالدرهم يشمل التركيب."
-                : "Protect your car from stone chips and sand with paint protection film. Compare coverage and get a quote in AED for film and fitting."}
+                ? "اختر حماية الواجهة أو السيارة بالكامل. أرسل لنا إمارتك وطراز سيارتك عبر واتساب لنتحقق من التوفر ونحدد سعر الفيلم والتركيب بالدرهم."
+                : "Choose front or full body paint protection film. Send ABK your emirate and car model on WhatsApp to check availability and get a quote in AED for film and fitting."}
             </p>
             <div className={styles.actions}>
               <a href="#quote" className={buttonClasses("primary", "lg")}>
@@ -154,7 +170,7 @@ export default async function UaePpfPage({ params }: Props) {
                 className="plausible-event-name=whatsapp_click plausible-event-audience=b2c"
               >
                 <WhatsAppIcon className="size-5" />
-                {ar ? "تواصل عبر واتساب" : "Chat on WhatsApp"}
+              {ar ? "اسأل عبر واتساب" : "Ask on WhatsApp"}
               </a>
             </div>
           </div>
@@ -178,7 +194,11 @@ export default async function UaePpfPage({ params }: Props) {
                   {question}
                   <PlusIcon className="size-5 shrink-0 group-open:rotate-45 motion-safe:transition-transform" />
                 </summary>
-                <p className="max-w-prose pb-5 text-[15px] leading-relaxed text-(--color-text)/75">{answer}</p>
+                <p className="max-w-prose pb-5 text-[15px] leading-relaxed text-(--color-text)/75">
+                  {answer.includes(SITE.phone)
+                    ? <>{answer.split(SITE.phone)[0]}<bdi dir="ltr">{SITE.phone}</bdi>{answer.split(SITE.phone)[1]}</>
+                    : answer}
+                </p>
               </details>
             ))}
           </div>

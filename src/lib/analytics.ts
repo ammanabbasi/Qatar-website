@@ -153,6 +153,18 @@ export function trackPpfBookingAttempt(opts: { outcome: PpfBookingAttemptOutcome
   });
 }
 
+/** UAE diagnostics only. Neither action confirms a sent message or a booking.
+ * The existing delegated listener owns the WhatsApp click and Ads conversion.
+ * Never pass draft text, car details or the destination URL to these events. */
+export function trackUaePpfQuote(event: "ppf_uae_quote_start" | "ppf_uae_quote_handoff") {
+  if (typeof window === "undefined") return;
+  (window as WindowWithGtag).gtag?.("event", event, {
+    ...attributionEventParams(),
+    locale: window.location.pathname.split("/")[1],
+    page_path: window.location.pathname,
+  });
+}
+
 /**
  * Funnel Stage 1 — Quote started (user opens the PPF quote sheet or selects a
  * vehicle / package). Tracked separately from confirmed bookings (`ppf_booking_request`).

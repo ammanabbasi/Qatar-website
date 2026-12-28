@@ -8,6 +8,7 @@ import { ArrowRightIcon, SlidersIcon } from "@/components/ui/Icons";
 import { coveragePackages } from "@/components/ppf/PpfCoverage";
 import { PRESET_COVERAGES, PRESET_PRICES_QAR, type PresetCoverage } from "@/data/ppfInstall";
 import { formatQar } from "@/lib/pricing";
+import { UAE_PPF_PATH } from "@/lib/constants";
 import styles from "./HomePpf.module.css";
 
 export function HomePpf({ locale }: { locale: "en" | "ar" }) {
@@ -27,6 +28,10 @@ export function HomePpf({ locale }: { locale: "en" | "ar" }) {
             {ar ? "تركيب أفلام حماية الطلاء" : "Paint protection film"}
           </h2>
           <p>{ar ? "تركيب لدى مركز معتمد من VTEK في الدوحة." : "Fitted at a VTEK-authorised centre in Doha."}</p>
+          <Link href={UAE_PPF_PATH} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-footnote font-semibold text-(--color-brand) hover:underline">
+            {ar ? "اطلب سعر تركيب PPF في الإمارات بالدرهم" : "Get a UAE PPF installation quote in AED"}
+            <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
+          </Link>
         </div>
 
         <div className={styles.preview}>
@@ -44,7 +49,7 @@ export function HomePpf({ locale }: { locale: "en" | "ar" }) {
             ))}
           </div>
           <fieldset>
-            <legend>{ar ? "أسعار السيدان شاملة الفيلم والتركيب" : "Sedan prices including film and fitting"}</legend>
+            <legend>{ar ? "أسعار السيدان في قطر شاملة الفيلم والتركيب" : "Qatar sedan prices including film and fitting"}</legend>
             <div className={styles.packages}>
               {PRESET_COVERAGES.map((key) => (
                 <label key={key}>
