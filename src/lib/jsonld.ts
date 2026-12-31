@@ -2,6 +2,7 @@ import { SITE } from "./constants";
 import { defaultSocialImage } from "./seo";
 import { BODY_TYPES, COVERAGES, FILMS, type PresetPrice } from "@/data/ppfInstall";
 import { PRODUCTS, type CategoryKey, type UseKey } from "@/data/products";
+import { ONLINE_PAYMENTS_ON } from "./payments/switch";
 import { DELIVERY } from "./pricing";
 
 /**
@@ -304,7 +305,7 @@ export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
       "ABK Rejuvenate",
       "VORQN LABS",
     ],
-    paymentAccepted: ["Cash", "Credit Card", "Debit Card", "Bank Transfer", "Apple Pay", "Google Pay"],
+    paymentAccepted: ["Cash", "Credit Card", "Debit Card", "Bank Transfer", ...(ONLINE_PAYMENTS_ON ? ["Apple Pay", "Google Pay"] : [])],
     // Price range indicator for Google Knowledge Panel
     priceRange: "$$",
   };

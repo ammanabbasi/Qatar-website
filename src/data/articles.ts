@@ -12,6 +12,7 @@ import {
 } from "./ppfInstall";
 import { QATAR_CARS } from "./qatarCars";
 import { UAE_PPF_PATH } from "@/lib/constants";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import {
   DELIVERY,
   DISCOUNT_ENTRY,
@@ -159,10 +160,13 @@ const pricesAsOf = (l: "en" | "ar") =>
 const installedYears = FILMS.map((f) => f.warrantyYears);
 const INSTALLED_FILM_YEARS = { min: Math.min(...installedYears), max: Math.max(...installedYears) };
 
-/** Same terms as PpfInstall.payBody (messages/*.json) and the installation terms. */
-const PPF_PAYMENT_TERMS = {
+/** Same terms as the installation terms (Terms.section4Body in messages/*.json). */
+const PPF_PAYMENT_TERMS = ONLINE_PAYMENTS_ON ? {
   en: `For a fixed-price package you can pay online when you book (through SADAD) and get ${PPF_ONLINE_DISCOUNT_PERCENT}% off, or pay the full price at handover by bank transfer, Fawran or cash, with a full refund if you cancel at least 48 hours before the confirmed slot.`,
   ar: `في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز (عبر SADAD) مع خصم ${PPF_ONLINE_DISCOUNT_PERCENT}%، أو دفع السعر كاملاً عند التسليم بتحويل بنكي أو فوران أو نقداً، مع استرداد كامل عند الإلغاء قبل 48 ساعة على الأقل من الموعد المؤكد.`,
+} : {
+  en: "You pay the full price at handover by bank transfer, Fawran or cash, and cancelling is free up to 48 hours before the confirmed slot.",
+  ar: "تدفع السعر كاملاً عند التسليم بتحويل بنكي أو فوران أو نقداً، والإلغاء مجاني حتى 48 ساعة قبل الموعد المؤكد.",
 };
 
 /** Shared by every article that talks about having PPF fitted. */
@@ -197,7 +201,7 @@ export const ARTICLES: Article[] = [
       ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
-    updated: "2026-12-28",
+    updated: "2026-12-31",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -1716,7 +1720,7 @@ export const ARTICLES: Article[] = [
       ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من ${q(M["front-end"].sedan, "ar")} للواجهة الجزئية إلى ${q(M["full-body"].sedan, "ar")} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
     },
     date: "2026-10-20",
-    updated: "2026-12-24",
+    updated: "2026-12-31",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],

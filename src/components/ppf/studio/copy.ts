@@ -1,4 +1,5 @@
 import type { CoverageKey, FilmKey } from "@/data/ppfInstall";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import type { Shape } from "./selection";
 
 type Text = {
@@ -24,7 +25,7 @@ type Text = {
   detailsTitle: string; name: string; mobile: string; mobileHint: string; carField: string; carFieldHint: string;
   payTitle: string; payNow: string; payNowHint: string; payLater: string; payLaterHint: string; save: (price: string) => string;
   payLaterInstead: string; payNowInstead: string;
-  payEstimate: string; payAsk: string; email: string; emailOptional: string; consent: string; year: string; yearHint: string;
+  payFixed: string; payEstimate: string; payAsk: string; email: string; emailOptional: string; consent: string; year: string; yearHint: string;
   more: string; date: string; dateHint: string; condition: string; conditions: string[]; notes: string; notesHint: string;
   submitPay: (price: string) => string; submitLater: string; submitAsk: string; sending: string; opening: string;
   terms: string[]; termsLink: string;
@@ -90,6 +91,7 @@ const en: Text = {
   payTitle: "How would you like to pay?", payNow: "Online now", payNowHint: "Card, Apple Pay, Google Pay or NAPS debit, secured by SADAD.",
   payLater: "At handover", payLaterHint: "Bank transfer, Fawran or cash when the job is done.", save: (p) => `You save ${p}`,
   payLaterInstead: "Pay at handover instead", payNowInstead: "Pay online instead",
+  payFixed: "You pay at handover by bank transfer, Fawran or cash. Nothing to pay now.",
   payEstimate: "We confirm the exact price once we see the car. You pay at handover.",
   payAsk: "We price it for your car and send it on WhatsApp. Nothing to pay now.",
   email: "Email for your receipt", emailOptional: "Email (optional)", year: "Year of your car", yearHint: "e.g. 2024",
@@ -103,12 +105,16 @@ const en: Text = {
   terms: ["We confirm your slot on WhatsApp during business hours.","Free cancellation up to 48 hours before."], termsLink: "Booking and warranty terms",
   problem: { price_changed: "Our prices were just updated. Please reload the page to see the current price before paying.", invalid_fields: "Please check the highlighted fields." }, viaWhatsApp: "Or send this booking on WhatsApp",
   done: {
-    saved: "Request received.", savedBody: "We've saved your booking. Send it on WhatsApp now and we'll confirm your slot. If you chose to pay at handover, nothing is due until the job is done.",
+    saved: "Request received.", savedBody: ONLINE_PAYMENTS_ON
+      ? "We've saved your booking. Send it on WhatsApp now and we'll confirm your slot. If you chose to pay at handover, nothing is due until the job is done."
+      : "We've saved your booking. Send it on WhatsApp now and we'll confirm your slot. Nothing is due until the job is done.",
     failed: "One more step.", failedBody: "Send your request on WhatsApp to finish booking — it already contains everything we need.",
     noOnline: "Online payment wasn't available, so we saved your booking as pay at handover.", ref: "Booking reference", covered: "Covered", next: "What happens next",
     steps: [
       "We check film stock and the partner centre's calendar, then confirm your slot and final price on WhatsApp.",
-      "If you paid online, your booking is already paid. Otherwise you pay at handover by bank transfer, Fawran or cash. Full refund if you cancel up to 48 hours before.",
+      ONLINE_PAYMENTS_ON
+        ? "If you paid online, your booking is already paid. Otherwise you pay at handover by bank transfer, Fawran or cash. Full refund if you cancel up to 48 hours before."
+        : "You pay at handover by bank transfer, Fawran or cash. Cancelling is free up to 48 hours before.",
       "Drop the car at the confirmed location; we inspect it at handover and register your film warranty.",
     ],
     again: "Start a new quote", send: "Send on WhatsApp",
@@ -173,6 +179,7 @@ const ar: Text = {
   payTitle: "كيف تود الدفع؟", payNow: "الآن عبر الإنترنت", payNowHint: "بالبطاقة أو Apple Pay أو Google Pay أو بطاقة الخصم نابس، بحماية SADAD.",
   payLater: "عند التسليم", payLaterHint: "تحويل بنكي أو فوران أو نقداً عند انتهاء العمل.", save: (p) => `توفّر ${p}`,
   payLaterInstead: "أفضّل الدفع عند التسليم", payNowInstead: "أفضّل الدفع عبر الإنترنت",
+  payFixed: "تدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. لا تدفع شيئاً الآن.",
   payEstimate: "نؤكد السعر النهائي بعد معاينة السيارة، وتدفع عند التسليم.",
   payAsk: "نحدد السعر لسيارتك ونرسله عبر واتساب. لا تدفع شيئاً الآن.",
   email: "البريد الإلكتروني للإيصال", emailOptional: "البريد الإلكتروني (اختياري)", year: "سنة الصنع", yearHint: "مثل 2024",
@@ -186,12 +193,16 @@ const ar: Text = {
   terms: ["نؤكد موعدك عبر واتساب خلال ساعات العمل.","إلغاء مجاني حتى ٤٨ ساعة قبل الموعد."], termsLink: "شروط الحجز والضمان",
   problem: { price_changed: "تم تحديث أسعارنا للتو. يرجى إعادة تحميل الصفحة لرؤية السعر الحالي قبل الدفع.", invalid_fields: "يرجى مراجعة الحقول المحددة." }, viaWhatsApp: "أو أرسل هذا الحجز عبر واتساب",
   done: {
-    saved: "تم استلام طلبك.", savedBody: "حفظنا طلب الحجز. أرسله الآن عبر واتساب وسنؤكد لك الموعد. وإذا اخترت الدفع عند التسليم فلا يُستحق أي مبلغ قبل انتهاء العمل.",
+    saved: "تم استلام طلبك.", savedBody: ONLINE_PAYMENTS_ON
+      ? "حفظنا طلب الحجز. أرسله الآن عبر واتساب وسنؤكد لك الموعد. وإذا اخترت الدفع عند التسليم فلا يُستحق أي مبلغ قبل انتهاء العمل."
+      : "حفظنا طلب الحجز. أرسله الآن عبر واتساب وسنؤكد لك الموعد. ولا يُستحق أي مبلغ قبل انتهاء العمل.",
     failed: "خطوة أخيرة.", failedBody: "أرسل طلبك عبر واتساب لإتمام الحجز — فهو يتضمن كل ما نحتاجه.",
     noOnline: "لم يكن الدفع الإلكتروني متاحاً، لذا حفظنا حجزك على أن تدفع عند التسليم.", ref: "رقم الحجز", covered: "التغطية", next: "ماذا بعد؟",
     steps: [
       "نتحقق من توفر الفيلم وجدول المركز الشريك، ثم نؤكد موعدك والسعر النهائي عبر واتساب.",
-      "إذا دفعت عبر الإنترنت فحجزك مدفوع بالفعل، وإلا فتدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. استرداد كامل عند الإلغاء قبل 48 ساعة من الموعد.",
+      ONLINE_PAYMENTS_ON
+        ? "إذا دفعت عبر الإنترنت فحجزك مدفوع بالفعل، وإلا فتدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. استرداد كامل عند الإلغاء قبل 48 ساعة من الموعد."
+        : "تدفع عند التسليم بتحويل بنكي أو فوران أو نقداً. والإلغاء مجاني حتى 48 ساعة قبل الموعد.",
       "تسلّم السيارة في الموقع المؤكد، ونفحصها عند التسليم ونسجّل ضمان الفيلم الخاص بك.",
     ],
     again: "ابدأ عرض سعر جديد", send: "أرسل عبر واتساب",

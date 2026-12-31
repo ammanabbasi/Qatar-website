@@ -51,6 +51,13 @@ The English and Arabic pages at `/{locale}/b2c/ppf-installation/uae` use the sha
 
 ## Online payments (SADAD)
 
+**Switched off since 2026-12-31** (owner: SADAD isn't used for now). `ONLINE_PAYMENTS_ON` in `src/lib/payments/switch.ts` is `false`, which hides both payment screens, the 5% online discount and every mention of paying online: pages, FAQ, guides, terms, privacy, search data and `public/llms*.txt`. It wins over `PAYMENTS_PUBLIC` and `?pay=preview`, and a page left open from before can't start a payment either. What the texts say meanwhile is in `src/i18n/without-online-payment.ts` and beside each use of the constant.
+
+- **To bring it back:** set the constant to `true`, run `npm run llms:sync`, bump the page dates in `src/app/sitemap.ts`, test and release. The PPF form then preselects paying at handover (owner, 2026-12-31); online is one tap away.
+- **Until then, leave the SADAD variables on Railway.** `SADAD_SECRET_KEY` still checks late payment results and signs the order-page links already emailed to customers.
+
+The rest of this section describes the site with online payment on.
+
 Customers can pay online through **SADAD Web Checkout** (Qatar; card, Apple Pay, Google Pay, NAPS debit) in two places:
 
 - **Retail cart** (`/b2c/cart`): "Pay online now" or the existing "Order on WhatsApp, pay later". Online payment is offered only when every item in the cart has a price — a price-on-request film keeps the WhatsApp route.

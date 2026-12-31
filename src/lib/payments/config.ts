@@ -11,12 +11,16 @@
  *                       (for the go-live check); ?pay=off clears that again.
  *   PAYMENTS_CALLBACK_ORIGIN  Optional origin for SADAD's return URL (local tunnel tests).
  *
+ * ONLINE_PAYMENTS_ON (./switch) comes first: while it is false no new payment is
+ * offered or started, whatever is set here.
+ *
  * Pages that render the checkout are static, so a change here reaches them on
  * the next deployment (Vercel redeploys on every env change anyway).
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { SITE } from "@/lib/constants";
+import { ONLINE_PAYMENTS_ON } from "./switch";
 
 export type PaymentsVisibility = "off" | "preview" | "public";
 
@@ -30,12 +34,18 @@ export function sadadConfig(): SadadConfig | null {
   return { merchantId, secretKey, website };
 }
 
+/** For starting a new payment. SADAD's answers to earlier ones are checked with sadadConfig(), switch or no switch. */
+export function newPaymentConfig(): SadadConfig | null {
+  return ONLINE_PAYMENTS_ON ? sadadConfig() : null;
+}
+
 /**
  * Read while the static cart and PPF pages are built, so only public settings
  * count here (the secret key never has to reach the build); the payment
  * routes check the secret key at request time and refuse without it.
  */
 export function paymentsVisibility(): PaymentsVisibility {
+  if (!ONLINE_PAYMENTS_ON) return "off";
   if (!/^\d{4,12}$/.test(process.env.SADAD_MERCHANT_ID?.trim() ?? "")) return "off";
   return process.env.PAYMENTS_PUBLIC?.trim() === "1" ? "public" : "preview";
 }

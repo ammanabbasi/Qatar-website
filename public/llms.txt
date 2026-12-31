@@ -62,5 +62,5 @@ ABK supplies car care products and currently books VTEK Weather Armor paint prot
 - [About ABK Trading & Service](https://abktradingservice.com/en/about): Company profile, authorized brand distributorships, and store FAQs.
 - [Mesaimeer Showroom Location & Contact](https://abktradingservice.com/en/contact): Map coordinates, opening hours, phone numbers, and enquiry form.
 - [Terms of Use & PPF Booking Terms](https://abktradingservice.com/en/terms): Retail ordering and payment, returns and refunds, wholesale, PPF cancellation, and 12-month PPF fitting guarantee terms.
-- [Privacy Policy](https://abktradingservice.com/en/privacy): Customer data handling for orders, online payments (SADAD), PPF bookings, and dealer applications.
+- [Privacy Policy](https://abktradingservice.com/en/privacy): Customer data handling for orders, PPF bookings, and dealer applications.
 - [XML Sitemap](https://abktradingservice.com/sitemap.xml): Canonical bilingual EN/AR URL index with hreflang alternates.

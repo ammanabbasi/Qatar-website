@@ -18,7 +18,7 @@ export type Contact = {
   website: string;
 };
 export const EMPTY_CONTACT: Contact = {
-  name: "", mobile: "", car: "", year: "", email: "", date: "", condition: "", notes: "", consent: false, payment: "online", website: "",
+  name: "", mobile: "", car: "", year: "", email: "", date: "", condition: "", notes: "", consent: false, payment: "handover", website: "",
 };
 /** A reply the customer can fix on the form, with a reference for the WhatsApp way out. */
 export type Problem = { kind: "price_changed" | "invalid_fields"; ref: string };

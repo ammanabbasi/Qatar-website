@@ -12,7 +12,7 @@
 
 import { after } from "next/server";
 import { AREA_OTHER, findArea } from "@/data/qatarAreas";
-import { callbackOrigin, sadadConfig } from "@/lib/payments/config";
+import { callbackOrigin, newPaymentConfig } from "@/lib/payments/config";
 import { sendOrderEmails } from "@/lib/payments/email";
 import { createOrder, findOtherPaidAttempt, newOrderId, type Order } from "@/lib/payments/orders";
 import { buildSadadCheckoutForm, sadadTxnDate } from "@/lib/payments/sadad";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   // Each checkout stores an order: 30 per 10 minutes per visitor is far above any shopper.
   const limited = rateLimit(request, "checkout", 30, 10 * 60_000);
   if (limited) return limited;
-  const config = sadadConfig();
+  const config = newPaymentConfig();
   if (!config) return json(503, { ok: false, error: "payments_unavailable" });
 
   let f: Record<string, unknown>;

@@ -5,8 +5,8 @@
  * Every booking is stored in the abk-orders Blob store and emailed to staff
  * (src/lib/payments/email.ts). Paying online is offered for fixed-price
  * packages only — custom-panel jobs and custom-vehicle offers are estimates,
- * so those are always paid at handover. If online payment can't start (not
- * configured, store down) the booking is still saved as pay-at-handover and
+ * so those are always paid at handover. If online payment can't start (switched
+ * off, not configured, store down) the booking is still saved as pay-at-handover and
  * the reply says so, so a booking is never lost to a payment problem.
  *
  * The owner's Google Sheet (PPF_BOOKING_WEBHOOK_URL, Apps Script web app) is
@@ -32,7 +32,7 @@ import {
   quotePpf,
   type PartKey,
 } from "@/data/ppfInstall";
-import { callbackOrigin, sadadConfig } from "@/lib/payments/config";
+import { callbackOrigin, newPaymentConfig } from "@/lib/payments/config";
 import { sendOrderEmails } from "@/lib/payments/email";
 import { createOrder, newOrderId, type Order } from "@/lib/payments/orders";
 import { buildSadadCheckoutForm, sadadTxnDate } from "@/lib/payments/sadad";
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
   const quote = quotePpf({ body, coverage, parts, film });
   const ref = makeBookingRef();
   const locale = f.locale === "ar" ? "ar" : "en";
-  const config = sadadConfig();
+  const config = newPaymentConfig();
   const fixedPrice = body !== "custom" && quote.priceQar !== null && !quote.isEstimate;
   const payOnline = wantsOnline && fixedPrice && config !== null;
 
