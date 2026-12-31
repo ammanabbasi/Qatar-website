@@ -3,6 +3,7 @@
 import { SITE } from "@/lib/constants";
 import type { WarrantyView } from "@/lib/admin/services/warranties";
 import { fullDay } from "../format";
+import { shop } from "../sales/paper";
 
 export const arabicDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -12,7 +13,7 @@ export function warrantyMessage(w: WarrantyView): string {
   const car = [w.car, w.plate].filter(Boolean).join(", ");
   const line = (en: string, arabic: string, value: string | null) => (value ? `${ar ? arabic : en}: ${value}` : "");
   return [
-    ar ? `ضمانك من ${SITE.name}` : `Your warranty from ${SITE.name}`,
+    ar ? `ضمانك من ${shop("ar").name}` : `Your warranty from ${SITE.name}`,
     line("Warranty number", "رقم الضمان", w.no),
     line("Product", "المنتج", w.product),
     line("Film", "الفيلم", w.film),

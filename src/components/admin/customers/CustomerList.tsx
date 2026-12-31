@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { CustomerRow } from "@/lib/admin/services/customers";
 import { call } from "../api";
 import { dayLabel, formatDh, mobileLabel } from "../format";
-import { Empty, Notice, Panel, Row, Rows, SearchBox } from "../ui";
+import { Empty, Notice, Panel, Parts, Row, Rows, SearchBox } from "../ui";
+import { useKeptSearch } from "../useKeptSearch";
 import { customerName } from "./words";
 
 type Filter = "all" | "owes" | "wholesale";
@@ -19,7 +20,7 @@ const EMPTY: Record<Filter, { title: string; text: string }> = {
 const visited = (day: string) => `Last visit ${dayLabel(day).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}`;
 
 export function CustomerList({ first, filter }: { first: CustomerRow[]; filter: Filter }) {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useKeptSearch();
   const [found, setFound] = useState<{ q: string; rows: CustomerRow[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const words = q.trim();
@@ -53,7 +54,7 @@ export function CustomerList({ first, filter }: { first: CustomerRow[]; filter: 
                 key={r.id}
                 href={`/admin/customers/${r.id}`}
                 title={customerName(r)}
-                sub={[r.name ? mobileLabel(r.mobile) : "", r.company, r.plates, r.last_day ? visited(r.last_day) : ""].filter(Boolean).join(", ")}
+                sub={<Parts list={[r.name && mobileLabel(r.mobile), r.company, r.plates, r.last_day && visited(r.last_day)]} />}
                 end={r.owes_dh !== 0 ? <span className={r.owes_dh > 0 ? "text-bad" : "text-info"}>{formatDh(Math.abs(r.owes_dh))}</span> : undefined}
                 endSub={r.owes_dh > 0 ? "owes" : r.owes_dh < 0 ? "we hold" : undefined}
               />

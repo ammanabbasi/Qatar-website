@@ -31,9 +31,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     <>
       <PageHead title={customerName(c)} back="/admin/customers" sub={c.company || c.wholesale ? <>{c.company} {c.wholesale && <Badge tone="info">Wholesale</Badge>}</> : undefined} />
       <Body wide>
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-5">
-            <Panel>
+        {/* On a phone the columns dissolve into one list, so open requests and the note can come up under the balance. */}
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
+          <div className="contents min-w-0 flex-col gap-5 lg:flex">
+            <Panel className="max-lg:-order-2">
               <p className="text-2xl font-bold tabular-nums">{mobileLabel(c.mobile)}</p>
               <p className="text-soft">Messages in {c.language === "ar" ? "Arabic" : "English"}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -41,19 +42,25 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                 <LinkButton href={`tel:${c.mobile}`}>Call</LinkButton>
               </div>
             </Panel>
-            <Balance customerId={c.id} owesDh={c.owes_dh} canTake={can(ctx, "sell")} canGiveBack={can(ctx, "returns")} />
+            <div className="empty:hidden max-lg:-order-2">
+              <Balance customerId={c.id} owesDh={c.owes_dh} canTake={can(ctx, "sell")} canGiveBack={can(ctx, "returns")} />
+            </div>
             <Purchases timeline={page.timeline} cut={page.timelineCut} mobile={c.mobile} />
             <Payments timeline={page.timeline} />
             <Cars customerId={c.id} cars={page.cars} makes={MAKES} />
           </div>
-          <div className="flex min-w-0 flex-col gap-5">
-            <Requests leads={page.leads} />
+          <div className="contents min-w-0 flex-col gap-5 lg:flex">
+            <div className="empty:hidden max-lg:-order-1">
+              <Requests leads={page.leads} />
+            </div>
             <Warranties warranties={page.warranties} />
             <Jobs jobs={page.jobs} />
             <Quotes quotes={quotes} />
             <Marketing customerId={c.id} answers={page.marketing.answers} />
             <Details customer={c} since={today(new Date(c.created_at))} canCredit={can(ctx, "money")} />
-            <Note key={c.note ?? ""} customer={c} />
+            <div className={c.note ? "max-lg:-order-1" : undefined}>
+              <Note key={c.note ?? ""} customer={c} />
+            </div>
           </div>
         </div>
       </Body>

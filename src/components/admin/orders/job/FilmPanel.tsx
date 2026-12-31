@@ -3,18 +3,22 @@
 /** Film cut for this job. Recording it takes it off the shelf. */
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatDh, itemLabel, latinDigits } from "@/components/admin/format";
 import { ItemPicker } from "@/components/admin/ItemPicker";
 import { ActionError, Button, Panel, Row, Rows, Sheet, TextField, toast, useAction, useSaveKey } from "@/components/admin/ui";
+import { foldItem } from "@/lib/admin/fold";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { parseMetres } from "./metres";
 
 export type UsedFilm = { id: number; name: string; length: string; roll_no: string | null; cost_dh: number | null };
 
 const isFilm = (i: ItemRow) => i.unit === "film";
+/** Without the words in brackets. Compared by its end, so that PRO is not PRO PLUS. */
+const bare = (name: string) => foldItem(name).replace(/\s*\(.*$/, "");
 
-export function FilmPanel({ jobId, film, mayChange }: { jobId: number; film: UsedFilm[]; mayChange: boolean }) {
+/** `filmName` is the film of the job's package: it comes first in the list. */
+export function FilmPanel({ jobId, film, filmName, mayChange }: { jobId: number; film: UsedFilm[]; filmName: string | null; mayChange: boolean }) {
   const router = useRouter();
   const [picking, setPicking] = useState(false);
   const [item, setItem] = useState<ItemRow | null>(null);
@@ -24,6 +28,7 @@ export function FilmPanel({ jobId, film, mayChange }: { jobId: number; film: Use
   const undo = useAction("job.filmback");
   const [key, renew] = useSaveKey();
   const lengthCm = parseMetres(typed);
+  const ofThisJob = useCallback((i: ItemRow) => filmName !== null && bare(i.name).endsWith(bare(filmName)), [filmName]);
 
   const close = () => {
     use.clear();
@@ -64,7 +69,7 @@ export function FilmPanel({ jobId, film, mayChange }: { jobId: number; film: Use
           {mayChange && <Button size="lg" full icon="plus" onClick={() => setPicking(true)}>Record film used</Button>}
         </div>
       )}
-      <ItemPicker open={picking} onClose={() => setPicking(false)} title="Which film?" only={isFilm} onPick={setItem} />
+      <ItemPicker open={picking} onClose={() => setPicking(false)} title="Which film?" only={isFilm} first={ofThisJob} onPick={setItem} />
       <Sheet open={item !== null} onClose={close} title="Record film used"
         footer={<Button kind="main" size="lg" full busy={use.busy} disabled={lengthCm === null} onClick={record}>Record film used</Button>}>
         {item && (

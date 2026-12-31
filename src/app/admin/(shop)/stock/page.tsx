@@ -13,7 +13,7 @@ export default async function StockPage() {
   return (
     <>
       <PageHead title="Stock">
-        {can(ctx, "products") && <LinkButton kind="quiet" href="/admin/stock/ppf-prices">PPF prices</LinkButton>}
+        {can(ctx, "products") && <LinkButton size="sm" href="/admin/stock/ppf-prices">PPF prices</LinkButton>}
       </PageHead>
       <StockList items={items} stopped={stopped} may={{ change: can(ctx, "stock.change"), products: can(ctx, "products"), costs: can(ctx, "costs") }} />
     </>

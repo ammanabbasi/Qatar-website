@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Item" };
 function stockNow(i: ItemRow): string {
   if (!i.counted) return "Not counted yet";
   if (i.on_hand <= 0) return "Out of stock";
-  return i.unit === "film" ? `${i.stock} left` : `${i.on_hand} left`;
+  // A line may break between the parts, never between a number and its unit.
+  return i.unit === "film" ? `${i.stock?.replace(/ (?=rolls?\b|m\b)/g, "\u00a0")} left` : `${i.on_hand} left`;
 }
 
 function onWebsite(i: ItemRow): string {

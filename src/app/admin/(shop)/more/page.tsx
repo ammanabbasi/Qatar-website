@@ -9,11 +9,12 @@ import { requireAdmin } from "@/lib/admin/session";
 export const metadata: Metadata = { title: "More" };
 
 const LINKS: { href: string; label: string; text: string; icon: IconName; needs: Permission }[] = [
+  { href: "/admin/sales", label: "Past sales", text: "Returns, exchanges, receipts, quotes", icon: "history", needs: "sell" },
+  { href: "/admin/money/close", label: "Close the day", text: "Count the cash drawer", icon: "check", needs: "money" },
   { href: "/admin/customers", label: "Customers", text: "Purchases, cars, what they owe", icon: "customers", needs: "customers" },
   { href: "/admin/warranties", label: "Warranties", text: "Check one, or log a claim", icon: "warranties", needs: "warranties" },
   { href: "/admin/money", label: "Money", text: "Profit, expenses, suppliers", icon: "money", needs: "money" },
-  { href: "/admin/money/close", label: "Close the day", text: "Count the cash drawer", icon: "check", needs: "money" },
-  { href: "/admin/customers/lists", label: "Customer lists", text: "Who to contact, with Excel", icon: "down", needs: "campaigns" },
+    { href: "/admin/customers/lists", label: "Customer lists", text: "Who to contact, with Excel", icon: "down", needs: "campaigns" },
   { href: "/admin/settings", label: "Settings", text: "Password, devices, backup", icon: "settings", needs: "settings" },
 ];
 

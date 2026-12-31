@@ -57,7 +57,7 @@ export function EditSupplier({ supplier }: { supplier: SupplierRow }) {
   const [form, setForm] = useState(0);
   return (
     <>
-      <Button size="sm" icon="edit" onClick={() => setOpen(true)}>Edit</Button>
+      <Button size="sm" icon="edit" onClick={() => setOpen(true)}>Change</Button>
       <SupplierSheet key={form} supplier={supplier} open={open} onClose={() => { setOpen(false); setForm((n) => n + 1); }} />
     </>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { formatDh } from "@/components/admin/format";
 import { Button, CountField, parseCount, Sheet, typedAmount } from "@/components/admin/ui";
 
@@ -11,17 +10,18 @@ const PIECES: { dh: number; label: string }[] = [
   { dh: 25, label: "25 dirham coins" },
 ];
 
-export function CountHelper({ open, onClose, onUse }: { open: boolean; onClose: () => void; onUse: (typed: string) => void }) {
-  const [counts, setCounts] = useState<Record<number, string>>({});
+type Props = { open: boolean; counts: Record<number, string>; onCounts: (counts: Record<number, string>) => void; onClose: () => void; onUse: (typed: string) => void };
+
+export function CountHelper({ open, counts, onCounts, onClose, onUse }: Props) {
   const total = PIECES.reduce((a, p) => a + (parseCount(counts[p.dh] ?? "") ?? 0) * p.dh, 0);
   return (
     <Sheet open={open} onClose={onClose} title="Count notes and coins"
       footer={<Button kind="main" size="lg" full onClick={() => onUse(typedAmount(total))}>Use {formatDh(total)}</Button>}>
       <p className="text-soft">Type how many you have of each.</p>
       <div className="grid grid-cols-2 gap-3">
-        {PIECES.map((p) => <CountField key={p.dh} label={p.label} value={counts[p.dh] ?? ""} onChange={(v) => setCounts((c) => ({ ...c, [p.dh]: v }))} />)}
+        {PIECES.map((p) => <CountField key={p.dh} label={p.label} value={counts[p.dh] ?? ""} onChange={(v) => onCounts({ ...counts, [p.dh]: v })} />)}
       </div>
-      {total > 0 && <Button kind="quiet" onClick={() => setCounts({})}>Start again</Button>}
+      {total > 0 && <Button kind="quiet" onClick={() => onCounts({})}>Start again</Button>}
     </Sheet>
   );
 }

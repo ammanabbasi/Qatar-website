@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ProductView } from "@/lib/admin/services/products";
 import { ScanSheet } from "../Scanner";
-import { ActionError, Body, Button, Notice, Panel, SelectField, Sheet, TextField, TillBar, toast, Toggle, useAction } from "../ui";
+import { ActionError, Body, Button, Notice, Panel, SelectField, Sheet, showFirstError, TextField, TillBar, toast, Toggle, useAction } from "../ui";
 import { Photos } from "./Photos";
 import { draftOf, inputOf, isFilm, newSize, problemOf, type CategoryOption, type ProductDraft, type SizeDraft } from "./productDraft";
 import { ExtraFields, PriceField } from "./SizeFields";
@@ -27,6 +27,7 @@ export function ProductForm({ product, categories, brands }: { product: ProductV
   // A stopped product has no live size left to open, so all of them are listed.
   const removed = product?.sizes.filter((s) => archived || s.archived) ?? [];
   const film = isFilm(draft.use);
+  const webSize = product?.sizes.some((s) => !s.archived && s.slug === product.slug);
   const uses = categories.find((c) => c.value === draft.category)?.uses ?? [];
   const problem = problemOf(draft);
   useLeaveWarning(!saved && JSON.stringify(draft) !== JSON.stringify(start));
@@ -36,7 +37,13 @@ export function ProductForm({ product, categories, brands }: { product: ProductV
 
   const submit = async (archive = archived) => {
     setTried(true);
-    if (problem) return;
+    if (problem) {
+      // The stop sheet shows the message itself; the fields are behind it.
+      if (stopping) return;
+      // A field inside a closed part cannot be scrolled to until it is open.
+      document.querySelectorAll('[aria-invalid="true"]').forEach((f) => f.closest("details")?.setAttribute("open", ""));
+      return showFirstError();
+    }
     const done = await save.run(inputOf(draft, product?.id ?? null, archive));
     if (!done) return;
     setSaved(true);
@@ -149,11 +156,14 @@ export function ProductForm({ product, categories, brands }: { product: ProductV
           </ul>
         </Panel>
       )}
-      {product && !archived && <div><Button kind="danger" onClick={() => setStopping(true)}>Stop selling this item</Button></div>}
+      {product && !archived && <div><Button kind="danger" onClick={() => setStopping(true)}>Stop selling this product</Button></div>}
 
-      <Sheet open={stopping} onClose={() => setStopping(false)} title="Stop selling this item?"
-        footer={<Button kind="danger" size="lg" full busy={save.busy} onClick={() => void submit(true)}>Stop selling it</Button>}>
+      <Sheet open={stopping} onClose={() => setStopping(false)} title="Stop selling this product?"
+        footer={<Button kind="danger" size="lg" full busy={save.busy} onClick={() => void submit(true)}>Stop selling this product</Button>}>
         <p>It leaves the stock list, the sell screen and the website. Past sales stay as they are. Changes you made on this page are saved too.</p>
+        {start.sizes.length > 1 && (
+          <p>All {start.sizes.length} sizes stop. To drop one size, count it to zero, then remove it under Sizes and save.{webSize && " The size the web page is under cannot be removed."}</p>
+        )}
         {tried && problem && <Notice tone="bad">{problem}</Notice>}
         <ActionError error={save.error} />
       </Sheet>

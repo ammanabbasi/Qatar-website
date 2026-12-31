@@ -47,6 +47,7 @@ export function NewWarranty({ sale, makes }: { sale: FromSale | null; makes: str
   const missing = [
     sale && !lineId ? "what was fitted" : "",
     !customer ? "the customer" : "",
+    choice === "" ? "the car" : "",
     !f.product.trim() ? "the product" : "",
     !f.start ? "the fitting day" : "",
     months === null ? "how long it lasts" : "",

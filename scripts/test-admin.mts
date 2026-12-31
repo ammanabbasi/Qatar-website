@@ -988,6 +988,54 @@ test("film on the shelf before its first delivery, and items that are no longer 
   await booksOk();
 });
 
+test("searching finds people and items however they are typed", async () => {
+  const { matches } = await import("@/components/admin/format");
+  for (const [typed, name] of [["microfiber", "Premium Microfibre Towel"], ["tire shine", "Briller Quick Tyre Shine"], ["20l", "PPF Gel (20 L)"], ["20 L", "PPF Gel (20L)"], ["grunes", "GrünesAuto Pad"], ["GRÜNES pad", "GrünesAuto Pad"], ["شامبو", "شامبو السيارة"]])
+    assert.ok(matches(typed, name), `${typed} finds ${name}`);
+  for (const [typed, name] of [["glas clener", "Briller Glass Cleaner"], ["5l", "PPF Gel (20 L)"], ["towel wax", "Premium Microfibre Towel"]]) assert.ok(!matches(typed, name), `${typed} does not find ${name}`);
+
+  const { id } = await S.customers.saveCustomer(ctx(), { mobile: "66690077", name: "أحمد نورة", company: "شركة الأمانة", language: "ar" });
+  await S.customers.saveCar(ctx(), { customerId: id, plate: "53 52-80", make: "Toyota" });
+  for (const q of ["احمد", "أحمد", "نوره", "نورة", "الامانه", "535280", "535 280", "53-5280", "٥٣٥٢٨٠", "66690077", "6669 0077", "٦٦٦٩٠٠٧٧"])
+    assert.ok((await S.customers.searchCustomers(ctx(), q)).some((c) => c.id === id), `"${q}" finds them`);
+  for (const q of ["%", "_", "\\", "---"]) assert.ok(!(await S.customers.searchCustomers(ctx(), q)).some((c) => c.id === id), `"${q}" is not everybody`);
+});
+
+test("orders: what needs the owner is first, people only waiting are last", async () => {
+  const row = (ref: string, over: object) => ({ key: ref, ref, kind: "online", href: "", name: "", mobile: "", title: "", amountDh: null, at: "2026-12-01T00:00:00.000Z", status: "To prepare", tone: "new", open: true, ...over }) as Parameters<typeof S.orders.sortOrders>[0][number];
+  const refs = (rows: ReturnType<typeof S.orders.sortOrders>) => rows.map((r) => r.ref).join(" ");
+  const rows = [
+    row("waits", { kind: "reserve", status: "Waiting", at: "2026-12-09T00:00:00.000Z" }), row("older", { at: "2026-12-02T00:00:00.000Z" }), row("newer", { at: "2026-12-05T00:00:00.000Z" }),
+    row("urgent", { tone: "warn", at: "2026-12-01T00:00:00.000Z" }), row("back", { kind: "reserve", status: "In stock again", at: "2026-12-03T00:00:00.000Z" }),
+  ];
+  assert.equal(refs(S.orders.sortOrders(rows, "open", "all")), "urgent newer back older waits");
+  assert.equal(refs(S.orders.sortOrders(rows, "all", "all")), "waits newer back older urgent");
+  const jobs = [row("none", { kind: "ppf", at: "2026-12-09T00:00:00.000Z" }), row("later", { kind: "ppf", day: "2026-12-20" }), row("soon", { kind: "ppf", day: "2026-12-12" })];
+  assert.equal(refs(S.orders.sortOrders(jobs, "open", "ppf")), "soon later none");
+});
+
+test("agreeing the day on the phone changes the day and nothing else", async () => {
+  const booked = await S.jobs.saveJob(ctx(), { key: key(), customer: { mobile: "66690088", name: "Agree Day" }, car: { plate: "889911", make: "Nissan" }, title: "Full front", film: "pro", coverage: "full-front", body: "suv", priceDh: 350000, note: "Black car" });
+  const before = await S.jobs.jobPage(ctx(), booked.id);
+  await S.jobs.saveJob(ctx(), { id: booked.id, title: before!.title, priceDh: before!.price_dh, bookedFor: "2027-02-03", note: before!.note, fitterId: before!.fitter_id, fitterFeeDh: before!.fitter_fee_dh });
+  const after = await S.jobs.jobPage(ctx(), booked.id);
+  assert.equal(after!.booked_for, "2027-02-03");
+  const rest = (x: NonNullable<typeof after>) => JSON.parse(JSON.stringify({ ...x, booked_for: null, updated_at: null }));
+  assert.deepEqual(rest(after!), rest(before!));
+});
+
+test("messages in Arabic have Arabic money, days and names", async () => {
+  const M = await import("@/components/admin/orders/messages");
+  const item = M.waitingItem({ language: "ar", item: "Glass Cleaner", item_ar: "منظف زجاج", size: "500 ml", size_ar: "500 مل" });
+  const waiting = M.itemWaitingMessage({ language: "ar", name: "نورة", item, qty: 2, priceDh: 4500, available: true });
+  const cart = M.cartMessage({ language: "ar", name: "نورة", ref: "W-1", lines: ["2 × منظف زجاج"], totalDh: 83300 });
+  const job = M.jobMessage({ language: "ar", name: "نورة", title: "Full front", titleAr: "الواجهة كاملة", status: "booked", day: "2027-02-03" });
+  for (const text of [waiting, cart, job]) assert.doesNotMatch(text, /QAR|Glass|Full front|Feb/, text);
+  assert.match(waiting, /منظف زجاج/);
+  assert.match(job, /الواجهة كاملة/);
+  assert.match(M.cartMessage({ language: "en", name: "", ref: "W-1", lines: ["2 × Glass Cleaner"], totalDh: 83300 }), /QAR/);
+});
+
 test("marketing lists hold only people who said yes", async () => {
   clock = Date.parse("2028-03-01T08:00:00Z");
   const buyer = (await S.customers.searchCustomers(ctx(), "55550001"))[0];

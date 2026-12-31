@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { dayLabel, formatDh } from "@/components/admin/format";
-import { Button, Empty, Panel, Row, Rows, TillBar } from "@/components/admin/ui";
+import { Button, Empty, Panel, Parts, Row, Rows, TillBar } from "@/components/admin/ui";
 import type { ExpenseRow } from "@/lib/admin/services/money";
 import { AddExpense } from "./AddExpense";
 import { ExpenseSheet } from "./ExpenseSheet";
@@ -17,8 +17,8 @@ export function Expenses({ rows, kinds, today, month }: { rows: ExpenseRow[]; ki
         <Panel title="Every expense" pad={false}>
           <Rows>
             {rows.map((r) => (
-              <Row key={r.id} onClick={() => setOpen(r)} strike={r.void_reason !== null} title={r.paid_to ? `${r.category}, ${r.paid_to}` : r.category}
-                sub={r.void_reason !== null ? `${dayLabel(r.day)}. Cancelled: ${r.void_reason}` : [dayLabel(r.day), PAID_FROM[r.method], r.note].filter(Boolean).join(", ")}
+              <Row key={r.id} onClick={() => setOpen(r)} strike={r.void_reason !== null} title={<Parts list={[r.category, r.paid_to]} />}
+                sub={r.void_reason !== null ? `${dayLabel(r.day)}. Cancelled: ${r.void_reason}` : <Parts list={[dayLabel(r.day), PAID_FROM[r.method], r.note]} />}
                 end={<span className={r.void_reason !== null ? "text-soft line-through" : ""}>{formatDh(r.amount_dh)}</span>} />
             ))}
           </Rows>

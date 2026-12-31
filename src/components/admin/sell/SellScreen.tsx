@@ -11,9 +11,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { call } from "../api";
-import { formatAmount, formatDh, itemLabel, mobileLabel } from "../format";
+import { formatDh, itemLabel, mobileLabel } from "../format";
 import { CustomerPicker, customerInput, owesText } from "../CustomerPicker";
-import { byBarcode, findItems, stockBadge } from "../ItemPicker";
+import { byBarcode, findItems, soldOut, stockBadge } from "../ItemPicker";
 import { Icon } from "../icons";
 import { PaySheet, type Payment } from "../PaySheet";
 import { ScanSheet, useKeyboardScanner } from "../Scanner";
@@ -25,6 +25,11 @@ type May = { prices: boolean; costs: boolean; stock: boolean };
 type Open = null | "customer" | "discount" | "delivery" | "note" | "other" | "pay" | "quote" | "scan" | { price: number };
 
 const CHANNELS: { value: Channel; label: string }[] = [{ value: "walkin", label: "Walk-in" }, { value: "whatsapp", label: "WhatsApp" }, { value: "wholesale", label: "Wholesale" }];
+
+const itemCount = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
+
+/** Where the items and the basket take turns, the one just shown must start at its top. */
+const toTop = () => { if (window.matchMedia("(max-width: 1023px)").matches) window.scrollTo(0, 0); };
 
 export function SellScreen({ items, often, taxRateBp, taxName, start, notice, may }: {
   items: ItemRow[]; often: number[]; taxRateBp: number; taxName: string; start: Basket | null; notice: string | null; may: May;
@@ -78,6 +83,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
   function add(item: ItemRow) {
     setQ("");
     setPicking(false);
+    toTop();
     const at = basket.lines.findIndex((l) => l.variantId === item.id);
     setBasket((b) => (at >= 0 ? { ...b, lines: b.lines.map((l, i) => (i === at ? { ...l, qty: l.qty + 1 } : l)) } : { ...b, lines: [...b.lines, { variantId: item.id, qty: 1 }] }));
     if (at < 0 && item.price_dh === null) setOpen({ price: basket.lines.length });
@@ -137,9 +143,9 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
   }
 
   const found = findItems(items, q);
-  // What sells most, then everything with a price, then the rest.
-  const rank = (i: ItemRow) => (often.includes(i.id) ? often.indexOf(i.id) : i.coming_soon ? 900 : i.price_dh === null ? 800 : 700);
-  const top = q ? found : [...items].sort((a, b) => rank(a) - rank(b));
+  // What sells most and is there, then the rest with a price, out of stock, no price, coming soon.
+  const rank = (i: ItemRow) => (i.coming_soon ? 1000 : often.includes(i.id) && !soldOut(i) ? often.indexOf(i.id) : i.price_dh === null ? 900 : soldOut(i) ? 800 : 700);
+  const top = q ? [...found].sort((a, b) => Number(soldOut(a)) - Number(soldOut(b))) : [...items].sort((a, b) => rank(a) - rank(b));
 
   const itemList = (
     <section aria-label="Items" className={showItems ? "" : "hidden lg:block"}>
@@ -147,11 +153,11 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
       {top.length === 0 ? (
         <div className="flex flex-col items-start gap-3"><p className="text-soft">Nothing matches “{q}”.</p></div>
       ) : (
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
           {top.map((i) => (
             <li key={i.id}>
               <button type="button" onClick={() => add(i)} className="flex h-full w-full flex-col gap-2 rounded-panel border border-line bg-panel p-2.5 text-left hover:border-ink active:bg-sunk">
-                <span className="flex w-full items-start justify-between gap-2"><Thumb src={i.image} size={56} /><span className="text-right font-bold tabular-nums">{i.price_dh === null ? "No price" : <>QAR {formatAmount(i.price_dh)}</>}</span></span>
+                <span className="flex w-full flex-wrap items-start justify-between gap-2"><Thumb src={i.image} size={56} /><span className="ml-auto text-right font-bold whitespace-nowrap tabular-nums">{i.price_dh === null ? "No price" : formatDh(i.price_dh)}</span></span>
                 <span className="line-clamp-3 text-sm leading-snug font-medium">{itemLabel(i)}</span>
                 {(i.counted || i.coming_soon) && <span className="mt-auto">{stockBadge(i)}</span>}
               </button>
@@ -251,24 +257,24 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
           <div className="flex flex-wrap gap-2">
             {held.map((h, at) => (
               <Button key={h.key} size="sm" onClick={() => { setHeld((all) => [...(empty ? [] : [basket]), ...all.filter((_, i) => i !== at)]); setBasket(h); setPicking(false); }}>
-                On hold: {h.title ?? (h.customer?.name || `${h.lines.reduce((a, l) => a + l.qty, 0)} items`)}, {formatDh(priceBasket(h, byId, taxRateBp).totalDh)}
+                On hold: <bdi>{h.title ?? (h.customer?.name || itemCount(h.lines.reduce((a, l) => a + l.qty, 0)))}</bdi>, {formatDh(priceBasket(h, byId, taxRateBp).totalDh)}
               </Button>
             ))}
           </div>
         )}
-        {!empty && !showItems && <div className="lg:hidden"><Button full icon="plus" onClick={() => setPicking(true)}>Add another item</Button></div>}
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        {!empty && !showItems && <div className="lg:hidden"><Button full icon="plus" onClick={() => { setPicking(true); toTop(); }}>Add another item</Button></div>}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
           {itemList}
           <div className="lg:sticky lg:top-24">{basketView}</div>
         </div>
       </div>
 
       {!empty && (showItems ? (
-        <div className="lg:hidden"><TillBar label={`${units} ${units === 1 ? "item" : "items"} in the basket`} amount={formatDh(priced.totalDh)}><Button kind="dark" size="lg" className="border border-white/30" onClick={() => { setPicking(false); setQ(""); setLearn(null); }}>Back to basket</Button></TillBar></div>
+        <div className="lg:hidden"><TillBar label={`${itemCount(units)} in the basket`} amount={formatDh(priced.totalDh)}><Button kind="dark" size="lg" className="border border-white/30" onClick={() => { setPicking(false); setQ(""); setLearn(null); toTop(); }}>Back to basket</Button></TillBar></div>
       ) : null)}
       {!empty && (
         <div className={showItems ? "hidden lg:block" : ""}>
-          <TillBar label={`${units} ${units === 1 ? "item" : "items"}`} amount={formatDh(priced.totalDh)}><Button kind="main" size="lg" disabled={short.length > 0} onClick={takePayment}>Take payment</Button></TillBar>
+          <TillBar label={short.length > 0 ? "Not enough stock on record" : itemCount(units)} amount={formatDh(priced.totalDh)}><Button kind="main" size="lg" disabled={short.length > 0} onClick={takePayment}>Take payment</Button></TillBar>
         </div>
       )}
 
@@ -277,7 +283,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
       <DiscountSheet open={open === "discount"} onClose={() => setOpen(null)} value={priced.discount} subtotalDh={priced.subtotalDh} may={may.prices} onSave={(discount) => change({ discount })} />
       <DeliverySheet open={open === "delivery"} onClose={() => setOpen(null)} value={basket.deliveryDh} onSave={(deliveryDh) => change({ deliveryDh })} />
       <NoteSheet open={open === "note"} onClose={() => setOpen(null)} value={basket.note} onSave={(note) => change({ note })} />
-      <OtherSheet open={open === "other"} onClose={() => setOpen(null)} costs={may.costs} onSave={(line) => { setBasket((b) => ({ ...b, lines: [...b.lines, line] })); setPicking(false); setQ(""); }} />
+      <OtherSheet open={open === "other"} onClose={() => setOpen(null)} costs={may.costs} onSave={(line) => { setBasket((b) => ({ ...b, lines: [...b.lines, line] })); setPicking(false); setQ(""); toTop(); }} />
       {typeof open === "object" && open !== null && basket.lines[open.price] && (
         <PriceSheet key={open.price} open onClose={() => setOpen(null)} line={basket.lines[open.price]} item={basket.lines[open.price].variantId === null ? null : (byId.get(basket.lines[open.price].variantId!) ?? null)} onSave={(line) => setLine(open.price, line)} />
       )}

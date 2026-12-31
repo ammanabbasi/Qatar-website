@@ -4,7 +4,7 @@ import { Body, LinkButton, PageHead, TillBar } from "@/components/admin/ui";
 import { listSales } from "@/lib/admin/services/sales";
 import { requireAdmin } from "@/lib/admin/session";
 
-export const metadata: Metadata = { title: "Sales" };
+export const metadata: Metadata = { title: "Past sales" };
 
 /** A day the database will accept, or nothing. */
 function validDay(value: string | string[] | undefined): string {
@@ -21,7 +21,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const rows = await listSales(ctx, { q, day: day || null });
   return (
     <>
-      <PageHead title="Sales" back="/admin/sell">
+      <PageHead title="Past sales">
         <LinkButton href="/admin/quotes">Quotes</LinkButton>
       </PageHead>
       <Body>

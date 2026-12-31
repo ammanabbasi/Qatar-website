@@ -20,8 +20,10 @@ export type FinishingJob = {
   fitterId: number | null; feeDh: number | null;
 };
 
-export function FinishJob({ job, customer, holdsDh, taxRateBp, taxName, showFee, warranty: startWarranty }: {
+export function FinishJob({ job, noFilm, customer, holdsDh, taxRateBp, taxName, showFee, warranty: startWarranty }: {
   job: FinishingJob;
+  /** A film package with no film taken off the shelf for it. */
+  noFilm: boolean;
   customer: Pick<CustomerRow, "credit_on" | "credit_limit_dh" | "owes_dh">;
   holdsDh: number; taxRateBp: number; taxName: string; showFee: boolean; warranty: WarrantyDraft;
 }) {
@@ -79,6 +81,7 @@ export function FinishJob({ job, customer, holdsDh, taxRateBp, taxName, showFee,
 
       <Sheet open={step === "details"} onClose={() => setStep(null)} title="Finish job"
         footer={<Button kind="main" size="lg" full disabled={problem !== null} onClick={() => setStep("pay")}>{problem ? "Take payment" : leftDh === 0 ? "Check and finish" : `Take payment, ${formatDh(leftDh)}`}</Button>}>
+        {noFilm && <Notice tone="gold">No film recorded for this job, so stock and profit will be wrong. Close this and tap Record film used.</Notice>}
         <MoneyField label="Final price" value={price} onChange={setPrice} />
         {askFee && <MoneyField label="Fitter's fee" hint="0 if there is none." value={fee} onChange={setFee} />}
         {holdsDh > 0 && <Toggle label="Use the money we hold" hint={`${formatDh(holdsDh)} paid in advance`} checked={useHeld} onChange={setUseHeld} />}

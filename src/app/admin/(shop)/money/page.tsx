@@ -20,6 +20,18 @@ const amount = (dh: number, goes = false) => (
   <span className="flex items-center gap-2">{formatDh(dh)}{goes ? next : <span className="w-5" />}</span>
 );
 
+function Shortcuts({ className }: { className: string }) {
+  return (
+    <Panel pad={false} className={className}>
+      <Rows>
+        <Row href="/admin/money/close" start={<Icon name="check" />} title="Close the day" sub="Count the cash drawer" end={next} />
+        <Row href="/admin/money/expenses" start={<Icon name="money" />} title="Expenses" sub="Rent, salaries, supplies" end={next} />
+        <Row href="/admin/money/suppliers" start={<Icon name="truck" />} title="Suppliers" sub="Who you owe, and paying them" end={next} />
+      </Rows>
+    </Panel>
+  );
+}
+
 export default async function MoneyPage({ searchParams }: { searchParams: Promise<Query> }) {
   const { ctx } = await requireAdmin("money");
   const query = await searchParams;
@@ -39,6 +51,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         <Tabs label="Period" active={period.preset === "own" ? ownHref : periodHref(period.preset)}
           items={[...PRESETS.map((p) => ({ href: periodHref(p.name), label: p.label })), { href: ownHref, label: "Own dates" }]} />
         {period.preset === "own" && <OwnDates key={period.query} from={from} to={to} />}
+        {/* On a phone these come first; on a computer they sit in the right column. */}
+        <Shortcuts className="lg:hidden" />
 
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <div className="flex flex-col gap-5">
@@ -50,8 +64,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
               </p>
             </Panel>
             {f.cost_missing > 0 && (
-              <Notice tone="gold" title="Profit reads too high">
-                {f.cost_missing === 1 ? "1 sale line has" : `${f.cost_missing} sale lines have`} no cost entered.
+              <Notice tone="gold" title="Profit looks higher than it is">
+                Some sold items have no cost yet.
                 {f.cost_missing > typed.n && <Link href="/admin/stock?show=nocost" className="flex min-h-11 items-center font-semibold underline underline-offset-4">Enter what the items cost</Link>}
                 {typed.sale_id !== null && <Link href={`/admin/sales/${typed.sale_id}`} className="flex min-h-11 items-center font-semibold underline underline-offset-4">Enter the cost on the sale</Link>}
               </Notice>
@@ -67,16 +81,10 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
                 <Row title="Money I hold for customers" sub="Paid in advance" end={amount(now.held_dh)} />
                 <Row href="/admin/money/suppliers" title="I owe suppliers" end={amount(now.suppliers_owed_dh, true)} />
                 <Row title="What my stock cost" end={amount(now.stock_value_dh)}
-                  sub={now.stock_cost_missing > 0 ? `${now.stock_cost_missing} ${now.stock_cost_missing === 1 ? "item has" : "items have"} no cost yet, so this reads low` : undefined} />
+                  sub={now.stock_cost_missing > 0 ? `${now.stock_cost_missing} ${now.stock_cost_missing === 1 ? "item has" : "items have"} no cost yet, so this is lower than it should be` : undefined} />
               </Rows>
             </Panel>
-            <Panel pad={false}>
-              <Rows>
-                <Row href="/admin/money/close" start={<Icon name="check" />} title="Close the day" sub="Count the cash drawer" end={next} />
-                <Row href="/admin/money/expenses" start={<Icon name="money" />} title="Expenses" sub="Rent, salaries, supplies" end={next} />
-                <Row href="/admin/money/suppliers" start={<Icon name="truck" />} title="Suppliers" sub="Who you owe, and paying them" end={next} />
-              </Rows>
-            </Panel>
+            <Shortcuts className="hidden lg:block" />
           </div>
         </div>
 

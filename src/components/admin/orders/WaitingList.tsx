@@ -8,18 +8,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { dayLabel, itemLabel, mobileLabel, today, whatsappTo } from "@/components/admin/format";
-import { ActionError, Badge, Body, Button, LinkButton, Panel, Rows, Thumb, TillBar } from "@/components/admin/ui";
+import { ActionError, Badge, Body, Button, LinkButton, Panel, Parts, Rows, Thumb, TillBar } from "@/components/admin/ui";
 import type { WaitingPerson } from "@/lib/admin/services/leads";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { CloseRequest } from "./CloseRequest";
-import { itemWaitingMessage } from "./messages";
+import { itemWaitingMessage, waitingItem } from "./messages";
 import { useMarkMessaged } from "./useMarkMessaged";
 import { stockWords } from "./words";
 
 const link = (p: WaitingPerson) =>
   whatsappTo(p.mobile, itemWaitingMessage({
     language: p.language, name: p.name, qty: p.qty, priceDh: p.price_dh, available: p.available,
-    item: itemLabel({ name: p.language === "ar" ? p.item_ar : p.item, size: p.language === "ar" ? p.size_ar : p.size }),
+    item: waitingItem(p),
   }));
 
 export function WaitingList({ people, items }: { people: WaitingPerson[]; items: ItemRow[] }) {
@@ -52,15 +52,15 @@ export function WaitingList({ people, items }: { people: WaitingPerson[]; items:
                 {group.map((p) => (
                   <li key={p.id} className="flex flex-col gap-3 px-4 py-3 md:flex-row md:items-center">
                     <div className="min-w-0 flex-1">
-                      <Link href={`/admin/orders/request/${p.id}`} className="font-semibold underline-offset-4 [overflow-wrap:anywhere] hover:underline">{p.name || mobileLabel(p.mobile)}</Link>
+                      <Link href={`/admin/orders/request/${p.id}`} className="font-semibold underline-offset-4 [overflow-wrap:anywhere] hover:underline"><Parts list={[p.name || mobileLabel(p.mobile)]} /></Link>
                       <p className="text-sm text-soft">{mobileLabel(p.mobile)}</p>
                       <p className="text-sm text-soft">Wants {p.qty}, asked {dayLabel(today(new Date(p.at))).replace(/^(Today|Yesterday)$/, (d) => d.toLowerCase())}</p>
                       {p.status === "messaged" && <Badge tone="info">Messaged{p.messaged_at ? ` ${dayLabel(today(new Date(p.messaged_at))).replace(/^(Today|Yesterday)$/, (d) => d.toLowerCase())}` : ""}</Badge>}
                     </div>
-                    <div className="flex gap-2 [&>:first-child]:flex-1 md:[&>:first-child]:flex-none">
-                      <LinkButton href={link(p)} icon="whatsapp" onClick={tap(p)}>WhatsApp</LinkButton>
-                      <LinkButton href={`/admin/sell?lead=${p.id}`}>Sell</LinkButton>
-                      <Button kind="quiet" className="px-3" onClick={() => setClosing(p)}>Close</Button>
+                    <div className="flex flex-wrap gap-2 [&>:first-child]:flex-1 md:[&>:first-child]:flex-none">
+                      <LinkButton size="sm" href={link(p)} icon="whatsapp" onClick={tap(p)}>WhatsApp</LinkButton>
+                      <LinkButton size="sm" href={`/admin/sell?lead=${p.id}`}>Sell</LinkButton>
+                      <Button kind="quiet" size="sm" onClick={() => setClosing(p)}>Not needed</Button>
                     </div>
                   </li>
                 ))}
@@ -70,7 +70,7 @@ export function WaitingList({ people, items }: { people: WaitingPerson[]; items:
         })}
       </Body>
       {next && (
-        <TillBar label="Next to message" amount={<span className="text-lg">{next.name || mobileLabel(next.mobile)}</span>}>
+        <TillBar label="Next to message" amount={<span className="text-lg"><Parts list={[next.name || mobileLabel(next.mobile)]} /></span>}>
           <LinkButton kind="main" size="lg" icon="whatsapp" href={link(next)} onClick={tap(next)}>WhatsApp</LinkButton>
         </TillBar>
       )}

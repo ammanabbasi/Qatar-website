@@ -142,6 +142,8 @@ export function CheckoutPanel({
   const allPriced = totals.pricedLines > 0 && totals.unpricedLines === 0 && totals.fromPricedLines === 0;
   const buyable = lines.filter((l) => l.product.stock !== "out");
   const hasOut = buyable.length < lines.length;
+  // Everything sold out since it was added: there is nothing to order, only to reserve.
+  const allOut = lines.length > 0 && buyable.length === 0;
   // While a payment is still being confirmed, don't invite a second one.
   const onlineAllowed = allPriced && !hasOut && !holdOnlinePayment;
   const method: PaymentMethod = onlineOffered && onlineAllowed ? details.payment : "whatsapp";
@@ -183,7 +185,9 @@ export function CheckoutPanel({
   const focusFirstInvalid = () => {
     const first = FIELD_ORDER.find((k) => errors[k]);
     const target = first === "area" ? areaRef : first === "areaOther" ? areaOtherRef : first ? inputRefs[first] : null;
-    target?.current?.focus();
+    // Centred: at the top it would sit under the page's sticky header.
+    target?.current?.scrollIntoView({ block: "center" });
+    target?.current?.focus({ preventScroll: true });
   };
 
   const areaLabel =
@@ -414,6 +418,15 @@ export function CheckoutPanel({
     );
   };
 
+  if (allOut) {
+    return (
+      <section aria-labelledby="checkout-summary" className="tile flex flex-col gap-2 p-5 sm:p-6">
+        <h2 id="checkout-summary" className="text-title-sm font-semibold text-(--color-text)">{t("allOutTitle")}</h2>
+        <p className="text-footnote text-(--color-text-muted)">{t("allOutBody")}</p>
+      </section>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <section
@@ -495,7 +508,7 @@ export function CheckoutPanel({
           {totals.pricedLines > 0 ? (
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-(--color-text-muted)">
-                {t("subtotalPriced", { count: totals.pricedLines })}
+                {totals.pricedLines < lines.length ? t("subtotalPriced", { count: totals.pricedLines }) : t("subtotal")}
               </span>
               <span className="whitespace-nowrap font-semibold tabular-nums text-(--color-text)">
                 {formatQar(totals.pricedSubtotal, locale)}

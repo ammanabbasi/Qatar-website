@@ -16,7 +16,9 @@ export function CountWalk({ items, showCost }: { items: ItemRow[]; showCost: boo
   const [q, setQ] = useState("");
   const [scan, setScan] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
-  const [current, setCurrent] = useState<{ id: number | null; round: number }>({ id: null, round: 0 });
+  const [current, setCurrent] = useState<number | null>(null);
+  // Passed over during this visit: they come back when nothing else is left.
+  const [skipped, setSkipped] = useState<ReadonlySet<number>>(new Set());
   // Counted a moment ago, before the fresh list has arrived.
   const [justCounted, setJustCounted] = useState<ReadonlySet<number>>(new Set());
 
@@ -25,21 +27,23 @@ export function CountWalk({ items, showCost }: { items: ItemRow[]; showCost: boo
   const walk = items.filter((i) => !i.coming_soon || counted(i));
   const todo = walk.filter((i) => !counted(i));
   const done = walk.length - todo.length;
-  const open = (id: number | null) => setCurrent((c) => ({ id, round: c.round + 1 }));
+  // A scanned barcode with no item is offered to the item opened next, and to no other.
+  const leave = (next: number | null) => { setMissing(null); setCurrent(next); };
 
-  const nextAfter = (id: number) => {
+  const nextAfter = (id: number, passed = skipped) => {
     const at = items.findIndex((i) => i.id === id);
-    return [...items.slice(at + 1), ...items.slice(0, at)].find((i) => todo.includes(i));
+    const left = [...items.slice(at + 1), ...items.slice(0, at)].filter((i) => todo.includes(i));
+    return left.find((i) => !passed.has(i.id)) ?? left[0];
   };
 
   const code = (value: string) => {
     setScan(false);
     const hit = byBarcode(items, value);
     setMissing(hit ? null : value);
-    if (hit) open(hit.id);
+    if (hit) setCurrent(hit.id);
     setQ("");
   };
-  const item = items.find((i) => i.id === current.id);
+  const item = items.find((i) => i.id === current);
   useKeyboardScanner(code, !item && !scan);
 
   const onSaved = () => {
@@ -49,8 +53,14 @@ export function CountWalk({ items, showCost }: { items: ItemRow[]; showCost: boo
     // A recount is one item; the walk goes on to the next one not counted.
     const next = first ? nextAfter(item.id) : undefined;
     if (first && !next) toast("Everything is counted");
-    open(next?.id ?? null);
+    leave(next?.id ?? null);
     router.refresh();
+  };
+
+  const skip = (id: number) => {
+    const passed = new Set(skipped).add(id);
+    setSkipped(passed);
+    leave(nextAfter(id, passed)?.id ?? null);
   };
 
   const found = q.trim() ? findItems(items, q) : items;
@@ -69,34 +79,35 @@ export function CountWalk({ items, showCost }: { items: ItemRow[]; showCost: boo
         </div>
       </div>
 
-      <SearchBox label="Find an item" value={q} onChange={(v) => { setQ(v); setMissing(null); }} placeholder="Name, size or barcode" onScan={() => setScan(true)}
+      <SearchBox label="Find an item" value={q} onChange={setQ} placeholder="Name, size or barcode" onScan={() => setScan(true)}
         onEnter={() => {
           const hit = byBarcode(items, q) ?? (found.length === 1 ? found[0] : undefined);
-          if (hit) { open(hit.id); setQ(""); }
+          if (hit) { setCurrent(hit.id); setQ(""); }
           else if (/^\d{6,}$/.test(q.trim())) code(q.trim());
         }} />
-      {missing && <Notice tone="gold">No item has the barcode {missing}. Find it by name, then tap “Scan its barcode”.</Notice>}
+      {missing && <Notice tone="gold">No item has the barcode {missing}. Find the item by its name and open it to save the barcode.</Notice>}
 
       {groups.length === 0 && <Empty title={q.trim() ? `Nothing matches “${q.trim()}”.` : "No items yet. Add a product first."} />}
       {groups.map((g) => (
         <Panel key={g.title} title={g.title} pad={false}>
           <Rows>
             {g.rows.map((i) => (
-              <Row key={i.id} onClick={() => open(i.id)} start={<Thumb src={i.image} />} title={itemLabel(i)} sub={i.brand}
-                end={counted(i) ? (i.counted ? stockBadge(i) : "Saved") : undefined} />
+              <Row key={i.id} onClick={() => setCurrent(i.id)} start={<Thumb src={i.image} />} title={itemLabel(i)}
+                sub={counted(i) ? <><span className="block">{i.brand}</span>{i.counted ? stockBadge(i) : "Saved"}</> : i.brand} />
             ))}
           </Rows>
         </Panel>
       ))}
 
       {item && (
-        <CountSheet key={`${item.id}-${current.round}`} item={item} open walking showCost={showCost} onClose={() => open(null)} onSaved={onSaved} />
+        <CountSheet item={item} open walking showCost={showCost} onClose={() => leave(null)} onSaved={onSaved}
+          onSkip={counted(item) ? undefined : () => skip(item.id)} offered={missing} onBarcodeSaved={() => setMissing(null)} />
       )}
       <ScanSheet open={scan} onClose={() => setScan(false)} onCode={code} />
 
       <TillBar>
         {todo.length > 0
-          ? <Button kind="main" size="lg" onClick={() => open(todo[0].id)}>Count the next item</Button>
+          ? <Button kind="main" size="lg" onClick={() => setCurrent((todo.find((i) => !skipped.has(i.id)) ?? todo[0]).id)}>Count the next item</Button>
           : <Button kind="main" size="lg" onClick={() => router.push("/admin/stock")}>Done</Button>}
       </TillBar>
     </Body>

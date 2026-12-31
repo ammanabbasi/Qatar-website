@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatDh, parseAmount } from "../format";
 import { ActionError, Body, Button, Choice, MoneyField, Notice, Panel, TillBar, toast, typedAmount, useAction } from "../ui";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 type Price = { film: string; coverage: string; body: string; price_dh: number };
 type Named = { key: string; name: string };
@@ -25,6 +26,8 @@ export function PpfPrices({ prices: loaded, films, coverages, bodies }: { prices
   const wrong = (text: string) => { const dh = parseAmount(text); return dh === null || dh < 100 || dh % 100 !== 0; };
   const bad = prices.filter((p) => wrong(valueOf(p)));
   const changed = prices.filter((p) => !wrong(valueOf(p)) && parseAmount(valueOf(p)) !== p.price_dh);
+
+  useLeaveWarning(changed.length > 0 || bad.length > 0);
 
   const submit = async () => {
     if (bad.length > 0 || changed.length === 0) return;

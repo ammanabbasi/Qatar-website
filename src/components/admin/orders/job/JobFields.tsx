@@ -2,13 +2,13 @@
 
 /** The questions for a job, used to book a new one and to change one. */
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import { call } from "@/components/admin/api";
 import { CustomerPicker } from "@/components/admin/CustomerPicker";
 import { mobileLabel } from "@/components/admin/format";
 import { Button, CountField, MoneyField, Panel, SelectField, TextField, typedAmount } from "@/components/admin/ui";
 import { BODY_TYPES, COVERAGES, FILMS, PRESET_COVERAGES } from "@/data/ppfInstall";
-import { carDraft, type Draft, type PpfPrice, type SavedCar } from "./draft";
+import { carDraft, carTyped, type Draft, type PpfPrice, type SavedCar } from "./draft";
 
 export type JobFieldsProps = {
   draft: Draft;
@@ -29,11 +29,17 @@ export function JobFields({ draft, set, prices, fitters, showFitter, pickCustome
   const customerId = draft.customer?.id ?? null;
   const cars = saved && saved.of === customerId ? saved.cars : [];
 
+  // On a new job an only car is filled in, unless car details were already typed.
+  const loaded = useEffectEvent((of: number, found: SavedCar[]) => {
+    setSaved({ of, cars: found });
+    if (pickCustomer && found.length === 1 && draft.carId === null && !carTyped(draft)) set(carDraft(found[0]));
+  });
+
   useEffect(() => {
     if (customerId === null) return;
     let live = true;
     // Without the list the car can still be typed, so a failure needs no message.
-    call("customer.get", { id: customerId }).then((c) => live && c && setSaved({ of: customerId, cars: c.cars }), () => {});
+    call("customer.get", { id: customerId }).then((c) => live && c && loaded(customerId, c.cars), () => {});
     return () => { live = false; };
   }, [customerId]);
 
@@ -63,9 +69,9 @@ export function JobFields({ draft, set, prices, fitters, showFitter, pickCustome
               <Button size="sm" onClick={() => setPicking(true)}>Change</Button>
             </div>
           ) : (
-            <Button size="lg" full icon="customers" onClick={() => setPicking(true)}>Choose customer</Button>
+            <Button size="lg" full icon="customers" onClick={() => setPicking(true)}>Choose the customer</Button>
           )}
-          <CustomerPicker open={picking} onClose={() => setPicking(false)} onPick={(customer) => set({ customer, ...(customer.id === customerId ? {} : carDraft()) })} />
+          <CustomerPicker open={picking} onClose={() => setPicking(false)} onPick={(customer) => set({ customer, ...(customerId === null || customer.id === customerId ? {} : carDraft()) })} />
         </Panel>
       )}
 

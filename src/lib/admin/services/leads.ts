@@ -132,10 +132,10 @@ export async function getLead(ctx: Ctx, id: number) {
   const { rows } = await db.query<{
     id: number; kind: "reserve" | "cart"; ref: string; customer_id: number; name: string; mobile: string; language: "en" | "ar"; variant_id: number | null; qty: number | null; detail: Partial<CartLeadDetail>;
     total_dh: number | null; status: "new" | "messaged" | "sold" | "closed"; messaged_at: Date | null; sale_id: number | null; closed_reason: string | null; note: string | null; at: Date;
-    item: string | null; size: string | null; sale_no: string | null;
+    item: string | null; item_ar: string | null; size: string | null; size_ar: string | null; sale_no: string | null;
   }>(
     `SELECT l.id, l.kind, l.ref, l.customer_id, l.name, l.mobile, l.language, l.variant_id, l.qty, l.detail, l.total_dh, l.status, l.messaged_at, l.sale_id, l.closed_reason, l.note, l.at,
-       p.name_en AS item, v.size_en AS size, s.no AS sale_no
+       p.name_en AS item, p.name_ar AS item_ar, v.size_en AS size, v.size_ar, s.no AS sale_no
      FROM leads l LEFT JOIN variants v ON v.id = l.variant_id LEFT JOIN products p ON p.id = v.product_id LEFT JOIN sales s ON s.id = l.sale_id WHERE l.id = $1`,
     [id],
   );

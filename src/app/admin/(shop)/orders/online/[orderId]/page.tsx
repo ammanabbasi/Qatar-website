@@ -70,7 +70,7 @@ export default async function OnlineOrderPage({ params }: { params: Promise<{ or
   }
 
   const delivery = o.shop?.fulfilment === "delivery";
-  const messageKind: OnlineMessage = o.payStatus === "awaiting_payment" || o.payStatus === "failed" ? "unpaid" : o.payStatus === "paid" && !paidTwice && short.length === 0 && o.step !== "done" ? (delivery ? "ready_delivery" : "ready_pickup") : "about";
+  const messageKind: OnlineMessage = o.payStatus === "awaiting_payment" || o.payStatus === "failed" ? "unpaid" : o.payStatus === "paid" && !paidTwice && short.length === 0 && o.step === "ready" ? (delivery ? "ready_delivery" : "ready_pickup") : "about";
   const settled = o.step === "done" || o.step === "closed";
   // The list does not know about refunds or a second payment; this page does.
   const status = !settled && paidTwice ? { status: "Paid twice", tone: "warn" as const } : !settled && refunded ? { status: "Refunded", tone: "off" as const } : o;

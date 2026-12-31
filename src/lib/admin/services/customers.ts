@@ -2,6 +2,7 @@
 
 import { can, logActivity, need, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
+import { foldArabic, foldSql } from "../fold";
 import { AppError, asObject, bool, date, int, mobile, oneOf, optInt, optText, text, type Input } from "../input";
 import { formatDh, latinDigits } from "../money";
 import { savedBefore } from "../once";
@@ -95,15 +96,16 @@ const ROW = `SELECT c.id, c.mobile, c.name, c.company, c.wholesale, c.credit_on,
 /** Search by any part of the mobile, name, company or plate; empty shows the latest customers. */
 export async function searchCustomers(ctx: Ctx, q: string, filter: "all" | "owes" | "wholesale" = "all", limit = 50): Promise<CustomerRow[]> {
   need(ctx, "customers");
-  const words = latinDigits(q).trim().slice(0, 80);
+  const words = foldArabic(latinDigits(q).trim().slice(0, 80));
+  const plate = words.replace(/[\s-]/g, "");
   const digits = words.replace(/\D/g, "");
   const { rows } = await db.query<CustomerRow>(
     `SELECT * FROM (${ROW}) c
-     WHERE ($1 = '' OR c.name ILIKE $2 OR c.company ILIKE $2 OR ($3 <> '' AND c.mobile LIKE $4)
-            OR EXISTS (SELECT 1 FROM cars k WHERE k.customer_id = c.id AND k.plate ILIKE $2))
+     WHERE ($1 = '' OR ${foldSql("c.name")} ILIKE $2 OR ${foldSql("c.company")} ILIKE $2 OR ($3 <> '' AND c.mobile LIKE $4)
+            OR EXISTS (SELECT 1 FROM cars k WHERE k.customer_id = c.id AND $7 <> '' AND replace(replace(k.plate,' ',''),'-','') ILIKE $8))
        AND ($5 <> 'owes' OR c.owes_dh > 0) AND ($5 <> 'wholesale' OR c.wholesale)
      ORDER BY CASE WHEN $5 = 'owes' THEN c.owes_dh END DESC NULLS LAST, c.last_day DESC NULLS LAST, c.id DESC LIMIT $6`,
-    [words, `%${words.replace(/[%_\\]/g, "\\$&")}%`, digits.length >= 3 ? digits : "", `%${digits}%`, filter, limit],
+    [words, `%${words.replace(/[%_\\]/g, "\\$&")}%`, digits.length >= 3 ? digits : "", `%${digits}%`, filter, limit, plate, `%${plate.replace(/[%_\\]/g, "\\$&")}%`],
   );
   return rows;
 }

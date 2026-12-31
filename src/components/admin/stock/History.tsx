@@ -52,7 +52,7 @@ export function History({ variantId, first, gone }: { variantId: number; first: 
                   </>
                 }
                 end={r.change === "0" ? "No change" : r.change}
-                endSub={`Then ${r.after}`} />
+                endSub={`Left: ${r.after}`} />
             );
           })}
         </Rows>

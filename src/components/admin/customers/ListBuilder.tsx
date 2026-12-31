@@ -82,7 +82,9 @@ export function ListBuilder({ categories, makes }: { categories: { value: string
         <div ref={found} className="flex scroll-mt-4 flex-col gap-3">
           <div role="status">
             <p className="text-2xl font-bold">{result.people.length} {result.people.length === 1 ? "person" : "people"} said yes</p>
-            {result.withoutPermission > 0 && <p className="text-soft">{result.withoutPermission} more match but have not said yes, so they are left out.</p>}
+            {result.withoutPermission > 0 && (
+              <p className="text-soft">{result.withoutPermission === 1 ? "1 more person matches but has not said yes, so they are left out." : `${result.withoutPermission} more people match but have not said yes, so they are left out.`}</p>
+            )}
             {!fresh && <p className="font-medium text-gold-ink">You changed the choices. Show the list again.</p>}
           </div>
           {result.people.length > 0 ? (

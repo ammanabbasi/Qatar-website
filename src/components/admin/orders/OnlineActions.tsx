@@ -14,8 +14,8 @@ export type OnlineNext =
   | { do: "customer"; href: string };
 
 const STEPS = {
-  ready: { button: "Ready to go", toast: "Marked ready to go" },
-  done: { button: "Handed over", toast: "Marked handed over" },
+  ready: { button: "Mark as ready", toast: "Marked ready to go" },
+  done: { button: "Mark as handed over", toast: "Marked handed over" },
   closed: { button: "Close this order", toast: "Order closed" },
 } as const;
 

@@ -24,8 +24,8 @@ export function useCars(customerId: number | null): SavedCar[] {
   return loaded?.id === customerId ? loaded.cars : [];
 }
 
-/** What is chosen when nothing was touched: the only car, else a new one when there are none. */
-export const carChoice = (value: PickedCar, cars: SavedCar[]) => value.choice ?? (cars.length === 1 ? String(cars[0].id) : cars.length === 0 ? "new" : "none");
+/** What is chosen when nothing was touched: the only car, a new one when there are none, and "" (still to choose) between several. */
+export const carChoice = (value: PickedCar, cars: SavedCar[]) => value.choice ?? (cars.length === 1 ? String(cars[0].id) : cars.length === 0 ? "new" : "");
 
 export function CarChoice({ cars, value, onChange, makes }: { cars: SavedCar[]; value: PickedCar; onChange: (value: PickedCar) => void; makes: string[] }) {
   const choice = carChoice(value, cars);
@@ -33,6 +33,7 @@ export function CarChoice({ cars, value, onChange, makes }: { cars: SavedCar[]; 
     <div className="flex flex-col gap-4">
       {cars.length > 0 && (
         <SelectField label="Which car?" value={choice} onChange={(next) => onChange({ ...value, choice: next })} options={[
+          ...(choice === "" ? [{ value: "", label: "Choose the car" }] : []),
           { value: "none", label: "No car" },
           ...cars.map((c) => ({ value: String(c.id), label: [c.plate, carName(c)].filter(Boolean).join(", ") })),
           { value: "new", label: "Add another car" },

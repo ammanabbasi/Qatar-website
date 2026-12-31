@@ -65,11 +65,11 @@ async function moneySheets(ctx: Ctx, from: string, to: string): Promise<Sheet[]>
       ],
     },
     period(days, "Day"), period(months, "Month"),
-    { name: "By channel", columns: cols(["Channel", 16], ["Sales made", 12], ["Sales", 14], ["Cost of goods", 14], ["Gross profit", 14]), rows: channels.map((c) => [CHANNEL_NAMES[c.channel] ?? c.channel, c.sale_count, money(c.sales_dh), money(c.cost_dh), money(c.gross_dh)]) },
+    { name: "By type of sale", columns: cols(["Type of sale", 16], ["Sales made", 12], ["Sales", 14], ["Cost of goods", 14], ["Gross profit", 14]), rows: channels.map((c) => [CHANNEL_NAMES[c.channel] ?? c.channel, c.sale_count, money(c.sales_dh), money(c.cost_dh), money(c.gross_dh)]) },
     { name: "By product", columns: cols(["Product", 46], ["Quantity", 10], ["Sales", 14], ["Cost of goods", 14], ["Gross profit", 14], ["Cost missing", 12]), rows: products.map((p) => [p.item, p.qty, money(p.sales_dh), money(p.cost_dh), money(p.gross_dh), p.cost_missing ? "Yes" : ""]) },
     { name: "Money received", columns: cols(["How", 18], ["Received", 14], ["Given back", 14], ["Left", 14]), rows: paid.map((p) => [METHOD_NAMES[p.method] ?? p.method, money(p.in_dh), money(p.out_dh), money(p.in_dh - p.out_dh)]) },
     {
-      name: "Sales", columns: cols(["Receipt", 10], ["Day", 12], ["Channel", 12], ["Customer", 24], ["Mobile", 16], ["Goods", 12], ["Discount", 12], ["Delivery", 12], ["Tax", 10], ["Total", 12], ["Cost", 12], ["Paid by", 30], ["Returned", 12], ["Saved by", 14]),
+      name: "Sales", columns: cols(["Receipt", 10], ["Day", 12], ["Type of sale", 14], ["Customer", 24], ["Mobile", 16], ["Goods", 12], ["Discount", 12], ["Delivery", 12], ["Tax", 10], ["Total", 12], ["Cost", 12], ["Paid by", 30], ["Returned", 12], ["Saved by", 14]),
       rows: sales.rows.map((s) => [s.no, day(s.day), CHANNEL_NAMES[s.channel] ?? s.channel, s.customer, s.mobile, money(s.subtotal_dh), money(s.discount_dh), money(s.delivery_dh), money(s.tax_dh), money(s.total_dh), can(ctx, "costs") ? money(s.cost_dh) : null, s.methods, money(s.returned_dh), s.who]),
     },
     { name: "Expenses", columns: cols(["Day", 12], ["For", 20], ["Amount", 12], ["Paid by", 14], ["Paid to", 22], ["Note", 34], ["Cancelled because", 24]), rows: expenses.rows.map((e) => [day(e.day), e.category, money(e.amount_dh), METHOD_NAMES[e.method], e.paid_to, e.note, e.void_reason]) },

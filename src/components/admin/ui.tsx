@@ -9,8 +9,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { call, CallError, newKey, spentKeys, type Json } from "./api";
+import { BackLink } from "./BackLink";
 import { formatAmount, latinDigits, parseAmount } from "./format";
 import { Icon, type IconName } from "./icons";
 import type { OpName, OpResult } from "@/lib/admin/ops";
@@ -19,16 +20,12 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 // ── page ────────────────────────────────────────────────────────────────────
 
-/** Page heading. `back` is where the arrow goes; `children` are small buttons on the right. */
+/** Page heading. `back` is where the arrow goes unless you came from a list; `children` are small buttons on the right. */
 export function PageHead({ title, back, sub, children }: { title: string; back?: string; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <header className="no-print flex items-start gap-2 px-4 pt-5 pb-4 lg:px-8 lg:pt-8">
-      {back && (
-        <Link href={back} aria-label="Back" className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full hover:bg-sunk">
-          <Icon name="back" />
-        </Link>
-      )}
-      <div className="min-w-0 flex-1 pt-0.5">
+      {back && <BackLink href={back} />}
+      <div className={cx("min-w-0 flex-1", back ? "pt-1" : "pt-0.5")}>
         <h1 className="text-2xl leading-9 font-bold tracking-tight text-balance">{title}</h1>
         {sub && <div className="mt-0.5 text-soft">{sub}</div>}
       </div>
@@ -106,6 +103,16 @@ export function Facts({ rows }: { rows: ([React.ReactNode, React.ReactNode] | [R
   );
 }
 
+/**
+ * Small facts in one line: name, plate, number. Each keeps its own reading
+ * direction, so an Arabic name does not move the numbers beside it.
+ */
+export function Parts({ list }: { list: (string | null | undefined | false)[] }) {
+  return list.filter((x): x is string => Boolean(x)).map((x, i) => (
+    <Fragment key={i}>{i > 0 && ", "}<bdi lang={/[\u0600-\u06ff]/.test(x) ? "ar" : undefined}>{x}</bdi></Fragment>
+  ));
+}
+
 export function Empty({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-panel border border-dashed border-line px-4 py-6">
@@ -121,8 +128,9 @@ export function Empty({ title, text, children }: { title: string; text?: string;
 export type Tone = "good" | "bad" | "gold" | "info" | "plain";
 const TONES: Record<Tone, string> = { good: "bg-good-pale text-good", bad: "bg-bad-pale text-bad", gold: "bg-gold-pale text-gold-ink", info: "bg-info-pale text-info", plain: "bg-sunk text-ink" };
 
-export function Badge({ tone = "plain", children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span className={cx("inline-block rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap", TONES[tone])}>{children}</span>;
+/** `wrap`: for long words in a narrow card, which would otherwise push the page wider than the phone. */
+export function Badge({ tone = "plain", wrap, children }: { tone?: Tone; wrap?: boolean; children: React.ReactNode }) {
+  return <span className={cx("inline-block rounded-md px-2 py-0.5 text-sm font-semibold", !wrap && "whitespace-nowrap", TONES[tone])}>{children}</span>;
 }
 
 /** A message that stays on the page. `tone="bad"` is read out at once. */
@@ -141,13 +149,13 @@ export type ButtonKind = "main" | "plain" | "quiet" | "danger" | "dark";
 const KINDS: Record<ButtonKind, string> = {
   main: "bg-gold text-ink hover:bg-gold-press active:bg-gold-press",
   plain: "border border-line bg-panel text-ink hover:bg-ground active:bg-sunk",
-  quiet: "text-ink underline-offset-4 hover:underline",
+  quiet: "text-ink underline decoration-[#aab2bd] underline-offset-4 hover:decoration-ink",
   danger: "border border-bad/30 bg-panel text-bad hover:bg-bad-pale",
   dark: "bg-till text-white hover:bg-till-soft",
 };
 const buttonLook = (kind: ButtonKind, size: "md" | "lg" | "sm", full?: boolean) =>
   cx("inline-flex items-center justify-center gap-2 rounded-key py-2 text-center font-semibold select-none disabled:cursor-not-allowed disabled:opacity-45", KINDS[kind],
-    size === "lg" ? "min-h-14 px-6 text-lg" : size === "sm" ? "min-h-10 px-3 text-sm" : "min-h-12 px-4", full && "w-full");
+    size === "lg" ? "min-h-14 px-6 text-lg" : size === "sm" ? "min-h-11 px-3 text-sm" : "min-h-12 px-4", full && "w-full");
 
 type ButtonBase = { kind?: ButtonKind; size?: "md" | "lg" | "sm"; full?: boolean; icon?: IconName; children: React.ReactNode };
 
@@ -177,11 +185,11 @@ export function TillBar({ label, amount, children }: { label?: React.ReactNode; 
         <div className="flex max-w-6xl items-center gap-4">
           {(label || amount) && (
             <div className="min-w-fit flex-1">
-              {label && <div className="max-w-[44vw] truncate text-sm text-white/70 sm:max-w-none">{label}</div>}
+              {label && <div className="line-clamp-2 max-w-[44vw] text-sm leading-snug text-white/70 sm:max-w-none">{label}</div>}
               {amount && <div className="text-2xl leading-8 whitespace-nowrap font-bold tabular-nums" aria-live="polite">{amount}</div>}
             </div>
           )}
-          <div className={cx("flex min-w-0 items-center gap-2", !(label || amount) && "w-full [&>*]:flex-1 lg:w-auto lg:[&>*]:flex-none lg:[&>*]:min-w-56")}>{children}</div>
+          <div className={cx("flex min-w-0 items-center gap-2", !(label || amount) && "w-full [&>*]:flex-1 lg:ml-auto lg:w-auto lg:[&>*]:flex-none lg:[&>*]:min-w-56")}>{children}</div>
         </div>
       </div>
     </>
@@ -209,6 +217,11 @@ export function Field({ label, hint, error, optional, children }: {
   );
 }
 
+/** The field a sheet puts the cursor in. A sheet opens after its fields appear, so React's own autoFocus comes too early there. */
+const cursor = (first: boolean | undefined) => (first ? { "data-first-field": "" } : {});
+/** Typing replaces the amount that is there, instead of adding digits to it. */
+const selectAll = (e: React.FocusEvent<HTMLInputElement>) => e.target.select();
+
 type Text = { label: React.ReactNode; hint?: React.ReactNode; error?: string | null; optional?: boolean; value: string; onChange: (value: string) => void };
 
 export function TextField({ label, hint, error, optional, value, onChange, rows, ...rest }: Text & { rows?: number } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
@@ -216,7 +229,7 @@ export function TextField({ label, hint, error, optional, value, onChange, rows,
     <Field label={label} hint={hint} error={error} optional={optional}>
       {(a) => rows
         ? <textarea {...a} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} dir={rest.dir} lang={rest.lang} placeholder={rest.placeholder} maxLength={rest.maxLength} />
-        : <input {...a} autoComplete="off" {...rest} value={value} onChange={(e) => onChange(e.target.value)} />}
+        : <input {...a} {...cursor(rest.autoFocus)} autoComplete="off" {...rest} value={value} onChange={(e) => onChange(e.target.value)} />}
     </Field>
   );
 }
@@ -229,7 +242,7 @@ export function MoneyField({ label, hint, error, optional, value, onChange, ...r
       {(a) => (
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-soft">QAR</span>
-          <input autoComplete="off" {...rest} {...a} inputMode="decimal" enterKeyHint="done" className={cx(a.className, "pl-14 text-lg font-semibold tabular-nums")} value={value} onChange={(e) => onChange(latinDigits(e.target.value))} />
+          <input autoComplete="off" {...cursor(rest.autoFocus)} onFocus={selectAll} {...rest} {...a} inputMode="decimal" enterKeyHint="done" className={cx(a.className, "pl-14 text-lg font-semibold tabular-nums")} value={value} onChange={(e) => onChange(latinDigits(e.target.value))} />
         </div>
       )}
     </Field>
@@ -242,7 +255,7 @@ export function CountField({ label, hint, error, optional, value, onChange, unit
     <Field label={label} hint={hint} error={error} optional={optional}>
       {(a) => (
         <div className="relative">
-          <input autoComplete="off" {...rest} {...a} inputMode="numeric" enterKeyHint="done" className={cx(a.className, "text-lg font-semibold tabular-nums", unit && "pr-16")} value={value} onChange={(e) => onChange(latinDigits(e.target.value).replace(/[^\d]/g, "").slice(0, 7))} />
+          <input autoComplete="off" {...cursor(rest.autoFocus)} onFocus={selectAll} {...rest} {...a} inputMode="numeric" enterKeyHint="done" className={cx(a.className, "text-lg font-semibold tabular-nums", unit && "pr-16")} value={value} onChange={(e) => onChange(latinDigits(e.target.value).replace(/[^\d]/g, "").slice(0, 7))} />
           {unit && <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-soft">{unit}</span>}
         </div>
       )}
@@ -322,9 +335,9 @@ export function SearchBox({ value, onChange, placeholder, onEnter, onScan, autoF
     <div className="flex gap-2">
       <div className="relative min-w-0 flex-1">
         <Icon name="search" size={20} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-soft" />
-        <input type="search" aria-label={label} autoComplete="off" autoCorrect="off" spellCheck={false} autoFocus={autoFocus} enterKeyHint="search" placeholder={placeholder} value={value}
-          onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter?.(); } }} className={cx(INPUT, "pr-11 pl-11")} />
-        {value && <button type="button" aria-label="Clear search" onClick={() => onChange("")} className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-key text-soft"><Icon name="close" size={18} /></button>}
+        <input type="search" aria-label={label} autoComplete="off" autoCorrect="off" spellCheck={false} {...cursor(autoFocus)} autoFocus={autoFocus} enterKeyHint="search" placeholder={placeholder} value={value}
+          onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter?.(); } }} className={cx(INPUT, "pr-12 pl-11")} />
+        {value && <button type="button" aria-label="Clear search" onClick={() => onChange("")} className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-key text-soft"><Icon name="close" size={18} /></button>}
       </div>
       {onScan && <button type="button" aria-label="Scan a barcode" onClick={onScan} className="grid size-12 shrink-0 place-items-center rounded-key border border-[#b9c0ca] bg-panel hover:bg-ground"><Icon name="scan" /></button>}
     </div>
@@ -341,7 +354,7 @@ export function Tabs({ label, items, active }: { label: string; items: { href: s
     if (nav && on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }, [active]);
   return (
-    <nav ref={bar} aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+    <nav ref={bar} aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
       {items.map((t) => (
         <Link key={t.href} href={t.href} scroll={false} aria-current={t.href === active ? "page" : undefined}
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-key border border-line bg-panel px-4 font-medium whitespace-nowrap hover:bg-ground aria-[current]:border-ink aria-[current]:bg-ink aria-[current]:text-white">
@@ -368,7 +381,10 @@ export function Sheet({ open, onClose, title, children, footer, wide }: { open: 
   useEffect(() => {
     const d = box.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      d.querySelector<HTMLElement>("[data-first-field]")?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   useEffect(() => {
@@ -397,8 +413,8 @@ export function Sheet({ open, onClose, title, children, footer, wide }: { open: 
 // ── saving ──────────────────────────────────────────────────────────────────
 
 /** A save key for one form: the same until `renew()`, so tapping twice saves once. Renew it only after a success. */
-export function useSaveKey(): [key: () => string, renew: () => void] {
-  const ref = useRef<string | null>(null);
+export function useSaveKey(kept: string | null = null): [key: () => string, renew: () => void] {
+  const ref = useRef<string | null>(kept);
   const key = useCallback(() => {
     if (ref.current === null || spentKeys.has(ref.current)) ref.current = newKey();
     return ref.current;
@@ -436,6 +452,16 @@ export function useAction<K extends OpName>(op: K) {
   return { run, busy, error, clear: useCallback(() => setError(null), []) };
 }
 
+/** After a refused save in a long form: the first field with a problem comes into view with the cursor in it, or else the message. */
+export function showFirstError(root: ParentNode | null = document): void {
+  // The next frame: the fields are marked wrong by then.
+  requestAnimationFrame(() => {
+    const field = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    (field ?? root?.querySelector('[role="alert"]'))?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+  });
+}
+
 /** Why it was not saved. It brings itself into view: in a long form it would sit below the part you see. */
 export function ActionError({ error }: { error: { message: string } | null | undefined }) {
   const box = useRef<HTMLDivElement>(null);
@@ -464,8 +490,16 @@ export function toast(text: string): void {
 
 export function Toasts() {
   const list = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => toasts, () => NONE);
+  const box = useRef<HTMLDivElement>(null);
+  // An open sheet covers the whole page. Shown again as a popover, the message lies on top of it.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !("showPopover" in el)) return;
+    if (el.matches(":popover-open")) el.hidePopover();
+    if (list.length > 0) el.showPopover();
+  }, [list]);
   return (
-    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4">
+    <div ref={box} popover="manual" role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 top-3 bottom-auto z-50 m-0 flex w-full flex-col items-center gap-2 overflow-visible border-0 bg-transparent px-4 py-0">
       {list.map((t) => (
         <p key={t.id} className="flex animate-[sheet-up_.18s_ease-out] items-center gap-2 rounded-key bg-good px-4 py-2.5 font-semibold text-white shadow-lg"><Icon name="check" size={20} />{t.text}</p>
       ))}

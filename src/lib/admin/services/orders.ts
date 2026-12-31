@@ -24,7 +24,19 @@ export type OrderRow = {
   status: string;
   tone: OrderTone;
   open: boolean;
+  /** The agreed day of a PPF job. */
+  day?: string | null;
 };
+
+/**
+ * Open work: what needs the owner comes first and people only waiting for stock come last;
+ * the PPF tab goes by the agreed day. Otherwise, and with finished ones shown, newest first.
+ */
+export function sortOrders(rows: OrderRow[], show: "open" | "all", kind: OrderKind | "all"): OrderRow[] {
+  const rank = (r: OrderRow) => (r.tone === "warn" ? 0 : r.kind === "reserve" && r.status === "Waiting" ? 2 : 1);
+  const ahead = (a: OrderRow, b: OrderRow) => (show === "all" ? 0 : kind === "ppf" ? (a.day ?? "9999").localeCompare(b.day ?? "9999") : rank(a) - rank(b));
+  return [...rows].sort((a, b) => ahead(a, b) || b.at.localeCompare(a.at));
+}
 
 type OnlineSql = { id: string; data: Order; note_status: "new" | "ready" | "done" | "closed" | null; checked_at: Date | null; note: string | null; sale_id: number | null; sale_no: string | null; short: number; refunded: boolean };
 
@@ -92,14 +104,14 @@ export async function listOrders(ctx: Ctx, filter: { show: "open" | "all"; kind:
       title: o.data.shop?.lines.map((l) => `${l.qty} × ${l.name.en}`).join(", ") ?? (o.data.ppf ? `PPF: ${o.data.ppf.coverageLabel.en}, ${o.data.ppf.filmLabel.en}` : ""), amountDh: qarToDh(o.data.totalQar), at: o.data.createdAt, ...onlineState(o),
     })),
     ...jobs.rows.map((j): OrderRow => ({
-      key: `j:${j.id}`, kind: "ppf", href: `/admin/orders/job/${j.id}`, ref: j.no, name: j.name, mobile: j.mobile, title: j.title, amountDh: j.price_dh, at: j.at.toISOString(),
+      key: `j:${j.id}`, kind: "ppf", href: `/admin/orders/job/${j.id}`, ref: j.no, name: j.name, mobile: j.mobile, title: j.title, amountDh: j.price_dh, at: j.at.toISOString(), day: j.booked_for,
       status: j.status === "booked" && j.booked_for ? `Booked ${j.booked_for}` : JOB_STATE[j.status][0], tone: JOB_STATE[j.status][1], open: j.status === "booked" || j.status === "in_progress",
     })),
     ...leads.rows.map((l): OrderRow => {
       const open = l.status === "new" || l.status === "messaged";
       const state: [string, OrderTone] =
         l.status === "sold" ? ["Sold", "done"] : l.status === "closed" ? ["Closed", "off"] : l.kind === "cart" ? (l.status === "new" ? ["New order", "new"] : ["Messaged", "busy"])
-        : l.status === "messaged" ? ["Messaged", "busy"] : l.back ? ["Back in stock", "warn"] : ["Waiting", "busy"];
+        : l.status === "messaged" ? ["Messaged", "busy"] : l.back ? ["Back in stock", "new"] : ["Waiting", "busy"];
       return {
         key: `l:${l.id}`, kind: l.kind === "cart" ? "whatsapp" : "reserve", href: `/admin/orders/request/${l.id}`, ref: l.ref, name: l.name, mobile: l.mobile,
         title: l.kind === "cart" ? (l.detail.lines ?? []).map((x) => `${x.qty} × ${x.name}`).join(", ") : `${l.qty} × ${l.item}${l.size ? ` (${l.size})` : ""}`,
@@ -107,7 +119,7 @@ export async function listOrders(ctx: Ctx, filter: { show: "open" | "all"; kind:
       };
     }),
   ];
-  return out.filter((r) => filter.show === "all" || r.open).sort((a, b) => b.at.localeCompare(a.at));
+  return sortOrders(out.filter((r) => filter.show === "all" || r.open), filter.show, filter.kind);
 }
 
 export async function getOnlineOrder(ctx: Ctx, id: string) {

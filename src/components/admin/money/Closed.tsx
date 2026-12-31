@@ -26,7 +26,7 @@ export function Closed({ result, words, onAgain }: { result: ClosedDay; words: s
           ["Expenses", formatDh(day.expenses_dh)],
           ["Net profit", formatDh(day.net_dh), "strong"],
         ]} />
-        {day.cost_missing > 0 && <p className="mt-2 text-sm text-soft">Profit reads too high: some items sold have no cost entered.</p>}
+        {day.cost_missing > 0 && <p className="mt-2 text-sm text-soft">Profit looks higher than it is: some sold items have no cost yet.</p>}
       </Panel>
       <div className="flex flex-wrap gap-2">
         <LinkButton href="/admin" kind="dark">Back to Today</LinkButton>

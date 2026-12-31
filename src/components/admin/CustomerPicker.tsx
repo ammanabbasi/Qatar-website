@@ -7,7 +7,7 @@ import type { CustomerRow } from "@/lib/admin/services/customers";
 import { normaliseMobile } from "@/lib/payments/validate";
 import { call } from "./api";
 import { formatDh, mobileLabel } from "./format";
-import { Button, Notice, Panel, Row, Rows, SearchBox, Sheet, TextField } from "./ui";
+import { Button, Notice, Panel, Parts, Row, Rows, SearchBox, Sheet, TextField } from "./ui";
 
 /** What a form sends as `customer`: an existing person, or a new mobile number with a name. */
 export type PickedCustomer = { id: number; mobile: string; name: string; row: CustomerRow } | { id: null; mobile: string; name: string; row: null };
@@ -53,7 +53,7 @@ function Finder({ onPick }: { onPick: (customer: PickedCustomer) => void }) {
       {rows && rows.length > 0 && (
         <Panel pad={false} title={q ? undefined : "Latest customers"}>
           <Rows>
-            {rows.map((r) => <Row key={r.id} onClick={() => onPick({ id: r.id, mobile: r.mobile, name: r.name, row: r })} title={r.name || mobileLabel(r.mobile)} sub={[r.name ? mobileLabel(r.mobile) : "", r.company, r.plates].filter(Boolean).join(", ")} endSub={owesText(r)} />)}
+            {rows.map((r) => <Row key={r.id} onClick={() => onPick({ id: r.id, mobile: r.mobile, name: r.name, row: r })} title={r.name || mobileLabel(r.mobile)} sub={<Parts list={[r.name ? mobileLabel(r.mobile) : "", r.company, r.plates]} />} endSub={owesText(r)} />)}
           </Rows>
         </Panel>
       )}

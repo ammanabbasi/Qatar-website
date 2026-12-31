@@ -40,7 +40,7 @@ function needsFitter(fitterId: number | null, feeDh: number | null): void {
 }
 
 /** The receipt's Arabic words, when the job is still called what its package calls it. */
-function arabicTitle(job: JobSql): string {
+function arabicTitle(job: Pick<JobSql, "title" | "package">): string {
   const film = FILMS.find((f) => f.key === job.package.film)?.name;
   const coverage = COVERAGES.find((c) => c.key === job.package.coverage)?.name;
   const known = film && coverage && [`${coverage.en} · ${film.en}`, `${coverage.en}, ${film.en}`].includes(job.title);
@@ -301,6 +301,7 @@ export async function jobPage(ctx: Ctx, id: number) {
   const filmKey = typeof job.package.film === "string" ? job.package.film : null;
   return {
     ...rest,
+    titleAr: arabicTitle(job),
     at: job.at.toISOString(),
     fitter_fee_dh: costs ? fitter_fee_dh : null,
     film: film.rows.map((f) => ({ ...f, length: `${f.base_qty / 100} m`, cost_dh: costs ? f.cost_dh : null })),

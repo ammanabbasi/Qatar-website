@@ -289,7 +289,7 @@ function RetailDrawer({ titleId, onClose }: { titleId: string; onClose: () => vo
           {totals.pricedLines > 0 ? (
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-footnote text-(--color-text-muted)">
-                {t("subtotalPriced", { count: totals.pricedLines })}
+                {totals.pricedLines < lines.length ? t("subtotalPriced", { count: totals.pricedLines }) : t("subtotal")}
               </span>
               <span className="text-body font-semibold tabular-nums text-(--color-text)">
                 {formatQar(totals.pricedSubtotal, locale)}

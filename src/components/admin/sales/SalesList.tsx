@@ -5,7 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CHANNEL, dayLabel, formatDh, timeLabel, today } from "@/components/admin/format";
-import { ActionError, Badge, Button, Empty, Panel, Row, Rows, SearchBox, TextField, useAction } from "@/components/admin/ui";
+import { ActionError, Badge, Button, Empty, Panel, Parts, Row, Rows, SearchBox, TextField, useAction } from "@/components/admin/ui";
 import type { listSales } from "@/lib/admin/services/sales";
 
 type Sale = Awaited<ReturnType<typeof listSales>>[number];
@@ -84,7 +84,7 @@ function SaleRow({ sale: s }: { sale: Sale }) {
       title={<span className="line-clamp-2">{s.items}</span>}
       sub={
         <>
-          <span className="block">{[s.no, CHANNEL[s.channel], s.customer].filter(Boolean).join(", ")}</span>
+          <span className="block"><Parts list={[s.no, CHANNEL[s.channel], s.customer]} /></span>
           {s.returned_dh > 0 && <Badge tone={gone ? "bad" : "gold"}>{s.cancelled ? "Cancelled" : gone ? "Returned in full" : `Returned ${formatDh(s.returned_dh)}`}</Badge>}
         </>
       }

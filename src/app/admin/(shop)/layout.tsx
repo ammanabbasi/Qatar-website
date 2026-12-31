@@ -10,6 +10,7 @@ const PAGES: (NavItem & { needs: Permission })[] = [
   { href: "/admin/sell", label: "Sell", icon: "sell", needs: "sell" },
   { href: "/admin/stock", label: "Stock", icon: "stock", needs: "stock.view" },
   { href: "/admin/orders", label: "Orders", icon: "orders", needs: "orders" },
+  { href: "/admin/sales", label: "Past sales", icon: "history", needs: "sell" },
   { href: "/admin/customers", label: "Customers", icon: "customers", needs: "customers" },
   { href: "/admin/warranties", label: "Warranties", icon: "warranties", needs: "warranties" },
   { href: "/admin/money", label: "Money", icon: "money", needs: "money" },

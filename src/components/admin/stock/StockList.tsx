@@ -9,13 +9,16 @@ import { formatDh, itemLabel } from "../format";
 import { byBarcode, findItems, stockBadge } from "../ItemPicker";
 import { ScanSheet, useKeyboardScanner } from "../Scanner";
 import { Body, Button, Empty, LinkButton, Notice, Panel, Row, Rows, SearchBox, Tabs, Thumb, TillBar } from "../ui";
+import { useKeptSearch } from "../useKeptSearch";
 
-type Show = "all" | "low" | "out" | "uncounted" | "waiting" | "nocost";
+type Show = "all" | "low" | "out" | "restock" | "uncounted" | "waiting" | "nocost";
 
 const SHOWS: Record<Show, { label: string; has: (i: ItemRow) => boolean; empty: string; about?: string }> = {
   all: { label: "All", has: () => true, empty: "No items yet. Add your first product." },
   low: { label: "Low", has: (i) => i.counted && !i.coming_soon && i.low && i.on_hand > 0, empty: "Nothing is running low." },
   out: { label: "Out", has: (i) => i.counted && !i.coming_soon && i.on_hand <= 0, empty: "Nothing is out of stock." },
+  // What Today's "Running low" lists. Its tab shows only while it is the view.
+  restock: { label: "Low or out", has: (i) => i.counted && i.low, empty: "Nothing is running low." },
   uncounted: { label: "Not counted", has: (i) => !i.counted && !i.coming_soon, empty: "Everything is counted." },
   waiting: { label: "People waiting", has: (i) => i.waiting > 0, empty: "Nobody is waiting for an item." },
   nocost: {
@@ -29,9 +32,9 @@ const SHOWS: Record<Show, { label: string; has: (i: ItemRow) => boolean; empty: 
 export function StockList({ items, stopped, may }: { items: ItemRow[]; stopped: { id: number; name: string; image: string | null }[]; may: { change: boolean; products: boolean; costs: boolean } }) {
   const router = useRouter();
   const asked = useSearchParams().get("show") ?? "all";
-  const keys = (Object.keys(SHOWS) as Show[]).filter((k) => k !== "nocost" || may.costs);
+  const keys = (Object.keys(SHOWS) as Show[]).filter((k) => (k !== "nocost" || may.costs) && (k !== "restock" || asked === k));
   const show: Show = keys.find((k) => k === asked) ?? "all";
-  const [q, setQ] = useState("");
+  const [q, setQ] = useKeptSearch();
   const [scan, setScan] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
 
@@ -58,7 +61,8 @@ export function StockList({ items, stopped, may }: { items: ItemRow[]; stopped: 
   };
 
   const href = (k: Show) => (k === "all" ? "/admin/stock" : `/admin/stock?show=${k}`);
-  const all = () => window.history.pushState(null, "", href("all"));
+  // Another view keeps the words that were typed.
+  const go = (to: string) => window.history.pushState(null, "", q.trim() ? `${to}${to.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}` : to);
 
   return (
     <Body>
@@ -77,7 +81,7 @@ export function StockList({ items, stopped, may }: { items: ItemRow[]; stopped: 
         const link = (e.target as HTMLElement).closest("a");
         if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        window.history.pushState(null, "", link.getAttribute("href"));
+        go(link.getAttribute("href")!);
       }}>
         <Tabs label="Show" active={href(show)} items={keys.map((k) => ({ href: href(k), label: SHOWS[k].label, count: items.filter(SHOWS[k].has).length }))} />
       </div>
@@ -96,7 +100,7 @@ export function StockList({ items, stopped, may }: { items: ItemRow[]; stopped: 
         </Panel>
       ) : (
         <Empty title={q.trim() ? `Nothing here matches “${q.trim()}”.` : SHOWS[show].empty}>
-          {q.trim() && show !== "all" && <Button onClick={all}>Look in all items</Button>}
+          {q.trim() && show !== "all" && <Button onClick={() => go(href("all"))}>Look in all items</Button>}
         </Empty>
       )}
 

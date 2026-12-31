@@ -100,8 +100,9 @@ export function PaySheet({ open, onClose, totalDh, customer, onPay, busy, error,
   const change = cash > 0 && givenDh !== null ? givenDh - cash : null;
   const room = accountRoom(customer);
   const account = customer === null ? { maxDh: 0, hint: "Add the customer first" }
+    : !how.split && room > 0 && room < totalDh ? { maxDh: room, hint: `Only ${formatDh(room)}, split it` }
     : customer.owes_dh < 0 ? { maxDh: room, hint: `${formatDh(room)} available` }
-    : customer.credit_on ? { maxDh: room, hint: `${formatDh(room)} left` } : { maxDh: 0, hint: "Credit is off" };
+    : customer.credit_on ? { maxDh: room, hint: `${formatDh(room)} left` } : { maxDh: 0, hint: "Pay later is off" };
   const ready = payments !== null && (change === null || change >= 0) && !(given.trim() !== "" && givenDh === null);
   const words = totalDh === 0 ? finish : !how.split && payments ? (how.method === "account" ? `Put ${formatDh(totalDh)} on account` : `${finish}, ${METHOD[how.method].toLowerCase()}`) : finish;
   return (

@@ -8,7 +8,7 @@ import type { ItemRow } from "@/lib/admin/services/products";
 import { formatDh, itemLabel, today } from "../format";
 import { byBarcode, ItemPicker } from "../ItemPicker";
 import { ScanSheet, useKeyboardScanner } from "../Scanner";
-import { ActionError, Body, Button, Choice, Empty, MoneyField, Notice, Panel, TextField, TillBar, toast, useAction } from "../ui";
+import { ActionError, Body, Button, Choice, Empty, MoneyField, Notice, Panel, showFirstError, TextField, TillBar, toast, useAction } from "../ui";
 import { ReceiveDone, type Received } from "./ReceiveDone";
 import { ReceiveLine } from "./ReceiveLine";
 import { emptyDraft, keepDraft, lineCost, loadDraft, looseOf, newLine, paidNow, shelfOf, switchMode, type Draft, type DraftLine } from "./receiveDraft";
@@ -41,16 +41,17 @@ function Form({ items, suppliers, add, canOrders }: Props) {
   const set = (part: Partial<Draft>) => { setDraft((d) => ({ ...d, ...part })); save.clear(); };
   const setLine = (line: DraftLine) => set({ lines: draft.lines.map((l) => (l.id === line.id ? line : l)) });
   const pick = (item: ItemRow) => {
+    const qty = (draft.lines.find((l) => l.id === item.id)?.qty ?? 0) + 1;
     setDraft((d) => ({ ...d, lines: d.lines.some((l) => l.id === item.id) ? d.lines.map((l) => (l.id === item.id ? { ...l, qty: l.qty + 1 } : l)) : [...d.lines, newLine(item.id)] }));
     setMissing(null);
     save.clear();
+    toast(`Added ${itemLabel(item)} (${qty})`);
   };
   const code = (value: string) => {
     setScan(false);
     const hit = byBarcode(items, value);
     if (!hit) return setMissing(value);
     pick(hit);
-    toast(`Added ${itemLabel(hit)}`);
   };
   useKeyboardScanner(code, !done && !picking && !scan);
 
@@ -68,7 +69,7 @@ function Form({ items, suppliers, add, canOrders }: Props) {
 
   const submit = async () => {
     setTried(true);
-    if (problem || paid === null) return void setTimeout(() => document.querySelector("[data-problem]")?.scrollIntoView({ block: "center" }), 0);
+    if (problem || paid === null) return showFirstError();
     const result = await save.run({
       key: draft.key,
       day,
@@ -154,9 +155,9 @@ function Form({ items, suppliers, add, canOrders }: Props) {
             </Panel>
           )}
 
-          {tried && problem && <div data-problem><Notice tone="bad">{problem}</Notice></div>}
+          {tried && problem && <Notice tone="bad">{problem}</Notice>}
           <ActionError error={save.error} />
-          <div><Button kind="quiet" onClick={startOver}>Clear this delivery</Button></div>
+          <div><Button kind="quiet" onClick={() => { if (window.confirm("Clear everything typed for this delivery?")) startOver(); }}>Clear this delivery</Button></div>
         </>
       )}
 

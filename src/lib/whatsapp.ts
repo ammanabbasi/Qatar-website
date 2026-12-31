@@ -208,8 +208,8 @@ export function buildCartWhatsAppMessage({
   if (pricedLines > 0) {
     summary.push(
       ar
-        ? `المجموع الفرعي للمنتجات المسعّرة (${num(pricedLines)}): ${qar(pricedSubtotal)}`
-        : `Subtotal (${pricedLines} priced item${pricedLines === 1 ? "" : "s"}): ${qar(pricedSubtotal)}`,
+        ? `${pricedLines < lines.length ? `المجموع الفرعي للمنتجات المسعّرة (${num(pricedLines)})` : "المجموع الفرعي"}: ${qar(pricedSubtotal)}`
+        : `Subtotal${pricedLines < lines.length ? ` (${pricedLines} priced item${pricedLines === 1 ? "" : "s"})` : ""}: ${qar(pricedSubtotal)}`,
     );
   }
   if (discount) {

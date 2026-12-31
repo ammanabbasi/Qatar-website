@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatDh, itemLabel, mobileLabel, momentLabel, whatsappTo } from "@/components/admin/format";
-import { cartMessage, itemWaitingMessage } from "@/components/admin/orders/messages";
+import { cartMessage, itemWaitingMessage, waitingItem } from "@/components/admin/orders/messages";
 import { CloseButton, MessageRequest, ReopenButton } from "@/components/admin/orders/RequestActions";
 import { stockWords } from "@/components/admin/orders/words";
 import { Badge, Body, Facts, LinkButton, Notice, PageHead, Panel, Row, Rows, TillBar } from "@/components/admin/ui";
@@ -34,7 +34,7 @@ export default async function RequestPage({ params }: { params: Promise<{ leadId
         language: lead.language, name: lead.name, ref: lead.ref, totalDh,
         lines: (lead.detail.lines ?? []).filter((l) => !l.out).map((l) => `${l.qty} × ${itemLabel({ name: lead.language === "ar" ? l.nameAr : l.name, size: lead.language === "ar" ? l.sizeAr : l.size })}`),
       })
-    : itemWaitingMessage({ language: lead.language, name: lead.name, item: wanted[0].label, qty: wanted[0].qty, priceDh: wanted[0].unitDh, available });
+    : itemWaitingMessage({ language: lead.language, name: lead.name, item: waitingItem(lead), qty: wanted[0].qty, priceDh: wanted[0].unitDh, available });
   const d = lead.detail;
 
   return (

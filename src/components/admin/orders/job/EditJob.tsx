@@ -35,7 +35,7 @@ export function EditJob({ jobId, start, hadCar, prices, fitters, showFitter }: {
 
   return (
     <>
-      <Button size="sm" icon="edit" onClick={() => setDraft(start)}>Edit</Button>
+      <Button size="sm" icon="edit" onClick={() => setDraft(start)}>Change</Button>
       <Sheet open={draft !== null} onClose={close} title="Edit job"
         footer={<Button kind="main" size="lg" full busy={save.busy || car.busy} disabled={problem !== null} onClick={submit}>Save job</Button>}>
         {draft && <JobFields draft={draft} set={(change) => setDraft((d) => d && { ...d, ...change })} prices={prices} fitters={fitters} showFitter={showFitter} />}

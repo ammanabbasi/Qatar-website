@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import type { WarrantyRow } from "@/lib/admin/services/warranties";
 import { call } from "../api";
-import { Badge, Empty, Notice, Panel, Row, Rows, SearchBox } from "../ui";
+import { Badge, Empty, Notice, Panel, Parts, Row, Rows, SearchBox } from "../ui";
+import { useKeptSearch } from "../useKeptSearch";
 import { STATE_TEXT, stateWords } from "./state";
 
 export function WarrantyList({ first }: { first: WarrantyRow[] }) {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useKeptSearch();
   const [found, setFound] = useState<{ q: string; rows: WarrantyRow[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const words = q.trim();
@@ -44,7 +45,7 @@ export function WarrantyList({ first }: { first: WarrantyRow[] }) {
                 title={<span className={`text-lg font-bold ${STATE_TEXT[w.state]}`}>{stateWords(w)}</span>}
                 sub={<>
                   <span className="block text-ink">{w.product}</span>
-                  <span className="block">{[w.customer, w.plate, w.no].filter(Boolean).join(", ")}</span>
+                  <span className="block"><Parts list={[w.customer, w.plate, w.no]} /></span>
                 </>}
                 end={w.open_claims > 0 ? <Badge tone="gold">Open claim</Badge> : undefined}
               />

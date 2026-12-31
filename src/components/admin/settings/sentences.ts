@@ -47,7 +47,7 @@ export function sentence({ action, subject, detail }: Omit<Entry, "id" | "at" | 
     case "Order status": return `Website order marked ${STEP[d("step")] ?? d("step")}`;
     case "Payment checked": return `Checked a website payment${and(d("note"))}`;
     case "Paid online": return `Paid on the website: order ${s}, ${d("amount")}`;
-    case "Enquiry closed": return `Closed enquiry ${s}${and(d("reason"))}`;
+    case "Enquiry closed": return `Took ${s} off the list${and(d("reason"))}`;
     case "PPF booking from the website": return `New PPF booking ${s} from the website`;
     case "PPF job": return `Saved PPF job ${s}, ${d("title")}`;
     case "Film used": return `Film used on ${s}: ${d("length")} of ${d("film")}`;

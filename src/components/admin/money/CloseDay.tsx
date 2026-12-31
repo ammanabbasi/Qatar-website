@@ -6,26 +6,38 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { formatDh, momentLabel, parseAmount, timeLabel } from "@/components/admin/format";
-import { ActionError, Button, MoneyField, Notice, Panel, TextField, TillBar, toast, useAction, useSaveKey } from "@/components/admin/ui";
+import { ActionError, Body, Button, MoneyField, Notice, Panel, TextField, TillBar, toast, useAction, useSaveKey } from "@/components/admin/ui";
 import type { DayCloseView } from "@/lib/admin/services/money";
 import type { Figures, ReceivedRow } from "@/lib/admin/services/reports";
 import { Closed, type ClosedDay } from "./Closed";
+import { emptyCloseDraft, keepCloseDraft, loadCloseDraft, type CloseDraft } from "./closeDraft";
 import { CountHelper } from "./CountHelper";
 import { Expected } from "./Expected";
 
 const differenceWords = (dh: number) => (dh === 0 ? "The drawer is right" : `${formatDh(Math.abs(dh))} ${dh < 0 ? "short" : "over"}`);
 
+type Props = { view: DayCloseView; day: Figures; paid: ReceivedRow[]; children: React.ReactNode };
+
+const never = () => () => {};
+
+/** The kept count lives on the phone, so the form is drawn there and not on the server. */
+export function CloseDay(props: Props) {
+  const onPhone = useSyncExternalStore(never, () => true, () => false);
+  return onPhone ? <Form {...props} /> : <Body><p className="text-soft" role="status">Loading…</p></Body>;
+}
+
 /** `children` sit under the count and above the bar, so the bar's spacer stays at the foot of the page. */
-export function CloseDay({ view, day, paid, children }: { view: DayCloseView; day: Figures; paid: ReceivedRow[]; children: React.ReactNode }) {
+function Form({ view, day, paid, children }: Props) {
   const router = useRouter();
   const save = useAction("cash.close");
   const [key, renew] = useSaveKey();
-  const [opening, setOpening] = useState("");
-  const [counted, setCounted] = useState("");
-  const [takeOut, setTakeOut] = useState("");
-  const [note, setNote] = useState("");
+  const [kept] = useState(() => loadCloseDraft(view.day, view.expectedDh));
+  const [draft, setDraft] = useState<CloseDraft>(kept.draft);
+  const { opening, counted, takeOut, note } = draft;
+  const set = (part: Partial<CloseDraft>) => setDraft((d) => ({ ...d, ...part, ...("counted" in part || "pieces" in part ? { day: view.day, expectedDh: view.expectedDh } : {}) }));
+  useEffect(() => keepCloseDraft(draft), [draft]);
   const [peek, setPeek] = useState(false);
   const [counting, setCounting] = useState(false);
   const [done, setDone] = useState<ClosedDay | null>(null);
@@ -49,9 +61,10 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
     const result = await save.run({ key: key(), countedDh, takenOutDh: takenDh, note: needsNote ? note : "", expectedDh: view.expectedDh, openingDh: view.started ? undefined : openingDh });
     if (!result) return;
     renew();
+    keepCloseDraft(null); // at once: the screen may already have been left
     // The day's figures as they were when it was closed: after midnight the page moves on to the new day.
     setDone({ differenceDh: result.differenceDh, countedDh, takenDh, day, paid, title: view.day === view.today ? "Today" : "Yesterday" });
-    setOpening(""); setCounted(""); setTakeOut(""); setNote(""); setPeek(false);
+    setDraft(emptyCloseDraft(view.day, view.expectedDh)); setPeek(false);
     toast("Day closed");
     window.scrollTo({ top: 0 });
     router.refresh();
@@ -69,15 +82,16 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
   return (
     <>
       {last && view.lastDay === view.today && <Notice tone="info">You already closed today at {timeLabel(last.at)}. Count again if cash moved since.</Notice>}
+      {kept.moved && counted === "" && <Notice tone="gold">Cash moved since you started counting. Count again.</Notice>}
       <Panel title="Count the cash">
         <div className="flex flex-col items-start gap-4">
           {!view.started && (
             <div className="w-full">
-              <MoneyField label="Cash in the drawer before your first sale here" hint="Asked only this once. Type 0 if it was empty." value={opening} onChange={setOpening} />
+              <MoneyField label="Cash in the drawer before your first sale here" hint="Asked only this once. Type 0 if it was empty." value={opening} onChange={(v) => set({ opening: v })} />
             </div>
           )}
           <div className="w-full">
-            <MoneyField label="Cash in the drawer now" value={counted} onChange={setCounted} />
+            <MoneyField label="Cash in the drawer now" value={counted} onChange={(v) => set({ counted: v })} />
           </div>
           <Button onClick={() => setCounting(true)}>Count notes and coins</Button>
           {countedDh === null && !peek && <Button kind="quiet" onClick={() => setPeek(true)}>Show what should be there</Button>}
@@ -89,7 +103,7 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
           <Notice tone={difference === 0 ? "good" : difference < 0 ? "bad" : "gold"} title={differenceWords(difference)} />
         </div>
       )}
-      {needsNote && <TextField label={difference < 0 ? "Why is it short?" : "Why is it over?"} hint="A few words, needed to close." value={note} onChange={setNote} maxLength={500} />}
+      {needsNote && <TextField label={difference < 0 ? "Why is it short?" : "Why is it over?"} hint="A few words, needed to close." value={note} onChange={(v) => set({ note: v })} maxLength={500} />}
 
       {(countedDh !== null || peek) && (
         <Panel title={last ? `Since the last count: ${momentLabel(last.at)}` : "What should be there"}>
@@ -99,7 +113,7 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
 
       {countedDh !== null && (
         <Panel>
-          <MoneyField label="How much are you taking out?" optional value={takeOut} onChange={setTakeOut}
+          <MoneyField label="How much are you taking out?" optional value={takeOut} onChange={(v) => set({ takeOut: v })}
             error={tooMuch ? "That is more than you counted" : null} hint={left === null ? undefined : `${formatDh(left)} stays for tomorrow`} />
         </Panel>
       )}
@@ -109,7 +123,7 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
       <TillBar label={left === null ? undefined : "Stays for tomorrow"} amount={left === null ? undefined : formatDh(left)}>
         <Button kind="main" size="lg" busy={save.busy} disabled={!ready} onClick={close}>Close the day</Button>
       </TillBar>
-      <CountHelper open={counting} onClose={() => setCounting(false)} onUse={(typed) => { setCounted(typed); setCounting(false); }} />
+      <CountHelper open={counting} counts={draft.pieces} onCounts={(pieces) => set({ pieces })} onClose={() => setCounting(false)} onUse={(typed) => { set({ counted: typed }); setCounting(false); }} />
     </>
   );
 }

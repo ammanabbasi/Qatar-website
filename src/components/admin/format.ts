@@ -1,5 +1,6 @@
 /** Words for numbers, days and names. The shop's clock is Qatar's wherever the phone is. */
 
+import { foldItem } from "@/lib/admin/fold";
 import { formatDh as plainDh } from "@/lib/admin/money";
 export { formatAmount, latinDigits, parseAmount } from "@/lib/admin/money";
 
@@ -47,6 +48,6 @@ export function itemLabel(i: { name: string; size?: string | null }): string {
 }
 /** Every typed word must appear somewhere in the item; a barcode matches whole. */
 export function matches(words: string, ...fields: (string | null | undefined)[]): boolean {
-  const all = fields.filter(Boolean).join(" ").toLowerCase();
-  return words.toLowerCase().split(/\s+/).filter(Boolean).every((w) => all.includes(w));
+  const all = foldItem(fields.filter(Boolean).join(" "));
+  return foldItem(words).split(/\s+/).filter(Boolean).every((w) => all.includes(w));
 }

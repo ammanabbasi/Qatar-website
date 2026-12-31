@@ -36,7 +36,7 @@ export function Breakdown({ first, head, rows, total }: BreakTable) {
                 <tr key={r.key} className="hover:bg-ground">
                   <th scope="row" className="px-3 py-1 text-left font-medium [overflow-wrap:anywhere]">
                     {r.href ? <Link href={r.href} className="inline-flex min-h-11 items-center underline underline-offset-4">{r.title}</Link> : <span className="inline-flex min-h-11 items-center">{r.title}</span>}
-                    {r.noCost && <span className="ml-2">{noCostBadge}</span>}
+                    {r.noCost && <span className="block pb-1">{noCostBadge}</span>}
                   </th>
                   {r.cells.map((c, i) => <td key={head[i]} className="px-2 py-1 whitespace-nowrap last:pr-3 last:font-semibold">{c}</td>)}
                 </tr>

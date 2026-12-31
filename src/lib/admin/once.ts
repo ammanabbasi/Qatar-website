@@ -18,7 +18,7 @@ export async function saveState(client: Db, key: string, content: unknown): Prom
 export async function savedBefore(client: Db, key: string, content: unknown): Promise<boolean> {
   const state = await saveState(client, key, content);
   if (state === "changed") {
-    throw new AppError("Your first tap did arrive: it was saved as it was before you changed it. Look it up before you save again, or it is there twice.", "saved_before");
+    throw new AppError("Already saved by your first tap, without your last changes. Check what was saved before you save again, or you will have it twice.", "saved_before");
   }
   return state === "same";
 }

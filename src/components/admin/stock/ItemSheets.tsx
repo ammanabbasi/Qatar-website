@@ -38,10 +38,10 @@ export function DamageSheet({ item, open, onClose, onSaved, onCount }: SheetProp
           <Choice label="What happened to it?" value={reason} onChange={setReason} options={[{ value: "damaged", label: "Damaged" }, { value: "own_use", label: "Used in the shop" }]} />
           {film ? (
             <div className="grid grid-cols-2 gap-3">
-              <CountField label="Full rolls" value={packs} onChange={setPacks} />
+              <CountField autoFocus label="Full rolls" value={packs} onChange={setPacks} />
               <TextField label="Loose metres" value={metres} onChange={(v) => setMetres(latinDigits(v))} inputMode="decimal" error={cm === null ? "Type metres like 4 or 4.5" : null} />
             </div>
-          ) : <CountField label="How many?" value={packs} onChange={setPacks} />}
+          ) : <CountField autoFocus label="How many?" value={packs} onChange={setPacks} />}
           <TextField label="A short note" hint={reason === "damaged" ? "For example: bottle leaked in the box" : "For example: used to wash a customer car"} value={note} onChange={setNote} maxLength={300} />
           <ActionError error={save.error} />
         </>
@@ -63,7 +63,7 @@ export function PriceSheet({ item, open, onClose, onSaved }: SheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Change price" footer={<Button kind="main" size="lg" full busy={save.busy} disabled={priceDh === null} onClick={submit}>Save price</Button>}>
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        <MoneyField label={item.unit === "film" ? "Price of one roll" : "Price"} hint="The website shows the new price within a minute." value={price} onChange={setPrice} />
+        <MoneyField autoFocus label={item.unit === "film" ? "Price of one roll" : "Price"} hint="The website shows the new price within a minute." value={price} onChange={setPrice} />
       </form>
       <ActionError error={save.error} />
     </Sheet>
@@ -87,7 +87,7 @@ export function CostSheet({ item, open, onClose, onSaved }: SheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Set the cost" footer={<Button kind="main" size="lg" full busy={save.busy} disabled={packCostDh === null} onClick={submit}>Save cost</Button>}>
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        <MoneyField label={item.unit === "film" ? "What did one roll cost you?" : "What did one cost you?"} value={cost} onChange={setCost} />
+        <MoneyField autoFocus label={item.unit === "film" ? "What did one roll cost you?" : "What did one cost you?"} value={cost} onChange={setCost} />
       </form>
       {pastOnly
         ? <p className="text-soft">For {item.no_cost_sales} past sale{item.no_cost_sales === 1 ? "" : "s"} with no cost. What is on the shelf keeps its own cost.</p>
@@ -109,7 +109,7 @@ export function LowSheet({ item, open, onClose, onSaved }: SheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Low-stock level" footer={<Button kind="main" size="lg" full busy={save.busy} onClick={submit}>Save level</Button>}>
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        <CountField label={item.unit === "film" ? "Call it low when this many rolls are left" : "Call it low when this many are left"} hint="Leave empty to use the shop's usual level." value={level} onChange={setLevel} />
+        <CountField autoFocus label={item.unit === "film" ? "Call it low when this many rolls are left" : "Call it low when this many are left"} hint="Leave empty to use the shop's usual level." value={level} onChange={setLevel} />
       </form>
       <ActionError error={save.error} />
     </Sheet>

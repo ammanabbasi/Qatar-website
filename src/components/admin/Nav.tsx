@@ -11,7 +11,9 @@ const ON_PHONE = 4;
 
 export function Nav({ pages }: { pages: NavItem[] }) {
   const path = usePathname();
-  const here = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`));
+  const under = (href: string) => path === href || path.startsWith(`${href}/`);
+  // Quotes are opened from Past sales.
+  const here = (href: string) => (href === "/admin" ? path === "/admin" : under(href) || (href === "/admin/sales" && under("/admin/quotes")));
   const tabs = pages.slice(0, ON_PHONE);
   const rest = pages.slice(ON_PHONE);
   const inRest = path.startsWith("/admin/more") || rest.some((p) => here(p.href));

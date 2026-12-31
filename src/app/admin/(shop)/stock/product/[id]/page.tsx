@@ -25,7 +25,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       <>
         <PageHead title="Product added" back="/admin/stock" />
         <Body>
-          <Notice tone="good" title={`${product.name_en} is in your list`}>Receive stock to say how many you have and what they cost.</Notice>
+          <Notice tone="good" title={`${product.name_en} is in your list`}>
+            {can(ctx, "stock.change") && "New delivery? Tap Receive stock. Already on your shelf? Open the item and tap Count."}
+          </Notice>
           <div className="flex flex-wrap gap-2">
             {sizes.map((s) => <LinkButton key={s.id} href={`/admin/stock/${s.id}`}>Open {itemLabel({ name: product.name_en, size: s.size_en })}</LinkButton>)}
             <LinkButton href="/admin/stock/product/new" icon="plus">Add another product</LinkButton>

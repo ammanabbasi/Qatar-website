@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dayLabel, formatDh, fullDay, METHOD, mobileLabel, momentLabel, today, whatsappTo } from "@/components/admin/format";
+import { AgreeDay } from "@/components/admin/orders/job/AgreeDay";
 import { AlreadyDone } from "@/components/admin/orders/job/AlreadyDone";
 import { CancelJob } from "@/components/admin/orders/job/CancelJob";
 import { DepositButton } from "@/components/admin/orders/job/DepositButton";
@@ -65,7 +66,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const toCheck = order !== null && order.payStatus === "review" && !order.checked;
   const preferred = job.preferred && /^\d{4}-\d{2}-\d{2}$/.test(job.preferred) ? fullDay(job.preferred) : job.preferred;
   const name = job.customer === job.mobile ? "" : job.customer;
-  const message = jobMessage({ language: job.language, name, title: job.title, status: job.status, day: job.booked_for });
+  const message = jobMessage({ language: job.language, name, title: job.title, titleAr: job.titleAr, status: job.status, day: job.booked_for });
 
   const draft: Draft = {
     customer: person ? { id: job.customer_id, mobile: job.mobile, name, row: person.customer } : null,
@@ -86,7 +87,13 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         )}
         {open && job.maybeDone && can(ctx, "money") && <AlreadyDone jobId={job.id} paidDh={job.paidDh} />}
         {job.status === "booked" && !job.booked_for && (
-          <Notice tone="gold" title="No day agreed yet">{preferred ? `They asked for ${preferred}.` : "Message them to agree one."}</Notice>
+          <Notice tone="gold" title="No day agreed yet">
+            <p>{preferred ? `They asked for ${preferred}.` : "Message them to agree one."}</p>
+            <AgreeDay
+              job={{ id: job.id, title: job.title, priceDh: job.price_dh, note: job.note, fitterId: job.fitter_id, feeDh: job.fitter_fee_dh }}
+              asked={job.preferred && /^\d{4}-\d{2}-\d{2}$/.test(job.preferred) && job.preferred >= today() ? job.preferred : ""}
+            />
+          </Notice>
         )}
         {job.status === "done" && (
           <Notice tone="good" title={job.done_on ? `Finished ${fullDay(job.done_on)}` : "Finished"}>
@@ -135,7 +142,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <FilmPanel jobId={job.id} film={job.film} mayChange={open && can(ctx, "stock.change")} />
+            <FilmPanel jobId={job.id} film={job.film} filmName={job.filmName} mayChange={open && can(ctx, "stock.change")} />
 
             {(open || job.paid.length > 0 || costDh !== null) && <Panel title="Money" pad={false}>
               {job.paid.length > 0 && (
@@ -164,6 +171,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       {open && can(ctx, "sell") && person && (
         <FinishJob
           job={{ id: job.id, title: job.title, priceDh: job.price_dh, bookedFor: job.booked_for, note: job.note, fitterId: job.fitter_id, feeDh: job.fitter_fee_dh }}
+          noFilm={job.film.length === 0 && job.filmName !== null}
           customer={{ credit_on: person.customer.credit_on, credit_limit_dh: person.customer.credit_limit_dh, owes_dh: person.customer.owes_dh }}
           holdsDh={job.holdsDh} taxRateBp={settings.taxRateBp} taxName={settings.taxName} showFee={costs}
           warranty={{

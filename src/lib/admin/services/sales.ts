@@ -8,8 +8,9 @@
 import { DELIVERY, DISCOUNT_TIERS } from "@/lib/pricing";
 import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
+import { foldArabic, foldSql } from "../fold";
 import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text, type Input } from "../input";
-import { allocate, formatDh, mulDiv, saleTotals, siteDiscount, type Totals } from "../money";
+import { allocate, formatDh, latinDigits, mulDiv, saleTotals, siteDiscount, type Totals } from "../money";
 import { savedBefore, saveState } from "../once";
 import { lockBalance, OWES, resolveCustomer, unpaidOf } from "./customers";
 import { costOut, formatStock, itemName, lockVariants, moveStock, setLineCost, type LockedVariant } from "./ledger";
@@ -84,7 +85,7 @@ export async function recordSale(client: Db, ctx: Ctx, spec: SaleSpec): Promise<
       const room = Math.max(limit - c.owes_dh, 0);
       throw new AppError(
         !c.credit_on && c.owes_dh >= 0
-          ? `${c.name || c.mobile} does not buy on credit. You can switch it on in their customer page.`
+          ? `${c.name || c.mobile} cannot pay later yet. Open their customer page, tap Change under Details, and switch on “Can buy now and pay later”.`
           : `${c.name || c.mobile} can put at most ${formatDh(room)} more on account.`,
         "over_limit",
         { roomDh: room },
@@ -411,7 +412,7 @@ export async function oftenSold(ctx: Ctx): Promise<number[]> {
 
 export async function listSales(ctx: Ctx, filter: { q?: string; day?: string | null; before?: number | null } = {}) {
   need(ctx, "sell");
-  const q = (filter.q ?? "").trim().slice(0, 80);
+  const q = foldArabic(latinDigits(filter.q ?? "").trim().slice(0, 80));
   const digits = q.replace(/\D/g, "");
   const { rows } = await db.query<{ id: number; no: string; channel: Channel; total_dh: number; at: Date; customer: string | null; items: string; returned_dh: number; cancelled: boolean; methods: string | null }>(
     `SELECT s.id, s.no, s.channel, s.total_dh, s.at, coalesce(nullif(c.name,''), c.mobile) AS customer,
@@ -420,7 +421,7 @@ export async function listSales(ctx: Ctx, filter: { q?: string; day?: string | n
        EXISTS (SELECT 1 FROM returns r WHERE r.sale_id = s.id AND r.kind = 'cancel') AS cancelled,
        (SELECT string_agg(DISTINCT p.method, ', ') FROM payments p WHERE p.sale_id = s.id AND p.kind = 'sale') AS methods
      FROM sales s LEFT JOIN customers c ON c.id = s.customer_id
-     WHERE ($1 = '' OR s.no ILIKE $2 OR c.name ILIKE $2 OR ($3 <> '' AND (c.mobile LIKE $4 OR s.no LIKE $4)) OR s.online_order_id ILIKE $2
+     WHERE ($1 = '' OR s.no ILIKE $2 OR ${foldSql("c.name")} ILIKE $2 OR ($3 <> '' AND (c.mobile LIKE $4 OR s.no LIKE $4)) OR s.online_order_id ILIKE $2
          OR ($3 <> '' AND s.customer_id IS NULL AND EXISTS (SELECT 1 FROM warranties w JOIN customers h ON h.id = w.customer_id WHERE w.sale_id = s.id AND w.void_at IS NULL AND h.mobile LIKE $4)))
        AND ($5::date IS NULL OR s.day = $5) AND ($6::int IS NULL OR s.id < $6)
      ORDER BY s.id DESC LIMIT 60`,

@@ -24,7 +24,7 @@ export function PriceSheet({ open, onClose, line, item, onSave }: Base & { line:
   return (
     <Sheet open={open} onClose={onClose} title="Price for this sale" footer={<Save disabled={dh === null} onClick={save}>Use this price</Save>}>
       <p className="font-medium">{line.variantId === null ? line.name : item ? itemLabel(item) : ""}</p>
-      <MoneyField label="Price for each" hint={item?.price_dh != null ? `The usual price is ${formatDh(item.price_dh)}. It does not change.` : "This item has no price yet. The one you type is for this sale only."} value={typed} onChange={setTyped} autoFocus onFocus={(e) => e.target.select()} onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
+      <MoneyField label="Price for each" hint={item?.price_dh != null ? `The usual price is ${formatDh(item.price_dh)}. It does not change.` : "This item has no price yet. The one you type is for this sale only."} value={typed} onChange={setTyped} autoFocus onKeyDown={(e) => { if (e.key === "Enter") save(); }} />
     </Sheet>
   );
 }
@@ -123,7 +123,7 @@ function QuoteForm({ basket, priced, onSaved }: Base & { basket: Basket; priced:
         <p className="font-medium">{customer ? customer.name || mobileLabel(customer.mobile) : "No customer yet"}</p>
         <Button size="sm" onClick={() => setPicking(true)}>{customer ? "Change" : "Add the customer"}</Button>
       </div>
-      <TextField label="Good until" type="date" min={today()} value={until} onChange={setUntil} />
+      <TextField label="Valid until" type="date" min={today()} value={until} onChange={setUntil} />
       <p className="text-soft">Nothing leaves the stock. You can turn the quote into a sale with one tap.</p>
       <ActionError error={save.error} />
       <Button kind="main" size="lg" full busy={save.busy} onClick={async () => {

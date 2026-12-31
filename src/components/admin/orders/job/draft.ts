@@ -37,6 +37,35 @@ export function carInput(d: CarDraft) {
   return { id: d.carId, plate: d.plate.trim(), make: d.make.trim(), model: d.model.trim(), year: parseCount(d.year), colour: d.colour.trim() };
 }
 
+const STORE = "abk-admin-new-job";
+
+/** Whether anything was typed. A car picked from the saved ones does not count. */
+export const jobTyped = (d: Draft) =>
+  [d.film, d.coverage, d.body, d.title, d.price, d.day, d.fitter, d.fee, d.note].some((v) => v.trim() !== "") || (d.carId === null && carTyped(d));
+
+/** The save key is kept too: tapping Save again after a lost answer must not book the job twice. */
+type KeptJob = { draft: Draft; key: string };
+
+/** The new job being typed, kept for this visit so that leaving the screen does not lose it. */
+export function keptJob(): KeptJob | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(STORE) ?? "null") as KeptJob | null;
+    return kept && typeof kept.draft?.title === "string" ? { key: kept.key, draft: { ...emptyDraft(null), ...kept.draft } } : null;
+  } catch {
+    // Nothing kept, or the browser does not allow keeping.
+    return null;
+  }
+}
+
+export function keepJob(kept: KeptJob | null): void {
+  try {
+    if (kept) sessionStorage.setItem(STORE, JSON.stringify(kept));
+    else sessionStorage.removeItem(STORE);
+  } catch {
+    // Private browsing: the form still works, it just is not kept.
+  }
+}
+
 /** What still stops saving, in words; null when it can be saved. */
 export function draftProblem(d: Draft): string | null {
   if (!d.customer) return "Choose the customer";
