@@ -126,29 +126,6 @@ function errorText(err: unknown): string {
     .replace(/[^\s<>"'@]+@[^\s<>"'@]+/g, "<address>");
 }
 
-/** A plain note to the shop's own mailbox (the admin's private link). True once it is accepted; never throws. */
-export async function sendStaffMail(subject: string, paragraphs: string[]): Promise<boolean> {
-  const m = mailer();
-  if (!m) {
-    console.error(`[admin] EMAIL NOT SENT (SMTP_PASS is not set): ${subject}`);
-    return false;
-  }
-  const line = (p: string) => (/^https:\/\/\S+$/.test(p) ? `<a href="${esc(p)}">${esc(p)}</a>` : esc(p));
-  try {
-    await m.send({
-      from: m.from,
-      to: m.to,
-      subject,
-      text: paragraphs.join("\n\n"),
-      html: htmlShell(subject, paragraphs.map((p) => `<p style="margin:0 0 16px;word-break:break-word">${line(p)}</p>`).join("")),
-    });
-    return true;
-  } catch (err) {
-    console.error(`[admin] EMAIL FAILED (${subject}): ${errorText(err)}`);
-    return false;
-  }
-}
-
 /** The emails an event produces: always the staff alert; the customer receipt only once paid. */
 export function renderOrderEmails(
   order: Order,

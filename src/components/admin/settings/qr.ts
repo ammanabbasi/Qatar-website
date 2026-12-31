@@ -1,5 +1,5 @@
 /**
- * A QR code (ISO/IEC 18004) for short text such as the private link: byte
+ * A QR code (ISO/IEC 18004) for short text such as a web address: byte
  * mode, error correction level M, versions 1 to 10 (up to 213 bytes).
  */
 

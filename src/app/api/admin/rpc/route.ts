@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     const jar = await cookies();
     const names = cookieNames();
     if (!jar.get(names.fresh)) {
-      for (const n of [names.session, names.device, names.known]) {
+      for (const n of [names.session, names.known]) {
         const value = jar.get(n)?.value;
         if (value) jar.set(n, value, cookieOptions());
       }

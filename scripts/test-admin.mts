@@ -167,14 +167,6 @@ test("sign-in: hashed password, slow-down, sign out everywhere, change and reset
 
   await auth.endAllSessions(ctx());
   assert.equal(await auth.readSession(again.token, now), null);
-
-  // The private link: a new one makes known devices strangers.
-  const device = await auth.deviceValue();
-  assert.ok(await auth.isKnownDevice(device));
-  assert.ok(!(await auth.isKnownDevice("guess")));
-  const { device: next } = await auth.renewLink(ctx());
-  assert.ok(!(await auth.isKnownDevice(device)));
-  assert.ok(await auth.isKnownDevice(next));
 });
 
 test("a staff account sells but never sees or touches costs", async () => {

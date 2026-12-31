@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/admin/icons";
 import { BooksCheck } from "@/components/admin/settings/BooksCheck";
+import { AddDevice } from "@/components/admin/settings/AddDevice";
 import { Devices } from "@/components/admin/settings/Devices";
 import { Password } from "@/components/admin/settings/Password";
-import { PrivateLink } from "@/components/admin/settings/PrivateLink";
 import { ShopSettings } from "@/components/admin/settings/ShopSettings";
 import { SignOut } from "@/components/admin/SignOut";
 import { Body, LinkButton, PageHead, Panel, Row, Rows } from "@/components/admin/ui";
-import { listDevices, privateLink } from "@/lib/admin/auth";
+import { listDevices } from "@/lib/admin/auth";
 import { getSettings } from "@/lib/admin/services/settings";
 import { requireAdmin } from "@/lib/admin/session";
+import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const { ctx, session } = await requireAdmin("settings");
-  const [settings, devices, link] = await Promise.all([getSettings(), listDevices(ctx, session.id), privateLink()]);
+  const [settings, devices] = await Promise.all([getSettings(), listDevices(ctx, session.id)]);
   return (
     <>
       <PageHead title="Settings" />
@@ -30,7 +31,7 @@ export default async function SettingsPage() {
         <BooksCheck />
         <Password username={session.username} />
         <Devices devices={devices} />
-        <PrivateLink link={link} />
+        <AddDevice address={`${SITE.url}/admin`} />
         <Panel pad={false}>
           <Rows>
             <Row href="/admin/settings/activity" title="Who did what" sub="Everything saved, newest first" end={<Icon name="next" size={20} />} />

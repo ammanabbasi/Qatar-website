@@ -1,28 +1,21 @@
 /**
- * Signing in. Two locks:
- *
- *  1. The private link (/admin/enter/<key>), opened once on each device. The
- *     key is made by the app itself and emailed to the shop's own mailbox. A
- *     device that never opened it gets "page not found" everywhere, so nobody
- *     else ever sees a login page to try passwords on.
- *  2. Username and password. Only a scrambled (scrypt) form is stored.
+ * Signing in with a username and password. Only a scrambled (scrypt) form of
+ * the password is stored. The sign-in page is open to everyone (owner,
+ * 2026-12-31; before that it was hidden behind a private link), so the
+ * password is the only lock: wrong tries wait longer each time.
  *
  * The first password comes from Railway (ADMIN_FIRST_PASSWORD) and is read
  * only while no owner account exists, so a restart or release can never put
- * it back. Forgot it, or lost the link? Set ADMIN_RESET_PASSWORD in Railway:
- * it is applied once, signs every device out and emails the link again.
+ * it back. Forgot it? Set ADMIN_RESET_PASSWORD in Railway: it is applied once
+ * and signs every device out.
  *
  *   ADMIN_FIRST_PASSWORD  the owner's first password
  *   ADMIN_RESET_PASSWORD  a new password, applied once per new value
  *   ADMIN_USERNAME        default abkowner
- *   ADMIN_LINK_KEY        optional: your own key for the private link (16+ letters and digits)
  */
 
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { isDeployed } from "@/lib/payments/config";
-import { sendStaffMail } from "@/lib/payments/email";
-import { SITE } from "@/lib/constants";
-import { logActivity, makeCtx, need, type Ctx } from "./context";
+import { logActivity, makeCtx, type Ctx } from "./context";
 import { db, tx, type Db } from "./db";
 import { AppError, asObject } from "./input";
 import type { Role } from "./permissions";
@@ -66,12 +59,12 @@ function newPassword(value: unknown): string {
 
 // ── the owner account ────────────────────────────────────────────────────
 
-/** Creates the owner on first start, applies a reset, and makes sure the link was emailed. Safe to run any time. */
+/** Creates the owner on first start and applies a reset. Safe to run any time. */
 export async function setUpOwner(): Promise<"ready" | "no_password_yet"> {
   const username = (process.env.ADMIN_USERNAME?.trim() || "abkowner").toLowerCase();
   const first = process.env.ADMIN_FIRST_PASSWORD ?? "";
   const reset = process.env.ADMIN_RESET_PASSWORD ?? "";
-  const state = await tx(async (client) => {
+  return tx(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('owner-account'))");
     const owner = await client.query<{ id: number }>("SELECT id FROM accounts WHERE role = 'owner' ORDER BY id LIMIT 1");
     let id = owner.rows[0]?.id ?? null;
@@ -93,20 +86,14 @@ export async function setUpOwner(): Promise<"ready" | "no_password_yet"> {
       await client.query("UPDATE sessions SET ended_at = now() WHERE account_id = $1 AND ended_at IS NULL", [id]);
       await client.query("DELETE FROM login_slowdown");
       await setPrivate(client, "resetUsed", await hashPassword(reset));
-      await setPrivate(client, "linkMailed", null);
       await logActivity(client, makeCtx({ id, role: "owner", name: "Owner" }), "Password reset from Railway", username);
     }
     return "ready" as const;
   });
-  if (state === "ready") await mailLink();
-  return state;
 }
 
-// ── the private link ─────────────────────────────────────────────────────
-
-export async function linkKey(): Promise<string> {
-  const own = process.env.ADMIN_LINK_KEY?.trim() ?? "";
-  if (/^[A-Za-z0-9_-]{16,100}$/.test(own)) return own;
+/** A secret the app makes for itself, to mark the devices that signed in before. */
+async function markKey(): Promise<string> {
   const known = await getPrivate<string>(db, "linkKey");
   if (known) return known;
   return tx(async (client) => {
@@ -119,63 +106,10 @@ export async function linkKey(): Promise<string> {
   });
 }
 
-export async function privateLink(origin: string = SITE.url): Promise<string> {
-  return `${origin}/admin/enter/${await linkKey()}`;
-}
-
-async function mailLink(): Promise<void> {
-  const key = await linkKey();
-  const mark = createHash("sha256").update(key).digest("base64url");
-  if ((await getPrivate<string>(db, "linkMailed")) === mark) return;
-  if (!isDeployed()) return; // a local copy has nobody to write to
-  const link = await privateLink();
-  const sent = await sendStaffMail(
-    "Your private link to the ABK admin",
-    [
-      "Open this link once on each phone, tablet or computer you use for the shop, then sign in with your username and password.",
-      link,
-      "Keep it private and do not forward it. Without it, the admin does not exist for anyone else. If someone else gets it, make a new one in Settings.",
-    ],
-  );
-  if (sent) await setPrivate(db, "linkMailed", mark);
-}
-
-/** For the regular sweep: sends the link again when an earlier send failed. */
-export async function retryLinkMail(): Promise<void> {
-  const owner = await db.query("SELECT 1 FROM accounts WHERE role = 'owner' LIMIT 1");
-  if (owner.rows[0]) await mailLink();
-}
-
-/** What a device keeps after opening the link. A new link makes the old value useless. */
-export async function deviceValue(): Promise<string> {
-  return createHmac("sha256", await linkKey()).update("abk-admin-device:v1").digest("base64url");
-}
-
-export async function isKnownDevice(value: string | undefined): Promise<boolean> {
-  if (!value) return false;
-  return same(value, await deviceValue());
-}
-
-export async function isLinkKey(value: string): Promise<boolean> {
-  return same(value, await linkKey());
-}
-
 function same(a: string, b: string): boolean {
   const x = createHash("sha256").update(a).digest();
   const y = createHash("sha256").update(b).digest();
   return timingSafeEqual(x, y);
-}
-
-/** Someone else got the link: the old one stops working, and only this device stays known. */
-export async function renewLink(ctx: Ctx): Promise<{ device: string }> {
-  need(ctx, "settings");
-  if (/^[A-Za-z0-9_-]{16,100}$/.test(process.env.ADMIN_LINK_KEY?.trim() ?? "")) throw new AppError("The link is set in Railway (ADMIN_LINK_KEY). Change it there.");
-  await tx(async (client) => {
-    await setPrivate(client, "linkKey", randomBytes(24).toString("base64url"));
-    await logActivity(client, ctx, "New private link", null);
-  });
-  await mailLink();
-  return { device: await deviceValue() };
 }
 
 // ── signing in ───────────────────────────────────────────────────────────
@@ -203,7 +137,7 @@ export type SignInResult = { ok: true; token: string; known: string } | { ok: fa
  * their own, so someone guessing from many addresses can slow each other down
  * but never keeps the owner out of the owner's own phone.
  */
-const knownMark = async (id: string) => createHmac("sha256", await linkKey()).update(`abk-admin-known:${id}`).digest("base64url");
+const knownMark = async (id: string) => createHmac("sha256", await markKey()).update(`abk-admin-known:${id}`).digest("base64url");
 async function knownDevice(value: string | undefined): Promise<string | null> {
   const [id, mark] = (value ?? "").split(".");
   return id && mark && same(mark, await knownMark(id)) ? id : null;

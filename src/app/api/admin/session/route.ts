@@ -1,7 +1,7 @@
-/** Sign in, sign out, change the password, and the private link. Kept apart from the other actions because these set cookies. */
+/** Sign in, sign out and change the password. Kept apart from the other actions because these set cookies. */
 
 import { cookies } from "next/headers";
-import { changePassword, deviceName, endAllSessions, endSession, isKnownDevice, renewLink, setUpOwner, signIn } from "@/lib/admin/auth";
+import { changePassword, deviceName, endAllSessions, endSession, setUpOwner, signIn } from "@/lib/admin/auth";
 import { hasDatabase } from "@/lib/admin/db";
 import { AppError, asObject } from "@/lib/admin/input";
 import { adminRoute, cookieNames, cookieOptions, sameSite } from "@/lib/admin/session";
@@ -14,8 +14,7 @@ export async function POST(request: Request) {
   try {
     const jar = await cookies();
     const names = cookieNames();
-    // Before anything is read: a stranger gets "not found".
-    if (!sameSite(request) || !hasDatabase() || !(await isKnownDevice(jar.get(names.device)?.value))) return new Response("Not found", { status: 404 });
+    if (!sameSite(request) || !hasDatabase()) return new Response("Not found", { status: 404 });
     const input = asObject(JSON.parse((await readBody(request, 10_000)) || "{}"));
 
     if (input.action === "sign_in") {
@@ -43,9 +42,6 @@ export async function POST(request: Request) {
       jar.set(names.session, "", cookieOptions(0));
     } else if (input.action === "password") {
       await changePassword(who.ctx, who.session.id, input);
-    } else if (input.action === "renew_link") {
-      const { device } = await renewLink(who.ctx);
-      jar.set(names.device, device, cookieOptions());
     } else return answer(400, { ok: false, code: "unknown", message: "This page is out of date. Please refresh it." });
     return answer(200, { ok: true, data: {} });
   } catch (err) {

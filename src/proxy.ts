@@ -11,10 +11,6 @@ export const config = {
   // setRequestLocale, and the language switch sets NEXT_LOCALE itself.
   matcher: [
     "/((?!en(?:/|$)|ar(?:/|$)|admin(?:/|$)|api|trpc|_next|_vercel|.*\\..*).*)",
-    // The private admin has no language prefix. A device that never opened the private link is
-    // answered like at any address that does not exist, so not even a page title is given away.
-    // On other devices the pages check it themselves (src/lib/admin/session.ts holds the cookie names).
-    { source: "/admin", missing: [{ type: "cookie", key: "__Host-abk_device" }, { type: "cookie", key: "abk_device" }] },
-    { source: "/admin/((?!enter/|.*\\..*).+)", missing: [{ type: "cookie", key: "__Host-abk_device" }, { type: "cookie", key: "abk_device" }] },
+    // The private admin has no language prefix: its pages ask for a sign-in themselves (src/lib/admin/session.ts).
   ],
 };

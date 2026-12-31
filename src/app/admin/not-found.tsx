@@ -1,4 +1,4 @@
-/** What a stranger sees at any admin address, and a signed-in owner at a wrong one. Says nothing about an admin. */
+/** A wrong address inside the admin. */
 
 import type { Metadata } from "next";
 
