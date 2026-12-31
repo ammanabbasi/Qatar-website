@@ -55,7 +55,9 @@ async function takeBackIn(client: Db, ctx: Ctx, input: Input, key: string, kind:
   const saleId = int(input.saleId, "the sale", 1);
   // One return at a time per sale, so the same unit is never refunded twice.
   await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`return:${saleId}`]);
-  const seen = { rows: (await savedBefore(client, key, input)) ? (await client.query<{ id: number; no: string; total_dh: number }>("SELECT id, no, total_dh FROM returns WHERE key = $1", [key])).rows : [] };
+  // As in makeSale: the cash they hand over may differ on a second tap, it is not what was exchanged.
+  const content = kind === "exchange" ? { ...input, newSale: { ...asObject(input.newSale), cashGivenDh: null, foundItems: null } } : input;
+  const seen = { rows: (await savedBefore(client, key, content)) ? (await client.query<{ id: number; no: string; total_dh: number }>("SELECT id, no, total_dh FROM returns WHERE key = $1", [key])).rows : [] };
   if (seen.rows[0]) {
     const next = await client.query<{ id: number; no: string }>("SELECT id, no FROM sales WHERE exchange_return_id = $1", [seen.rows[0].id]);
     return { id: seen.rows[0].id, no: seen.rows[0].no, totalDh: seen.rows[0].total_dh, sale: next.rows[0] ?? null, again: true };
@@ -166,10 +168,10 @@ async function takeBackIn(client: Db, ctx: Ctx, input: Input, key: string, kind:
   const given = refunds.reduce((a, r) => a + r.amountDh, 0);
   if (given !== refundDue) throw new AppError(`The refund is ${formatDh(refundDue)}, not ${formatDh(given)}.`, "refund_total", { totalDh: refundDue });
   if (sale.customer_id !== null) {
-    // Goods they never paid for: that debt goes first, only the rest is money. Otherwise the shop pays out what it never received.
+    // What went on account for these goods and is still owed goes first, only the rest is money. Otherwise the shop pays out what it never received.
     const debtFirst = Math.min(refundDue, await unpaidOf(client, saleId, (await lockBalance(client, sale.customer_id)).owes_dh));
     if (refunds.reduce((a, r) => a + (r.method === "account" ? r.amountDh : 0), 0) < debtFirst) {
-      throw new AppError(`They have not paid ${formatDh(debtFirst)} of this yet, so that part comes off what they owe.`, "owes_first", { unpaidDh: debtFirst });
+      throw new AppError(`They still owe ${formatDh(debtFirst)} on account, so that much of the refund comes off it first.`, "owes_first", { unpaidDh: debtFirst });
     }
   }
   if (creditDh > 0) refunds.push({ method: "exchange", amountDh: creditDh, reference: null });

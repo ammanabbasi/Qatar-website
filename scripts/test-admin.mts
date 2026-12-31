@@ -531,10 +531,13 @@ test("goods that were never paid for: a refund comes off what they owe before an
 
   // Exchanged for something else: the debt stays with what they took instead.
   const first = await sell([{ method: "account", amountDh: 20000 }], 2);
-  const swap = await S.returns.takeBack(ctx(), {
+  const swapping = {
     key: key(), saleId: first.id, kind: "exchange", reason: "test", lines: [{ saleLineId: await line(first.id), qty: 2, condition: "good" }], refunds: [],
     newSale: { channel: "wholesale", lines: [{ variantId: b.ids[0], qty: 2 }], expectedTotalDh: 20000, payments: [] },
-  });
+  };
+  const swap = await S.returns.takeBack(ctx(), swapping);
+  const again = await S.returns.takeBack(ctx(), { ...swapping, newSale: { ...swapping.newSale, cashGivenDh: 5000 } });
+  assert.deepEqual([again.id, again.sale!.id], [swap.id, swap.sale!.id], "another amount of cash in hand is not another exchange");
   assert.equal((await S.sales.getSale(ctx(), swap.sale!.id))!.unpaidDh, 20000);
   await assert.rejects(back(swap.sale!.id, 2, [{ method: "cash", amountDh: 20000 }]), code("owes_first"));
   await back(swap.sale!.id, 2, [{ method: "account", amountDh: 20000 }]);
