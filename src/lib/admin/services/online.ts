@@ -16,7 +16,7 @@ import { logActivity, nextNo, shopDay, websiteCtx, type Ctx } from "../context";
 import { db, ordersTable, tx, type Db } from "../db";
 import { mobile } from "../input";
 import { formatDh, qarToDh } from "../money";
-import { lockBalance, upsertCar, upsertCustomer } from "./customers";
+import { lockBalance, upsertCar, upsertCustomer, unpaidOf } from "./customers";
 import { recordOldJob } from "./jobs";
 import { lockVariants } from "./ledger";
 import { recordSale, type SaleLineSpec } from "./sales";
@@ -123,20 +123,23 @@ async function saveCartOrder(client: Db, ctx: Ctx, order: Order, customerId: num
     }
   }
 
-  // The owner already sold this basket from its WhatsApp message: the goods left then, so only the money is new.
-  const lead = customerId === null ? null : (await client.query<{ no: string }>(
-    "SELECT s.no FROM leads l JOIN sales s ON s.id = l.sale_id WHERE l.kind = 'cart' AND l.ref = $1 AND l.customer_id = $2 AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.sale_id = s.id) LIMIT 1", [order.ref, customerId])).rows[0];
-  if (customerId !== null && lead) {
-    await advance(client, ctx, order, customerId, null, `Paid online for ${lead.no}`);
-    const extra = (await lockBalance(client, customerId)).owes_dh < 0;
-    await note(client, order.id, extra ? `Paid twice, see ${lead.no}. The extra payment is on the customer's account until you refund it.` : `Paid online for ${lead.no}. It came off what they owe.`, extra ? "new" : "closed", customerId);
-    return true;
-  }
-
   const slugs = shop.lines.map((l) => l.slug);
   const { rows: found } = await client.query<{ id: number; slug: string }>("SELECT id, slug FROM variants WHERE slug = ANY($1)", [slugs]);
   const items = await lockVariants(client, found.map((f) => f.id));
   const bySlug = new Map(found.map((f) => [f.slug, items.get(f.id)!]));
+
+  // The owner already sold this basket from its WhatsApp message: the goods left then, so only the money is new.
+  // Read after the items are locked, so a sale being made at this moment is seen.
+  const byHand = customerId === null ? null : await soldByHand(client, order.ref, customerId);
+  const same = byHand !== null && sameGoods(byHand.goods, shop.lines.map((l) => ({ variantId: bySlug.get(l.slug)?.id ?? null, qty: l.qty })));
+  if (customerId !== null && byHand && same) {
+    const unpaid = await unpaidOf(client, byHand.id, (await lockBalance(client, customerId)).owes_dh);
+    await advance(client, ctx, order, customerId, null, `Paid online for ${byHand.no}`);
+    const extra = unpaid < qarToDh(order.totalQar);
+    await note(client, order.id, extra ? `Paid twice, see ${byHand.no}. The extra payment is on the customer's account until you refund it.` : `Paid online for ${byHand.no}. It came off what they owe.`, extra ? "new" : "closed", customerId);
+    return true;
+  }
+
   const lines = shop.lines.map((l): SaleLineSpec => {
     const variant = bySlug.get(l.slug);
     return {
@@ -153,8 +156,9 @@ async function saveCartOrder(client: Db, ctx: Ctx, order: Order, customerId: num
     note: [customerId === null ? order.customer.mobile : "", order.notes].filter(Boolean).join(" · ") || null,
     onlineOrderId: order.id, allowShort: true, imported: past,
   });
-  await client.query("INSERT INTO order_notes (order_id, status, customer_id) VALUES ($1,$2,$3) ON CONFLICT (order_id) DO UPDATE SET customer_id = excluded.customer_id, status = excluded.status", [
+  await client.query("INSERT INTO order_notes (order_id, status, customer_id, note) VALUES ($1,$2,$3,$4) ON CONFLICT (order_id) DO UPDATE SET customer_id = excluded.customer_id, status = excluded.status, note = coalesce(excluded.note, order_notes.note)", [
     order.id, past ? "done" : "new", customerId,
+    byHand && !past ? `From the same cart you sold as ${byHand.no}, but with other items or quantities. Ask the customer which they want before you send it.` : null,
   ]);
   // The same basket sent on WhatsApp as well is no longer waiting to be sold.
   if (customerId !== null) {
@@ -162,6 +166,30 @@ async function saveCartOrder(client: Db, ctx: Ctx, order: Order, customerId: num
   }
   if (sale.short.length) await logActivity(client, ctx, "Paid order is short of stock", sale.no, { items: sale.short });
   return true;
+}
+
+/** The sale the owner made from this cart's WhatsApp request, unless all of it came back since. */
+async function soldByHand(client: Db, ref: string, customerId: number) {
+  const { rows } = await client.query<{ id: number; no: string; goods: { variantId: number | null; qty: number }[] }>(
+    `SELECT s.id, s.no, (SELECT jsonb_agg(jsonb_build_object('variantId', l.variant_id, 'qty', l.qty)) FROM sale_lines l WHERE l.sale_id = s.id) AS goods
+     FROM leads d JOIN sales s ON s.id = d.sale_id
+     WHERE d.kind = 'cart' AND d.ref = $1 AND d.customer_id = $2
+       AND EXISTS (SELECT 1 FROM sale_lines l WHERE l.sale_id = s.id AND l.qty > coalesce((SELECT sum(r.qty) FROM return_lines r WHERE r.sale_line_id = l.id), 0))
+     ORDER BY s.id DESC LIMIT 1`,
+    [ref, customerId],
+  );
+  return rows[0] ?? null;
+}
+
+/** The same items in the same numbers. The price may differ: the owner can give another one by hand. */
+function sameGoods(a: { variantId: number | null; qty: number }[], b: { variantId: number | null; qty: number }[]): boolean {
+  if ([...a, ...b].some((l) => l.variantId === null)) return false;
+  const count = (lines: typeof a) => {
+    const m = new Map<number, number>();
+    for (const l of lines) m.set(l.variantId!, (m.get(l.variantId!) ?? 0) + l.qty);
+    return JSON.stringify([...m].sort((x, y) => x[0] - y[0]));
+  };
+  return count(a) === count(b);
 }
 
 async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: number | null, startedAt: string | null): Promise<boolean> {
@@ -176,11 +204,12 @@ async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: numbe
   let jobId = own.rows[0]?.id ?? null;
   if (jobId === null) {
     // Sending the form again makes a new reference: same person, car and work in the same week is one job. Anything different is its own.
+    // Paid again after the job was finished is a second payment, not a second job.
     const twin = await client.query<{ id: number; no: string }>(
-      `SELECT id, no FROM jobs WHERE customer_id = $1 AND status IN ('booked','in_progress') AND online_order_id IS NOT NULL
+      `SELECT id, no FROM jobs WHERE customer_id = $1 AND (status IN ('booked','in_progress') OR $9 AND status = 'done') AND online_order_id IS NOT NULL
          AND package->>'body' = $2 AND package->>'coverage' = $3 AND package->>'film' = $4 AND package->'parts' = $7::jsonb
-         AND lower(regexp_replace(car_text, '\\s+', '', 'g')) = lower(regexp_replace($8, '\\s+', '', 'g')) AND abs(extract(epoch FROM at - $5::timestamptz)) < $6 ORDER BY id LIMIT 1`,
-      [customerId, p.body, p.coverage, p.film, order.createdAt, PPF_REPEAT_DAYS * 86_400, JSON.stringify(p.parts.map((x) => x.en)), p.car],
+         AND lower(regexp_replace(car_text, '\\s+', '', 'g')) = lower(regexp_replace($8, '\\s+', '', 'g')) AND abs(extract(epoch FROM at - $5::timestamptz)) < $6 ORDER BY (status = 'done'), id LIMIT 1`,
+      [customerId, p.body, p.coverage, p.film, order.createdAt, PPF_REPEAT_DAYS * 86_400, JSON.stringify(p.parts.map((x) => x.en)), p.car, order.status === "paid"],
     );
     if (twin.rows[0]) {
       jobId = twin.rows[0].id;
@@ -217,7 +246,7 @@ async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: numbe
     await logActivity(client, ctx, "PPF booking from the website", no, { ref: order.ref });
   }
   if (order.status === "paid" && !(await alreadyPaid(client, order.id))) {
-    const paid = await client.query<{ no: string }>("SELECT j.no FROM payments p JOIN jobs j ON j.id = p.job_id WHERE p.job_id = $1 AND p.online_order_id IS NOT NULL LIMIT 1", [jobId]);
+    const paid = await client.query<{ no: string }>("SELECT no FROM jobs j WHERE id = $1 AND (status = 'done' OR EXISTS (SELECT 1 FROM payments p WHERE p.job_id = j.id AND p.online_order_id IS NOT NULL))", [jobId]);
     if (paid.rows[0]) await note(client, order.id, `Paid twice, see ${paid.rows[0].no}. The extra payment is on the customer's account until you refund it.`, "new", customerId);
     await advance(client, ctx, order, customerId, jobId, `PPF booking ${order.ref} paid online`);
     // The price is what was charged, also when it was the second try of the same booking that went through.

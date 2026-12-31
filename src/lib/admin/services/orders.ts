@@ -161,7 +161,7 @@ export async function markPaymentChecked(ctx: Ctx, raw: unknown) {
     if (!rows[0]) throw new AppError("This order has no payment to check.");
     await client.query(
       `INSERT INTO order_notes (order_id, checked_at, note, updated_at, updated_by) VALUES ($1,$2,$3,$2,$4)
-       ON CONFLICT (order_id) DO UPDATE SET checked_at = excluded.checked_at, note = excluded.note, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+       ON CONFLICT (order_id) DO UPDATE SET checked_at = excluded.checked_at, note = CASE WHEN order_notes.note LIKE 'Paid twice%' THEN order_notes.note || ' ' || excluded.note ELSE excluded.note END, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
       [id, ctx.now, note, ctx.accountId],
     );
     await logActivity(client, ctx, "Payment checked", id, { note });

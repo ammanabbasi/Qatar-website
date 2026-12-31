@@ -59,7 +59,8 @@ export default async function OnlineOrderPage({ params }: { params: Promise<{ or
 
   let next: OnlineNext | null = null;
   const chargedTwice = o.flags.includes("paid_twice") && !o.checked;
-  if (toCheck || chargedTwice) next = can(ctx, "money") ? { do: "check" } : null;
+  if (toCheck) next = can(ctx, "money") ? { do: "check" } : null;
+  else if (chargedTwice && can(ctx, "money")) next = { do: "check" };
   else if (o.payStatus === "paid" && (o.kind === "shop" || paidTwice) && o.step !== "closed" && o.step !== "done") {
     const ready = short.find((s) => s.here) ?? short[0];
     if (paidTwice) next = customerId === null ? null : { do: "customer", href: `/admin/customers/${customerId}` };

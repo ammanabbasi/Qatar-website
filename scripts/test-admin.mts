@@ -691,6 +691,23 @@ test("PPF bookings from before the admin: old ones are history, recent ones clos
   assert.deepEqual([(await job("PPF-HHHHH-AAAA")).status, (await job("PPF-HHHHH-AAAA")).sale_id], ["done", null]);
   await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: fresh.id }), /normal way/);
   await assert.rejects(S.jobs.closeOldJob(makeCtx({ id: ownerId, role: "staff", name: "Staff" }, new Date(clock)), { jobId: later.id }), code("not_allowed"));
+  // Paid a second time for a job that is long done: one sale, and the extra money is seen.
+  await createOrder(ppfOrder("PPF-PPPPP-AAAA", "+97466670002", "2026-10-06T09:00:00Z", paidOnline("OLD3", "2026-10-06T09:10:00Z")));
+  await S.online.syncWebsiteOrders();
+  await S.online.syncWebsiteOrders();
+  assert.equal((await S.reports.figures(ctx(), "2026-10-06", "2026-10-06")).sales_dh, 500000);
+  assert.equal((await S.customers.searchCustomers(ctx(), "66670002"))[0].owes_dh, -500000);
+  const again = async () => (await S.orders.listOrders(ctx(), { show: "open", kind: "online" })).find((o) => o.key === "o:PPF-PPPPP-AAAA")?.status;
+  assert.equal(await again(), "Paid twice");
+
+  // Their online money was given back before the job was closed: there is nothing to make that sale from.
+  await createOrder(ppfOrder("PPF-QQQQQ-AAAA", "+97466670007", "2026-11-21T08:00:00Z", paidOnline("OLD4", "2026-11-21T08:10:00Z")));
+  await S.online.syncWebsiteOrders();
+  const given = await job("PPF-QQQQQ-AAAA");
+  await S.customers.payBackAdvance(ctx(), { key: key(), customerId: given.customer_id, amountDh: 500000, method: "bank", reason: "Changed their mind" });
+  await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: given.id }), /no longer holds/);
+  await S.jobs.cancelJob(ctx(), { jobId: given.id, reason: "Money given back" });
+
   // Money taken since: it is a job of today.
   await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: later.customer_id, jobId: later.id, amountDh: 10000, method: "cash", advance: true });
   await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: later.id }), /normal way/);
@@ -721,7 +738,10 @@ test("money that came in twice is seen, and one basket is never sold twice", asy
   await applyPaymentResult(paid(once.id, 75, "TW2"), "webhook" as never);
   assert.equal(await alert("review"), review + 1);
   assert.equal(await listed(once.id), "Paid twice");
+  await db.query("UPDATE order_notes SET note = 'Paid twice, see S-1.' WHERE order_id = $1", [once.id]);
   await S.orders.markPaymentChecked(ctx(), { id: once.id, note: "Refunded TW2 in SADAD" });
+  assert.equal((await S.orders.getOnlineOrder(ctx(), once.id))!.note, "Paid twice, see S-1. Refunded TW2 in SADAD", "the mark stays");
+  await db.query("UPDATE order_notes SET note = NULL WHERE order_id = $1", [once.id]);
   assert.equal(await alert("review"), review);
   assert.equal(await listed(once.id), "Paid, to prepare");
 
@@ -761,6 +781,42 @@ test("money that came in twice is seen, and one basket is never sold twice", asy
   assert.equal(await left(), stock - 1);
   assert.equal(await listed(second), "Paid twice");
   assert.equal((await S.customers.searchCustomers(ctx(), "66680003"))[0].owes_dh, -7500);
+
+  // One of two came back since: it is still the same basket.
+  await S.leads.saveCartLead({ ref: "ABK-WA55", name: "Two Ways", mobile: "+97466680006", locale: "en", fulfilment: "delivery", lines: [{ slug: a.slug, qty: 2 }] });
+  const partly = (await S.customers.searchCustomers(ctx(), "66680006"))[0];
+  const kept = await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA55")).id, customer: { id: partly.id }, lines: [{ variantId: a.ids[0], qty: 2 }], payments: [{ method: "cash", amountDh: 10000 }] });
+  const keptLine = (await S.sales.getSale(ctx(), kept.id))!.lines[0].id;
+  await S.returns.takeBack(ctx(), { key: key(), saleId: kept.id, kind: "return", reason: "One too many", lines: [{ saleLineId: keptLine, qty: 1, condition: "good" }], refunds: [{ method: "cash", amountDh: 5000 }] });
+  stock = await left();
+  const two = cartOrder("ABK-WA55-AAAA", a.slug, 2, 50);
+  two.customer.mobile = "+97466680006";
+  await createOrder({ ...two, ...paidOnline("TW8", now()) } as typeof two);
+  await S.online.syncWebsiteOrders();
+  assert.equal(await left(), stock);
+  assert.equal(await listed(two.id), "Paid twice");
+
+  // Sold from its message, then the cart was changed and paid online: that is another order, and the owner is told.
+  await send("ABK-WA66", "+97466680007");
+  const changed = (await S.customers.searchCustomers(ctx(), "66680007"))[0];
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA66")).id, customer: { id: changed.id }, lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 5000 }] });
+  stock = await left();
+  const more = cartOrder("ABK-WA66-AAAA", a.slug, 3, 50);
+  more.customer.mobile = "+97466680007";
+  await createOrder({ ...more, ...paidOnline("TW9", now()) } as typeof more);
+  await S.online.syncWebsiteOrders();
+  assert.equal(await left(), stock - 3, "kept as an order of its own");
+  assert.equal(await listed(more.id), "Paid, to prepare");
+  assert.match((await S.orders.getOnlineOrder(ctx(), more.id))!.note ?? "", /same cart you sold as S-/);
+
+  // They owe for something else: a real second payment is still seen.
+  await send("ABK-WA77", "+97466680008");
+  const debtor = (await S.customers.searchCustomers(ctx(), "66680008"))[0];
+  await S.customers.saveCustomer(ctx(), { id: debtor.id, mobile: debtor.mobile, name: debtor.name, creditOn: true, creditLimitDh: 100000 });
+  await S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", customer: { id: debtor.id }, lines: [{ name: "Other work", qty: 1, unitDh: 50000, costDh: 0 }], payments: [{ method: "account", amountDh: 50000 }] });
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA77")).id, customer: { id: debtor.id }, lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 5000 }] });
+  const paidAgain = await pay("ABK-WA77", "+97466680008", "TW10");
+  assert.equal(await listed(paidAgain), "Paid twice");
 
   // The same, but it was still on their account: the payment settles it.
   await send("ABK-WA44", "+97466680004");

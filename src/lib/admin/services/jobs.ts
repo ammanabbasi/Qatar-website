@@ -224,6 +224,7 @@ export async function closeOldJob(ctx: Ctx, raw: unknown) {
     // Paid twice: the second payment stays on their account.
     const got = money.reduce((a, m) => a + m.amount_dh, 0);
     const paidDh = Math.min(got, job.price_dh ?? got);
+    if (paidDh > 0 && -(await lockBalance(client, job.customer_id)).owes_dh < paidDh) throw new AppError(`Their account no longer holds the ${formatDh(paidDh)} they paid online, so finish this job the normal way.`);
     // Paid at the shop back then: that cash was never in these books, so there is only the job to close.
     if (paidDh > 0) await recordOldJob(client, { ...ctx, now: money.at(-1)!.at }, job, { method: "account", amountDh: paidDh });
     else await client.query("UPDATE jobs SET status = 'done' WHERE id = $1", [jobId]);
