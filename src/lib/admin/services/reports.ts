@@ -85,6 +85,15 @@ export async function byPeriod(ctx: Ctx, from: string, to: string, by: "day" | "
   return rows;
 }
 
+/** Things typed in by hand and sold without a cost: that is filled in on the sale itself, not in Stock. */
+export async function typedWithoutCost(ctx: Ctx, from: string, to: string): Promise<{ n: number; sale_id: number | null }> {
+  need(ctx, "money");
+  const { rows } = await db.query<{ n: number; sale_id: number | null }>(
+    `SELECT count(*)::int AS n, max(l.sale_id) AS sale_id FROM sale_lines l JOIN sales s ON s.id = l.sale_id
+     WHERE l.kind = 'service' AND l.cost_dh IS NULL AND NOT s.imported AND s.day BETWEEN $1 AND $2`, [from, to]);
+  return rows[0];
+}
+
 export type ChannelRow = { channel: string; sales_dh: number; cost_dh: number; gross_dh: number; cost_missing: number; sale_count: number };
 
 export async function byChannel(ctx: Ctx, from: string, to: string): Promise<ChannelRow[]> {

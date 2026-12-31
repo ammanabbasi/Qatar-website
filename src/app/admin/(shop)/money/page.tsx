@@ -7,7 +7,7 @@ import { OwnDates } from "@/components/admin/money/OwnDates";
 import { Received } from "@/components/admin/money/Received";
 import { Sum } from "@/components/admin/money/Sum";
 import { Body, LinkButton, Notice, PageHead, Panel, Row, Rows, Tabs } from "@/components/admin/ui";
-import { balances, figures, received } from "@/lib/admin/services/reports";
+import { balances, figures, received, typedWithoutCost } from "@/lib/admin/services/reports";
 import { requireAdmin } from "@/lib/admin/session";
 import { breakdown } from "./breakdown";
 import { pickPeriod, pickView, PRESETS, VIEWS, type Query } from "./period";
@@ -25,7 +25,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const query = await searchParams;
   const period = pickPeriod(query, ctx.now);
   const view = pickView(query, period);
-  const [f, paid, now] = await Promise.all([figures(ctx, period.from, period.to), received(ctx, period.from, period.to), balances(ctx)]);
+  const [f, paid, now, typed] = await Promise.all([figures(ctx, period.from, period.to), received(ctx, period.from, period.to), balances(ctx), typedWithoutCost(ctx, period.from, period.to)]);
   const table = await breakdown(ctx, period, view, f);
   const { from, to } = period;
   const days = from === to ? fullDay(from) : `${fullDay(from, from.slice(0, 4) !== to.slice(0, 4))} to ${fullDay(to)}`;
@@ -52,7 +52,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
             {f.cost_missing > 0 && (
               <Notice tone="gold" title="Profit reads too high">
                 {f.cost_missing === 1 ? "1 sale line has" : `${f.cost_missing} sale lines have`} no cost entered.
-                <Link href="/admin/stock?show=nocost" className="flex min-h-11 items-center font-semibold underline underline-offset-4">Enter what the items cost</Link>
+                {f.cost_missing > typed.n && <Link href="/admin/stock?show=nocost" className="flex min-h-11 items-center font-semibold underline underline-offset-4">Enter what the items cost</Link>}
+                {typed.sale_id !== null && <Link href={`/admin/sales/${typed.sale_id}`} className="flex min-h-11 items-center font-semibold underline underline-offset-4">Enter the cost on the sale</Link>}
               </Notice>
             )}
             <Panel title="Money received">

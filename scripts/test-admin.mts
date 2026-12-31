@@ -878,9 +878,12 @@ test("costs typed later for things not in the list, and an item found while a pa
   assert.deepEqual([open.lines[0].cost_dh, open.profitDh], [null, null]);
   await S.returns.takeBack(ctx(), { key: key(), saleId: open.id, kind: "return", reason: "One was not needed", lines: [{ saleLineId: open.lines[0].id, qty: 1, state: "resell" }], refunds: [{ method: "cash", amountDh: 10000 }] });
   const lineId = open.lines[0].id;
+  const today = shopDay(new Date(clock));
+  assert.deepEqual(await S.reports.typedWithoutCost(ctx(), today, today), { n: 1, sale_id: open.id }, "Money points at the sale");
   await assert.rejects(S.sales.setSaleLineCost(staff, { lineId, costDh: 3000 }), code("not_allowed"));
   await S.sales.setSaleLineCost(ctx(), { lineId, costDh: 3000 });
   await assert.rejects(S.sales.setSaleLineCost(ctx(), { lineId, costDh: 9000 }), code("has_cost"));
+  assert.equal((await S.reports.typedWithoutCost(ctx(), today, today)).n, 0);
   assert.equal((await S.sales.getSale(ctx(), open.id))!.lines[0].cost_dh, 3000);
   await booksOk();
 
