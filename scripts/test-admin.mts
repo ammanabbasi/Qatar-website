@@ -708,6 +708,27 @@ test("PPF bookings from before the admin: old ones are history, recent ones clos
   await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: given.id }), /no longer holds/);
   await S.jobs.cancelJob(ctx(), { jobId: given.id, reason: "Money given back" });
 
+  // Finished on their account, then the same booking is paid online: the debt is settled and nothing is extra.
+  const today = () => new Date(clock).toISOString();
+  await createOrder(ppfOrder("PPF-RRRRR-AAAA", "+97466670008", today()));
+  await S.online.syncWebsiteOrders();
+  const onAccount = await job("PPF-RRRRR-AAAA");
+  await S.customers.saveCustomer(ctx(), { id: onAccount.customer_id, mobile: "+97466670008", name: "Booked Before", creditOn: true, creditLimitDh: 900000 });
+  const { saleId: accountSale } = await S.jobs.finishJob(ctx(), { key: key(), jobId: onAccount.id, payments: [{ method: "account", amountDh: 500000 }] });
+  await createOrder(ppfOrder("PPF-SSSSS-AAAA", "+97466670008", today(), paidOnline("NEW1", today())));
+  await S.online.syncWebsiteOrders();
+  const jobsOf = async (id: number) => (await db.query("SELECT 1 FROM jobs WHERE customer_id = $1", [id])).rows.length;
+  assert.equal(await jobsOf(onAccount.customer_id), 1);
+  assert.equal((await S.customers.searchCustomers(ctx(), "66670008"))[0].owes_dh, 0);
+  assert.equal((await S.orders.listOrders(ctx(), { show: "open", kind: "online" })).find((o) => o.key === "o:PPF-SSSSS-AAAA"), undefined);
+  // That job was refunded, and they book and pay the same again: that is new work.
+  const jobSaleLine = (await S.sales.getSale(ctx(), accountSale))!.lines[0].id;
+  await S.returns.takeBack(ctx(), { key: key(), saleId: accountSale, kind: "return", reason: "Film lifted", lines: [{ saleLineId: jobSaleLine, qty: 1 }], refunds: [{ method: "bank", amountDh: 500000 }] });
+  await createOrder(ppfOrder("PPF-TTTTT-AAAA", "+97466670008", today(), paidOnline("NEW2", today())));
+  await S.online.syncWebsiteOrders();
+  assert.equal(await jobsOf(onAccount.customer_id), 2);
+  await S.jobs.cancelJob(ctx(), { jobId: (await job("PPF-TTTTT-AAAA")).id, reason: "Test" });
+
   // Money taken since: it is a job of today.
   await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: later.customer_id, jobId: later.id, amountDh: 10000, method: "cash", advance: true });
   await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: later.id }), /normal way/);
@@ -808,6 +829,14 @@ test("money that came in twice is seen, and one basket is never sold twice", asy
   assert.equal(await left(), stock - 3, "kept as an order of its own");
   assert.equal(await listed(more.id), "Paid, to prepare");
   assert.match((await S.orders.getOnlineOrder(ctx(), more.id))!.note ?? "", /same cart you sold as S-/);
+
+  // Something typed in by hand on top (fitting, a gift) does not make it another basket.
+  await send("ABK-WA88", "+97466680009");
+  const extra = (await S.customers.searchCustomers(ctx(), "66680009"))[0];
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA88")).id, customer: { id: extra.id }, lines: [{ variantId: a.ids[0], qty: 1 }, { name: "Fitting", qty: 1, unitDh: 1000, costDh: 0 }], payments: [{ method: "cash", amountDh: 6000 }] });
+  stock = await left();
+  assert.equal(await listed(await pay("ABK-WA88", "+97466680009", "TW11")), "Paid twice");
+  assert.equal(await left(), stock);
 
   // They owe for something else: a real second payment is still seen.
   await send("ABK-WA77", "+97466680008");

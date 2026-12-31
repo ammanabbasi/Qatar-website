@@ -181,15 +181,18 @@ async function soldByHand(client: Db, ref: string, customerId: number) {
   return rows[0] ?? null;
 }
 
-/** The same items in the same numbers. The price may differ: the owner can give another one by hand. */
-function sameGoods(a: { variantId: number | null; qty: number }[], b: { variantId: number | null; qty: number }[]): boolean {
-  if ([...a, ...b].some((l) => l.variantId === null)) return false;
-  const count = (lines: typeof a) => {
+/**
+ * The same items in the same numbers. The price may differ, and the owner may
+ * have typed in something extra by hand (fitting, a gift): neither makes it another basket.
+ */
+function sameGoods(byHand: { variantId: number | null; qty: number }[], online: { variantId: number | null; qty: number }[]): boolean {
+  if (online.some((l) => l.variantId === null)) return false;
+  const count = (lines: typeof online) => {
     const m = new Map<number, number>();
-    for (const l of lines) m.set(l.variantId!, (m.get(l.variantId!) ?? 0) + l.qty);
+    for (const l of lines) if (l.variantId !== null) m.set(l.variantId, (m.get(l.variantId) ?? 0) + l.qty);
     return JSON.stringify([...m].sort((x, y) => x[0] - y[0]));
   };
-  return count(a) === count(b);
+  return count(byHand) === count(online);
 }
 
 async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: number | null, startedAt: string | null): Promise<boolean> {
@@ -206,7 +209,7 @@ async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: numbe
     // Sending the form again makes a new reference: same person, car and work in the same week is one job. Anything different is its own.
     // Paid again after the job was finished is a second payment, not a second job.
     const twin = await client.query<{ id: number; no: string }>(
-      `SELECT id, no FROM jobs WHERE customer_id = $1 AND (status IN ('booked','in_progress') OR $9 AND status = 'done') AND online_order_id IS NOT NULL
+      `SELECT id, no FROM jobs WHERE customer_id = $1 AND (status IN ('booked','in_progress') OR $9 AND status = 'done' AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.sale_id = jobs.sale_id)) AND online_order_id IS NOT NULL
          AND package->>'body' = $2 AND package->>'coverage' = $3 AND package->>'film' = $4 AND package->'parts' = $7::jsonb
          AND lower(regexp_replace(car_text, '\\s+', '', 'g')) = lower(regexp_replace($8, '\\s+', '', 'g')) AND abs(extract(epoch FROM at - $5::timestamptz)) < $6 ORDER BY (status = 'done'), id LIMIT 1`,
       [customerId, p.body, p.coverage, p.film, order.createdAt, PPF_REPEAT_DAYS * 86_400, JSON.stringify(p.parts.map((x) => x.en)), p.car, order.status === "paid"],
@@ -246,8 +249,14 @@ async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: numbe
     await logActivity(client, ctx, "PPF booking from the website", no, { ref: order.ref });
   }
   if (order.status === "paid" && !(await alreadyPaid(client, order.id))) {
-    const paid = await client.query<{ no: string }>("SELECT no FROM jobs j WHERE id = $1 AND (status = 'done' OR EXISTS (SELECT 1 FROM payments p WHERE p.job_id = j.id AND p.online_order_id IS NOT NULL))", [jobId]);
-    if (paid.rows[0]) await note(client, order.id, `Paid twice, see ${paid.rows[0].no}. The extra payment is on the customer's account until you refund it.`, "new", customerId);
+    const paid = await client.query<{ no: string; sale_id: number | null }>("SELECT no, sale_id FROM jobs j WHERE id = $1 AND (status = 'done' OR EXISTS (SELECT 1 FROM payments p WHERE p.job_id = j.id AND p.online_order_id IS NOT NULL))", [jobId]);
+    if (paid.rows[0]) {
+      const { no, sale_id } = paid.rows[0];
+      // Finished on account, and paid online after all: nothing is extra.
+      const unpaid = sale_id === null ? 0 : await unpaidOf(client, sale_id, (await lockBalance(client, customerId)).owes_dh);
+      const extra = unpaid < qarToDh(order.totalQar);
+      await note(client, order.id, extra ? `Paid twice, see ${no}. The extra payment is on the customer's account until you refund it.` : `Paid online for ${no}. It came off what they owe.`, extra ? "new" : "closed", customerId);
+    }
     await advance(client, ctx, order, customerId, jobId, `PPF booking ${order.ref} paid online`);
     // The price is what was charged, also when it was the second try of the same booking that went through.
     await client.query("UPDATE jobs SET price_dh = $2 WHERE id = $1 AND status IN ('booked','in_progress')", [jobId, qarToDh(order.totalQar)]);
