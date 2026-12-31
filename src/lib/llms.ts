@@ -67,6 +67,9 @@ const BRAND_LABELS: Record<BrandKey, string> = {
   Other: "Workshop Consumables",
 };
 
+// Said only of a counted item with none left, and never how many.
+const soldOut = (out: boolean) => (out ? ", Out of stock" : "");
+
 function formatPrice(p: Product): string {
   if (p.comingSoon) {
     return `Coming soon to ABK. Ask about availability on WhatsApp (${SITE.phone})`;
@@ -75,15 +78,16 @@ function formatPrice(p: Product): string {
     return `Special order only. Request a quote on WhatsApp (${SITE.phone})`;
   }
   if (p.variants && p.variants.length > 0) {
-    return p.variants.map((v) => `${v.size.en}: QAR ${v.priceQar}`).join(" | ");
+    return p.variants.map((v) => `${v.size.en}: QAR ${v.priceQar}${soldOut(v.stock === "out")}`).join(" | ");
   }
+  const out = soldOut(p.stock === "out");
   if (p.priceQar) {
     if (p.originalPriceQar && p.originalPriceQar > p.priceQar) {
-      return `QAR ${p.priceQar} (promotional price, was QAR ${p.originalPriceQar})`;
+      return `QAR ${p.priceQar} (promotional price, was QAR ${p.originalPriceQar})${out}`;
     }
-    return `QAR ${p.priceQar}`;
+    return `QAR ${p.priceQar}${out}`;
   }
-  return `Trade / wholesale quote via WhatsApp (${SITE.phone})`;
+  return `Trade / wholesale quote via WhatsApp (${SITE.phone})${out}`;
 }
 
 function minPriceOfProduct(p: Product): number | null {

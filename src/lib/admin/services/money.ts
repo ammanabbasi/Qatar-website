@@ -1,6 +1,6 @@
 /** Expenses, the cash drawer and the end-of-day count. */
 
-import { logActivity, need, saveKey, shopDay, type Ctx } from "../context";
+import { addDays, logActivity, need, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, date, int, oneOf, optInt, optText, text } from "../input";
 import { formatDh } from "../money";
@@ -93,17 +93,32 @@ const MOVES = `
   FROM payments WHERE method = 'cash'`;
 export type CashMoves = { sales: number; refunds: number; account: number; expenses: number; suppliers: number; moved: number };
 
+/**
+ * The day a count made now is for. Just after midnight it is still last
+ * evening's, unless cash has already moved today or that day was counted.
+ */
+async function countDay(client: Db, now: Date): Promise<string> {
+  const today = shopDay(now);
+  // Before 05:00 in Qatar, the shop's time is still on the same day five hours back.
+  if (shopDay(new Date(now.getTime() - 5 * 60 * 60 * 1000)) === today) return today;
+  const yesterday = addDays(today, -1);
+  const { rows } = await client.query<{ today_counts: boolean }>(
+    "SELECT EXISTS (SELECT 1 FROM payments WHERE method = 'cash' AND day = $1) OR EXISTS (SELECT 1 FROM cash_counts WHERE day = $2) AS today_counts", [today, yesterday]);
+  return rows[0].today_counts ? today : yesterday;
+}
+
 /** For the Close the day screen: what should be in the drawer and why. */
 export async function dayCloseView(ctx: Ctx) {
   need(ctx, "money");
   const d = await drawer(db);
-  const [moves, counts] = await Promise.all([
+  const [day, moves, counts] = await Promise.all([
+    countDay(db, ctx.now),
     db.query<CashMoves>(`${MOVES} AND ($1::timestamptz IS NULL OR at > $1)`, [d.last_at]),
     db.query<{ id: number; day: string; at: Date; expected_dh: number; counted_dh: number; difference_dh: number; taken_out_dh: number; left_dh: number; note: string | null }>(
       "SELECT id, day, at, expected_dh, counted_dh, difference_dh, taken_out_dh, left_dh, note FROM cash_counts ORDER BY id DESC LIMIT 60"),
   ]);
   return {
-    today: shopDay(ctx.now), started: d.started, expectedDh: d.expected_dh, lastDay: d.last_day, lastLeftDh: d.last_left_dh, moves: moves.rows[0],
+    today: shopDay(ctx.now), day, started: d.started, expectedDh: d.expected_dh, lastDay: d.last_day, lastLeftDh: d.last_left_dh, moves: moves.rows[0],
     counts: counts.rows.map((c) => ({ ...c, at: c.at.toISOString() })),
   };
 }
@@ -127,14 +142,15 @@ export async function closeDay(ctx: Ctx, raw: unknown) {
     const shown = optInt(input.expectedDh, "the expected cash", -1_000_000_000);
     if (shown !== null && shown !== d.expected_dh) throw new AppError(`Cash moved while you counted. The drawer should now have ${formatDh(expected)}.`, "changed", { expectedDh: d.expected_dh });
     const moves = await client.query<CashMoves>(`${MOVES} AND ($1::timestamptz IS NULL OR at > $1)`, [d.last_at]);
+    const day = await countDay(client, ctx.now);
     const last = await client.query<{ id: number }>("SELECT coalesce(max(id),0)::bigint AS id FROM payments");
     const difference = counted - expected;
     if (difference !== 0 && !note) throw new AppError(`The drawer is ${formatDh(Math.abs(difference))} ${difference < 0 ? "short" : "over"}. Add a short note about why.`, "needs_note", { differenceDh: difference });
     await client.query(
       `INSERT INTO cash_counts (key, day, opening_dh, expected_dh, counted_dh, difference_dh, taken_out_dh, left_dh, note, summary, last_payment_id, at, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-      [key, shopDay(ctx.now), d.started ? d.last_left_dh : float, expected, counted, difference, takenOut, counted - takenOut, note, JSON.stringify(moves.rows[0]), last.rows[0].id, ctx.now, ctx.accountId],
+      [key, day, d.started ? d.last_left_dh : float, expected, counted, difference, takenOut, counted - takenOut, note, JSON.stringify(moves.rows[0]), last.rows[0].id, ctx.now, ctx.accountId],
     );
-    await logActivity(client, ctx, "Day closed", shopDay(ctx.now), { counted: formatDh(counted), difference: formatDh(difference) });
+    await logActivity(client, ctx, "Day closed", day, { counted: formatDh(counted), difference: formatDh(difference) });
     return { differenceDh: difference };
   });
 }

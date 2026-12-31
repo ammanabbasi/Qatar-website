@@ -11,7 +11,7 @@ import { formatDh, momentLabel, parseAmount, timeLabel } from "@/components/admi
 import { ActionError, Button, MoneyField, Notice, Panel, TextField, TillBar, toast, useAction, useSaveKey } from "@/components/admin/ui";
 import type { DayCloseView } from "@/lib/admin/services/money";
 import type { Figures, ReceivedRow } from "@/lib/admin/services/reports";
-import { Closed, type CloseResult } from "./Closed";
+import { Closed, type ClosedDay } from "./Closed";
 import { CountHelper } from "./CountHelper";
 import { Expected } from "./Expected";
 
@@ -28,7 +28,7 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
   const [note, setNote] = useState("");
   const [peek, setPeek] = useState(false);
   const [counting, setCounting] = useState(false);
-  const [done, setDone] = useState<CloseResult | null>(null);
+  const [done, setDone] = useState<ClosedDay | null>(null);
 
   // A sale was made while counting: fetch the new figures, keep what was typed.
   useEffect(() => { if (save.error?.code === "changed") router.refresh(); }, [save.error, router]);
@@ -49,7 +49,8 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
     const result = await save.run({ key: key(), countedDh, takenOutDh: takenDh, note: needsNote ? note : "", expectedDh: view.expectedDh, openingDh: view.started ? undefined : openingDh });
     if (!result) return;
     renew();
-    setDone({ differenceDh: result.differenceDh, countedDh, takenDh });
+    // The day's figures as they were when it was closed: after midnight the page moves on to the new day.
+    setDone({ differenceDh: result.differenceDh, countedDh, takenDh, day, paid, title: view.day === view.today ? "Today" : "Yesterday" });
     setOpening(""); setCounted(""); setTakeOut(""); setNote(""); setPeek(false);
     toast("Day closed");
     window.scrollTo({ top: 0 });
@@ -59,7 +60,7 @@ export function CloseDay({ view, day, paid, children }: { view: DayCloseView; da
   if (done) {
     return (
       <>
-        <Closed result={done} day={day} paid={paid} words={differenceWords(done.differenceDh)} onAgain={() => setDone(null)} />
+        <Closed result={done} words={differenceWords(done.differenceDh)} onAgain={() => setDone(null)} />
         {children}
       </>
     );

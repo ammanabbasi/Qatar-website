@@ -11,6 +11,13 @@ import { warrantyState } from "../warranty-state";
 export const OWES = `(coalesce((SELECT sum(CASE WHEN p.method = 'account' THEN p.amount_dh WHEN p.kind = 'account_payment' THEN -p.amount_dh ELSE 0 END)
   FROM payments p WHERE p.customer_id = c.id),0))::bigint`;
 
+/**
+ * Whose each sale is. A sale saved without a customer belongs to whoever holds
+ * its warranty: sales are never edited, so this is worked out when read.
+ */
+export const SALE_OWNERS = `(SELECT id AS sale_id, customer_id FROM sales WHERE customer_id IS NOT NULL
+  UNION SELECT s.id, w.customer_id FROM warranties w JOIN sales s ON s.id = w.sale_id WHERE s.customer_id IS NULL AND w.void_at IS NULL)`;
+
 /** Finds the customer by mobile or creates one. A name is only filled in when we had none. */
 export async function upsertCustomer(
   client: Db,
@@ -82,7 +89,7 @@ export type CustomerRow = {
 
 const ROW = `SELECT c.id, c.mobile, c.name, c.company, c.wholesale, c.credit_on, c.credit_limit_dh, c.language, ${OWES} AS owes_dh,
   (SELECT string_agg(plate, ', ') FROM cars WHERE customer_id = c.id AND plate IS NOT NULL) AS plates,
-  (SELECT max(day) FROM sales WHERE customer_id = c.id) AS last_day
+  (SELECT max(s.day) FROM sales s JOIN ${SALE_OWNERS} o ON o.sale_id = s.id WHERE o.customer_id = c.id) AS last_day
   FROM customers c`;
 
 /** Search by any part of the mobile, name, company or plate; empty shows the latest customers. */
@@ -139,11 +146,14 @@ export async function saveCustomer(ctx: Ctx, raw: unknown) {
 export async function saveCar(ctx: Ctx, raw: unknown) {
   need(ctx, "customers");
   const input = asObject(raw);
-  return tx((client) => upsertCar(client, ctx, int(input.customerId, "the customer", 1), input));
+  return tx((client) => upsertCar(client, ctx, int(input.customerId, "the customer", 1), input, true));
 }
 
-/** A car is the same car when its plate matches, else when make, model and year do. */
-export async function upsertCar(client: Db, ctx: Ctx, customerId: number, input: Input): Promise<{ id: number }> {
+/**
+ * A car is the same car when its plate matches, else when make, model and year do.
+ * `added`: typed in by hand as a car to add, so without a plate it never takes over one that has a plate.
+ */
+export async function upsertCar(client: Db, ctx: Ctx, customerId: number, input: Input, added = false): Promise<{ id: number }> {
   const id = optInt(input.id ?? input.carId, "the car", 1);
   const plate = optText(input.plate, 20)?.toUpperCase().replace(/\s+/g, " ") ?? null;
   const make = optText(input.make, 60);
@@ -155,9 +165,9 @@ export async function upsertCar(client: Db, ctx: Ctx, customerId: number, input:
   if (found === null) {
     const { rows } = await client.query<{ id: number }>(
       `SELECT id FROM cars WHERE customer_id = $1 AND (($2::text IS NOT NULL AND plate = $2)
-         OR ($2::text IS NULL OR plate IS NULL) AND lower(coalesce(make,'')) = lower(coalesce($3,'')) AND lower(coalesce(model,'')) = lower(coalesce($4,'')) AND year IS NOT DISTINCT FROM $5)
+         OR (plate IS NULL OR $2::text IS NULL AND NOT $6) AND lower(coalesce(make,'')) = lower(coalesce($3,'')) AND lower(coalesce(model,'')) = lower(coalesce($4,'')) AND year IS NOT DISTINCT FROM $5)
        ORDER BY plate = $2 DESC NULLS LAST, id LIMIT 1`,
-      [customerId, plate, make, model, year],
+      [customerId, plate, make, model, year, added],
     );
     found = rows[0]?.id ?? null;
   }
@@ -238,6 +248,8 @@ export async function receiveAccountPayment(ctx: Ctx, raw: unknown) {
   });
 }
 
+const TIMELINE = 300;
+
 /** Everything about one customer. */
 export async function customerPage(ctx: Ctx, id: number) {
   need(ctx, "customers");
@@ -250,15 +262,15 @@ export async function customerPage(ctx: Ctx, id: number) {
     db.query<{ id: number; plate: string | null; make: string | null; model: string | null; year: number | null; colour: string | null; note: string | null }>(
       "SELECT id, plate, make, model, year, colour, note FROM cars WHERE customer_id = $1 ORDER BY id DESC", [id]),
     db.query<{ allowed: boolean; answered_on: string; source: string }>(
-      "SELECT allowed, answered_on, source FROM marketing_answers WHERE customer_id = $1 ORDER BY id DESC", [id]),
+      "SELECT allowed, answered_on, source FROM marketing_answers WHERE customer_id = $1 ORDER BY answered_on DESC, id DESC", [id]),
     db.query<{ at: Date; what: "sale" | "return" | "payment"; id: number; no: string | null; label: string; amount_dh: number; method: string | null }>(
       `SELECT * FROM (
-         SELECT s.at, 'sale' AS what, s.id, s.no, (SELECT string_agg(l.qty || ' × ' || l.name_en || CASE WHEN l.size_en <> '' THEN ' (' || l.size_en || ')' ELSE '' END, ', ' ORDER BY l.position) FROM sale_lines l WHERE l.sale_id = s.id) AS label, s.total_dh AS amount_dh, NULL::text AS method FROM sales s WHERE s.customer_id = $1
+         SELECT s.at, 'sale' AS what, s.id, s.no, (SELECT string_agg(l.qty || ' × ' || l.name_en || CASE WHEN l.size_en <> '' THEN ' (' || l.size_en || ')' ELSE '' END, ', ' ORDER BY l.position) FROM sale_lines l WHERE l.sale_id = s.id) AS label, s.total_dh AS amount_dh, NULL::text AS method FROM sales s JOIN ${SALE_OWNERS} o ON o.sale_id = s.id WHERE o.customer_id = $1
          UNION ALL
-         SELECT r.at, 'return', r.sale_id, r.no, r.reason, -r.total_dh, NULL FROM returns r JOIN sales s ON s.id = r.sale_id WHERE s.customer_id = $1
+         SELECT r.at, 'return', r.sale_id, r.no, r.reason, -r.total_dh, NULL FROM returns r JOIN ${SALE_OWNERS} o ON o.sale_id = r.sale_id WHERE o.customer_id = $1
          UNION ALL
          SELECT p.at, 'payment', p.id::int, NULL, coalesce(p.reference, p.note, ''), p.amount_dh, p.method FROM payments p WHERE p.customer_id = $1 AND p.kind = 'account_payment'
-       ) x ORDER BY at DESC LIMIT 300`, [id]),
+       ) x ORDER BY at DESC LIMIT ${TIMELINE + 1}`, [id]),
     db.query<{ id: number; no: string; product: string; starts_on: string; ends_on: string; void_at: Date | null }>(
       "SELECT id, no, product, starts_on, ends_on, void_at FROM warranties WHERE customer_id = $1 ORDER BY id DESC", [id]),
     db.query<{ id: number; no: string; title: string; status: string; at: Date }>("SELECT id, no, title, status, at FROM jobs WHERE customer_id = $1 ORDER BY id DESC", [id]),
@@ -268,7 +280,8 @@ export async function customerPage(ctx: Ctx, id: number) {
     customer: { ...rows[0], created_at: rows[0].created_at.toISOString() },
     cars: cars.rows,
     marketing: { latest: answers.rows[0] ?? null, answers: answers.rows },
-    timeline: timeline.rows.map((t) => ({ ...t, at: t.at.toISOString() })),
+    timeline: timeline.rows.slice(0, TIMELINE).map((t) => ({ ...t, at: t.at.toISOString() })),
+    timelineCut: timeline.rows.length > TIMELINE,
     warranties: warranties.rows.map((w) => ({ id: w.id, no: w.no, product: w.product, ends_on: w.ends_on, state: warrantyState(w, shopDay(ctx.now)) })),
     jobs: jobs.rows.map((j) => ({ ...j, at: j.at.toISOString() })),
     leads: leads.rows.map((l) => ({ ...l, at: l.at.toISOString() })),

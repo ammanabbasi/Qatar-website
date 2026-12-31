@@ -18,6 +18,7 @@ export type FromSale = {
   customer: { id: number; name: string; mobile: string } | null;
   lines: { id: number; title: string; qty: number }[];
   warranties: { id: number; no: string; product: string }[];
+  job: { carId: number | null; product: string; film: string; rollNo: string } | null;
 };
 
 export function NewWarranty({ sale, makes }: { sale: FromSale | null; makes: string[] }) {
@@ -28,8 +29,8 @@ export function NewWarranty({ sale, makes }: { sale: FromSale | null; makes: str
   const [lineId, setLineId] = useState<string | null>(only ? String(only.id) : null);
   const [picked, setPicked] = useState<PickedCustomer | null>(null);
   const [picking, setPicking] = useState(false);
-  const [car, setCar] = useState<PickedCar>(noPickedCar);
-  const [f, setF] = useState({ product: only?.title ?? "", film: "", rollNo: "", covers: "", start: sale?.day ?? today(), note: "" });
+  const [car, setCar] = useState<PickedCar>(sale?.job?.carId ? { ...noPickedCar, choice: String(sale.job.carId) } : noPickedCar);
+  const [f, setF] = useState({ product: sale?.job?.product ?? only?.title ?? "", film: sale?.job?.film ?? "", rollNo: sale?.job?.rollNo ?? "", covers: "", start: sale?.day ?? today(), note: "" });
   const [length, setLength] = useState<Length>(noLength);
   const [tried, setTried] = useState(false);
   const set = (field: keyof typeof f) => (value: string) => setF((old) => ({ ...old, [field]: value }));

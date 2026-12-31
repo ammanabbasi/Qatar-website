@@ -13,10 +13,10 @@ export const metadata: Metadata = { title: "Close the day" };
 export default async function CloseDayPage() {
   const { ctx } = await requireAdmin("money");
   const view = await dayCloseView(ctx);
-  const [day, paid] = await Promise.all([figures(ctx, view.today, view.today), received(ctx, view.today, view.today)]);
+  const [day, paid] = await Promise.all([figures(ctx, view.day, view.day), received(ctx, view.day, view.day)]);
   return (
     <>
-      <PageHead title="Close the day" back="/admin/money" sub={fullDay(view.today)} />
+      <PageHead title="Close the day" back="/admin/money" sub={view.day === view.today ? fullDay(view.day) : `For yesterday, ${fullDay(view.day)}`} />
       <Body>
         <CloseDay view={view} day={day} paid={paid}>
           <CashMove />

@@ -10,7 +10,7 @@ import { ActionError, Button, Panel, Row, Rows, useAction } from "../ui";
 
 const PAGE = 100; // what the server sends at a time
 
-export function History({ variantId, first }: { variantId: number; first: StockHistoryRow[] }) {
+export function History({ variantId, first, gone }: { variantId: number; first: StockHistoryRow[]; gone?: boolean }) {
   const router = useRouter();
   const [older, setOlder] = useState<StockHistoryRow[]>([]);
   const [more, setMore] = useState(first.length === PAGE);
@@ -37,7 +37,7 @@ export function History({ variantId, first }: { variantId: number; first: StockH
 
   return (
     <Panel title="History" pad={false}>
-      {rows.length === 0 ? <p className="p-4 text-soft">Nothing has happened to this item yet. Count it or receive stock.</p> : (
+      {rows.length === 0 ? <p className="p-4 text-soft">{gone ? "Nothing ever happened to this item." : "Nothing has happened to this item yet. Count it or receive stock."}</p> : (
         <Rows>
           {rows.map((r) => {
             const sale = r.ref?.startsWith("S-") ? r.ref : null;

@@ -43,6 +43,7 @@ export function draftProblem(d: Draft): string | null {
   if (!d.title.trim()) return "Say what is being done";
   if (d.price.trim() && parseAmount(d.price) === null) return "Check the price";
   if (d.fee.trim() && parseAmount(d.fee) === null) return "Check the fitter's fee";
+  if ((parseAmount(d.fee) ?? 0) > 0 && !d.fitter.trim()) return "Write who the fitter is";
   return null;
 }
 

@@ -54,7 +54,7 @@ The private side of the site: products, stock, sales, customers, orders, warrant
 - **Code:** screens in `src/app/admin` and `src/components/admin`; every rule and permission in `src/lib/admin/services`; the list of actions a screen can call in `src/lib/admin/ops.ts`; database steps in `src/lib/admin/schema.ts` (add a step, never change one that has run). Money is whole dirhams (1 QAR = 100), never a decimal number.
 - **Live catalogue:** website pages read products, prices and "in or out of stock" through `getCatalogue()` (`src/lib/catalogue`) and refresh when something is saved. If the database is down, each page keeps its last good copy and WhatsApp ordering carries on. Prices inside guides and FAQs are tokens such as `{{price:slug}}` (`src/lib/catalogue/text.ts`).
 - **Tests:** `ADMIN_TEST_DATABASE_URL=postgres://…/abk_test npm run test:admin` needs an empty **local** Postgres database, which it wipes. It refuses any other host.
-- **Backup:** Railway backs up the database volume every day. Settings also has "Download a backup"; `npm run restore` puts that file into an empty database (`scripts/restore-backup.mts`).
+- **Backup:** Railway backs up the database volume every day. Settings also has "Download a backup". To put that file into a new, empty database, run `DATABASE_URL=postgres://… npm run restore -- <backup file> --live` **before the site first starts on that database** (`scripts/restore-backup.mts`). Without `--live` it is only a test restore into the `_dev` tables, which the live shop does not read.
 
 Never commit costs, margins, customer details or passwords: this repository is public.
 

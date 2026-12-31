@@ -34,8 +34,16 @@ const ONLINE = () => `
     (s.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sale_lines l WHERE l.sale_id = s.id AND l.qty > coalesce((SELECT sum(r.qty) FROM return_lines r WHERE r.sale_line_id = l.id),0))) AS refunded
   FROM ${ordersTable()} o LEFT JOIN order_notes n ON n.order_id = o.id LEFT JOIN sales s ON s.online_order_id = o.id`;
 
+/** SADAD took the money for one order twice, and nobody has looked at it yet. */
+const chargedTwice = (o: OnlineSql) => o.data.flags.includes("paid_twice") && !o.checked_at;
+/** The same in SQL, shared with Today. */
+export const TO_CHECK = "((o.data->>'status' = 'review' OR o.data->'flags' ? 'paid_twice') AND n.checked_at IS NULL)";
+/** Orders this list shows: cart orders, and any booking whose payment needs the owner. */
+const LISTED = `(o.data->>'kind' = 'shop' OR ${TO_CHECK} OR (n.status = 'new' AND n.note LIKE 'Paid twice%'))`;
+
 function onlineState(o: OnlineSql): { status: string; tone: OrderTone; open: boolean } {
   const s = o.data.status;
+  if (chargedTwice(o)) return { status: "Paid twice", tone: "warn", open: true };
   if (s === "review" && !o.checked_at) return { status: "Check payment", tone: "warn", open: true };
   if (o.refunded) return { status: "Refunded", tone: "off", open: false };
   if (o.note_status === "closed") return { status: "Closed", tone: "off", open: false };
@@ -61,18 +69,21 @@ export async function listOrders(ctx: Ctx, filter: { show: "open" | "all"; kind:
   need(ctx, "orders");
   // Whatever arrived since the last sweep is picked up now; a failure here never hides the list.
   await syncWebsiteOrders().catch((err: unknown) => console.error(`[admin] order sync: ${err instanceof Error ? err.message : err}`));
+  // Only what is open is read for the open list, so an old one never drops out behind newer closed ones.
+  const open = filter.show === "open";
   const want = (k: OrderKind) => filter.kind === "all" || filter.kind === k;
   const [online, jobs, leads] = await Promise.all([
-    want("online") && (await hasOrdersTable()) ? db.query<OnlineSql>(`${ONLINE()} WHERE o.data->>'kind' = 'shop' OR (o.data->>'status' = 'review' AND n.checked_at IS NULL) ORDER BY o.created_at DESC LIMIT 300`) : { rows: [] },
+    want("online") && (await hasOrdersTable()) ? db.query<OnlineSql>(`${ONLINE()} WHERE ${LISTED} ${open ? `AND (${TO_CHECK} OR (o.data->>'status' = 'paid' AND coalesce(n.status,'new') IN ('new','ready')))` : ""} ORDER BY o.created_at DESC LIMIT 500`) : { rows: [] },
     want("ppf")
       ? db.query<{ id: number; no: string; status: keyof typeof JOB_STATE; title: string; price_dh: number | null; at: Date; name: string; mobile: string; booked_for: string | null; preferred: string | null }>(
-          `SELECT j.id, j.no, j.status, j.title, j.price_dh, j.at, j.booked_for, j.preferred, c.name, c.mobile FROM jobs j JOIN customers c ON c.id = j.customer_id ORDER BY j.at DESC LIMIT 300`)
+          `SELECT j.id, j.no, j.status, j.title, j.price_dh, j.at, j.booked_for, j.preferred, c.name, c.mobile FROM jobs j JOIN customers c ON c.id = j.customer_id
+           ${open ? "WHERE j.status IN ('booked','in_progress')" : ""} ORDER BY j.at DESC LIMIT 500`)
       : { rows: [] },
     want("reserve") || want("whatsapp")
       ? db.query<{ id: number; kind: "reserve" | "cart"; ref: string; name: string; mobile: string; status: "new" | "messaged" | "sold" | "closed"; at: Date; total_dh: number | null; detail: Partial<CartLeadDetail>; item: string | null; size: string | null; qty: number | null; back: boolean }>(
           `SELECT l.id, l.kind, l.ref, l.name, l.mobile, l.status, l.at, l.total_dh, l.detail, p.name_en AS item, v.size_en AS size, l.qty, (v.counted_at IS NOT NULL AND v.on_hand >= v.pack_base) AS back
            FROM leads l LEFT JOIN variants v ON v.id = l.variant_id LEFT JOIN products p ON p.id = v.product_id
-           WHERE ($1 = 'all' OR l.kind = CASE WHEN $1 = 'whatsapp' THEN 'cart' ELSE $1 END) ORDER BY l.at DESC LIMIT 400`, [filter.kind])
+           WHERE ($1 = 'all' OR l.kind = CASE WHEN $1 = 'whatsapp' THEN 'cart' ELSE $1 END) ${open ? "AND l.status IN ('new','messaged')" : ""} ORDER BY l.at DESC LIMIT 500`, [filter.kind])
       : { rows: [] },
   ]);
   const out: OrderRow[] = [
@@ -146,7 +157,7 @@ export async function markPaymentChecked(ctx: Ctx, raw: unknown) {
   const id = text(input.id, "the order", 40);
   const note = text(input.note, "what you found", 500);
   return tx(async (client) => {
-    const { rows } = await client.query(`SELECT 1 FROM ${ordersTable()} WHERE id = $1 AND data->>'status' = 'review'`, [id]);
+    const { rows } = await client.query(`SELECT 1 FROM ${ordersTable()} WHERE id = $1 AND (data->>'status' = 'review' OR data->'flags' ? 'paid_twice')`, [id]);
     if (!rows[0]) throw new AppError("This order has no payment to check.");
     await client.query(
       `INSERT INTO order_notes (order_id, checked_at, note, updated_at, updated_by) VALUES ($1,$2,$3,$2,$4)

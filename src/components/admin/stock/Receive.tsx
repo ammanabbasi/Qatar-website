@@ -11,7 +11,7 @@ import { ScanSheet, useKeyboardScanner } from "../Scanner";
 import { ActionError, Body, Button, Choice, Empty, MoneyField, Notice, Panel, TextField, TillBar, toast, useAction } from "../ui";
 import { ReceiveDone, type Received } from "./ReceiveDone";
 import { ReceiveLine } from "./ReceiveLine";
-import { emptyDraft, keepDraft, lineCost, loadDraft, newLine, paidNow, shelfOf, switchMode, type Draft, type DraftLine } from "./receiveDraft";
+import { emptyDraft, keepDraft, lineCost, loadDraft, looseOf, newLine, paidNow, shelfOf, switchMode, type Draft, type DraftLine } from "./receiveDraft";
 
 type Props = { items: ItemRow[]; suppliers: string[]; add: number | null; canOrders: boolean };
 
@@ -60,7 +60,7 @@ function Form({ items, suppliers, add, canOrders }: Props) {
   const owes = paid !== null && paid < total;
   const day = draft.day || today();
   const problem = costs.includes(null) ? "Type what each item cost."
-    : draft.lines.some((l) => l.shelf.trim() !== "" && shelfOf(l) === null) ? "Check what was already on the shelf."
+    : draft.lines.some((l) => (l.shelf.trim() !== "" && shelfOf(l) === null) || (l.loose.trim() !== "" && looseOf(l) === null)) ? "Check what was already on the shelf."
     : day > today() ? "The delivery date is in the future."
     : paid === null ? "Type how much you paid now. It must be less than the total."
     : owes && !draft.supplier.trim() ? "Type the supplier's name, so the shop knows who is owed."
@@ -81,7 +81,7 @@ function Form({ items, suppliers, add, canOrders }: Props) {
         qty: l.qty,
         costDh: costs[i],
         ...(byId.get(l.id)!.unit === "film" ? { batchNo: l.batch.trim() } : {}),
-        ...(byId.get(l.id)!.counted ? {} : { shelfBefore: shelfOf(l) }),
+        ...(byId.get(l.id)!.counted ? {} : { shelfBefore: shelfOf(l), ...(byId.get(l.id)!.unit === "film" ? { shelfLooseCm: looseOf(l) } : {}) }),
       })),
     });
     if (!result) return;

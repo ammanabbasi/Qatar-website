@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FirstFew } from "@/components/admin/customers/FirstFew";
 import { dayLabel, formatDh, fullDay, METHOD, today } from "@/components/admin/format";
 import { Badge, Panel, Row, type Tone } from "@/components/admin/ui";
@@ -8,7 +9,7 @@ type Page = NonNullable<Awaited<ReturnType<typeof customerPage>>>;
 const day = (at: string) => dayLabel(today(new Date(at)));
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(", ");
 
-export function Purchases({ timeline }: { timeline: Page["timeline"] }) {
+export function Purchases({ timeline, cut, mobile }: { timeline: Page["timeline"]; cut: boolean; mobile: string }) {
   const rows = timeline.filter((t) => t.what !== "payment");
   return (
     <Panel title="Purchases and returns" pad={false}>
@@ -19,6 +20,11 @@ export function Purchases({ timeline }: { timeline: Page["timeline"] }) {
           sub={joined(t.no, day(t.at))}
           end={formatDh(t.amount_dh)} />
       ))} />
+      {cut && (
+        <p className="border-t border-line p-4">
+          <Link className="font-medium underline underline-offset-4" href={`/admin/sales?q=${encodeURIComponent(mobile)}`}>Older ones are in Sales</Link>
+        </p>
+      )}
     </Panel>
   );
 }

@@ -12,7 +12,7 @@ import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text, t
 import { allocate, formatDh, mulDiv, saleTotals, siteDiscount, type Totals } from "../money";
 import { savedBefore, saveState } from "../once";
 import { lockBalance, OWES, resolveCustomer, unpaidOf } from "./customers";
-import { costOut, formatStock, itemName, lockVariants, moveStock, type LockedVariant } from "./ledger";
+import { costOut, formatStock, itemName, lockVariants, moveStock, setLineCost, type LockedVariant } from "./ledger";
 import { countLocked } from "./stock";
 import { getSetting } from "./settings";
 
@@ -252,7 +252,15 @@ export async function makeSaleIn(client: Db, ctx: Ctx, input: Input, key: string
     const v = items.get(id);
     if (!v || v.counted_at === null) continue;
     const wanted = list(input.lines, "items", 200).map(asObject).filter((l) => l.variantId === id).reduce((a, l) => a + int(l.qty, "the quantity", 1), 0) * v.pack_base;
-    if (v.on_hand < wanted) await countLocked(client, ctx, v, wanted, null, "Found while selling");
+    if (v.on_hand >= wanted) continue;
+    // Counting hands stock to the oldest paid order first. We never count more than is in the owner's hand, so say who is waiting.
+    const waiting = await client.query<{ no: string; base_qty: number }>(
+      "SELECT s.no, h.base_qty FROM shortages h JOIN sale_lines l ON l.id = h.sale_line_id JOIN sales s ON s.id = l.sale_id WHERE h.variant_id = $1 AND h.status = 'open' ORDER BY h.id LIMIT 1",
+      [v.id],
+    );
+    const first = waiting.rows[0];
+    if (first && first.base_qty <= wanted) throw new AppError(`This one is kept for paid order ${first.no}. Count your stock first if you have more.`, "kept_for_order");
+    await countLocked(client, ctx, v, wanted, null, "Found while selling");
   }
 
   const sale = await readSale(client, ctx, input, items);
@@ -298,6 +306,27 @@ export async function priceSale(ctx: Ctx, raw: unknown) {
     const items = await lockVariants(client, variantIds(input));
     const { totals, discountLabel } = await readSale(client, ctx, input, items);
     return { ...totals, discountLabel };
+  });
+}
+
+/** "Something not in the list" sold without a cost: it can be filled in once, later. */
+export async function setSaleLineCost(ctx: Ctx, raw: unknown) {
+  need(ctx, "costs");
+  const input = asObject(raw);
+  const lineId = int(input.lineId, "the item", 1);
+  const cost = int(input.costDh, "the cost");
+  return tx(async (client) => {
+    const { rows } = await client.query<{ kind: string; cost_dh: number | null; name_en: string; no: string }>(
+      "SELECT l.kind, l.cost_dh, l.name_en, s.no FROM sale_lines l JOIN sales s ON s.id = l.sale_id WHERE l.id = $1 FOR UPDATE OF l",
+      [lineId],
+    );
+    const line = rows[0];
+    if (!line) throw new AppError("That item was not found.");
+    if (line.kind !== "service") throw new AppError("A cost can only be typed here for something that was not in the list.");
+    if (line.cost_dh !== null) throw new AppError("This line already has a cost. It cannot be changed.", "has_cost");
+    await setLineCost(client, lineId, cost);
+    await logActivity(client, ctx, "Cost entered", line.no, { item: line.name_en, cost: formatDh(cost) });
+    return { ok: true };
   });
 }
 
@@ -391,7 +420,8 @@ export async function listSales(ctx: Ctx, filter: { q?: string; day?: string | n
        EXISTS (SELECT 1 FROM returns r WHERE r.sale_id = s.id AND r.kind = 'cancel') AS cancelled,
        (SELECT string_agg(DISTINCT p.method, ', ') FROM payments p WHERE p.sale_id = s.id AND p.kind = 'sale') AS methods
      FROM sales s LEFT JOIN customers c ON c.id = s.customer_id
-     WHERE ($1 = '' OR s.no ILIKE $2 OR c.name ILIKE $2 OR ($3 <> '' AND (c.mobile LIKE $4 OR s.no LIKE $4)) OR s.online_order_id ILIKE $2)
+     WHERE ($1 = '' OR s.no ILIKE $2 OR c.name ILIKE $2 OR ($3 <> '' AND (c.mobile LIKE $4 OR s.no LIKE $4)) OR s.online_order_id ILIKE $2
+         OR ($3 <> '' AND s.customer_id IS NULL AND EXISTS (SELECT 1 FROM warranties w JOIN customers h ON h.id = w.customer_id WHERE w.sale_id = s.id AND w.void_at IS NULL AND h.mobile LIKE $4)))
        AND ($5::date IS NULL OR s.day = $5) AND ($6::int IS NULL OR s.id < $6)
      ORDER BY s.id DESC LIMIT 60`,
     [q, `%${q.replace(/[%_\\]/g, "\\$&")}%`, digits.length >= 3 ? digits : "", `%${digits}%`, filter.day ?? null, filter.before ?? null],

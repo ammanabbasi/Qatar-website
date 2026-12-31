@@ -5,8 +5,8 @@ import { History } from "@/components/admin/stock/History";
 import { ItemActions } from "@/components/admin/stock/ItemActions";
 import { Body, Facts, LinkButton, Notice, PageHead, Panel, Thumb, TillBar } from "@/components/admin/ui";
 import { can } from "@/lib/admin/context";
-import { getItem, type ItemRow } from "@/lib/admin/services/products";
-import { itemHistory } from "@/lib/admin/services/stock";
+import { getItem, getRemovedItem, type ItemRow } from "@/lib/admin/services/products";
+import { itemHistory, type StockHistoryRow } from "@/lib/admin/services/stock";
 import { requireAdmin } from "@/lib/admin/session";
 
 export const metadata: Metadata = { title: "Item" };
@@ -25,12 +25,37 @@ function onWebsite(i: ItemRow): string {
   return i.on_hand >= i.pack_base ? "Shown as in stock" : "Shown as out of stock";
 }
 
+/** Nothing can be done with it any more, only looked at. */
+function RemovedItem({ item, history, back }: { item: ItemRow; history: StockHistoryRow[]; back: string }) {
+  return (
+    <>
+      <PageHead title={item.name} sub={item.size || item.brand} back={back} />
+      <Body wide>
+        <Notice tone="gold" title="Not sold any more">You can only look at its stock and history.</Notice>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <Panel>
+            <div className="flex items-center gap-4">
+              <Thumb src={item.image} size={96} />
+              <p className="min-w-0 text-3xl leading-tight font-bold tabular-nums">{stockNow(item)}</p>
+            </div>
+          </Panel>
+          <History variantId={item.id} first={history} gone />
+        </div>
+      </Body>
+    </>
+  );
+}
+
 export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const { ctx } = await requireAdmin("stock.view");
   const item = await getItem(ctx, Number(id));
-  if (!item) notFound();
+  if (!item) {
+    const removed = await getRemovedItem(ctx, Number(id));
+    if (!removed) notFound();
+    return <RemovedItem item={removed} history={await itemHistory(ctx, removed.id)} back={can(ctx, "products") ? `/admin/stock/product/${removed.product_id}` : "/admin/stock"} />;
+  }
   const history = await itemHistory(ctx, item.id);
   const costs = can(ctx, "costs");
   const film = item.unit === "film";

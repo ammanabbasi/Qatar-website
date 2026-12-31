@@ -14,8 +14,14 @@ export type PickedCustomer = { id: number; mobile: string; name: string; row: Cu
 export const customerInput = (c: PickedCustomer | null) => (c === null ? null : c.id !== null ? { id: c.id } : { mobile: c.mobile, name: c.name });
 export const owesText = (c: { owes_dh: number }) => (c.owes_dh > 0 ? `Owes ${formatDh(c.owes_dh)}` : c.owes_dh < 0 ? `We hold ${formatDh(-c.owes_dh)}` : "");
 
-export function CustomerPicker({ open, onClose, onPick, title = "Who is the customer?" }: { open: boolean; onClose: () => void; onPick: (customer: PickedCustomer) => void; title?: string }) {
-  return <Sheet open={open} onClose={onClose} title={title}>{open && <Finder onPick={(c) => { onPick(c); onClose(); }} />}</Sheet>;
+/** `onRemove`: given only when a customer is set and may be taken off again. */
+export function CustomerPicker({ open, onClose, onPick, onRemove, title = "Who is the customer?" }: { open: boolean; onClose: () => void; onPick: (customer: PickedCustomer) => void; onRemove?: () => void; title?: string }) {
+  return (
+    <Sheet open={open} onClose={onClose} title={title}>
+      {open && onRemove && <Button icon="close" className="shrink-0" onClick={() => { onRemove(); onClose(); }}>No customer</Button>}
+      {open && <Finder onPick={(c) => { onPick(c); onClose(); }} />}
+    </Sheet>
+  );
 }
 
 function Finder({ onPick }: { onPick: (customer: PickedCustomer) => void }) {

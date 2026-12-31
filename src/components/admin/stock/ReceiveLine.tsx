@@ -3,9 +3,9 @@
 /** One item in a delivery: how many, what they cost, and the two questions some items need. */
 
 import type { ItemRow } from "@/lib/admin/services/products";
-import { formatDh, itemLabel } from "../format";
+import { formatDh, itemLabel, latinDigits } from "../format";
 import { Button, CountField, MoneyField, Panel, Stepper, TextField, Thumb } from "../ui";
-import { lineCost, type CostMode, type DraftLine } from "./receiveDraft";
+import { lineCost, looseOf, type CostMode, type DraftLine } from "./receiveDraft";
 
 export function ReceiveLine({ item, line, mode, tried, onChange, onRemove }: {
   item: ItemRow; line: DraftLine; mode: CostMode; tried: boolean; onChange: (line: DraftLine) => void; onRemove: () => void;
@@ -32,6 +32,10 @@ export function ReceiveLine({ item, line, mode, tried, onChange, onRemove }: {
         {!item.counted && (
           <CountField label={film ? "Full rolls already on the shelf before this delivery" : "Already on the shelf before this delivery"} optional
             hint="This item was never counted. Count only the old ones, or leave empty and count later." value={line.shelf} onChange={(shelf) => onChange({ ...line, shelf })} />
+        )}
+        {!item.counted && film && (
+          <TextField label="Loose metres already on the shelf" optional value={line.loose} onChange={(v) => onChange({ ...line, loose: latinDigits(v) })} inputMode="decimal"
+            error={line.loose.trim() !== "" && looseOf(line) === null ? "Type metres like 4 or 4.5" : null} />
         )}
       </div>
     </Panel>

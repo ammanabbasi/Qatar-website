@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CallError } from "./api";
+import { ForgotPassword } from "./settings/Password";
 import { Button, Notice, TextField } from "./ui";
 
 export function LoginForm({ to }: { to: string }) {
@@ -44,6 +45,7 @@ export function LoginForm({ to }: { to: string }) {
         {error && <Notice tone="bad">{error}</Notice>}
         <Button type="submit" kind="main" size="lg" full disabled={busy || wait > 0}>{busy ? "Signing in…" : wait > 0 ? `Wait ${wait >= 120 ? `${Math.ceil(wait / 60)} minutes` : `${wait} seconds`}` : "Sign in"}</Button>
       </form>
+      <ForgotPassword />
       <p className="text-sm text-soft">This device stays signed in until you sign out.</p>
     </main>
   );

@@ -97,7 +97,7 @@ export type ItemRow = {
 
 type ItemSql = Omit<ItemRow, "stock" | "packs" | "low" | "avg_cost_dh"> & { stock_value_dh: number; last_cost_dh: number | null };
 
-const ITEM = `
+const ANY_ITEM = `
   SELECT v.id, v.product_id, p.name_en AS name, p.name_ar, v.size_en AS size, p.brand, p.category, p.images->>0 AS image, v.price_dh, v.barcode, v.unit, v.pack_base,
     v.counted_at IS NOT NULL AS counted, v.on_hand, v.low_level, v.stock_value_dh, v.stock_value_dh AS value_dh, v.cost_known, v.last_cost_dh, v.slug,
     p.coming_soon, p.special_order, p.on_website,
@@ -105,7 +105,9 @@ const ITEM = `
     ((SELECT count(*) FROM sale_lines l WHERE l.variant_id = v.id AND l.kind = 'product' AND l.cost_dh IS NULL
         AND l.qty > coalesce((SELECT sum(r.qty) FROM return_lines r WHERE r.sale_line_id = l.id),0) AND NOT EXISTS (SELECT 1 FROM shortages h WHERE h.sale_line_id = l.id AND h.status = 'open'))
      + (SELECT count(*) FROM job_film f WHERE f.variant_id = v.id AND f.cost_dh IS NULL AND f.back_move_id IS NULL))::int AS no_cost_sales
-  FROM variants v JOIN products p ON p.id = v.product_id
+  FROM variants v JOIN products p ON p.id = v.product_id`;
+
+const ITEM = `${ANY_ITEM}
   WHERE NOT v.archived AND NOT p.archived`;
 
 function toItem(ctx: Ctx, lowDefault: number) {
@@ -136,6 +138,14 @@ export async function getItem(ctx: Ctx, id: number): Promise<ItemRow | null> {
   need(ctx, "stock.view");
   const low = await getSetting(db, "lowStock");
   const { rows } = await db.query<ItemSql>(`${ITEM} AND v.id = $1`, [id]);
+  return rows[0] ? toItem(ctx, low)(rows[0]) : null;
+}
+
+/** A removed size or a stopped product: only for reading its stock and history. */
+export async function getRemovedItem(ctx: Ctx, id: number): Promise<ItemRow | null> {
+  need(ctx, "stock.view");
+  const low = await getSetting(db, "lowStock");
+  const { rows } = await db.query<ItemSql>(`${ANY_ITEM} WHERE v.id = $1 AND (v.archived OR p.archived)`, [id]);
   return rows[0] ? toItem(ctx, low)(rows[0]) : null;
 }
 

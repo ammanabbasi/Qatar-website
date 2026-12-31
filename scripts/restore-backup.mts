@@ -24,10 +24,13 @@ const client = new pg.Client({ connectionString, ssl: local ? false : { rejectUn
 await client.connect();
 try {
   await client.query("BEGIN");
-  const { made, counts } = await restoreBackup(client, readFileSync(file), live ? "abk_admin" : "abk_admin_dev", live ? "public.abk_orders" : "public.abk_orders_dev");
+  const schema = live ? "abk_admin" : "abk_admin_dev";
+  const orders = live ? "public.abk_orders" : "public.abk_orders_dev";
+  const { made, counts } = await restoreBackup(client, readFileSync(file), schema, orders);
   await client.query("COMMIT");
-  console.log(`Restored the backup made ${made}:`);
+  console.log(`Restored the backup made ${made} into schema ${schema} and orders table ${orders}:`);
   for (const [t, n] of Object.entries(counts)) if (n > 0) console.log(`  ${t}: ${n}`);
+  if (!live) console.log("This was a TEST restore (no --live): the live shop does not see it.");
 } catch (err) {
   await client.query("ROLLBACK").catch(() => undefined);
   console.error(`Nothing was restored: ${err instanceof Error ? err.message : err}`);

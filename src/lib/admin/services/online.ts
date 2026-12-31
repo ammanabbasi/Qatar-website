@@ -16,13 +16,16 @@ import { logActivity, nextNo, shopDay, websiteCtx, type Ctx } from "../context";
 import { db, ordersTable, tx, type Db } from "../db";
 import { mobile } from "../input";
 import { formatDh, qarToDh } from "../money";
-import { upsertCar, upsertCustomer } from "./customers";
+import { lockBalance, upsertCar, upsertCustomer } from "./customers";
+import { recordOldJob } from "./jobs";
 import { lockVariants } from "./ledger";
 import { recordSale, type SaleLineSpec } from "./sales";
 import { websiteNeedsRefresh } from "../publish";
 import { getPrivate, setPrivate } from "./settings";
 
 const PPF_REPEAT_DAYS = 7;
+/** A booking from before the admin whose day is this long ago is over: it comes in as history, not as work to do. */
+const PPF_OVER_DAYS = 30;
 
 async function tableExists(client: Db): Promise<boolean> {
   const { rows } = await client.query<{ t: string | null }>("SELECT to_regclass($1)::text AS t", [ordersTable()]);
@@ -36,6 +39,7 @@ async function missing(client: Db): Promise<string[]> {
     `SELECT o.id FROM ${ordersTable()} o
      WHERE (o.data->>'status' = 'paid' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.online_order_id = o.id))
         OR (o.data->>'kind' = 'ppf' AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.online_order_id = o.id)
+            AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.online_order_id = o.id)
             AND NOT EXISTS (SELECT 1 FROM order_notes n WHERE n.order_id = o.id AND n.status = 'closed'))
      ORDER BY o.created_at LIMIT 500`,
   );
@@ -80,7 +84,7 @@ async function saveWebsiteOrder(id: string, startedAt: string): Promise<{ saved:
     const ctx = await websiteCtx(client, at);
     const customerId = await orderCustomer(client, ctx, order);
     const past = at.toISOString() < startedAt;
-    const saved = order.kind === "ppf" ? await saveBooking(client, ctx, order, customerId) : await saveCartOrder(client, ctx, order, customerId, past);
+    const saved = order.kind === "ppf" ? await saveBooking(client, ctx, order, customerId, past ? startedAt : null) : await saveCartOrder(client, ctx, order, customerId, past);
     return { saved, websiteChanged: ctx.websiteChanged };
   });
 }
@@ -119,6 +123,16 @@ async function saveCartOrder(client: Db, ctx: Ctx, order: Order, customerId: num
     }
   }
 
+  // The owner already sold this basket from its WhatsApp message: the goods left then, so only the money is new.
+  const lead = customerId === null ? null : (await client.query<{ no: string }>(
+    "SELECT s.no FROM leads l JOIN sales s ON s.id = l.sale_id WHERE l.kind = 'cart' AND l.ref = $1 AND l.customer_id = $2 AND NOT EXISTS (SELECT 1 FROM returns r WHERE r.sale_id = s.id) LIMIT 1", [order.ref, customerId])).rows[0];
+  if (customerId !== null && lead) {
+    await advance(client, ctx, order, customerId, null, `Paid online for ${lead.no}`);
+    const extra = (await lockBalance(client, customerId)).owes_dh < 0;
+    await note(client, order.id, extra ? `Paid twice, see ${lead.no}. The extra payment is on the customer's account until you refund it.` : `Paid online for ${lead.no}. It came off what they owe.`, extra ? "new" : "closed", customerId);
+    return true;
+  }
+
   const slugs = shop.lines.map((l) => l.slug);
   const { rows: found } = await client.query<{ id: number; slug: string }>("SELECT id, slug FROM variants WHERE slug = ANY($1)", [slugs]);
   const items = await lockVariants(client, found.map((f) => f.id));
@@ -142,11 +156,15 @@ async function saveCartOrder(client: Db, ctx: Ctx, order: Order, customerId: num
   await client.query("INSERT INTO order_notes (order_id, status, customer_id) VALUES ($1,$2,$3) ON CONFLICT (order_id) DO UPDATE SET customer_id = excluded.customer_id, status = excluded.status", [
     order.id, past ? "done" : "new", customerId,
   ]);
+  // The same basket sent on WhatsApp as well is no longer waiting to be sold.
+  if (customerId !== null) {
+    await client.query("UPDATE leads SET status = 'sold', sale_id = $3, updated_at = $4 WHERE kind = 'cart' AND ref = $1 AND customer_id = $2 AND status IN ('new','messaged')", [order.ref, customerId, sale.id, ctx.now]);
+  }
   if (sale.short.length) await logActivity(client, ctx, "Paid order is short of stock", sale.no, { items: sale.short });
   return true;
 }
 
-async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: number | null): Promise<boolean> {
+async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: number | null, startedAt: string | null): Promise<boolean> {
   const p = order.ppf;
   if (!p) return false;
   if (customerId === null) {
@@ -185,9 +203,22 @@ async function saveBooking(client: Db, ctx: Ctx, order: Order, customerId: numbe
       ],
     );
     jobId = rows[0].id;
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(p.preferredDate) ? p.preferredDate : order.createdAt;
+    if (startedAt !== null && order.status !== "review" && Date.parse(day) < Date.parse(startedAt) - PPF_OVER_DAYS * 86_400_000) {
+      if (order.status === "paid") {
+        await recordOldJob(client, ctx, { id: jobId, customer_id: customerId, title: `${p.coverageLabel.en} · ${p.filmLabel.en}` }, {
+          method: "sadad", amountDh: qarToDh(order.totalQar), reference: order.payment?.transactionNumber ?? null, onlineOrderId: order.id,
+        });
+      } else {
+        await client.query("UPDATE jobs SET status = 'cancelled', cancel_reason = $2 WHERE id = $1", [jobId, "Booked before this admin existed and not paid online. Make a new job if it is still to be done."]);
+      }
+      return true;
+    }
     await logActivity(client, ctx, "PPF booking from the website", no, { ref: order.ref });
   }
   if (order.status === "paid" && !(await alreadyPaid(client, order.id))) {
+    const paid = await client.query<{ no: string }>("SELECT j.no FROM payments p JOIN jobs j ON j.id = p.job_id WHERE p.job_id = $1 AND p.online_order_id IS NOT NULL LIMIT 1", [jobId]);
+    if (paid.rows[0]) await note(client, order.id, `Paid twice, see ${paid.rows[0].no}. The extra payment is on the customer's account until you refund it.`, "new", customerId);
     await advance(client, ctx, order, customerId, jobId, `PPF booking ${order.ref} paid online`);
     // The price is what was charged, also when it was the second try of the same booking that went through.
     await client.query("UPDATE jobs SET price_dh = $2 WHERE id = $1 AND status IN ('booked','in_progress')", [jobId, qarToDh(order.totalQar)]);

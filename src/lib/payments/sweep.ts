@@ -16,6 +16,7 @@
  *     grace first: the booking request sends its own alert just after replying.
  *  4. Paid orders and PPF bookings the admin does not have yet (its database
  *     step failed when they came in) are saved there.
+ *  5. The admin's private link is mailed if an earlier send failed.
  *
  * All steps are idempotent (email claims, the "unpaid_alerted" flag), so an
  * overlapping run or a restart never sends an email twice.
@@ -125,6 +126,12 @@ export function startOrderSweep(): void {
         await syncWebsiteOrders();
       })
       .catch((err: unknown) => console.error(`[sweep] failed: ${err instanceof Error ? err.message : err}`))
+      .then(async () => {
+        const { retryLinkMail } = await import("@/lib/admin/auth");
+        await retryLinkMail();
+      })
+      // Nothing from the error: it could carry the mailbox or the link key.
+      .catch(() => console.error("[sweep] could not retry the admin link email"))
       .finally(() => {
         running = false;
       });

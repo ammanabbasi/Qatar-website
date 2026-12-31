@@ -8,6 +8,7 @@ import { CATEGORIES } from "@/data/products";
 import { addMonths, need, shopDay, type Ctx } from "../context";
 import { db } from "../db";
 import { asObject, bool, int, list, optInt, optText, type Input } from "../input";
+import { SALE_OWNERS } from "./customers";
 
 export type CampaignFilter = {
   category: string | null;
@@ -47,18 +48,18 @@ export async function campaignList(ctx: Ctx, raw: unknown): Promise<{ people: Ca
   const today = shopDay(ctx.now);
   // "Bought" counts what they kept: a line returned in full does not make someone a buyer.
   const { rows } = await db.query<CampaignPerson & { allowed: boolean | null }>(
-    `WITH bought AS (
-       SELECT s.customer_id, max(s.day) AS last_bought
-       FROM sale_lines l JOIN sales s ON s.id = l.sale_id LEFT JOIN variants v ON v.id = l.variant_id LEFT JOIN products p ON p.id = v.product_id
-       WHERE s.customer_id IS NOT NULL
-         AND l.qty > coalesce((SELECT sum(r.qty) FROM return_lines r WHERE r.sale_line_id = l.id), 0)
+    `WITH owned AS NOT MATERIALIZED ${SALE_OWNERS},
+     bought AS (
+       SELECT o.customer_id, max(s.day) AS last_bought
+       FROM sale_lines l JOIN sales s ON s.id = l.sale_id JOIN owned o ON o.sale_id = s.id LEFT JOIN variants v ON v.id = l.variant_id LEFT JOIN products p ON p.id = v.product_id
+       WHERE l.qty > coalesce((SELECT sum(r.qty) FROM return_lines r WHERE r.sale_line_id = l.id), 0)
          AND ($1::text IS NULL OR p.category = $1 OR ($1 = 'ppf' AND l.kind = 'ppf'))
          AND (cardinality($2::int[]) = 0 OR l.variant_id = ANY($2))
-       GROUP BY s.customer_id)
+       GROUP BY o.customer_id)
      SELECT c.id, c.name, c.mobile, c.language, b.last_bought, m.allowed, m.answered_on AS said_yes_on, m.source AS said_yes_source,
-       (coalesce((SELECT sum(total_dh) FROM sales WHERE customer_id = c.id),0) - coalesce((SELECT sum(r.total_dh) FROM returns r JOIN sales s ON s.id = r.sale_id WHERE s.customer_id = c.id),0))::bigint AS spent_dh
+       (coalesce((SELECT sum(s.total_dh) FROM sales s JOIN owned o ON o.sale_id = s.id WHERE o.customer_id = c.id),0) - coalesce((SELECT sum(r.total_dh) FROM returns r JOIN owned o ON o.sale_id = r.sale_id WHERE o.customer_id = c.id),0))::bigint AS spent_dh
      FROM customers c LEFT JOIN bought b ON b.customer_id = c.id
-       LEFT JOIN LATERAL (SELECT allowed, answered_on, source FROM marketing_answers WHERE customer_id = c.id ORDER BY id DESC LIMIT 1) m ON true
+       LEFT JOIN LATERAL (SELECT allowed, answered_on, source FROM marketing_answers WHERE customer_id = c.id ORDER BY answered_on DESC, id DESC LIMIT 1) m ON true
      WHERE (NOT $3 OR b.customer_id IS NOT NULL)
        AND ($4::date IS NULL OR b.last_bought < $4) AND ($5::date IS NULL OR b.last_bought >= $5)
        AND (NOT $6 OR c.wholesale) AND ($7::text IS NULL OR EXISTS (SELECT 1 FROM cars k WHERE k.customer_id = c.id AND k.make ILIKE $7))

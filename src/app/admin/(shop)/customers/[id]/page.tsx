@@ -42,7 +42,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               </div>
             </Panel>
             <Balance customerId={c.id} owesDh={c.owes_dh} canTake={can(ctx, "sell")} canGiveBack={can(ctx, "returns")} />
-            <Purchases timeline={page.timeline} />
+            <Purchases timeline={page.timeline} cut={page.timelineCut} mobile={c.mobile} />
             <Payments timeline={page.timeline} />
             <Cars customerId={c.id} cars={page.cars} makes={MAKES} />
           </div>

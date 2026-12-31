@@ -79,7 +79,7 @@ export function missing(b: Basket, items: Map<number, ItemRow>): ItemRow[] {
 export function basketInput(b: Basket, p: Priced) {
   return {
     channel: b.channel,
-    lines: b.lines.map((l) => (l.variantId === null ? { name: l.name, qty: l.qty, unitDh: l.unitDh, ...(l.costDh ? { costDh: l.costDh } : {}) } : { variantId: l.variantId, qty: l.qty, ...(l.unitDh !== undefined ? { unitDh: l.unitDh } : {}) })),
+    lines: b.lines.map((l) => (l.variantId === null ? { name: l.name, qty: l.qty, unitDh: l.unitDh, ...(l.costDh != null ? { costDh: l.costDh } : {}) } : { variantId: l.variantId, qty: l.qty, ...(l.unitDh !== undefined ? { unitDh: l.unitDh } : {}) })),
     discount: p.discount.type === "amount" ? { type: "amount", value: p.discountDh } : p.discount,
     deliveryDh: p.deliveryDh,
     note: b.note.trim() || null,

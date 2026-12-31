@@ -5,7 +5,7 @@ import { db } from "../db";
 import { AppError, date } from "../input";
 import { makeXlsx, type Cell, type Sheet } from "../xlsx";
 import { campaignList } from "./campaigns";
-import { OWES } from "./customers";
+import { OWES, SALE_OWNERS } from "./customers";
 import { balances, byChannel, byPeriod, byProduct, figures, received } from "./reports";
 import { listSuppliers } from "./suppliers";
 
@@ -93,9 +93,10 @@ async function stockSheet(ctx: Ctx): Promise<Sheet> {
 async function customerSheet(ctx: Ctx): Promise<Sheet> {
   need(ctx, "campaigns");
   const { rows } = await db.query<{ name: string; mobile: string; email: string | null; company: string | null; language: string; cars: string | null; spent_dh: number; last_day: string | null; owes_dh: number; allowed: boolean | null }>(
-    `SELECT c.name, c.mobile, c.email, c.company, c.language, (SELECT string_agg(concat_ws(' ', plate, make, model, year), '; ') FROM cars WHERE customer_id = c.id) AS cars,
-       (coalesce((SELECT sum(total_dh) FROM sales WHERE customer_id = c.id),0) - coalesce((SELECT sum(r.total_dh) FROM returns r JOIN sales s ON s.id = r.sale_id WHERE s.customer_id = c.id),0))::bigint AS spent_dh,
-       (SELECT max(day) FROM sales WHERE customer_id = c.id) AS last_day, ${OWES} AS owes_dh, (SELECT allowed FROM marketing_answers WHERE customer_id = c.id ORDER BY id DESC LIMIT 1) AS allowed
+    `WITH owned AS NOT MATERIALIZED ${SALE_OWNERS}
+     SELECT c.name, c.mobile, c.email, c.company, c.language, (SELECT string_agg(concat_ws(' ', plate, make, model, year), '; ') FROM cars WHERE customer_id = c.id) AS cars,
+       (coalesce((SELECT sum(s.total_dh) FROM sales s JOIN owned o ON o.sale_id = s.id WHERE o.customer_id = c.id),0) - coalesce((SELECT sum(r.total_dh) FROM returns r JOIN owned o ON o.sale_id = r.sale_id WHERE o.customer_id = c.id),0))::bigint AS spent_dh,
+       (SELECT max(s.day) FROM sales s JOIN owned o ON o.sale_id = s.id WHERE o.customer_id = c.id) AS last_day, ${OWES} AS owes_dh, (SELECT allowed FROM marketing_answers WHERE customer_id = c.id ORDER BY answered_on DESC, id DESC LIMIT 1) AS allowed
      FROM customers c ORDER BY c.id`);
   return {
     name: "Customers", columns: cols(["Name", 26], ["Mobile", 18], ["Email", 26], ["Company", 22], ["Language", 10], ["Cars", 34], ["Spent", 12], ["Last bought", 12], ["Owes", 12], ["Marketing", 14]),

@@ -7,7 +7,7 @@ import { publishWebsite } from "@/lib/admin/publish";
 import { adminRoute, cookieNames, cookieOptions, type Who } from "@/lib/admin/session";
 import { cookies } from "next/headers";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_SECONDS = 24 * 60 * 60;
 
 export async function POST(request: Request) {
   let who: Who | Response;
@@ -26,14 +26,15 @@ export async function POST(request: Request) {
     need(who.ctx, needs);
     const data = await (run as (ctx: Ctx, input: unknown) => Promise<unknown>)(who.ctx, body.input ?? {});
     if (who.ctx.websiteChanged) publishWebsite();
-    // Using the admin keeps this device signed in.
-    if (Date.now() - who.session.seenAt.getTime() > DAY_MS) {
-      const jar = await cookies();
-      const names = cookieNames();
-      for (const n of [names.session, names.device]) {
+    // Using the admin keeps this device signed in: once a day the cookies get their full life again.
+    const jar = await cookies();
+    const names = cookieNames();
+    if (!jar.get(names.fresh)) {
+      for (const n of [names.session, names.device, names.known]) {
         const value = jar.get(n)?.value;
         if (value) jar.set(n, value, cookieOptions());
       }
+      jar.set(names.fresh, "1", cookieOptions(DAY_SECONDS));
     }
     return answer(200, { ok: true, data });
   } catch (err) {

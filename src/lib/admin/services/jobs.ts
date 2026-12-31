@@ -4,7 +4,7 @@
  * and the fitting partner's fee as its cost, and its warranty.
  */
 
-import { FILMS } from "@/data/ppfInstall";
+import { COVERAGES, FILMS } from "@/data/ppfInstall";
 import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text } from "../input";
@@ -13,7 +13,7 @@ import { savedBefore } from "../once";
 import { lockBalance, resolveCustomer, upsertCar } from "./customers";
 import { costOut, formatStock, itemName, lockVariants, moveStock, valueIn, type LockedVariant } from "./ledger";
 import { METHODS, recordSale, type Method } from "./sales";
-import { getSetting } from "./settings";
+import { getPrivate, getSetting } from "./settings";
 import { resolveSupplier } from "./suppliers";
 import { createWarrantyIn } from "./warranties";
 
@@ -32,6 +32,19 @@ async function lockJob(client: Db, id: number): Promise<JobSql> {
 function mustBeOpen(job: JobSql): void {
   if (job.status === "done") throw new AppError(`${job.no} is finished and can no longer change.`, "done");
   if (job.status === "cancelled") throw new AppError(`${job.no} was cancelled.`, "cancelled");
+}
+
+/** A fee nobody is owed would lower the profit twice: on the job, and again when it is paid. */
+function needsFitter(fitterId: number | null, feeDh: number | null): void {
+  if (fitterId === null && feeDh !== null && feeDh > 0) throw new AppError("Write who the fitter is, so the fee shows in what you owe.", "needs_fitter");
+}
+
+/** The receipt's Arabic words, when the job is still called what its package calls it. */
+function arabicTitle(job: JobSql): string {
+  const film = FILMS.find((f) => f.key === job.package.film)?.name;
+  const coverage = COVERAGES.find((c) => c.key === job.package.coverage)?.name;
+  const known = film && coverage && [`${coverage.en} · ${film.en}`, `${coverage.en}, ${film.en}`].includes(job.title);
+  return known ? `${coverage.ar}، ${film.ar}` : job.title;
 }
 
 export async function saveJob(ctx: Ctx, raw: unknown) {
@@ -61,6 +74,7 @@ export async function saveJob(ctx: Ctx, raw: unknown) {
       const v = optText(input[k], 40);
       return v ? [[k, v]] : [];
     }));
+    needsFitter(fitterId, fee);
     const status = oneOf(input.status ?? old?.status ?? "booked", ["booked", "in_progress"] as const, "the status");
     if (old) {
       await client.query(
@@ -151,6 +165,7 @@ export async function finishJob(ctx: Ctx, raw: unknown) {
     mustBeOpen(job);
     if (job.price_dh === null) throw new AppError("Enter the price of the job first.", "needs_price");
     if (job.fitter_id !== null && job.fitter_fee_dh === null) throw new AppError("Enter the fitting partner's fee (0 if there is none).", "needs_fee");
+    needsFitter(job.fitter_id, job.fitter_fee_dh);
     const film = await client.query<FilmRow>("SELECT id, variant_id, base_qty, cost_dh FROM job_film WHERE job_id = $1 AND back_move_id IS NULL", [jobId]);
     const payments = list(input.payments, "payments", 10).map(asObject).map((p) => ({
       method: oneOf(p.method, METHODS, "how they paid") as Method, amountDh: int(p.amountDh, "the payment", 1), reference: optText(p.reference, 80),
@@ -162,7 +177,7 @@ export async function finishJob(ctx: Ctx, raw: unknown) {
     const filmCost = film.rows.some((f) => f.cost_dh === null) ? null : film.rows.reduce((a, f) => a + f.cost_dh!, 0);
     const sale = await recordSale(client, ctx, {
       key, channel: "ppf", customerId: job.customer_id, jobId,
-      lines: [{ kind: "ppf", nameEn: `PPF: ${job.title}`, nameAr: `PPF: ${job.title}`, qty: 1, unitDh: job.price_dh, costDh: filmCost === null ? null : filmCost + fee }],
+      lines: [{ kind: "ppf", nameEn: `PPF: ${job.title}`, nameAr: `PPF: ${arabicTitle(job)}`, qty: 1, unitDh: job.price_dh, costDh: filmCost === null ? null : filmCost + fee }],
       discountDh: 0, discountLabel: null, deliveryDh: 0, taxRateBp: await getSetting(client, "taxRateBp"), payments, cashGivenDh: given, note: null,
     });
     if (fee > 0 && job.fitter_id !== null) {
@@ -179,6 +194,47 @@ export async function finishJob(ctx: Ctx, raw: unknown) {
     await logActivity(client, ctx, "PPF job finished", job.no, { price: formatDh(job.price_dh) });
     return { saleId: sale.id, saleNo: sale.no, warrantyId, again: false };
   });
+}
+
+/** A job done and paid online before the admin existed: a sale on the day it was paid, no film or fee taken. */
+export async function recordOldJob(
+  client: Db, ctx: Ctx, job: { id: number; customer_id: number; title: string }, paid: { method: Method; amountDh: number; reference?: string | null; onlineOrderId?: string },
+): Promise<void> {
+  const sale = await recordSale(client, ctx, {
+    key: `old-job:${job.id}`, channel: "ppf", customerId: job.customer_id, jobId: job.id, imported: true, onlineOrderId: paid.onlineOrderId,
+    lines: [{ kind: "ppf", nameEn: `PPF: ${job.title}`, nameAr: `PPF: ${job.title}`, qty: 1, unitDh: paid.amountDh }],
+    discountDh: 0, discountLabel: null, deliveryDh: 0, taxRateBp: 0, payments: [{ method: paid.method, amountDh: paid.amountDh, reference: paid.reference }], note: null,
+  });
+  await client.query("UPDATE jobs SET status = 'done', sale_id = $2 WHERE id = $1", [job.id, sale.id]);
+}
+
+/** "Already done": a booking that came in as work to do, but was finished before the admin existed. */
+export async function closeOldJob(ctx: Ctx, raw: unknown) {
+  need(ctx, "money");
+  const jobId = int(asObject(raw).jobId, "the job", 1);
+  return tx(async (client) => {
+    const job = await lockJob(client, jobId);
+    if (job.status === "done") return { ok: true };
+    mustBeOpen(job);
+    const from = await getPrivate<string>(client, "ordersFrom");
+    if (!isOld(job, from)) throw new AppError("Finish this job the normal way, with its film and payment.");
+    const { rows: film } = await client.query("SELECT 1 FROM job_film WHERE job_id = $1 AND back_move_id IS NULL LIMIT 1", [jobId]);
+    const { rows: money } = await client.query<{ amount_dh: number; at: Date }>("SELECT amount_dh, at FROM payments WHERE job_id = $1 AND kind = 'account_payment' ORDER BY at", [jobId]);
+    if (film.length || money.some((m) => m.at.toISOString() >= from!)) throw new AppError("Film or money was recorded on this job since, so finish it the normal way.");
+    // Paid twice: the second payment stays on their account.
+    const got = money.reduce((a, m) => a + m.amount_dh, 0);
+    const paidDh = Math.min(got, job.price_dh ?? got);
+    // Paid at the shop back then: that cash was never in these books, so there is only the job to close.
+    if (paidDh > 0) await recordOldJob(client, { ...ctx, now: money.at(-1)!.at }, job, { method: "account", amountDh: paidDh });
+    else await client.query("UPDATE jobs SET status = 'done' WHERE id = $1", [jobId]);
+    await client.query("UPDATE jobs SET updated_at = $2 WHERE id = $1", [jobId, ctx.now]);
+    await logActivity(client, ctx, "PPF job was already done", job.no);
+    return { ok: true };
+  });
+}
+
+function isOld(job: { online_order_id: string | null; at: Date }, from: string | null): boolean {
+  return job.online_order_id !== null && from !== null && job.at.toISOString() < from;
 }
 
 export async function cancelJob(ctx: Ctx, raw: unknown) {
@@ -227,7 +283,8 @@ export async function jobPage(ctx: Ctx, id: number) {
   );
   const job = rows[0];
   if (!job) return null;
-  const [film, paid, balance, warranties] = await Promise.all([
+  const [from, film, paid, balance, warranties] = await Promise.all([
+    getPrivate<string>(db, "ordersFrom"),
     db.query<{ id: number; variant_id: number; name: string; unit: "piece" | "film"; pack_base: number; base_qty: number; roll_no: string | null; cost_dh: number | null }>(
       `SELECT f.id, f.variant_id, p.name_en AS name, v.unit, v.pack_base, f.base_qty, f.roll_no, f.cost_dh FROM job_film f JOIN variants v ON v.id = f.variant_id JOIN products p ON p.id = v.product_id
        WHERE f.job_id = $1 AND f.back_move_id IS NULL ORDER BY f.id`, [id]),
@@ -248,6 +305,8 @@ export async function jobPage(ctx: Ctx, id: number) {
     film: film.rows.map((f) => ({ ...f, length: `${f.base_qty / 100} m`, cost_dh: costs ? f.cost_dh : null })),
     paid: paid.rows.map((p) => ({ ...p, at: p.at.toISOString() })),
     paidDh: paid.rows.reduce((a, p) => a + p.amount_dh, 0),
+    /** Booked before the admin existed, with nothing recorded on it since: it may be done already. */
+    maybeDone: isOld(job, from) && film.rows.length === 0 && paid.rows.every((p) => p.at.toISOString() < from!),
     /** Money the shop holds for this customer: it can settle the job. */
     holdsDh: Math.max(balance.rows[0].holds_dh, 0),
     costDh: costs && known ? filmCost + (fitter_fee_dh ?? 0) : null,

@@ -85,7 +85,7 @@ function CheckPayment({ id, label, amount }: { id: string; label: string; amount
       </TillBar>
       <Sheet open={open} onClose={() => setOpen(false)} title="What did you find?"
         footer={<Button kind="main" size="lg" full busy={save.busy} disabled={!note.trim()} onClick={confirm}>Save, payment checked</Button>}>
-        <TextField label="What SADAD shows" hint="For example: money arrived, sold at the counter." rows={3} value={note} onChange={setNote} maxLength={500} />
+        <TextField label="What SADAD shows" hint="For example: money arrived, sold at the counter. Or: extra payment refunded." rows={3} value={note} onChange={setNote} maxLength={500} />
         <ActionError error={save.error} />
       </Sheet>
     </>

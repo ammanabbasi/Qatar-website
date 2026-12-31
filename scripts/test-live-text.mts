@@ -123,6 +123,14 @@ test("no token is left, and a missing price reads as price on request", () => {
   assert.equal(fillText("{{price:insta-finish-spray-wax}}", hidden), ON_REQUEST.en);
 });
 
+test("AI search engines read out of stock where the page says it, and only there", () => {
+  const text = (p: Partial<Product>) => buildLlms({ ...CODE, products: PRODUCTS.map((x) => (x.slug === "insta-finish-spray-wax" ? { ...x, ...p } : x)) }).llmsFullTxt;
+  assert.ok(!text({}).includes("Out of stock"));
+  assert.ok(!text({ stock: "in" }).includes("Out of stock"));
+  assert.equal(text({ stock: "out" }).split("QAR 45, Out of stock").length - 1, 2, "in the brand list and in its own entry");
+  assert.ok(!text({ stock: "out", comingSoon: true }).includes("Out of stock"));
+});
+
 test("words about an offer go when the offer ends", () => {
   const text = "{{sale:briller-wash-and-wax}}on offer {{/sale}}at {{price:briller-wash-and-wax}}{{sale:briller-wash-and-wax}}, was {{was:briller-wash-and-wax}}{{/sale}}";
   assert.equal(fillText(text, CODE), "on offer at QAR 350, was QAR 400");

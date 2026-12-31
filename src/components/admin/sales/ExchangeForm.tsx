@@ -60,6 +60,8 @@ export function ExchangeForm({ saleId, lines, deliveryDh, unpaidDh, channel, cus
   const reason = reasonText(why);
   const refunds = difference !== null && difference < 0 ? refundsOf(how, -difference, unpaidDh) : [];
   const missing = back.length === 0 ? "Choose what is coming back" : items.length === 0 ? "Add the new items" : !ready ? "Enter every price" : difference === null ? "Working out the total" : !reason ? "Say why" : !refunds ? "Check the refund" : null;
+  // Kept for a paid order: after counting, "I have it" has to be tapped again, or it would add one that is not there.
+  if (save.error?.code === "kept_for_order" && found.length > 0) setFound([]);
   const short = save.error?.code === "not_enough" ? (save.error.data as { variantId?: number } | undefined)?.variantId : undefined;
 
   async function submit(payments: Payment[], cashGivenDh?: number) {

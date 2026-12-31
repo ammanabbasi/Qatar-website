@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dayLabel, formatDh, fullDay, METHOD, mobileLabel, momentLabel, today, whatsappTo } from "@/components/admin/format";
+import { AlreadyDone } from "@/components/admin/orders/job/AlreadyDone";
 import { CancelJob } from "@/components/admin/orders/job/CancelJob";
 import { DepositButton } from "@/components/admin/orders/job/DepositButton";
 import type { Draft } from "@/components/admin/orders/job/draft";
@@ -83,6 +84,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <LinkButton href={`/admin/orders/online/${order.id}`}>Check the payment</LinkButton>
           </Notice>
         )}
+        {open && job.maybeDone && can(ctx, "money") && <AlreadyDone jobId={job.id} paidDh={job.paidDh} />}
         {job.status === "booked" && !job.booked_for && (
           <Notice tone="gold" title="No day agreed yet">{preferred ? `They asked for ${preferred}.` : "Message them to agree one."}</Notice>
         )}

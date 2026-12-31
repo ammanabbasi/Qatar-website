@@ -4,9 +4,10 @@ import type { ItemRow } from "@/lib/admin/services/products";
 import { newKey } from "../api";
 import { parseAmount } from "../format";
 import { parseCount, typedAmount } from "../ui";
+import { cmOf } from "./words";
 
 export type CostMode = "each" | "line";
-export type DraftLine = { id: number; qty: number; cost: string; batch: string; shelf: string };
+export type DraftLine = { id: number; qty: number; cost: string; batch: string; shelf: string; loose: string };
 export type Draft = {
   /** The save key, stored too: tapping Save again after a lost answer must not receive twice. */
   key: string;
@@ -24,7 +25,7 @@ export type Draft = {
 const STORE = "abk-admin-receive";
 
 export const emptyDraft = (): Draft => ({ key: newKey(), mode: "each", lines: [], supplier: "", invoice: "", day: "", paid: "all", part: "", method: "cash" });
-export const newLine = (id: number): DraftLine => ({ id, qty: 1, cost: "", batch: "", shelf: "" });
+export const newLine = (id: number): DraftLine => ({ id, qty: 1, cost: "", batch: "", shelf: "", loose: "" });
 
 export function loadDraft(items: Map<number, ItemRow>, add: number | null): Draft {
   let draft = emptyDraft();
@@ -34,7 +35,8 @@ export function loadDraft(items: Map<number, ItemRow>, add: number | null): Draf
   } catch {
     // Nothing kept, or the browser does not allow keeping: start empty.
   }
-  draft.lines = draft.lines.filter((l) => items.has(l.id));
+  // A delivery kept by an older copy of this page has no loose metres.
+  draft.lines = draft.lines.filter((l) => items.has(l.id)).map((l) => ({ ...newLine(l.id), ...l }));
   if (add !== null && items.has(add) && !draft.lines.some((l) => l.id === add)) draft.lines = [...draft.lines, newLine(add)];
   return draft;
 }
@@ -75,3 +77,4 @@ export function paidNow(draft: Draft, totalDh: number): number | null {
 }
 
 export const shelfOf = (line: DraftLine) => (line.shelf.trim() === "" ? null : parseCount(line.shelf));
+export const looseOf = (line: DraftLine) => (line.loose.trim() === "" ? null : cmOf(line.loose));

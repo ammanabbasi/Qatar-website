@@ -2,6 +2,7 @@
 
 /** Add or change a product. One size is the simple case; several sizes open on request. */
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ProductView } from "@/lib/admin/services/products";
@@ -23,6 +24,8 @@ export function ProductForm({ product, categories, brands }: { product: ProductV
   const [addingPhoto, setAddingPhoto] = useState(false);
   const save = useAction("product.save");
   const archived = product?.archived ?? false;
+  // A stopped product has no live size left to open, so all of them are listed.
+  const removed = product?.sizes.filter((s) => archived || s.archived) ?? [];
   const film = isFilm(draft.use);
   const uses = categories.find((c) => c.value === draft.category)?.uses ?? [];
   const problem = problemOf(draft);
@@ -135,6 +138,17 @@ export function ProductForm({ product, categories, brands }: { product: ProductV
 
       {tried && problem && <Notice tone="bad">{problem}</Notice>}
       {!stopping && <ActionError error={save.error} />}
+      {product && removed.length > 0 && (
+        <Panel title={archived ? "Stock history" : "Removed sizes"}>
+          <ul>
+            {removed.map((s) => (
+              <li key={s.id}>
+                <Link className="flex min-h-11 items-center underline underline-offset-4" href={`/admin/stock/${s.id}`}>{s.size_en || product.name_en}</Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       {product && !archived && <div><Button kind="danger" onClick={() => setStopping(true)}>Stop selling this item</Button></div>}
 
       <Sheet open={stopping} onClose={() => setStopping(false)} title="Stop selling this item?"

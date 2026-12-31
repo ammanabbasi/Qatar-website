@@ -140,6 +140,12 @@ async function mailLink(): Promise<void> {
   if (sent) await setPrivate(db, "linkMailed", mark);
 }
 
+/** For the regular sweep: sends the link again when an earlier send failed. */
+export async function retryLinkMail(): Promise<void> {
+  const owner = await db.query("SELECT 1 FROM accounts WHERE role = 'owner' LIMIT 1");
+  if (owner.rows[0]) await mailLink();
+}
+
 /** What a device keeps after opening the link. A new link makes the old value useless. */
 export async function deviceValue(): Promise<string> {
   return createHmac("sha256", await linkKey()).update("abk-admin-device:v1").digest("base64url");

@@ -4,10 +4,11 @@ import { formatDh, METHOD } from "@/components/admin/format";
 import { Button, Facts, LinkButton, Notice, Panel } from "@/components/admin/ui";
 import type { Figures, ReceivedRow } from "@/lib/admin/services/reports";
 
-export type CloseResult = { differenceDh: number; countedDh: number; takenDh: number };
+export type ClosedDay = { differenceDh: number; countedDh: number; takenDh: number; day: Figures; paid: ReceivedRow[]; title: string };
 
 /** What the day came to, once the drawer is counted. */
-export function Closed({ result, day, paid, words, onAgain }: { result: CloseResult; day: Figures; paid: ReceivedRow[]; words: string; onAgain: () => void }) {
+export function Closed({ result, words, onAgain }: { result: ClosedDay; words: string; onAgain: () => void }) {
+  const { day, paid } = result;
   return (
     <>
       <Notice tone="good" title="Day closed">{words}.</Notice>
@@ -18,7 +19,7 @@ export function Closed({ result, day, paid, words, onAgain }: { result: CloseRes
           ["Stays for tomorrow", formatDh(result.countedDh - result.takenDh), "strong"],
         ]} />
       </Panel>
-      <Panel title="Today">
+      <Panel title={result.title}>
         <Facts rows={[
           [`Sales (${day.sale_count})`, formatDh(day.sales_dh)],
           ...paid.map((p): [string, string] => [`${METHOD[p.method] ?? p.method} received${p.out_dh ? ", less given back" : ""}`, formatDh(p.in_dh - p.out_dh)]),

@@ -40,6 +40,23 @@ function Form({ username, onClose }: { username: string; onClose: () => void }) 
   );
 }
 
+/** Also shown on the sign-in page. */
+export function ForgotPassword() {
+  return (
+    <details className="w-full">
+      <summary className="flex min-h-11 items-center font-medium underline underline-offset-4">Forgot the password?</summary>
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Open Railway, then this website&apos;s project, then Variables.</li>
+        <li>Add <span className="font-semibold [overflow-wrap:anywhere]">ADMIN_RESET_PASSWORD</span> with a new password as its value.</li>
+        <li>Wait for the website to restart.</li>
+        <li>Sign in with the new password.</li>
+        <li>Remove ADMIN_RESET_PASSWORD from Railway.</li>
+      </ol>
+      <p className="mt-2 text-soft">Doing this signs out every device. Each value works once.</p>
+    </details>
+  );
+}
+
 export function Password({ username }: { username: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -47,17 +64,7 @@ export function Password({ username }: { username: string }) {
       <div className="flex flex-col items-start gap-3">
         <p>Your username is <span className="font-semibold">{username}</span>.</p>
         <Button onClick={() => setOpen(true)}>Change password</Button>
-        <details className="w-full">
-          <summary className="flex min-h-11 items-center font-medium underline underline-offset-4">Forgot the password?</summary>
-          <ol className="list-decimal space-y-1 pl-5">
-            <li>Open Railway, then this website&apos;s project, then Variables.</li>
-            <li>Add <span className="font-semibold [overflow-wrap:anywhere]">ADMIN_RESET_PASSWORD</span> with a new password as its value.</li>
-            <li>Wait for the website to restart.</li>
-            <li>Sign in with the new password.</li>
-            <li>Remove ADMIN_RESET_PASSWORD from Railway.</li>
-          </ol>
-          <p className="mt-2 text-soft">Doing this signs out every device.</p>
-        </details>
+        <ForgotPassword />
       </div>
       {open && <Form username={username} onClose={() => setOpen(false)} />}
     </Panel>

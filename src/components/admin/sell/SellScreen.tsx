@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { call } from "../api";
 import { formatDh, itemLabel, mobileLabel } from "../format";
@@ -43,20 +43,34 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   // The device remembers the open basket. One opened from an order does not overwrite it: the old one goes on hold.
+  const opened = useRef<string | null | undefined>(undefined);
   useEffect(() => {
+    // Reloading the page's figures sends the same `start` again: the basket on screen stays as it is.
+    const from = start?.from ?? null;
+    if (opened.current === from) return;
+    opened.current = from;
     const kept = readKept();
     const fresh = start && kept.now.from !== start.from ? start : null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the device's storage can only be read after the page is on screen
     setHeld(fresh && kept.now.lines.length > 0 ? [kept.now, ...kept.held] : kept.held);
     setBasket(fresh ?? kept.now);
     setLoaded(true);
   }, [start]);
   useEffect(() => { if (loaded) keep({ now: basket, held }); }, [basket, held, loaded]);
+  // Refused because a price or the stock moved on: read the items again.
+  useEffect(() => {
+    if (!sell.error || !["total_changed", "not_enough", "kept_for_order"].includes(sell.error.code)) return;
+    // Kept for a paid order: after counting, "I have it" has to be tapped again, or it would add one that is not there.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- answers the server's refusal
+    if (sell.error.code === "kept_for_order") setBasket((b) => ({ ...b, found: [] }));
+    router.refresh();
+  }, [sell.error, router]);
 
   const priced = priceBasket(basket, byId, taxRateBp);
   const short = missing(basket, byId);
   const units = basket.lines.reduce((a, l) => a + l.qty, 0);
   const empty = basket.lines.length === 0;
+  // Now short: the payment sheet makes way for "I have it in my hand". The message stays on the page.
+  if (open === "pay" && short.length > 0) setOpen(null);
   const showItems = empty || picking || q !== "";
   const change = (part: Partial<Basket>) => setBasket((b) => ({ ...b, ...part }));
   const setLine = (at: number, line: Line | null) => setBasket((b) => ({ ...b, lines: b.lines.flatMap((l, i) => (i === at ? (line ? [line] : []) : [l])) }));
@@ -84,6 +98,9 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
 
   const clear = () => { setBasket(emptyBasket()); setPicking(false); setQ(""); sell.clear(); };
 
+  /** The last line takes the customer, discount and the rest with it: the next customer must not get them. */
+  const removeLine = (at: number) => (basket.lines.length === 1 ? clear() : setLine(at, null));
+
   async function pay(payments: Payment[], cashGivenDh?: number) {
     const done = await sell.run({
       ...basketInput(basket, priced), key: basket.key, customer: customerInput(basket.customer), payments, cashGivenDh, expectedTotalDh: priced.totalDh, foundItems: basket.found, leadId: basket.leadId, quoteId: basket.quoteId,
@@ -107,6 +124,16 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
     if (at >= 0) return setOpen({ price: at });
     sell.clear();
     setOpen("pay");
+    refreshCustomer();
+  }
+  /** Their credit may have changed since they were picked. If this fails, the sale goes on with what we have. */
+  function refreshCustomer() {
+    const c = basket.customer;
+    if (!c || c.id === null) return;
+    call("customer.search", { q: c.mobile, limit: 5 }).then((rows) => {
+      const row = rows.find((r) => r.id === c.id);
+      if (row) setBasket((b) => (b.customer?.id === row.id ? { ...b, customer: { id: row.id, mobile: row.mobile, name: row.name, row } } : b));
+    }, () => {});
   }
 
   const found = findItems(items, q);
@@ -160,7 +187,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
                       <Stepper label={name} value={l.qty} onChange={(qty) => setLine(at, { ...l, qty })} />
                       <div className="ml-auto flex items-center">
                         {may.prices && <button type="button" onClick={() => setOpen({ price: at })} className="min-h-11 rounded-key px-1.5 text-sm font-medium whitespace-nowrap underline decoration-line underline-offset-4 hover:decoration-ink">{unit === null ? "Set price" : `${formatDh(unit)} each`}</button>}
-                        <button type="button" aria-label={`Remove ${name}`} onClick={() => setLine(at, null)} className="grid size-11 place-items-center rounded-key text-soft hover:bg-sunk hover:text-bad"><Icon name="bin" size={20} /></button>
+                        <button type="button" aria-label={`Remove ${name}`} onClick={() => removeLine(at)} className="grid size-11 place-items-center rounded-key text-soft hover:bg-sunk hover:text-bad"><Icon name="bin" size={20} /></button>
                       </div>
                     </div>
                   </li>
@@ -246,7 +273,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
       )}
 
       <ScanSheet open={open === "scan"} onClose={() => setOpen(null)} onCode={scanned} />
-      <CustomerPicker open={open === "customer"} onClose={() => setOpen(null)} onPick={(customer) => change({ customer, ...(customer.row?.wholesale && basket.channel === "walkin" ? { channel: "wholesale" as const } : {}) })} />
+      <CustomerPicker open={open === "customer"} onClose={() => setOpen(null)} onRemove={basket.customer ? () => change({ customer: null, ...(basket.customer?.row?.wholesale && basket.channel === "wholesale" ? { channel: "walkin" as const } : {}) }) : undefined} onPick={(customer) => change({ customer, ...(customer.row?.wholesale && basket.channel === "walkin" ? { channel: "wholesale" as const } : {}) })} />
       <DiscountSheet open={open === "discount"} onClose={() => setOpen(null)} value={priced.discount} subtotalDh={priced.subtotalDh} may={may.prices} onSave={(discount) => change({ discount })} />
       <DeliverySheet open={open === "delivery"} onClose={() => setOpen(null)} value={basket.deliveryDh} onSave={(deliveryDh) => change({ deliveryDh })} />
       <NoteSheet open={open === "note"} onClose={() => setOpen(null)} value={basket.note} onSave={(note) => change({ note })} />

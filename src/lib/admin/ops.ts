@@ -10,13 +10,13 @@ import type { Permission } from "./permissions";
 import { campaignList } from "./services/campaigns";
 import { checkBooks } from "./services/check";
 import { customerPage, payBackAdvance, receiveAccountPayment, saveCar, saveCustomer, saveMarketingAnswer, searchCustomers } from "./services/customers";
-import { cancelJob, finishJob, saveJob, undoFilm, useFilm } from "./services/jobs";
+import { cancelJob, closeOldJob, finishJob, saveJob, undoFilm, useFilm } from "./services/jobs";
 import { setLeadStatus, waitingList } from "./services/leads";
 import { addExpense, cancelExpense, closeDay, moveCash } from "./services/money";
 import { markPaymentChecked, setOrderStep } from "./services/orders";
 import { listItems, saveBarcode, savePpfPrices, saveProduct, setPrice } from "./services/products";
 import { takeBack } from "./services/returns";
-import { closeQuote, getSale, listSales, makeSale, priceSale, saveQuote } from "./services/sales";
+import { closeQuote, getSale, listSales, makeSale, priceSale, saveQuote, setSaleLineCost } from "./services/sales";
 import { saveSettings } from "./services/settings";
 import { fillShortageNow } from "./services/shortages";
 import { countItem, itemHistory, receiveDelivery, setCost, setLowLevel, writeOff } from "./services/stock";
@@ -37,6 +37,7 @@ export const OPS = {
     return listSales(ctx, { q: optText(x.q, 80) ?? "", day: optText(x.day, 10), before: optInt(x.before, "the page", 1) });
   }),
   "sell.get": op("sell", (ctx, i) => getSale(ctx, int(asObject(i).id, "the sale", 1))),
+  "sale.lineCost": op("costs", setSaleLineCost),
   "quote.save": op("sell", saveQuote),
   "quote.close": op("sell", closeQuote),
   "return.save": op("returns", takeBack),
@@ -76,6 +77,7 @@ export const OPS = {
   "job.filmback": op("stock.change", undoFilm),
   "job.finish": op("sell", finishJob),
   "job.cancel": op("orders", cancelJob),
+  "job.before": op("money", closeOldJob),
   // money
   "supplier.names": op("stock.change", (ctx) => supplierNames(ctx)),
   "supplier.save": op("money", saveSupplier),

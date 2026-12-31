@@ -130,7 +130,7 @@ function QuoteForm({ basket, priced, onSaved }: Base & { basket: Basket; priced:
         const done = await save.run({ ...basketInput(basket, priced), key: key(), customer: customerInput(customer), validUntil: until || null });
         if (done) onSaved(done.id);
       }}>Save quote</Button>
-      <CustomerPicker open={picking} onClose={() => setPicking(false)} onPick={setCustomer} />
+      <CustomerPicker open={picking} onClose={() => setPicking(false)} onPick={setCustomer} onRemove={customer ? () => setCustomer(null) : undefined} />
     </>
   );
 }

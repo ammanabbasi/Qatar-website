@@ -14,7 +14,7 @@ const YEAR_AND_MORE = 400 * 24 * 60 * 60; // the longest a browser keeps a cooki
 /** "__Host-": the browser only sends it to this exact site, over https. Plain names on a local http copy. */
 export function cookieNames() {
   const p = isDeployed() ? "__Host-" : "";
-  return { session: `${p}abk_admin`, device: `${p}abk_device`, known: `${p}abk_known` };
+  return { session: `${p}abk_admin`, device: `${p}abk_device`, known: `${p}abk_known`, fresh: `${p}abk_fresh` };
 }
 
 export function cookieOptions(maxAge = YEAR_AND_MORE) {

@@ -101,17 +101,23 @@ export async function createWarranty(ctx: Ctx, raw: unknown) {
     const lineId = optInt(input.saleLineId, "the item", 1);
     let saleId: number | null = null;
     let customerId: number | null = null;
+    let jobId: number | null = null;
+    let jobCarId: number | null = null;
     if (lineId !== null) {
-      const { rows } = await client.query<{ sale_id: number; customer_id: number | null }>("SELECT l.sale_id, s.customer_id FROM sale_lines l JOIN sales s ON s.id = l.sale_id WHERE l.id = $1", [lineId]);
+      const { rows } = await client.query<{ sale_id: number; customer_id: number | null; job_id: number | null; car_id: number | null }>(
+        "SELECT l.sale_id, s.customer_id, s.job_id, j.car_id FROM sale_lines l JOIN sales s ON s.id = l.sale_id LEFT JOIN jobs j ON j.id = s.job_id WHERE l.id = $1", [lineId]);
       if (!rows[0]) throw new AppError("That sale was not found.");
       saleId = rows[0].sale_id;
       customerId = rows[0].customer_id;
+      jobId = rows[0].job_id;
+      jobCarId = rows[0].car_id;
     }
     customerId ??= await resolveCustomer(client, ctx, input.customer);
     if (customerId === null) throw new AppError("Add the customer's mobile number.", "needs_customer");
     const car = input.car === null || input.car === undefined ? null : asObject(input.car);
-    const carId = car ? (await upsertCar(client, ctx, customerId, car)).id : null;
-    return createWarrantyIn(client, ctx, input, key, { customerId, carId, saleId, saleLineId: lineId });
+    // Nothing sent: the job's own car. "No car" is sent as null and is kept.
+    const carId = car ? (await upsertCar(client, ctx, customerId, car)).id : input.car === undefined ? jobCarId : null;
+    return createWarrantyIn(client, ctx, input, key, { customerId, carId, saleId, saleLineId: lineId, jobId });
   });
 }
 

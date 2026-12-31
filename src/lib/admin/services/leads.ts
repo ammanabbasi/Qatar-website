@@ -40,11 +40,11 @@ export async function saveReservation(raw: unknown): Promise<{ ref: string }> {
     const ctx = await websiteCtx(client);
     const customerId = await upsertCustomer(client, ctx, { mobile: number, name, language, source: "website" });
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`lead:${customerId}`]);
-    // Asked again for the same item: still one place in the queue.
+    // Asked again for the same item: still one place in the queue. Messaged before, it is out again, so they wait for the next message.
     const open = await client.query<{ id: number; ref: string }>(
       "SELECT id, ref FROM leads WHERE kind = 'reserve' AND customer_id = $1 AND variant_id = $2 AND status IN ('new','messaged') LIMIT 1", [customerId, rows[0].id]);
     if (open.rows[0]) {
-      await client.query("UPDATE leads SET qty = $2, name = $3, language = $4, updated_at = $5 WHERE id = $1", [open.rows[0].id, qty, name, language, ctx.now]);
+      await client.query("UPDATE leads SET qty = $2, name = $3, language = $4, updated_at = $5, status = 'new', messaged_at = NULL WHERE id = $1", [open.rows[0].id, qty, name, language, ctx.now]);
       return { ref: open.rows[0].ref };
     }
     const ref = newRef("RES");

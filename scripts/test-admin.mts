@@ -22,6 +22,7 @@ process.env.ADMIN_FIRST_PASSWORD = "Ab1";
 const { closeDb, db, tx } = await import("../src/lib/admin/db.ts");
 const { makeCtx, addMonths, shopDay } = await import("../src/lib/admin/context.ts");
 const { PRODUCTS } = await import("../src/data/products.ts");
+const { COVERAGES, FILMS } = await import("../src/data/ppfInstall.ts");
 const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
 const { readCatalogueFromDb } = await import("../src/lib/catalogue/from-db.ts");
 const { CATEGORIES, CATEGORY_USES } = await import("../src/data/products.ts");
@@ -649,6 +650,261 @@ test("a PPF job: booked online, film by the metre, partner's fee, warranty, prof
   await S.jobs.useFilm(ctx(), { key: key(), jobId: j2.id, variantId: film.id, lengthCm: 100 });
   await S.jobs.cancelJob(ctx(), { jobId: j2.id, reason: "No show", film: "wasted" });
   assert.equal((await S.reports.figures(ctx(), day, day)).lost_dh, 10000);
+  await booksOk();
+});
+
+function ppfOrder(id: string, mobile: string, createdAt: string, more: Record<string, unknown> = {}, ppf: Record<string, unknown> = {}) {
+  const coverage = COVERAGES[0], film = FILMS[0];
+  return {
+    ...cartOrder(id, "x", 1, 1, createdAt), kind: "ppf", ref: id.slice(0, 9), pay: "handover", status: "booked", totalQar: 5000, shop: undefined, customer: { name: "Booked Before", mobile, email: "" },
+    ppf: { body: "sedan", bodyLabel: { en: "Sedan", ar: "سيدان" }, coverage: coverage.key, coverageLabel: coverage.name, film: film.key, filmLabel: film.name, finish: "gloss", parts: [], isEstimate: false, existingFilm: "", car: "Lexus LX 2025", preferredDate: "", priceQar: 5000, ...ppf },
+    ...more,
+  } as unknown as Parameters<typeof createOrder>[0];
+}
+const paidOnline = (transactionNumber: string, paidAt: string) => ({ pay: "online", status: "paid", payment: { transactionNumber, sandbox: false, paidAt, source: "callback" } });
+
+test("PPF bookings from before the admin: old ones are history, recent ones close with one tap", async () => {
+  clock = Date.parse("2027-04-05T08:00:00Z"); // the admin started on 2026-12-01, see "website orders"
+  await createOrder(ppfOrder("PPF-EEEEE-AAAA", "+97466670001", "2026-10-05T08:00:00Z"));
+  await createOrder(ppfOrder("PPF-FFFFF-AAAA", "+97466670002", "2026-10-06T08:00:00Z", paidOnline("OLD1", "2026-10-06T08:10:00Z")));
+  await createOrder(ppfOrder("PPF-GGGGG-AAAA", "+97466670003", "2026-11-20T08:00:00Z", paidOnline("OLD2", "2026-11-20T08:10:00Z")));
+  await createOrder(ppfOrder("PPF-HHHHH-AAAA", "+97466670004", "2026-11-25T08:00:00Z"));
+  await createOrder(ppfOrder("PPF-JJJJJ-AAAA", "+97466670005", "2026-10-10T08:00:00Z", {}, { preferredDate: "2027-05-15" }));
+  await createOrder(ppfOrder("PPF-KKKKK-AAAA", "+97466670006", new Date(clock).toISOString()));
+  const before = (await S.today.todayPage(ctx())).alerts.find((a) => a.key === "jobs")!.count;
+  assert.deepEqual(await S.online.syncWebsiteOrders(), { saved: 0, failed: [], websiteChanged: false }, "Today brought them in");
+  const job = async (order: string) => (await S.jobs.jobPage(ctx(), (await db.query<{ id: number }>("SELECT id FROM jobs WHERE online_order_id = $1", [order])).rows[0].id))!;
+  const [unpaid, paidOld, recent, recentUnpaid, later, fresh] = await Promise.all(["PPF-EEEEE-AAAA", "PPF-FFFFF-AAAA", "PPF-GGGGG-AAAA", "PPF-HHHHH-AAAA", "PPF-JJJJJ-AAAA", "PPF-KKKKK-AAAA"].map(job));
+  assert.deepEqual([unpaid, paidOld, recent, recentUnpaid, later, fresh].map((j) => j.status), ["cancelled", "done", "booked", "booked", "booked", "booked"]);
+  assert.deepEqual([paidOld.holdsDh, recent.holdsDh], [0, 500000], "money for work long done is not money held");
+  const old = (await S.sales.getSale(ctx(), paidOld.sale_id!))!;
+  assert.deepEqual([old.total_dh, old.day], [500000, "2026-10-06"]);
+  assert.equal((await S.reports.figures(ctx(), "2026-10-06", "2026-10-06")).sales_dh, 500000);
+  assert.deepEqual([recent, recentUnpaid, later, fresh].map((j) => j.maybeDone), [true, true, true, false]);
+
+  await S.jobs.closeOldJob(ctx(), { jobId: recent.id });
+  await S.jobs.closeOldJob(ctx(), { jobId: recent.id });
+  const closed = await job("PPF-GGGGG-AAAA");
+  assert.deepEqual([closed.status, closed.holdsDh], ["done", 0]);
+  assert.equal((await S.sales.getSale(ctx(), closed.sale_id!))!.day, "2026-11-20", "on the day it was paid");
+  await S.jobs.closeOldJob(ctx(), { jobId: recentUnpaid.id });
+  assert.deepEqual([(await job("PPF-HHHHH-AAAA")).status, (await job("PPF-HHHHH-AAAA")).sale_id], ["done", null]);
+  await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: fresh.id }), /normal way/);
+  await assert.rejects(S.jobs.closeOldJob(makeCtx({ id: ownerId, role: "staff", name: "Staff" }, new Date(clock)), { jobId: later.id }), code("not_allowed"));
+  // Money taken since: it is a job of today.
+  await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: later.customer_id, jobId: later.id, amountDh: 10000, method: "cash", advance: true });
+  await assert.rejects(S.jobs.closeOldJob(ctx(), { jobId: later.id }), /normal way/);
+  assert.equal((await S.today.todayPage(ctx())).alerts.find((a) => a.key === "jobs")!.count, before - 2);
+
+  // A fee needs someone it is owed to; the receipt has its own Arabic words.
+  await assert.rejects(S.jobs.saveJob(ctx(), { id: fresh.id, title: fresh.title, priceDh: 500000, bookedFor: null, fitterName: "", fitterFeeDh: 30000 }), code("needs_fitter"));
+  const { saleId } = await S.jobs.finishJob(ctx(), { key: key(), jobId: fresh.id, payments: [{ method: "cash", amountDh: 500000 }] });
+  const { rows: [words] } = await db.query<{ name_ar: string }>("SELECT name_ar FROM sale_lines WHERE sale_id = $1", [saleId]);
+  assert.ok(words.name_ar.includes(FILMS[0].name.ar) && /[\u0600-\u06ff]/.test(words.name_ar), words.name_ar);
+  await booksOk();
+});
+
+test("money that came in twice is seen, and one basket is never sold twice", async () => {
+  clock = Date.parse("2027-04-20T08:00:00Z");
+  const now = () => new Date(clock).toISOString();
+  const alert = async (k: string) => (await S.today.todayPage(ctx())).alerts.find((a) => a.key === k)?.count ?? 0;
+  const listed = async (id: string) => (await S.orders.listOrders(ctx(), { show: "open", kind: "online" })).find((o) => o.key === `o:${id}`)?.status;
+  const a = await newItem("Bought twice", 5000);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 20, packCostDh: 2000 });
+  const left = async () => (await item(a.slug)).on_hand;
+
+  // SADAD charged one order twice.
+  const [review, twice] = [await alert("review"), await alert("twice")];
+  const once = cartOrder("ABK-DBRE-AAAA", a.slug, 1, 50);
+  await createOrder(once);
+  await applyPaymentResult(paid(once.id, 75, "TW1"), "callback" as never);
+  await applyPaymentResult(paid(once.id, 75, "TW2"), "webhook" as never);
+  assert.equal(await alert("review"), review + 1);
+  assert.equal(await listed(once.id), "Paid twice");
+  await S.orders.markPaymentChecked(ctx(), { id: once.id, note: "Refunded TW2 in SADAD" });
+  assert.equal(await alert("review"), review);
+  assert.equal(await listed(once.id), "Paid, to prepare");
+
+  // One PPF booking sent twice and paid both times.
+  await createOrder(ppfOrder("PPF-MMMMM-AAAA", "+97466680001", now(), paidOnline("TW3", now())));
+  await createOrder(ppfOrder("PPF-NNNNN-AAAA", "+97466680001", now(), paidOnline("TW4", now())));
+  await S.online.syncWebsiteOrders();
+  assert.equal(await alert("twice"), twice + 1);
+  assert.equal(await listed("PPF-NNNNN-AAAA"), "Paid twice");
+  const both = (await S.customers.searchCustomers(ctx(), "66680001"))[0];
+  assert.equal(both.owes_dh, -1000000);
+  await S.orders.setOrderStep(ctx(), { id: "PPF-NNNNN-AAAA", step: "closed" });
+  assert.equal(await alert("twice"), twice);
+
+  // Sent on WhatsApp, then paid online: the request is done.
+  const send = (ref: string, mobile: string) => S.leads.saveCartLead({ ref, name: "Two Ways", mobile, locale: "en", fulfilment: "delivery", lines: [{ slug: a.slug, qty: 1 }] });
+  const pay = async (ref: string, mobile: string, transaction: string) => {
+    const o = cartOrder(`${ref}-AAAA`, a.slug, 1, 50);
+    o.customer.mobile = mobile;
+    await createOrder({ ...o, ...paidOnline(transaction, now()) } as typeof o);
+    await S.online.syncWebsiteOrders();
+    return o.id;
+  };
+  const lead = async (ref: string) => (await db.query<{ id: number; status: string; sale_id: number | null }>("SELECT id, status, sale_id FROM leads WHERE ref = $1", [ref])).rows[0];
+  await send("ABK-WA22", "+97466680002");
+  let stock = await left();
+  const first = await pay("ABK-WA22", "+97466680002", "TW5");
+  assert.deepEqual([(await lead("ABK-WA22")).status, (await lead("ABK-WA22")).sale_id], ["sold", (await S.orders.getOnlineOrder(ctx(), first))!.saleId]);
+  assert.equal(await left(), stock - 1);
+
+  // Sold at the counter from its message first, then paid online too: the goods leave once.
+  await send("ABK-WA33", "+97466680003");
+  stock = await left();
+  const buyer = (await S.customers.searchCustomers(ctx(), "66680003"))[0];
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA33")).id, customer: { id: buyer.id }, lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 5000 }] });
+  const second = await pay("ABK-WA33", "+97466680003", "TW6");
+  assert.equal(await left(), stock - 1);
+  assert.equal(await listed(second), "Paid twice");
+  assert.equal((await S.customers.searchCustomers(ctx(), "66680003"))[0].owes_dh, -7500);
+
+  // The same, but it was still on their account: the payment settles it.
+  await send("ABK-WA44", "+97466680004");
+  const owing = (await S.customers.searchCustomers(ctx(), "66680004"))[0];
+  await S.customers.saveCustomer(ctx(), { id: owing.id, mobile: owing.mobile, name: owing.name, creditOn: true, creditLimitDh: 100000 });
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: (await lead("ABK-WA44")).id, customer: { id: owing.id }, lines: [{ variantId: a.ids[0], qty: 1 }], deliveryDh: 2500, payments: [{ method: "account", amountDh: 7500 }] });
+  const third = await pay("ABK-WA44", "+97466680004", "TW7");
+  assert.equal((await S.customers.searchCustomers(ctx(), "66680004"))[0].owes_dh, 0);
+  assert.equal(await listed(third), undefined, "nothing left to do");
+
+  // Told once that it is back, sold out again, asked again: they wait for the next message.
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 0 });
+  const ask = () => S.leads.saveReservation({ slug: a.slug, name: "Asks Again", mobile: "+97466680005", qty: 1, locale: "en" });
+  const { ref } = await ask();
+  await S.leads.setLeadStatus(ctx(), { id: (await lead(ref)).id, status: "messaged" });
+  assert.equal((await ask()).ref, ref, "still one place in the queue");
+  assert.deepEqual((await S.leads.waitingList(ctx(), a.ids[0])).map((w) => [w.status, w.messaged_at]), [["new", null]]);
+  await booksOk();
+});
+
+test("costs typed later for things not in the list, and an item found while a paid order waits for it", async () => {
+  clock = Date.parse("2027-05-03T08:00:00Z");
+  const staff = makeCtx({ id: ownerId, role: "staff", name: "Staff" }, new Date(clock));
+  const custom = async (more = {}) => {
+    const { id } = await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ name: "Polish", qty: 2, unitDh: 10000, ...more }], payments: [{ method: "cash", amountDh: 20000 }] });
+    return (await S.sales.getSale(ctx(), id))!;
+  };
+  assert.equal((await custom({ costDh: 0 })).lines[0].cost_dh, 0, "it cost nothing is an answer");
+  const open = await custom();
+  assert.deepEqual([open.lines[0].cost_dh, open.profitDh], [null, null]);
+  await S.returns.takeBack(ctx(), { key: key(), saleId: open.id, kind: "return", reason: "One was not needed", lines: [{ saleLineId: open.lines[0].id, qty: 1, state: "resell" }], refunds: [{ method: "cash", amountDh: 10000 }] });
+  const lineId = open.lines[0].id;
+  await assert.rejects(S.sales.setSaleLineCost(staff, { lineId, costDh: 3000 }), code("not_allowed"));
+  await S.sales.setSaleLineCost(ctx(), { lineId, costDh: 3000 });
+  await assert.rejects(S.sales.setSaleLineCost(ctx(), { lineId, costDh: 9000 }), code("has_cost"));
+  assert.equal((await S.sales.getSale(ctx(), open.id))!.lines[0].cost_dh, 3000);
+  await booksOk();
+
+  // The last one went to a paid order. One more in the hand is that order's, not the next customer's.
+  const a = await newItem("Waited for", 5000);
+  const left = async () => (await item(a.slug)).on_hand;
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 0, packCostDh: 2000 });
+  const order = cartOrder("ABK-KEEP-AAAA", a.slug, 1, 50);
+  await createOrder({ ...order, ...paidOnline("KEEP1", new Date(clock).toISOString()) } as typeof order);
+  await S.online.syncWebsiteOrders();
+  const waiting = (await S.orders.getOnlineOrder(ctx(), order.id))!;
+  const sell = { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 5000 }], foundItems: [a.ids[0]] };
+  const moves = async () => (await S.stock.itemHistory(ctx(), a.ids[0])).length;
+  const had = await moves();
+  await assert.rejects(S.sales.makeSale(ctx(), sell), (e: unknown) => code("kept_for_order")(e) && (e as Error).message.includes((waiting as { saleNo?: string }).saleNo ?? "S-"));
+  assert.equal(await moves(), had, "nothing was saved");
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 2 });
+  assert.equal(await left(), 1, "one went to the order");
+  await S.sales.makeSale(ctx(), sell);
+  assert.equal(await left(), 0);
+  await booksOk();
+});
+
+test("warranties, cars, marketing answers and the late count find the right person and day", async () => {
+  clock = Date.parse("2027-05-10T08:00:00Z");
+  // A warranty written later for a job knows its car, film and job.
+  const { id: jobId } = await S.jobs.saveJob(ctx(), { key: key(), title: "Bonnet", priceDh: 90000, customer: { mobile: "66690001", name: "Late Warranty" }, car: { plate: "778899", make: "Kia", model: "K8", year: 2025 } });
+  const job = async () => (await S.jobs.jobPage(ctx(), jobId))!;
+  const { saleId } = await S.jobs.finishJob(ctx(), { key: key(), jobId, payments: [{ method: "cash", amountDh: 90000 }] });
+  const jobLine = (await S.sales.getSale(ctx(), saleId))!.lines[0].id;
+  const w = await S.warranties.createWarranty(ctx(), { key: key(), saleLineId: jobLine, product: "PPF", months: 60 });
+  assert.ok((await job()).warranties.some((x: { id: number }) => x.id === w.id));
+  const found = (await S.warranties.searchWarranties(ctx(), (await job()).no)).find((x) => x.id === w.id);
+  assert.ok(found, "found by the job number");
+  assert.ok((await S.warranties.searchWarranties(ctx(), "778899")).some((x) => x.id === w.id), "and by the plate");
+  const noCar = await S.warranties.createWarranty(ctx(), { key: key(), saleLineId: jobLine, product: "PPF", months: 60, car: null });
+  assert.ok(!(await S.warranties.searchWarranties(ctx(), "778899")).some((x) => x.id === noCar.id), "\"No car\" is kept");
+
+  // Sold without a customer, then a warranty names them: it is their purchase, and stops being so if it is cancelled.
+  const a = await newItem("Named later", 20000);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 5, packCostDh: 8000 });
+  const sale = await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "card", amountDh: 20000 }] });
+  const line = (await S.sales.getSale(ctx(), sale.id))!.lines[0].id;
+  const named = await S.warranties.createWarranty(ctx(), { key: key(), saleLineId: line, customer: { mobile: "66690002", name: "Named Later" }, product: "Coating", months: 12 });
+  const them = (await S.customers.searchCustomers(ctx(), "66690002"))[0];
+  assert.ok(them.last_day);
+  const page = async () => (await S.customers.customerPage(ctx(), them.id))!;
+  assert.deepEqual((await page()).timeline.filter((x) => x.what === "sale").map((x) => x.no), [sale.no]);
+  assert.equal(them.owes_dh, 0);
+  assert.ok((await S.sales.listSales(ctx(), { q: "66690002" })).some((x) => x.id === sale.id));
+  // The answer that counts is the latest by its date, not by when it was typed in.
+  const list = async () => (await S.campaigns.campaignList(ctx(), { variantIds: a.ids })).people.find((p) => p.id === them.id);
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: them.id, allowed: true, day: "2027-05-08", source: "In the shop" });
+  assert.equal((await list())?.spent_dh, 20000);
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: them.id, allowed: false, day: "2027-05-09", source: "Phone" });
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: them.id, allowed: true, day: "2027-05-01", source: "In the shop" });
+  assert.equal(await list(), undefined);
+  assert.equal((await page()).marketing.latest?.allowed, false);
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: them.id, allowed: true, day: "2027-05-10", source: "In the shop" });
+  assert.ok(await list());
+  await S.warranties.cancelWarranty(ctx(), { id: named.id, reason: "Wrong person" });
+  assert.equal(await list(), undefined);
+  assert.equal((await page()).timeline.filter((x) => x.what === "sale").length, 0);
+
+  // Two cars of the same model, one without a plate yet.
+  await S.customers.saveCar(ctx(), { customerId: them.id, plate: "12345", make: "Toyota", model: "Camry", year: 2022 });
+  await S.customers.saveCar(ctx(), { customerId: them.id, make: "Toyota", model: "Camry", year: 2022 });
+  assert.deepEqual((await page()).cars.map((c) => c.plate).sort(), ["12345", null].sort());
+
+  // Counted after midnight, with no cash moved since: it is last evening's count.
+  await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 20000 }] });
+  const nights = async (time: string) => {
+    clock = Date.parse(time);
+    const view = await S.money.dayCloseView(ctx());
+    const { differenceDh } = await S.money.closeDay(ctx(), { key: key(), countedDh: view.expectedDh, expectedDh: view.expectedDh });
+    assert.equal(differenceDh, 0);
+    const after = await S.money.dayCloseView(ctx());
+    assert.equal(after.counts[0].day, view.day);
+    return [view.today, view.day];
+  };
+  assert.deepEqual(await nights("2027-05-10T21:30:00Z"), ["2027-05-11", "2027-05-10"]);
+  assert.deepEqual(await nights("2027-05-10T21:40:00Z"), ["2027-05-11", "2027-05-11"], "a second one is the new day's");
+  assert.deepEqual(await nights("2027-05-12T02:30:00Z"), ["2027-05-12", "2027-05-12"], "from 05:00 it is today");
+  clock = Date.parse("2027-05-12T21:30:00Z");
+  await S.money.moveCash(ctx(), { key: key(), kind: "cash_in", amountDh: 100, note: "Change" });
+  assert.deepEqual(await nights("2027-05-12T21:35:00Z"), ["2027-05-13", "2027-05-13"], "cash already moved today");
+  await booksOk();
+});
+
+test("film on the shelf before its first delivery, and items that are no longer sold", async () => {
+  clock = Date.parse("2027-05-20T08:00:00Z");
+  const film = (await S.products.listItems(ctx())).filter((i) => i.unit === "film" && i.pack_base === 1500 && !i.counted);
+  assert.ok(film.length >= 2, "two rolls that were never counted");
+  const get = async (id: number) => (await S.products.getItem(ctx(), id))!;
+  const receive = (id: number, more = {}) => S.stock.receiveDelivery(ctx(), { key: key(), lines: [{ variantId: id, qty: 1, costDh: 150000, ...more }], supplierName: "Film Supplier", paidDh: 150000, method: "bank" });
+  await receive(film[0].id, { shelfBefore: 2, shelfLooseCm: 450 });
+  assert.equal((await get(film[0].id)).stock, "3 rolls + 4.5 m");
+  await receive(film[0].id, { shelfLooseCm: 450 });
+  assert.equal((await get(film[0].id)).stock, "4 rolls + 4.5 m", "counted already: only the delivery");
+  await receive(film[1].id, { shelfLooseCm: 300 });
+  assert.equal((await get(film[1].id)).stock, "1 roll + 3 m");
+
+  const a = await newItem("Stopped", 4000);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 0, packCostDh: 1000 });
+  assert.equal(await S.products.getRemovedItem(ctx(), a.ids[0]), null, "still sold");
+  await db.query("UPDATE products SET archived = true WHERE id = $1", [a.productId]);
+  assert.equal(await S.products.getItem(ctx(), a.ids[0]), null);
+  assert.equal((await S.products.getRemovedItem(ctx(), a.ids[0]))?.id, a.ids[0]);
+  assert.ok((await S.stock.itemHistory(ctx(), a.ids[0])).length > 0);
   await booksOk();
 });
 

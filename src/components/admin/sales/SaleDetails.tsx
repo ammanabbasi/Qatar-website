@@ -1,6 +1,7 @@
 /** One past sale: what was sold, how it was paid, what happened since, and what can still be done. */
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { CHANNEL, formatDh, fullDay, METHOD, mobileLabel, momentLabel } from "@/components/admin/format";
 import { Badge, Body, Facts, LinkButton, Notice, PageHead, Panel, Row, Rows } from "@/components/admin/ui";
 import type { SaleView } from "@/lib/admin/services/sales";
@@ -8,6 +9,7 @@ import type { Settings } from "@/lib/admin/services/settings";
 import { backLines, deliveryLeft, paidMostlyBy } from "./back";
 import { CancelSale } from "./CancelSale";
 import { allReturned, giveBack, isCancelled, salePaper } from "./doc";
+import { LineCost } from "./LineCost";
 import { SendBar, Share, SharePanel } from "./ShareDoc";
 import { ShortNotice } from "./ShortNotice";
 
@@ -41,9 +43,12 @@ export function SaleDetails({ sale, shop, may, justReturned }: { sale: SaleView;
             <Panel title="Items" pad={false}>
               <Rows>
                 {sale.lines.map((l) => (
-                  <Row key={l.id} title={l.size_en ? `${l.name_en} (${l.size_en})` : l.name_en}
-                    sub={<><span className="block">{l.qty} × {formatDh(l.unit_dh)}</span>{l.returned_qty > 0 && <Badge tone="gold">{l.returned_qty} returned</Badge>}</>}
-                    end={formatDh(l.line_dh)} />
+                  <Fragment key={l.id}>
+                    <Row title={l.size_en ? `${l.name_en} (${l.size_en})` : l.name_en}
+                      sub={<><span className="block">{l.qty} × {formatDh(l.unit_dh)}</span>{l.returned_qty > 0 && <Badge tone="gold">{l.returned_qty} returned</Badge>}</>}
+                      end={formatDh(l.line_dh)} />
+                    {may.costs && l.kind === "service" && l.cost_dh === null && <li className="px-4 py-2"><LineCost lineId={l.id} name={l.name_en} qty={l.qty} /></li>}
+                  </Fragment>
                 ))}
               </Rows>
               <div className="border-t border-line p-4">

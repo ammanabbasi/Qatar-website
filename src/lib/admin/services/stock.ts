@@ -95,6 +95,7 @@ export async function receiveDelivery(ctx: Ctx, raw: unknown) {
         qty: int(l.qty, `the quantity of ${itemName(v)}`, 1, 100_000),
         costDh: int(l.costDh, `the cost of ${itemName(v)}`, 0),
         shelfBefore: optInt(l.shelfBefore, `what was already on the shelf`, 0, 1_000_000),
+        looseBefore: v.unit === "film" ? optInt(l.shelfLooseCm, "the loose metres", 0, 1_000_000) : null,
         batch: optText(l.batchNo, 80),
       };
     });
@@ -112,8 +113,8 @@ export async function receiveDelivery(ctx: Ctx, raw: unknown) {
     const waiting = new Set<number>();
     for (const l of parsed) {
       const packCost = mulDiv(l.costDh, 1, l.qty);
-      if (l.v.counted_at === null && l.shelfBefore !== null) {
-        await countLocked(client, ctx, l.v, l.shelfBefore * l.v.pack_base, l.v.last_cost_dh === null ? packCost : null, `Counted when ${no} arrived`);
+      if (l.v.counted_at === null && (l.shelfBefore !== null || l.looseBefore !== null)) {
+        await countLocked(client, ctx, l.v, (l.shelfBefore ?? 0) * l.v.pack_base + (l.looseBefore ?? 0), l.v.last_cost_dh === null ? packCost : null, `Counted when ${no} arrived`);
       }
       // Old units with no cost take this delivery's cost, so the average is never a guess of zero.
       await setLastCost(client, ctx, l.v, packCost);
