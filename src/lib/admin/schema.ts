@@ -664,4 +664,15 @@ END $f$;
 CREATE CONSTRAINT TRIGGER returns_settled AFTER INSERT ON returns DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION return_is_settled();
 `,
   },
+  {
+    id: 2,
+    name: "what each form already saved",
+    sql: `
+CREATE TABLE saves (
+  key text PRIMARY KEY,
+  print text NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+`,
+  },
 ];

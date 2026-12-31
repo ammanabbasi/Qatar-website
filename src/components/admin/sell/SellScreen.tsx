@@ -89,7 +89,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
       ...basketInput(basket, priced), key: basket.key, customer: customerInput(basket.customer), payments, cashGivenDh, expectedTotalDh: priced.totalDh, foundItems: basket.found, leadId: basket.leadId, quoteId: basket.quoteId,
     });
     if (!done) return;
-    if (done.again && done.totalDh !== priced.totalDh) {
+    if (done.again && done.changed) {
       // The first try did arrive, and the basket was changed after it.
       setEarlier({ id: done.id, no: done.no, totalDh: done.totalDh });
       change({ key: emptyBasket().key });

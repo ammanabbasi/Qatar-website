@@ -3,20 +3,22 @@
 import { cookies } from "next/headers";
 import { changePassword, deviceName, endAllSessions, endSession, isKnownDevice, renewLink, setUpOwner, signIn } from "@/lib/admin/auth";
 import { hasDatabase } from "@/lib/admin/db";
-import { AppError } from "@/lib/admin/input";
+import { AppError, asObject } from "@/lib/admin/input";
 import { adminRoute, cookieNames, cookieOptions, sameSite } from "@/lib/admin/session";
 import { clientAddress } from "@/lib/rate-limit";
+import { readBody } from "@/lib/read-body";
 
 const answer = (status: number, body: unknown) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {
   try {
-    const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const jar = await cookies();
     const names = cookieNames();
+    // Before anything is read: a stranger gets "not found".
+    if (!sameSite(request) || !hasDatabase() || !(await isKnownDevice(jar.get(names.device)?.value))) return new Response("Not found", { status: 404 });
+    const input = asObject(JSON.parse((await readBody(request, 10_000)) || "{}"));
 
     if (input.action === "sign_in") {
-      if (!sameSite(request) || !hasDatabase() || !(await isKnownDevice(jar.get(names.device)?.value))) return new Response("Not found", { status: 404 });
       if ((await setUpOwner()) === "no_password_yet") return answer(400, { ok: false, code: "not_set_up", message: "The first password has not been set in Railway yet." });
       const result = await signIn(input.username, input.password, { ip: clientAddress(request), device: deviceName(request.headers.get("user-agent") ?? ""), known: jar.get(names.known)?.value });
       if (!result.ok) {

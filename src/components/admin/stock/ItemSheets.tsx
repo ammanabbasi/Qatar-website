@@ -5,7 +5,7 @@
 import { useState } from "react";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { latinDigits, parseAmount } from "../format";
-import { ActionError, Button, Choice, CountField, MoneyField, Notice, parseCount, Sheet, TextField, toast, Toggle, typedAmount, useAction } from "../ui";
+import { ActionError, Button, Choice, CountField, MoneyField, Notice, parseCount, Sheet, TextField, toast, Toggle, typedAmount, useAction, useSaveKey } from "../ui";
 import { cmOf } from "./words";
 
 type SheetProps = { item: ItemRow; open: boolean; onClose: () => void; onSaved: () => void };
@@ -17,12 +17,14 @@ export function DamageSheet({ item, open, onClose, onSaved, onCount }: SheetProp
   const [metres, setMetres] = useState("");
   const [note, setNote] = useState("");
   const save = useAction("stock.writeoff");
+  const [key, renew] = useSaveKey();
   const qty = packs.trim() === "" ? 0 : parseCount(packs);
   const cm = metres.trim() === "" ? 0 : cmOf(metres);
   const ready = qty !== null && cm !== null && (qty > 0 || cm > 0) && note.trim() !== "";
   const submit = async () => {
     if (!ready) return;
-    if (!(await save.run({ variantId: item.id, reason, qty, ...(film ? { looseCm: cm } : {}), note }))) return;
+    if (!(await save.run({ key: key(), variantId: item.id, reason, qty, ...(film ? { looseCm: cm } : {}), note }))) return;
+    renew();
     toast(reason === "damaged" ? "Damaged stock taken off" : "Shop use taken off");
     onSaved();
   };

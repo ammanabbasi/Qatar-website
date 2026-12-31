@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { paymentsOf, startPaying, type PayMethod } from "@/components/admin/PaySheet";
+import { startPaying, type PayMethod } from "@/components/admin/PaySheet";
 import { formatDh } from "@/components/admin/format";
 import { ActionError, Button, Panel, TillBar, toast, useAction, useSaveKey } from "@/components/admin/ui";
-import { backTotal, picked, startPicks, type BackLine, type Picks } from "./back";
+import { backTotal, givingBack, refundsOf, picked, startPicks, type BackLine, type Picks } from "./back";
 import { ComingBack, DeliveryToggle, noReason, Reason, reasonText, RefundHow, useReloadWhenStale } from "./ReturnParts";
 
-export function ReturnForm({ saleId, lines, deliveryDh, hasCustomer, paidBy }: { saleId: number; lines: BackLine[]; deliveryDh: number; hasCustomer: boolean; paidBy: PayMethod }) {
+export function ReturnForm({ saleId, lines, deliveryDh, unpaidDh, hasCustomer, paidBy }: { saleId: number; lines: BackLine[]; deliveryDh: number; unpaidDh: number; hasCustomer: boolean; paidBy: PayMethod }) {
   const router = useRouter();
   const [picks, setPicks] = useState<Picks>(() => startPicks(lines));
   const goodsLeft = lines.some((l) => l.left > 0);
@@ -26,8 +26,9 @@ export function ReturnForm({ saleId, lines, deliveryDh, hasCustomer, paidBy }: {
   const theirs = chosen === sent && save.error?.code === "refund_total" ? (save.error.data as { totalDh?: number } | undefined)?.totalDh : undefined;
   const total = theirs ?? backTotal(lines, picks, delivery ? deliveryDh : 0);
   const reason = reasonText(why);
-  const refunds = paymentsOf(how, total);
+  const refunds = refundsOf(how, total, unpaidDh);
   const nothing = back.length === 0 && !delivery;
+  const giving = givingBack(total, unpaidDh);
   const missing = nothing ? "Choose what is coming back" : !reason ? "Say why" : !refunds ? "Check the refund" : null;
 
   async function submit() {
@@ -48,12 +49,12 @@ export function ReturnForm({ saleId, lines, deliveryDh, hasCustomer, paidBy }: {
         <Panel>
           <div className="flex flex-col gap-4">
             <Reason value={why} onChange={setWhy} choices={["Changed their mind", "Wrong item", "Faulty"]} />
-            {total > 0 && <RefundHow totalDh={total} value={how} onChange={setHow} hasCustomer={hasCustomer} />}
+            {total > 0 && <RefundHow totalDh={total} unpaidDh={unpaidDh} value={how} onChange={setHow} hasCustomer={hasCustomer} />}
           </div>
         </Panel>
       )}
       <ActionError error={save.error} />
-      <TillBar label={missing ?? "Give back"} amount={nothing ? undefined : formatDh(total)}>
+      <TillBar label={missing ?? giving.label} amount={nothing ? undefined : formatDh(giving.dh)}>
         <Button kind="main" size="lg" busy={save.busy} disabled={missing !== null} onClick={submit}>Save return</Button>
       </TillBar>
     </>

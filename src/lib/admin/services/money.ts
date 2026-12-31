@@ -4,6 +4,7 @@ import { logActivity, need, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, date, int, oneOf, optInt, optText, text } from "../input";
 import { formatDh } from "../money";
+import { savedBefore } from "../once";
 
 export const EXPENSE_KINDS = ["Rent", "Salaries", "Electricity & water", "Phone & internet", "Delivery & fuel", "Advertising", "Shop supplies", "Bank & card fees", "Government fees", "Other"] as const;
 
@@ -19,8 +20,7 @@ export async function addExpense(ctx: Ctx, raw: unknown) {
   const paidTo = optText(input.paidTo, 120);
   const note = optText(input.note, 500);
   return tx(async (client) => {
-    const seen = await client.query<{ id: number }>("SELECT id FROM expenses WHERE key = $1", [key]);
-    if (seen.rows[0]) return { id: seen.rows[0].id };
+    if (await savedBefore(client, key, input)) return (await client.query<{ id: number }>("SELECT id FROM expenses WHERE key = $1", [key])).rows[0];
     const { rows } = await client.query<{ id: number }>(
       "INSERT INTO expenses (key, category, amount_dh, method, paid_to, note, day, at, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",
       [key, category, amount, method, paidTo, note, day, ctx.now, ctx.accountId],
@@ -119,8 +119,7 @@ export async function closeDay(ctx: Ctx, raw: unknown) {
   if (takenOut > counted) throw new AppError("You cannot take out more than you counted.");
   return tx(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('cash-count'))");
-    const seen = await client.query<{ difference_dh: number }>("SELECT difference_dh FROM cash_counts WHERE key = $1", [key]);
-    if (seen.rows[0]) return { differenceDh: seen.rows[0].difference_dh };
+    if (await savedBefore(client, key, input)) return { differenceDh: (await client.query<{ n: number }>("SELECT difference_dh AS n FROM cash_counts WHERE key = $1", [key])).rows[0].n };
     const d = await drawer(client);
     // The very first count: the float the shop already had in the drawer.
     const float = d.started ? 0 : (optInt(input.openingDh, "the cash the drawer started with") ?? 0);
@@ -149,8 +148,7 @@ export async function moveCash(ctx: Ctx, raw: unknown) {
   const amount = int(input.amountDh, "the amount", 1);
   const why = text(input.note, "why", 300);
   return tx(async (client) => {
-    const seen = await client.query("SELECT 1 FROM payments WHERE key = $1", [key]);
-    if (seen.rows[0]) return { ok: true };
+    if (await savedBefore(client, key, input)) return { ok: true };
     await client.query("INSERT INTO payments (kind, method, amount_dh, note, key, day, at, created_by) VALUES ($1,'cash',$2,$3,$4,$5,$6,$7)", [
       kind, kind === "cash_in" ? amount : -amount, why, key, shopDay(ctx.now), ctx.now, ctx.accountId,
     ]);

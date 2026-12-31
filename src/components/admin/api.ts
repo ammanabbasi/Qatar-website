@@ -34,9 +34,17 @@ async function send<T>(url: string, init: RequestInit): Promise<T> {
   return body.data as T;
 }
 
+/** Keys whose first tap did save something else than what the form says now: saving again is a new record. */
+export const spentKeys = new Set<unknown>();
+
 /** Runs one action from src/lib/admin/ops.ts, for example call("sell.save", { … }). */
-export function call<K extends OpName>(op: K, input: unknown = {}): Promise<Json<OpResult<K>>> {
-  return send("/api/admin/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, input }) });
+export async function call<K extends OpName>(op: K, input: unknown = {}): Promise<Json<OpResult<K>>> {
+  try {
+    return await send("/api/admin/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, input }) });
+  } catch (err) {
+    if ((err as CallError).code === "saved_before") spentKeys.add((input as { key?: unknown }).key);
+    throw err;
+  }
 }
 
 export function callSession(input: Record<string, unknown>): Promise<Record<string, never>> {

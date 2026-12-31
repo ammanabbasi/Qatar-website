@@ -10,7 +10,8 @@ import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../c
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text, type Input } from "../input";
 import { allocate, formatDh, mulDiv, saleTotals, siteDiscount, type Totals } from "../money";
-import { lockBalance, resolveCustomer } from "./customers";
+import { savedBefore, saveState } from "../once";
+import { lockBalance, OWES, resolveCustomer, unpaidOf } from "./customers";
 import { costOut, formatStock, itemName, lockVariants, moveStock, type LockedVariant } from "./ledger";
 import { countLocked } from "./stock";
 import { getSetting } from "./settings";
@@ -224,11 +225,15 @@ function variantIds(input: Input): number[] {
 
 export type SaleResult = { id: number; no: string; totalDh: number; changeDh: number; again?: boolean };
 
-export async function makeSale(ctx: Ctx, raw: unknown): Promise<SaleResult> {
+export async function makeSale(ctx: Ctx, raw: unknown): Promise<SaleResult & { changed: boolean }> {
   need(ctx, "sell");
   const input = asObject(raw);
   const key = saveKey(input.key);
-  return tx((client) => makeSaleIn(client, ctx, input, key));
+  return tx(async (client) => {
+    // Cash handed over and stock corrected on the way are not what was sold: they may differ on a second tap.
+    const state = await saveState(client, key, { ...input, cashGivenDh: null, foundItems: null });
+    return { ...(await makeSaleIn(client, ctx, input, key)), changed: state === "changed" };
+  });
 }
 
 /** In an open transaction, so an exchange can take goods back and sell the new ones together. */
@@ -304,8 +309,7 @@ export async function saveQuote(ctx: Ctx, raw: unknown) {
   const key = saveKey(input.key);
   const until = optDate(input.validUntil, "the last day");
   return tx(async (client) => {
-    const seen = await client.query<{ id: number; no: string }>("SELECT id, no FROM quotes WHERE key = $1", [key]);
-    if (seen.rows[0]) return seen.rows[0];
+    if (await savedBefore(client, key, input)) return (await client.query<{ id: number; no: string }>("SELECT id, no FROM quotes WHERE key = $1", [key])).rows[0];
     const items = await lockVariants(client, variantIds(input));
     const sale = await readSale(client, ctx, input, items);
     if (sale.lines.length === 0) throw new AppError("Add at least one item.");
@@ -433,6 +437,7 @@ export async function getSale(ctx: Ctx, id: number) {
     ),
     db.query<{ id: number; no: string; product: string; ends_on: string }>("SELECT id, no, product, ends_on FROM warranties WHERE sale_id = $1 AND void_at IS NULL ORDER BY id", [id]),
   ]);
+  const owes = s.customer_id === null ? 0 : (await db.query<{ n: number }>(`SELECT ${OWES} AS n FROM customers c WHERE c.id = $1`, [s.customer_id])).rows[0].n;
   const costs = can(ctx, "costs");
   const costMissing = lines.rows.some((l) => l.cost_dh === null && l.returned_qty < l.qty);
   return {
@@ -442,6 +447,8 @@ export async function getSale(ctx: Ctx, id: number) {
     payments: payments.rows,
     returns: returns.rows.map((r) => ({ ...r, at: r.at.toISOString() })),
     warranties: warranties.rows,
+    /** Put on account and still owed: a refund comes off this before any money goes back. */
+    unpaidDh: await unpaidOf(db, id, owes),
     /** What stays after returns, the delivery fee included, as the Money page counts it. */
     profitDh: costs && !costMissing ? lines.rows.reduce((a, l) => a + l.net_dh - l.returned_net_dh - ((l.cost_dh ?? 0) - l.returned_cost_dh!), 0) + s.delivery_dh - returns.rows.reduce((a, r) => a + r.delivery_dh, 0) : null,
     costMissing: costs && costMissing,

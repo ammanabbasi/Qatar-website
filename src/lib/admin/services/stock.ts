@@ -4,6 +4,7 @@ import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../c
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, bool, date, int, list, oneOf, optInt, optText, text, type Input } from "../input";
 import { formatDh, mulDiv } from "../money";
+import { savedBefore } from "../once";
 import { costOut, formatStock, itemName, lockVariants, moveStock, setLastCost, setLineCost, shippedBase, valueIn, type LockedVariant } from "./ledger";
 import { fillJobCosts } from "./jobs";
 import { resolveSupplier } from "./suppliers";
@@ -145,11 +146,13 @@ export async function receiveDelivery(ctx: Ctx, raw: unknown) {
 export async function writeOff(ctx: Ctx, raw: unknown) {
   need(ctx, "stock.change");
   const input = asObject(raw);
+  const key = saveKey(input.key);
   const id = int(input.variantId, "the item", 1);
   const reason = oneOf(input.reason, ["damaged", "own_use"] as const, "a reason");
   const note = text(input.note, "what happened", 300);
   return tx(async (client) => {
     const v = (await lockVariants(client, [id])).get(id)!;
+    if (await savedBefore(client, key, input)) return { onHand: v.on_hand, label: formatStock(v, v.on_hand), costDh: null };
     const base = countedBase(v, input);
     if (base <= 0) throw new AppError("Enter how many.");
     if (v.counted_at === null) throw new AppError(`Count ${itemName(v)} first, then record the damage.`, "not_counted");

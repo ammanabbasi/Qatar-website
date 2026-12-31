@@ -9,6 +9,7 @@ import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../c
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text } from "../input";
 import { formatDh, mulDiv } from "../money";
+import { savedBefore } from "../once";
 import { lockBalance, resolveCustomer, upsertCar } from "./customers";
 import { costOut, formatStock, itemName, lockVariants, moveStock, valueIn, type LockedVariant } from "./ledger";
 import { METHODS, recordSale, type Method } from "./sales";
@@ -47,8 +48,7 @@ export async function saveJob(ctx: Ctx, raw: unknown) {
     const old = id === null ? null : await lockJob(client, id);
     if (old) mustBeOpen(old);
     if (key) {
-      const seen = await client.query<{ id: number; no: string }>("SELECT id, no FROM jobs WHERE key = $1", [key]);
-      if (seen.rows[0]) return seen.rows[0];
+      if (await savedBefore(client, key, input)) return (await client.query<{ id: number; no: string }>("SELECT id, no FROM jobs WHERE key = $1", [key])).rows[0];
     }
     const customerId = old?.customer_id ?? (await resolveCustomer(client, ctx, input.customer));
     if (customerId === null) throw new AppError("Add the customer's mobile number.", "needs_customer");
@@ -85,10 +85,12 @@ export async function saveJob(ctx: Ctx, raw: unknown) {
 export async function useFilm(ctx: Ctx, raw: unknown) {
   need(ctx, "stock.change");
   const input = asObject(raw);
+  const key = saveKey(input.key);
   const jobId = int(input.jobId, "the job", 1);
   const base = int(input.lengthCm, "how many metres were used", 1, 1_000_000);
   return tx(async (client) => {
     const job = await lockJob(client, jobId);
+    if (await savedBefore(client, key, input)) return { ok: true };
     mustBeOpen(job);
     const v = (await lockVariants(client, [int(input.variantId, "the film", 1)])).values().next().value as LockedVariant;
     if (v.unit !== "film") throw new AppError(`${itemName(v)} is not a film.`);
@@ -141,6 +143,7 @@ export async function finishJob(ctx: Ctx, raw: unknown) {
   const jobId = int(input.jobId, "the job", 1);
   return tx(async (client) => {
     const job = await lockJob(client, jobId);
+    await savedBefore(client, key, input);
     if (job.status === "done" && job.sale_id !== null) {
       const { rows } = await client.query<{ id: number; no: string }>("SELECT id, no FROM sales WHERE id = $1", [job.sale_id]);
       return { saleId: rows[0].id, saleNo: rows[0].no, warrantyId: null as number | null, again: true };

@@ -4,6 +4,7 @@ import { addMonths, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, date, int, oneOf, optInt, optText, text, type Input } from "../input";
 import { latinDigits } from "../money";
+import { savedBefore } from "../once";
 import { warrantyState, type WarrantyState } from "../warranty-state";
 import { resolveCustomer, upsertCar } from "./customers";
 
@@ -96,6 +97,7 @@ export async function createWarranty(ctx: Ctx, raw: unknown) {
   const input = asObject(raw);
   const key = saveKey(input.key);
   return tx(async (client) => {
+    await savedBefore(client, key, input); // the same again: createWarrantyIn finds it by its key
     const lineId = optInt(input.saleLineId, "the item", 1);
     let saleId: number | null = null;
     let customerId: number | null = null;
@@ -136,8 +138,7 @@ export async function addClaim(ctx: Ctx, raw: unknown) {
   const id = int(input.warrantyId, "the warranty", 1);
   const problem = text(input.problem, "what is wrong", 1000);
   return tx(async (client) => {
-    const seen = await client.query<{ id: number; no: string }>("SELECT id, no FROM claims WHERE key = $1", [key]);
-    if (seen.rows[0]) return seen.rows[0];
+    if (await savedBefore(client, key, input)) return (await client.query<{ id: number; no: string }>("SELECT id, no FROM claims WHERE key = $1", [key])).rows[0];
     const { rows } = await client.query<{ void_at: Date | null; starts_on: string; ends_on: string; no: string }>("SELECT void_at, starts_on, ends_on, no FROM warranties WHERE id = $1", [id]);
     if (!rows[0]) throw new AppError("That warranty was not found.");
     const no = await nextNo(client, "claim");

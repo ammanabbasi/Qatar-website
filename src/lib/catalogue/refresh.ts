@@ -3,6 +3,7 @@
  * after a new release starts. Runs on the server that serves the pages.
  */
 
+import { hiddenProductSlugs } from "./from-db";
 import { getCatalogueNow } from "./index";
 
 /** Pages rendered at the same time while refreshing: gentle enough to serve visitors meanwhile. */
@@ -12,15 +13,17 @@ function localOrigin(): string {
   return `http://127.0.0.1:${process.env.PORT?.trim() || "3000"}`;
 }
 
-/** Every page that shows products, most looked-at first. */
+/** Every page that shows products, or did, most looked-at first. */
 export async function cataloguePages(): Promise<string[]> {
-  const { products } = await getCatalogueNow();
+  const { products, source } = await getCatalogueNow();
+  const hidden = source === "database" ? await hiddenProductSlugs().catch(() => []) : [];
   const { ARTICLES } = await import("@/data/articles");
   const { BRAND_LANDING_PAGES, CATEGORY_LANDING_PAGES } = await import("@/data/categoriesAndBrands");
   const paths = [
     "",
     "/b2c/products",
     ...products.map((p) => `/b2c/products/${p.slug}`),
+    ...hidden.map((slug) => `/b2c/products/${slug}`),
     ...CATEGORY_LANDING_PAGES.map((c) => `/b2c/categories/${c.slug}`),
     ...BRAND_LANDING_PAGES.map((b) => `/b2c/brands/${b.slug}`),
     "/b2c/cart",

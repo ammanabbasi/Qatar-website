@@ -19,7 +19,7 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
     <>
       <PageHead title="Return items" back={`/admin/sales/${sale.id}`} sub={`Sale ${sale.no}, ${formatDh(sale.total_dh)}`} />
       <Body>
-        <ReturnForm saleId={sale.id} lines={backLines(sale)} deliveryDh={deliveryLeft(sale)} hasCustomer={hasCustomer} paidBy={paidMostlyBy(sale.payments, hasCustomer)} />
+        <ReturnForm saleId={sale.id} lines={backLines(sale)} deliveryDh={deliveryLeft(sale)} unpaidDh={sale.unpaidDh} hasCustomer={hasCustomer} paidBy={paidMostlyBy(sale, hasCustomer)} />
       </Body>
     </>
   );

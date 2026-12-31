@@ -29,9 +29,10 @@ export default async function ExchangePage({ params }: { params: Promise<{ id: s
           saleId={sale.id}
           lines={backLines(sale)}
           deliveryDh={deliveryLeft(sale)}
+          unpaidDh={sale.unpaidDh}
           channel={CHANNELS.find((c) => c === sale.channel) ?? "walkin"}
           customer={customer}
-          paidBy={paidMostlyBy(sale.payments, customer !== null)}
+          paidBy={paidMostlyBy(sale, customer !== null)}
         />
       </Body>
     </>

@@ -32,9 +32,9 @@ export function defaultSocialImage(locale: Locale): SocialImage {
   };
 }
 
-/** Per-product card from `npm run og:products` — `public/og/products/<slug>.jpg`. A product added in the admin has none, so its own photo stands in. */
+/** Per-product card from `npm run og:products` — `public/og/products/<slug>.jpg`. It is made from the photo in the code: a product added in the admin, or given a new main photo there, shares that photo instead. */
 export function productSocialImage(product: { slug: string; images: string[] }, alt: string): SocialImage {
-  if (PRODUCTS.some((p) => p.slug === product.slug)) return { url: `${SITE.url}/og/products/${product.slug}.jpg`, ...SOCIAL_IMAGE_SIZE, alt };
+  if (PRODUCTS.some((p) => p.slug === product.slug && p.images[0] === product.images[0])) return { url: `${SITE.url}/og/products/${product.slug}.jpg`, ...SOCIAL_IMAGE_SIZE, alt };
   return { url: `${SITE.url}${encodeURI(product.images[0])}`, alt };
 }
 

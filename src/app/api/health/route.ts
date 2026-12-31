@@ -1,8 +1,9 @@
 /**
  * GET /api/health — Railway's readiness check (set on the service): the server
  * answers. Configuration is checked by the routes that need it, so a missing
- * secret never takes the whole site down. After a release it waits, two
- * minutes at most, until the pages show today's prices and stock.
+ * secret never takes the whole site down. A new release answers "starting"
+ * until its pages show today's prices and stock (src/lib/admin/boot.ts).
+ * Railway asks only while releasing, never of a release already running.
  */
 import { bootSettled } from "@/lib/admin/boot";
 

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatDh, itemLabel, latinDigits } from "@/components/admin/format";
 import { ItemPicker } from "@/components/admin/ItemPicker";
-import { ActionError, Button, Panel, Row, Rows, Sheet, TextField, toast, useAction } from "@/components/admin/ui";
+import { ActionError, Button, Panel, Row, Rows, Sheet, TextField, toast, useAction, useSaveKey } from "@/components/admin/ui";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { parseMetres } from "./metres";
 
@@ -22,6 +22,7 @@ export function FilmPanel({ jobId, film, mayChange }: { jobId: number; film: Use
   const [roll, setRoll] = useState("");
   const use = useAction("job.film");
   const undo = useAction("job.filmback");
+  const [key, renew] = useSaveKey();
   const lengthCm = parseMetres(typed);
 
   const close = () => {
@@ -30,7 +31,8 @@ export function FilmPanel({ jobId, film, mayChange }: { jobId: number; film: Use
   };
   const record = async () => {
     if (!item || lengthCm === null) return;
-    if (!(await use.run({ jobId, variantId: item.id, lengthCm, rollNo: roll }))) return;
+    if (!(await use.run({ key: key(), jobId, variantId: item.id, lengthCm, rollNo: roll }))) return;
+    renew();
     toast("Film used recorded");
     setTyped("");
     setRoll("");

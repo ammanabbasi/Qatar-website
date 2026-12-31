@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { MethodPicker, type Paying } from "@/components/admin/PaySheet";
 import { formatDh } from "@/components/admin/format";
-import { Choice, Panel, Stepper, TextField, Toggle } from "@/components/admin/ui";
+import { Choice, Notice, Panel, Stepper, TextField, Toggle } from "@/components/admin/ui";
 import type { BackLine, Condition, Picks } from "./back";
 
 /**
@@ -16,7 +16,7 @@ import type { BackLine, Condition, Picks } from "./back";
 export function useReloadWhenStale(error: { code: string } | null) {
   const router = useRouter();
   useEffect(() => {
-    if (error && ["refund_total", "too_many", "total_changed"].includes(error.code)) router.refresh();
+    if (error && ["refund_total", "too_many", "total_changed", "owes_first", "saved_before"].includes(error.code)) router.refresh();
   }, [error, router]);
 }
 
@@ -71,12 +71,16 @@ export function Reason({ value, onChange, choices }: { value: Why; onChange: (wh
   );
 }
 
-export function RefundHow({ totalDh, value, onChange, hasCustomer }: { totalDh: number; value: Paying; onChange: (v: Paying) => void; hasCustomer: boolean }) {
+/** `unpaidDh`: what they still owe for this sale. That comes off their account first, so there is only something to choose for the rest. */
+export function RefundHow({ totalDh, unpaidDh, value, onChange, hasCustomer }: { totalDh: number; unpaidDh: number; value: Paying; onChange: (v: Paying) => void; hasCustomer: boolean }) {
+  const debt = Math.min(totalDh, unpaidDh);
+  const rest = totalDh - debt;
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="font-medium">How does the money go back?</p>
-      <MethodPicker verb="Refund" totalDh={totalDh} value={value} onChange={onChange}
-        limits={{ account: hasCustomer ? { maxDh: Number.MAX_SAFE_INTEGER, hint: "Their account" } : { maxDh: 0, hint: "No customer on this sale" } }} />
+      {debt > 0 && <Notice tone="info" title={`${formatDh(debt)} comes off what they owe`}>They have not paid {rest > 0 ? "that part" : "for this"} yet.{rest === 0 && " Give no money back."}</Notice>}
+      {rest > 0 && <p className="font-medium">How does {debt > 0 ? `the other ${formatDh(rest)}` : "the money"} go back?</p>}
+      {rest > 0 && <MethodPicker verb="Refund" totalDh={rest} value={value} onChange={onChange}
+        limits={{ account: hasCustomer ? { maxDh: Number.MAX_SAFE_INTEGER, hint: "Their account" } : { maxDh: 0, hint: "No customer on this sale" } }} />}
     </div>
   );
 }

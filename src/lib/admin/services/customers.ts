@@ -4,6 +4,7 @@ import { can, logActivity, need, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, bool, date, int, mobile, oneOf, optInt, optText, text, type Input } from "../input";
 import { formatDh, latinDigits } from "../money";
+import { savedBefore } from "../once";
 import { warrantyState } from "../warranty-state";
 
 /** What a customer owes: put on account, less what they paid back. Below zero = the shop holds money for them. */
@@ -49,6 +50,20 @@ export async function lockBalance(client: Db, customerId: number) {
   if (!rows[0]) throw new AppError("That customer was not found.");
   const owes = await client.query<{ owes_dh: number }>(`SELECT ${OWES} AS owes_dh FROM customers c WHERE c.id = $1`, [customerId]);
   return { ...rows[0], owes_dh: owes.rows[0].owes_dh };
+}
+
+/**
+ * What of this sale was never paid: put on account and still owed. A refund comes off this first.
+ * Goods taken in exchange carry the debt of the sale they were exchanged from.
+ */
+export async function unpaidOf(client: Db, saleId: number, owesDh: number): Promise<number> {
+  const { rows } = await client.query<{ n: number }>(
+    `WITH RECURSIVE chain(id) AS (SELECT $1::int UNION SELECT r.sale_id FROM chain c JOIN sales s ON s.id = c.id JOIN returns r ON r.id = s.exchange_return_id)
+     SELECT coalesce(sum(p.amount_dh),0)::bigint AS n FROM payments p LEFT JOIN returns r ON r.id = p.return_id
+     WHERE p.method = 'account' AND (p.sale_id IN (SELECT id FROM chain) OR r.sale_id IN (SELECT id FROM chain))`,
+    [saleId],
+  );
+  return Math.max(0, Math.min(rows[0].n, owesDh));
 }
 
 export type CustomerRow = {
@@ -190,8 +205,7 @@ export async function payBackAdvance(ctx: Ctx, raw: unknown) {
   const why = text(input.reason, "the reason", 300);
   return tx(async (client) => {
     const c = await lockBalance(client, id);
-    const seen = await client.query("SELECT 1 FROM payments WHERE key = $1", [key]);
-    if (seen.rows[0]) return { owesDh: c.owes_dh };
+    if (await savedBefore(client, key, input)) return { owesDh: c.owes_dh };
     if (amount > -c.owes_dh) throw new AppError(`You hold ${formatDh(Math.max(-c.owes_dh, 0))} for this customer, not more.`, "too_much");
     await client.query(
       `INSERT INTO payments (kind, method, amount_dh, customer_id, job_id, note, key, day, at, created_by) VALUES ('account_payment',$1,$2,$3,$4,$5,$6,$7,$8,$9)`,
@@ -212,9 +226,8 @@ export async function receiveAccountPayment(ctx: Ctx, raw: unknown) {
   const method = oneOf(input.method, ["cash", "card", "bank", "sadad"] as const, "how they paid");
   const advance = bool(input.advance);
   return tx(async (client) => {
-    const seen = await client.query("SELECT 1 FROM payments WHERE key = $1", [key]);
     const c = await lockBalance(client, id);
-    if (seen.rows[0]) return { owesDh: c.owes_dh };
+    if (await savedBefore(client, key, input)) return { owesDh: c.owes_dh };
     if (!advance && amount > c.owes_dh) throw new AppError(`They owe ${formatDh(Math.max(c.owes_dh, 0))}. To keep the rest for next time, choose "Paid in advance".`, "too_much");
     await client.query(
       `INSERT INTO payments (kind, method, amount_dh, customer_id, job_id, reference, note, key, day, at, created_by) VALUES ('account_payment',$1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,

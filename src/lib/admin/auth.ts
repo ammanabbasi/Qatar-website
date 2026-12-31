@@ -85,7 +85,10 @@ export async function setUpOwner(): Promise<"ready" | "no_password_yet"> {
       id = rows[0].id;
       if (reset) await setPrivate(client, "resetUsed", await hashPassword(reset));
       await logActivity(client, makeCtx({ id, role: "owner", name: "Owner" }), "Owner account made", username);
-    } else if (reset && !(await passwordMatches(reset, await getPrivate<string>(client, "resetUsed")))) {
+    } else if (reset && (await passwordMatches(reset, await getPrivate<string>(client, "resetUsed")))) {
+      // Each value works once, so one left in Railway never undoes a later change.
+      console.warn("[admin] ADMIN_RESET_PASSWORD was used before and does nothing now. Remove it, or to reset again set a password that was never used there.");
+    } else if (reset) {
       await client.query("UPDATE accounts SET password_hash = $2, password_from = 'reset', password_set_at = now() WHERE id = $1", [id, await hashPassword(reset)]);
       await client.query("UPDATE sessions SET ended_at = now() WHERE account_id = $1 AND ended_at IS NULL", [id]);
       await client.query("DELETE FROM login_slowdown");

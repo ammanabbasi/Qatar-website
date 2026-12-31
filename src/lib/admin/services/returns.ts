@@ -9,6 +9,8 @@ import { logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../contex
 import { tx, type Db } from "../db";
 import { AppError, asObject, bool, int, list, oneOf, optText, text, type Input } from "../input";
 import { formatDh, mulDiv } from "../money";
+import { savedBefore } from "../once";
+import { lockBalance, unpaidOf } from "./customers";
 import { cameBack, costPart, lockVariants, moveStock, setLineCost, shippedBase, valueIn, type LockedVariant } from "./ledger";
 import { makeSaleIn, type Method } from "./sales";
 import { fillShortages } from "./shortages";
@@ -53,7 +55,7 @@ async function takeBackIn(client: Db, ctx: Ctx, input: Input, key: string, kind:
   const saleId = int(input.saleId, "the sale", 1);
   // One return at a time per sale, so the same unit is never refunded twice.
   await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`return:${saleId}`]);
-  const seen = await client.query<{ id: number; no: string; total_dh: number }>("SELECT id, no, total_dh FROM returns WHERE key = $1", [key]);
+  const seen = { rows: (await savedBefore(client, key, input)) ? (await client.query<{ id: number; no: string; total_dh: number }>("SELECT id, no, total_dh FROM returns WHERE key = $1", [key])).rows : [] };
   if (seen.rows[0]) {
     const next = await client.query<{ id: number; no: string }>("SELECT id, no FROM sales WHERE exchange_return_id = $1", [seen.rows[0].id]);
     return { id: seen.rows[0].id, no: seen.rows[0].no, totalDh: seen.rows[0].total_dh, sale: next.rows[0] ?? null, again: true };
@@ -163,6 +165,13 @@ async function takeBackIn(client: Db, ctx: Ctx, input: Input, key: string, kind:
   const refunds = refundDue > 0 ? list(input.refunds, "refunds", 6).map(asObject).map((r) => ({ method: oneOf(r.method, ["cash", "card", "bank", "sadad", "account"] as const, "how you refund") as Method, amountDh: int(r.amountDh, "the refund", 1), reference: optText(r.reference, 80) })) : [];
   const given = refunds.reduce((a, r) => a + r.amountDh, 0);
   if (given !== refundDue) throw new AppError(`The refund is ${formatDh(refundDue)}, not ${formatDh(given)}.`, "refund_total", { totalDh: refundDue });
+  if (sale.customer_id !== null) {
+    // Goods they never paid for: that debt goes first, only the rest is money. Otherwise the shop pays out what it never received.
+    const debtFirst = Math.min(refundDue, await unpaidOf(client, saleId, (await lockBalance(client, sale.customer_id)).owes_dh));
+    if (refunds.reduce((a, r) => a + (r.method === "account" ? r.amountDh : 0), 0) < debtFirst) {
+      throw new AppError(`They have not paid ${formatDh(debtFirst)} of this yet, so that part comes off what they owe.`, "owes_first", { unpaidDh: debtFirst });
+    }
+  }
   if (creditDh > 0) refunds.push({ method: "exchange", amountDh: creditDh, reference: null });
   for (const r of refunds) {
     if (r.method === "account" && sale.customer_id === null) throw new AppError("This sale has no customer, so there is no account to refund to.", "needs_customer");

@@ -3,19 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ItemPicker, stockBadge } from "@/components/admin/ItemPicker";
-import { paymentsOf, PaySheet, startPaying, type Payment, type PayMethod } from "@/components/admin/PaySheet";
+import { PaySheet, startPaying, type Payment, type PayMethod } from "@/components/admin/PaySheet";
 import { call } from "@/components/admin/api";
 import { formatDh, itemLabel, parseAmount } from "@/components/admin/format";
 import { ActionError, Button, Facts, MoneyField, Notice, Panel, Stepper, Thumb, TillBar, toast, typedAmount, useAction, useSaveKey } from "@/components/admin/ui";
 import type { CustomerRow } from "@/lib/admin/services/customers";
 import type { ItemRow } from "@/lib/admin/services/products";
-import { backTotal, picked, startPicks, type BackLine, type Picks } from "./back";
+import { backTotal, givingBack, refundsOf, picked, startPicks, type BackLine, type Picks } from "./back";
 import { ComingBack, DeliveryToggle, noReason, Reason, reasonText, RefundHow, useReloadWhenStale } from "./ReturnParts";
 
 type NewLine = { item: ItemRow; qty: number; price: string };
 
-export function ExchangeForm({ saleId, lines, deliveryDh, channel, customer, paidBy }: {
-  saleId: number; lines: BackLine[]; deliveryDh: number; channel: "walkin" | "whatsapp" | "wholesale";
+export function ExchangeForm({ saleId, lines, deliveryDh, unpaidDh, channel, customer, paidBy }: {
+  saleId: number; lines: BackLine[]; deliveryDh: number; unpaidDh: number; channel: "walkin" | "whatsapp" | "wholesale";
   customer: Pick<CustomerRow, "credit_on" | "credit_limit_dh" | "owes_dh"> | null; paidBy: PayMethod;
 }) {
   const router = useRouter();
@@ -56,8 +56,9 @@ export function ExchangeForm({ saleId, lines, deliveryDh, channel, customer, pai
   const newDh = priced && priced.for === basket ? priced.totalDh : null;
   const theirs = chosen === sent && save.error?.code === "refund_total" ? (save.error.data as { totalDh?: number } | undefined)?.totalDh : undefined;
   const difference = theirs !== undefined ? -theirs : newDh !== null && back.length > 0 ? newDh - backDh : null;
+  const giving = givingBack(Math.max(0, -(difference ?? 0)), unpaidDh, "You give back");
   const reason = reasonText(why);
-  const refunds = difference !== null && difference < 0 ? paymentsOf(how, -difference) : [];
+  const refunds = difference !== null && difference < 0 ? refundsOf(how, -difference, unpaidDh) : [];
   const missing = back.length === 0 ? "Choose what is coming back" : items.length === 0 ? "Add the new items" : !ready ? "Enter every price" : difference === null ? "Working out the total" : !reason ? "Say why" : !refunds ? "Check the refund" : null;
   const short = save.error?.code === "not_enough" ? (save.error.data as { variantId?: number } | undefined)?.variantId : undefined;
 
@@ -111,9 +112,9 @@ export function ExchangeForm({ saleId, lines, deliveryDh, channel, customer, pai
       {back.length > 0 && items.length > 0 && (
         <Panel>
           <div className="flex flex-col gap-4">
-            <Facts rows={[["Coming back", formatDh(backDh)], ["New items", newDh === null ? "…" : formatDh(newDh)], difference === null ? null : [difference > 0 ? "They pay" : difference < 0 ? "You give back" : "Even", formatDh(Math.abs(difference)), "strong"]]} />
+            <Facts rows={[["Coming back", formatDh(backDh)], ["New items", newDh === null ? "…" : formatDh(newDh)], difference === null ? null : [difference > 0 ? "They pay" : difference < 0 ? giving.label : "Even", formatDh(difference < 0 ? giving.dh : difference), "strong"]]} />
             <Reason value={why} onChange={setWhy} choices={["Wrong item", "Wrong size", "Faulty"]} />
-            {difference !== null && difference < 0 && <RefundHow totalDh={-difference} value={how} onChange={setHow} hasCustomer={customer !== null} />}
+            {difference !== null && difference < 0 && <RefundHow totalDh={-difference} unpaidDh={unpaidDh} value={how} onChange={setHow} hasCustomer={customer !== null} />}
           </div>
         </Panel>
       )}
@@ -125,7 +126,7 @@ export function ExchangeForm({ saleId, lines, deliveryDh, channel, customer, pai
         </Notice>
       )}
 
-      <TillBar label={missing ?? (difference! > 0 ? "They pay" : difference! < 0 ? "You give back" : "Even")} amount={difference === null ? undefined : formatDh(Math.abs(difference))}>
+      <TillBar label={missing ?? (difference! > 0 ? "They pay" : difference! < 0 ? giving.label : "Even")} amount={difference === null ? undefined : formatDh(difference < 0 ? giving.dh : difference)}>
         {difference !== null && difference > 0
           ? <Button kind="main" size="lg" disabled={missing !== null} onClick={() => setPaying(true)}>Take payment</Button>
           : <Button kind="main" size="lg" busy={save.busy} disabled={missing !== null} onClick={() => submit([])}>Save exchange</Button>}

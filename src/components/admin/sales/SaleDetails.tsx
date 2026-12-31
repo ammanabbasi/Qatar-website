@@ -97,7 +97,7 @@ export function SaleDetails({ sale, shop, may, justReturned }: { sale: SaleView;
                 {canReturn && <LinkButton href={`/admin/sales/${sale.id}/return`} full>Return items</LinkButton>}
                 {canReturn && <LinkButton href={`/admin/sales/${sale.id}/exchange`} full>Exchange</LinkButton>}
                 {may.warranties && !cancelled && !allBack && <LinkButton href={`/admin/warranties/new?sale=${sale.id}`} full icon="warranties">Make a warranty</LinkButton>}
-                {canReturn && <CancelSale saleId={sale.id} lines={backLines(sale)} deliveryDh={deliveryLeft(sale)} hasCustomer={sale.customer_id !== null} paidBy={paidMostlyBy(sale.payments, sale.customer_id !== null)} job={sale.job_id !== null} />}
+                {canReturn && <CancelSale saleId={sale.id} lines={backLines(sale)} deliveryDh={deliveryLeft(sale)} unpaidDh={sale.unpaidDh} hasCustomer={sale.customer_id !== null} paidBy={paidMostlyBy(sale, sale.customer_id !== null)} job={sale.job_id !== null} />}
               </div>
             )}
 

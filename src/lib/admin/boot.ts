@@ -2,8 +2,9 @@
  * After a release starts: tables, the first copy of the products, the owner
  * account, orders that arrived meanwhile, photos, and then every website page
  * once, so visitors never see the prices the release was built with.
- * /api/health waits for this, but not for long: a slow or missing database
- * must never keep the website down.
+ * /api/health waits for this, so a release that can't reach the database never
+ * replaces the running one, whose pages are right. The website itself answers
+ * from the start either way.
  */
 
 import { cataloguePages, visitPages } from "@/lib/catalogue/refresh";
@@ -17,12 +18,12 @@ import { seedProducts } from "./services/products";
 const GIVE_UP_MS = 120_000;
 const RETRY_MS = 30_000;
 
-type Boot = { started: number | null; done: boolean };
-const boot: Boot = ((globalThis as { __abkBoot?: Boot }).__abkBoot ??= { started: null, done: false });
+type Boot = { started: number | null; database: boolean; done: boolean };
+const boot: Boot = ((globalThis as { __abkBoot?: Boot }).__abkBoot ??= { started: null, database: false, done: false });
 
-/** True once the pages are fresh, there is nothing to wait for, or waiting has gone on long enough. */
+/** True once the pages are fresh, or there is nothing to wait for. With the database ready, slow pages are not waited for longer than two minutes. */
 export function bootSettled(now = Date.now()): boolean {
-  return boot.started === null || boot.done || now - boot.started > GIVE_UP_MS;
+  return boot.started === null || boot.done || (boot.database && now - boot.started > GIVE_UP_MS);
 }
 
 export function startAdmin(): void {
@@ -42,6 +43,7 @@ async function run(attempt: number): Promise<void> {
     if ((await setUpOwner()) === "no_password_yet") console.info("[admin] no owner account yet: set ADMIN_FIRST_PASSWORD");
     await syncWebsiteOrders();
     await keepPhotosReady();
+    boot.database = true;
     forgetCatalogue();
     const started = Date.now();
     const pages = await cataloguePages();

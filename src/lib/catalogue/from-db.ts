@@ -106,6 +106,12 @@ export function toProduct(p: ProductRow, variants: VariantRow[]): Product {
   return product;
 }
 
+/** Products taken off the website: their pages have to be visited too, or the old page (price and buy button) waits there for one more visitor. */
+export async function hiddenProductSlugs(): Promise<string[]> {
+  const { rows } = await db.query<{ slug: string }>("SELECT slug FROM products WHERE archived OR NOT on_website ORDER BY id");
+  return rows.map((r) => r.slug);
+}
+
 export async function readCatalogueFromDb(): Promise<Catalogue> {
   const [products, variants, ppf] = await Promise.all([
     db.query<ProductRow>(

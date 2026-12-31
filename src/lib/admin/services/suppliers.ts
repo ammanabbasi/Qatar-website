@@ -4,6 +4,7 @@ import { logActivity, need, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, bool, int, oneOf, optInt, optText, text, type Input } from "../input";
 import { formatDh } from "../money";
+import { savedBefore } from "../once";
 
 /** `supplierId`, or `supplierName` (found or created), or null for none. */
 export async function resolveSupplier(client: Db, ctx: Ctx, input: Input, kind: "supplier" | "fitter" = "supplier"): Promise<number | null> {
@@ -88,8 +89,7 @@ export async function paySupplier(ctx: Ctx, raw: unknown) {
   const amount = int(input.amountDh, "the amount", 1);
   const method = oneOf(input.method, ["cash", "card", "bank"] as const, "how you paid");
   return tx(async (client) => {
-    const seen = await client.query("SELECT 1 FROM payments WHERE key = $1", [key]);
-    if (seen.rows[0]) return { ok: true };
+    if (await savedBefore(client, key, input)) return { ok: true };
     await client.query("SELECT id FROM suppliers WHERE id = $1 FOR UPDATE", [id]);
     const { rows } = await client.query<SupplierRow>(`${OWED} WHERE s.id = $1`, [id]);
     if (!rows[0]) throw new AppError("That supplier was not found.");

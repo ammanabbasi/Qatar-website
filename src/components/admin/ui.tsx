@@ -8,8 +8,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { call, CallError, newKey, type Json } from "./api";
+import { call, CallError, newKey, spentKeys, type Json } from "./api";
 import { formatAmount, latinDigits, parseAmount } from "./format";
 import { Icon, type IconName } from "./icons";
 import type { OpName, OpResult } from "@/lib/admin/ops";
@@ -398,7 +399,10 @@ export function Sheet({ open, onClose, title, children, footer, wide }: { open: 
 /** A save key for one form: the same until `renew()`, so tapping twice saves once. Renew it only after a success. */
 export function useSaveKey(): [key: () => string, renew: () => void] {
   const ref = useRef<string | null>(null);
-  const key = useCallback(() => (ref.current ??= newKey()), []);
+  const key = useCallback(() => {
+    if (ref.current === null || spentKeys.has(ref.current)) ref.current = newKey();
+    return ref.current;
+  }, []);
   const renew = useCallback(() => { ref.current = null; }, []);
   return [key, renew];
 }
@@ -409,6 +413,7 @@ export function useSaveKey(): [key: () => string, renew: () => void] {
  *   const done = await save.run({ … });   // null when it failed; save.error says why
  */
 export function useAction<K extends OpName>(op: K) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CallError | null>(null);
   const running = useRef(false);
@@ -421,17 +426,23 @@ export function useAction<K extends OpName>(op: K) {
       return await call(op, input);
     } catch (err) {
       setError(err instanceof CallError ? err : new CallError("That did not work. Please refresh the page and try again.", "unknown"));
+      if (err instanceof CallError && err.code === "saved_before") router.refresh(); // show what that first tap saved
       return null;
     } finally {
       running.current = false;
       setBusy(false);
     }
-  }, [op]);
+  }, [op, router]);
   return { run, busy, error, clear: useCallback(() => setError(null), []) };
 }
 
+/** Why it was not saved. It brings itself into view: in a long form it would sit below the part you see. */
 export function ActionError({ error }: { error: { message: string } | null | undefined }) {
-  return error ? <Notice tone="bad">{error.message}</Notice> : null;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) box.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
+  return error ? <div ref={box} className="scroll-my-4 scroll-mb-48"><Notice tone="bad">{error.message}</Notice></div> : null;
 }
 
 // ── short messages ──────────────────────────────────────────────────────────

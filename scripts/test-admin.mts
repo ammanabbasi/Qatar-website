@@ -287,7 +287,7 @@ test("a full shop day agrees to the dirham", async () => {
   assert.equal((await S.leads.waitingList(ctx(), wax.ids[0])).length, 1);
 
   // Damage one, spend some, put a sale on account and get part of it paid.
-  await S.stock.writeOff(ctx(), { variantId: cloth.ids[0], qty: 1, reason: "damaged", note: "Torn" });
+  await S.stock.writeOff(ctx(), { key: key(), variantId: cloth.ids[0], qty: 1, reason: "damaged", note: "Torn" });
   const spend = await S.money.addExpense(ctx(), { key: key(), category: "Delivery & fuel", amountDh: 1500, method: "cash" });
   const wrong = await S.money.addExpense(ctx(), { key: key(), category: "Other", amountDh: 700, method: "cash" });
   await S.money.cancelExpense(ctx(), { id: wrong.id, reason: "Entered twice" });
@@ -496,6 +496,91 @@ test("costs that are entered late, and goods given back before they were known",
   await booksOk();
 });
 
+test("goods that were never paid for: a refund comes off what they owe before any money goes back", async () => {
+  const a = await newItem("On account item", 10000);
+  const b = await newItem("Taken instead", 10000);
+  for (const i of [a, b]) await S.stock.countItem(ctx(), { variantId: i.ids[0], qty: 50, packCostDh: 4000 });
+  const c = await S.customers.saveCustomer(ctx(), { mobile: "+97455557001", name: "Trader", wholesale: true, creditOn: true, creditLimitDh: 100000 });
+  const owes = async () => (await S.customers.customerPage(ctx(), c.id))!.customer.owes_dh;
+  const sell = (payments: unknown[], qty = 5) => S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", customer: { id: c.id }, lines: [{ variantId: a.ids[0], qty }], payments });
+  const line = async (id: number) => (await S.sales.getSale(ctx(), id))!.lines[0].id;
+  const back = async (id: number, qty: number, refunds: unknown[]) =>
+    S.returns.takeBack(ctx(), { key: key(), saleId: id, kind: "return", reason: "test", lines: [{ saleLineId: await line(id), qty, condition: "good" }], refunds });
+
+  // All on account: no money may leave the drawer.
+  const all = await sell([{ method: "account", amountDh: 50000 }]);
+  assert.equal((await S.sales.getSale(ctx(), all.id))!.unpaidDh, 50000);
+  await assert.rejects(back(all.id, 5, [{ method: "cash", amountDh: 50000 }]), code("owes_first"));
+  await assert.rejects(S.returns.takeBack(ctx(), { key: key(), saleId: all.id, kind: "cancel", reason: "test", refunds: [{ method: "cash", amountDh: 50000 }] }), code("owes_first"));
+  await back(all.id, 5, [{ method: "account", amountDh: 50000 }]);
+  assert.equal(await owes(), 0);
+
+  // 100 paid, 400 on account: of the 500, only 100 is money.
+  const part = await sell([{ method: "cash", amountDh: 10000 }, { method: "account", amountDh: 40000 }]);
+  await assert.rejects(back(part.id, 5, [{ method: "account", amountDh: 30000 }, { method: "cash", amountDh: 20000 }]), code("owes_first"));
+  await back(part.id, 1, [{ method: "account", amountDh: 10000 }]);
+  assert.equal(await owes(), 30000);
+  await back(part.id, 4, [{ method: "account", amountDh: 30000 }, { method: "cash", amountDh: 10000 }]);
+  assert.equal(await owes(), 0);
+
+  // Paid since: the money may go back in cash.
+  const later = await sell([{ method: "account", amountDh: 50000 }]);
+  await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: c.id, amountDh: 50000, method: "bank" });
+  await back(later.id, 5, [{ method: "cash", amountDh: 50000 }]);
+  assert.equal(await owes(), 0);
+
+  // Exchanged for something else: the debt stays with what they took instead.
+  const first = await sell([{ method: "account", amountDh: 20000 }], 2);
+  const swap = await S.returns.takeBack(ctx(), {
+    key: key(), saleId: first.id, kind: "exchange", reason: "test", lines: [{ saleLineId: await line(first.id), qty: 2, condition: "good" }], refunds: [],
+    newSale: { channel: "wholesale", lines: [{ variantId: b.ids[0], qty: 2 }], expectedTotalDh: 20000, payments: [] },
+  });
+  assert.equal((await S.sales.getSale(ctx(), swap.sale!.id))!.unpaidDh, 20000);
+  await assert.rejects(back(swap.sale!.id, 2, [{ method: "cash", amountDh: 20000 }]), code("owes_first"));
+  await back(swap.sale!.id, 2, [{ method: "account", amountDh: 20000 }]);
+  assert.equal(await owes(), 0);
+
+  // A debt from another sale does not stop a refund of something they did pay for.
+  await sell([{ method: "account", amountDh: 50000 }]);
+  const cash = await sell([{ method: "cash", amountDh: 10000 }], 1);
+  await back(cash.id, 1, [{ method: "cash", amountDh: 10000 }]);
+  assert.equal(await owes(), 50000);
+  await booksOk();
+});
+
+test("a second tap after a lost answer saves nothing twice, and never hides a change", async () => {
+  const a = await newItem("Tapped twice", 1000);
+  const id = a.ids[0];
+  await S.stock.countItem(ctx(), { variantId: id, qty: 10, packCostDh: 400 });
+  const left = async () => (await S.products.listItems(ctx())).find((i) => i.id === id)!.stock;
+
+  const off = { key: key(), variantId: id, qty: 1, reason: "damaged", note: "Broken" };
+  await S.stock.writeOff(ctx(), off);
+  const before = await left();
+  await S.stock.writeOff(ctx(), off);
+  assert.equal(await left(), before, "taken off once");
+  await assert.rejects(S.stock.writeOff(ctx(), { ...off, qty: 2 }), code("saved_before"));
+  assert.equal(await left(), before);
+
+  const spend = { key: key(), category: "Other", amountDh: 10000, method: "cash" };
+  const one = await S.money.addExpense(ctx(), spend);
+  assert.equal((await S.money.addExpense(ctx(), spend)).id, one.id);
+  await assert.rejects(S.money.addExpense(ctx(), { ...spend, amountDh: 15000 }), code("saved_before"));
+
+  // Two taps at the same moment.
+  const move = { key: key(), kind: "cash_in", amountDh: 5000, note: "Change from the bank" };
+  await Promise.all([S.money.moveCash(ctx(), move), S.money.moveCash(ctx(), move), S.money.moveCash(ctx(), move)]);
+  assert.equal((await db.query("SELECT 1 FROM payments WHERE key = $1", [move.key])).rows.length, 1);
+
+  const sale = { key: key(), channel: "walkin", lines: [{ variantId: id, qty: 1 }], payments: [{ method: "cash", amountDh: 1000 }], cashGivenDh: 1000 };
+  const s1 = await S.sales.makeSale(ctx(), sale);
+  const s2 = await S.sales.makeSale(ctx(), { ...sale, cashGivenDh: 5000 });
+  assert.deepEqual([s2.id, s2.again, s2.changed], [s1.id, true, false], "only the note they handed over differs");
+  const s3 = await S.sales.makeSale(ctx(), { ...sale, payments: [{ method: "card", amountDh: 1000 }] });
+  assert.deepEqual([s3.id, s3.again, s3.changed], [s1.id, true, true], "paid another way: the screen says it was already saved");
+  await booksOk();
+});
+
 test("a PPF job: booked online, film by the metre, partner's fee, warranty, profit", async () => {
   clock = Date.parse("2027-02-01T08:00:00Z");
   const day = shopDay(new Date(clock));
@@ -522,18 +607,20 @@ test("a PPF job: booked online, film by the metre, partner's fee, warranty, prof
   assert.deepEqual([job.make, job.model, job.year, job.price_dh], ["Toyota", "Land Cruiser", 2023, 500000]);
   await S.jobs.saveJob(ctx(), { id: jobId, title: job.title, priceDh: 480000, bookedFor: day, fitterName: "Test Fitter", fitterFeeDh: 100000, car: { plate: "123456" } });
   // 10.8 m of film whose rolls cost 1,500.00 per 15 m = 1,080.00
-  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 1000, rollNo: "ROLL-7" });
-  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 500, rollNo: "ROLL-7" });
+  await S.jobs.useFilm(ctx(), { key: key(), jobId, variantId: film.id, lengthCm: 1000, rollNo: "ROLL-7" });
+  await S.jobs.useFilm(ctx(), { key: key(), jobId, variantId: film.id, lengthCm: 500, rollNo: "ROLL-7" });
   job = (await S.jobs.jobPage(ctx(), jobId))!;
   await S.jobs.undoFilm(ctx(), { id: job.film[1].id });
-  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 80, rollNo: "ROLL-7" });
+  await S.jobs.useFilm(ctx(), { key: key(), jobId, variantId: film.id, lengthCm: 80, rollNo: "ROLL-7" });
   assert.equal((await S.products.getItem(ctx(), film.id))!.stock, "1 roll + 8.7 m");
   await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: job.customer_id, jobId, amountDh: 100000, method: "bank", advance: true });
-  const done = await S.jobs.finishJob(ctx(), {
+  const finish = {
     key: "finish-job-1", jobId, payments: [{ method: "account", amountDh: 100000 }, { method: "card", amountDh: 380000 }],
     warranty: { product: "VTEK PRO", film: "VTEK PRO", rollNo: "ROLL-7", months: 60 },
-  });
-  assert.equal((await S.jobs.finishJob(ctx(), { key: "finish-job-1", jobId, payments: [] })).saleId, done.saleId);
+  };
+  const done = await S.jobs.finishJob(ctx(), finish);
+  assert.equal((await S.jobs.finishJob(ctx(), finish)).saleId, done.saleId);
+  await assert.rejects(S.jobs.finishJob(ctx(), { ...finish, payments: [{ method: "cash", amountDh: 480000 }] }), code("saved_before"));
   const sale = (await S.sales.getSale(ctx(), done.saleId))!;
   assert.equal(sale.lines[0].cost_dh, 108000 + 100000);
   assert.equal(sale.profitDh, 480000 - 208000);
@@ -556,7 +643,7 @@ test("a PPF job: booked online, film by the metre, partner's fee, warranty, prof
   assert.equal((await S.warranties.warrantyPage(ctx(), w.id))!.state, "cancelled");
   // Cancelled job: cut film is a loss, not a sale.
   const j2 = await S.jobs.saveJob(ctx(), { key: key(), title: "Front", priceDh: 100000, customer: { mobile: "66660010" } });
-  await S.jobs.useFilm(ctx(), { jobId: j2.id, variantId: film.id, lengthCm: 100 });
+  await S.jobs.useFilm(ctx(), { key: key(), jobId: j2.id, variantId: film.id, lengthCm: 100 });
   await S.jobs.cancelJob(ctx(), { jobId: j2.id, reason: "No show", film: "wasted" });
   assert.equal((await S.reports.figures(ctx(), day, day)).lost_dh, 10000);
   await booksOk();
