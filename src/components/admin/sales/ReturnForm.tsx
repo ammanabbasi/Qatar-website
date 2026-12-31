@@ -39,6 +39,7 @@ export function ReturnForm({ saleId, lines, deliveryDh, unpaidDh, hasCustomer, p
     renew();
     toast("Return saved");
     router.replace(`/admin/sales/${saleId}?returned=${done.id}`);
+    router.refresh();
   }
 
   return (

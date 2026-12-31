@@ -32,12 +32,12 @@ export function CloseDay(props: Props) {
 function Form({ view, day, paid, children }: Props) {
   const router = useRouter();
   const save = useAction("cash.close");
-  const [key, renew] = useSaveKey();
   const [kept] = useState(() => loadCloseDraft(view.day, view.expectedDh));
+  const [key, renew] = useSaveKey(kept.draft.key);
   const [draft, setDraft] = useState<CloseDraft>(kept.draft);
   const { opening, counted, takeOut, note } = draft;
   const set = (part: Partial<CloseDraft>) => setDraft((d) => ({ ...d, ...part, ...("counted" in part || "pieces" in part ? { day: view.day, expectedDh: view.expectedDh } : {}) }));
-  useEffect(() => keepCloseDraft(draft), [draft]);
+  useEffect(() => keepCloseDraft({ ...draft, key: key() }), [draft, key]);
   const [peek, setPeek] = useState(false);
   const [counting, setCounting] = useState(false);
   const [done, setDone] = useState<ClosedDay | null>(null);

@@ -2,6 +2,8 @@
 
 export type CloseDraft = {
   day: string;
+  /** The save key, kept too: tapping Close the day again after a lost answer must not close it twice. */
+  key: string | null;
   /** What the drawer should have held when the cash was last counted. */
   expectedDh: number;
   opening: string;
@@ -14,11 +16,11 @@ export type CloseDraft = {
 
 const STORE = "abk-admin-close";
 
-export const emptyCloseDraft = (day: string, expectedDh: number): CloseDraft => ({ day, expectedDh, opening: "", counted: "", pieces: {}, takeOut: "", note: "" });
+export const emptyCloseDraft = (day: string, expectedDh: number): CloseDraft => ({ day, key: null, expectedDh, opening: "", counted: "", pieces: {}, takeOut: "", note: "" });
 
 const hasCount = (d: CloseDraft) => d.counted !== "" || Object.values(d.pieces).some(Boolean);
 
-/** `moved`: cash has moved since the count was made, so the count was dropped. */
+/** `moved`: cash has moved since the count was made, or it was saved after all, so the count was dropped. */
 export function loadCloseDraft(day: string, expectedDh: number): { draft: CloseDraft; moved: boolean } {
   const empty = emptyCloseDraft(day, expectedDh);
   try {
@@ -26,7 +28,7 @@ export function loadCloseDraft(day: string, expectedDh: number): { draft: CloseD
     if (kept?.day === day) {
       const draft = { ...empty, ...kept };
       if (draft.expectedDh === expectedDh || !hasCount(draft)) return { draft, moved: false };
-      return { draft: { ...draft, expectedDh, counted: "", pieces: {} }, moved: true };
+      return { draft: { ...empty, opening: draft.opening }, moved: true };
     }
   } catch {
     // Nothing kept, or the browser does not allow keeping: start empty.

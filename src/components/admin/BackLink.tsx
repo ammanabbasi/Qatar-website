@@ -21,7 +21,8 @@ export function BackLink({ href }: { href: string }) {
         const before = nav?.currentEntry ? nav.entries()[nav.currentEntry.index - 1]?.url : null;
         if (!before) return;
         const from = new URL(before);
-        if (from.origin !== window.location.origin || !LISTS.test(from.pathname)) return;
+        // The same page with another month or filter is not where you came from.
+        if (from.origin !== window.location.origin || from.pathname === window.location.pathname || !LISTS.test(from.pathname)) return;
         e.preventDefault();
         router.back();
       }}>

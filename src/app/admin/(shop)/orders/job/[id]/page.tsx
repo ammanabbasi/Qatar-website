@@ -89,8 +89,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         {job.status === "booked" && !job.booked_for && (
           <Notice tone="gold" title="No day agreed yet">
             <p>{preferred ? `They asked for ${preferred}.` : "Message them to agree one."}</p>
-            <AgreeDay
-              job={{ id: job.id, title: job.title, priceDh: job.price_dh, note: job.note, fitterId: job.fitter_id, feeDh: job.fitter_fee_dh }}
+            <AgreeDay jobId={job.id}
               asked={job.preferred && /^\d{4}-\d{2}-\d{2}$/.test(job.preferred) && job.preferred >= today() ? job.preferred : ""}
             />
           </Notice>

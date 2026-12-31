@@ -10,7 +10,7 @@ import type { Permission } from "./permissions";
 import { campaignList } from "./services/campaigns";
 import { checkBooks } from "./services/check";
 import { customerPage, payBackAdvance, receiveAccountPayment, saveCar, saveCustomer, saveMarketingAnswer, searchCustomers } from "./services/customers";
-import { cancelJob, closeOldJob, finishJob, saveJob, undoFilm, useFilm } from "./services/jobs";
+import { cancelJob, closeOldJob, finishJob, saveJob, setJobDay, undoFilm, useFilm } from "./services/jobs";
 import { setLeadStatus, waitingList } from "./services/leads";
 import { addExpense, cancelExpense, closeDay, moveCash } from "./services/money";
 import { markPaymentChecked, setOrderStep } from "./services/orders";
@@ -73,6 +73,7 @@ export const OPS = {
   "lead.status": op("orders", setLeadStatus),
   "lead.waiting": op("orders", (ctx, i) => waitingList(ctx, optInt(asObject(i).variantId, "the item", 1))),
   "job.save": op("orders", saveJob),
+  "job.day": op("orders", setJobDay),
   "job.film": op("stock.change", useFilm),
   "job.filmback": op("stock.change", undoFilm),
   "job.finish": op("sell", finishJob),

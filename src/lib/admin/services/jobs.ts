@@ -95,6 +95,20 @@ export async function saveJob(ctx: Ctx, raw: unknown) {
   });
 }
 
+/** The agreed day alone, so that a page left open cannot put back an older price or note. */
+export async function setJobDay(ctx: Ctx, raw: unknown) {
+  need(ctx, "orders");
+  const input = asObject(raw);
+  const id = int(input.id, "the job", 1);
+  const day = optDate(input.day, "the day");
+  if (!day) throw new AppError("Choose the day.");
+  return tx(async (client) => {
+    mustBeOpen(await lockJob(client, id));
+    await client.query("UPDATE jobs SET booked_for=$2, updated_at=$3 WHERE id=$1", [id, day, ctx.now]);
+    return { ok: true };
+  });
+}
+
 /** Film cut for this job, in centimetres of roll length. It leaves the shelf now, at its cost. */
 export async function useFilm(ctx: Ctx, raw: unknown) {
   need(ctx, "stock.change");

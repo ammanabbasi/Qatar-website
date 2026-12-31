@@ -33,7 +33,7 @@ export async function searchWarranties(ctx: Ctx, q: string): Promise<WarrantyRow
   const digits = words.replace(/\D/g, "");
   const compact = words.replace(/[\s-]/g, "");
   const { rows } = await db.query<Raw>(
-    `${ROW} WHERE $1 = '' OR w.no ILIKE $2 OR s.no ILIKE $2 OR j.no ILIKE $2 OR w.roll_no ILIKE $2 OR ${foldSql("c.name")} ILIKE $2 OR w.product ILIKE $2
+    `${ROW} WHERE $1 = '' OR w.no ILIKE $2 OR s.no ILIKE $2 OR j.no ILIKE $2 OR w.roll_no ILIKE $2 OR ${foldSql("c.name")} ILIKE $2 OR ${foldSql("w.product")} ILIKE $2
        OR ($3 <> '' AND c.mobile LIKE $4) OR ($5 <> '' AND replace(replace(k.plate,' ',''),'-','') ILIKE $6)
      ORDER BY ($1 = '' AND EXISTS (SELECT 1 FROM claims q WHERE q.warranty_id = w.id AND q.result = 'open')) DESC, w.id DESC LIMIT 60`,
     [words, `%${words.replace(/[%_\\]/g, "\\$&")}%`, digits.length >= 4 ? digits : "", `%${digits}%`, compact, `%${compact.replace(/[%_\\]/g, "\\$&")}%`],

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { customerInput, type PickedCustomer } from "@/components/admin/CustomerPicker";
 import { formatDh, parseAmount } from "@/components/admin/format";
 import { ActionError, Body, Button, TillBar, toast, useAction, useSaveKey } from "@/components/admin/ui";
@@ -20,11 +20,11 @@ export function NewJob(props: Props) {
 
 function Form({ customer, prices, fitters, showFitter }: Props) {
   const router = useRouter();
-  const [kept] = useState(() => {
-    const job = keptJob();
-    // Opened from a customer's page, a job kept for somebody else is not this one.
-    return job && (!customer || job.draft.customer?.id === customer.id) ? job : null;
-  });
+  const [found] = useState(keptJob);
+  // Opened from a customer's page, a job kept for somebody else is not this one.
+  const kept = found && (!customer || found.draft.customer?.id === customer.id) ? found : null;
+  // That other job stays kept until something is typed here.
+  const owns = useRef(found === null || kept !== null);
   const [draft, setDraft] = useState(() => kept?.draft ?? emptyDraft(customer));
   const [round, setRound] = useState(0);
   const [done, setDone] = useState(false);
@@ -35,7 +35,10 @@ function Form({ customer, prices, fitters, showFitter }: Props) {
   const typed = jobTyped(draft);
   const started = typed || (draft.customer !== null && draft.customer.id !== (customer?.id ?? null));
 
-  useEffect(() => { if (!done) keepJob(started ? { draft, key: key() } : null); }, [draft, done, started, key]);
+  useEffect(() => {
+    if (started) owns.current = true;
+    if (!done && owns.current) keepJob(started ? { draft, key: key() } : null);
+  }, [draft, done, started, key]);
 
   const startAgain = () => {
     if (typed && !window.confirm("Clear everything typed for this job?")) return;
@@ -53,6 +56,7 @@ function Form({ customer, prices, fitters, showFitter }: Props) {
     setDone(true); // stays off while the job's page opens
     toast("Job saved");
     router.replace(`/admin/orders/job/${saved.id}`);
+    router.refresh(); // so the list behind it has the new job
   };
 
   return (

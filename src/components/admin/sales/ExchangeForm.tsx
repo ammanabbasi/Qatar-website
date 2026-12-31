@@ -75,6 +75,7 @@ export function ExchangeForm({ saleId, lines, deliveryDh, unpaidDh, channel, cus
     renew();
     toast("Exchange saved");
     router.replace(done.sale ? `/admin/sales/${done.sale.id}?done=1&from=${saleId}` : `/admin/sales/${saleId}`);
+    router.refresh();
   }
 
   const add = (item: ItemRow) => {

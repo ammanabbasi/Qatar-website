@@ -990,7 +990,7 @@ test("film on the shelf before its first delivery, and items that are no longer 
 
 test("searching finds people and items however they are typed", async () => {
   const { matches } = await import("@/components/admin/format");
-  for (const [typed, name] of [["microfiber", "Premium Microfibre Towel"], ["tire shine", "Briller Quick Tyre Shine"], ["20l", "PPF Gel (20 L)"], ["20 L", "PPF Gel (20L)"], ["grunes", "GrünesAuto Pad"], ["GRÜNES pad", "GrünesAuto Pad"], ["شامبو", "شامبو السيارة"]])
+  for (const [typed, name] of [["microfiber", "Premium Microfibre Towel"], ["tire shine", "Briller Quick Tyre Shine"], ["20l", "PPF Gel (20 L)"], ["20 L", "PPF Gel (20L)"], ["grunes", "GrünesAuto Pad"], ["GRÜNES pad", "GrünesAuto Pad"], ["شامبو", "شامبو السيارة"], ["tyr", "Briller Quick Tyre Shine"], ["tyre", "Quick Tire Shine"], ["colou", "Colour Film"], ["microfibr", "Microfibre Towel"]])
     assert.ok(matches(typed, name), `${typed} finds ${name}`);
   for (const [typed, name] of [["glas clener", "Briller Glass Cleaner"], ["5l", "PPF Gel (20 L)"], ["towel wax", "Premium Microfibre Towel"]]) assert.ok(!matches(typed, name), `${typed} does not find ${name}`);
 
@@ -1017,7 +1017,8 @@ test("orders: what needs the owner is first, people only waiting are last", asyn
 test("agreeing the day on the phone changes the day and nothing else", async () => {
   const booked = await S.jobs.saveJob(ctx(), { key: key(), customer: { mobile: "66690088", name: "Agree Day" }, car: { plate: "889911", make: "Nissan" }, title: "Full front", film: "pro", coverage: "full-front", body: "suv", priceDh: 350000, note: "Black car" });
   const before = await S.jobs.jobPage(ctx(), booked.id);
-  await S.jobs.saveJob(ctx(), { id: booked.id, title: before!.title, priceDh: before!.price_dh, bookedFor: "2027-02-03", note: before!.note, fitterId: before!.fitter_id, fitterFeeDh: before!.fitter_fee_dh });
+  await S.jobs.setJobDay(ctx(), { id: booked.id, day: "2027-02-03" });
+  await assert.rejects(S.jobs.setJobDay(ctx(), { id: booked.id, day: "" }));
   const after = await S.jobs.jobPage(ctx(), booked.id);
   assert.equal(after!.booked_for, "2027-02-03");
   const rest = (x: NonNullable<typeof after>) => JSON.parse(JSON.stringify({ ...x, booked_for: null, updated_at: null }));

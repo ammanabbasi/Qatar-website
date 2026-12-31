@@ -33,6 +33,7 @@ export function CancelSale({ saleId, lines, deliveryDh, unpaidDh, hasCustomer, p
     setOpen(false);
     toast("Sale cancelled");
     router.replace(`/admin/sales/${saleId}?returned=${done.id}`);
+    router.refresh();
   }
 
   return (

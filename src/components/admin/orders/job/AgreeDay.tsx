@@ -5,15 +5,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ActionError, Button, TextField, toast, useAction } from "@/components/admin/ui";
-import type { FinishingJob } from "./FinishJob";
 
-export function AgreeDay({ job, asked }: { job: Omit<FinishingJob, "bookedFor">; asked: string }) {
+export function AgreeDay({ jobId, asked }: { jobId: number; asked: string }) {
   const router = useRouter();
-  const save = useAction("job.save");
+  const save = useAction("job.day");
   const [day, setDay] = useState(asked);
   const submit = async () => {
-    // job.save writes every one of these, so all but the day go back as they are.
-    if (!(await save.run({ id: job.id, title: job.title, priceDh: job.priceDh, bookedFor: day, note: job.note, fitterId: job.fitterId, fitterFeeDh: job.feeDh }))) return;
+    if (!(await save.run({ id: jobId, day }))) return;
     toast("Day saved");
     router.refresh();
   };
