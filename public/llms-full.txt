@@ -7,7 +7,7 @@
 > **Primary Communications:** WhatsApp / Sales: +974 3083 8355 | Mobile: +974 7779 0915 | Landline: +974 4451 4476  
 > **Email:** sales@abktradingservice.com  
 > **Website:** https://abktradingservice.com (English: /en, Arabic: /ar)  
-> **Last Synchronized:** 2026-12-28 (64 products, 10 guides)
+> **Last Synchronized:** 2026-12-31 (64 products, 10 guides)
 >
 > **Products and services:** The ABK catalogue has 64 listed products, including 6 coming soon and 1 by special order for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (https://abktradingservice.com/en/b2c/ppf-installation — from QAR 899 front-end, QAR 1,599 full front, QAR 3,999 full body). Individual car owners can also [request a UAE PPF installation quote](https://abktradingservice.com/en/b2c/ppf-installation/uae) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only. VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha.
 
@@ -976,8 +976,8 @@ Every chemical and film distributed by ABK is selected to withstand the extreme 
 
 - **Retail Online Cart & Walk-In Showroom:**
   - Free local delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor on orders of QAR 200+ (flat QAR 25 below; showroom pickup free).
-  - Payment: pay online now on SADAD's secure hosted page (credit/debit card, Apple Pay, Google Pay or NAPS debit card) when every cart item has a price, or order on WhatsApp and pay on delivery or pickup (cash, card, or bank transfer / Fawran). Card details are entered on SADAD's page and never reach ABK.
-  - Returns: unopened, unused items in original packaging can be returned within 7 days of delivery or pickup (message ABK on WhatsApp); online payments are refunded to the card used. Faulty or wrong items are always replaced or refunded.
+  - Payment: order on WhatsApp and pay on delivery or pickup (cash, card, or bank transfer / Fawran).
+  - Returns: unopened, unused items in original packaging can be returned within 7 days of delivery or pickup (message ABK on WhatsApp). Faulty or wrong items are always replaced or refunded.
   - Automatic cart discounts: 10% off orders from QAR 500 and 15% off orders from QAR 700.
 - **Wholesale Trade Accounts:**
   - Target accounts: Detailing studios, tint shops, commercial car washes, dealerships, and fleet operators across Qatar and the GCC.
@@ -1054,8 +1054,8 @@ If something goes wrong:
 
 ### Booking terms
 - Typical fitting time: partial front same day (5–7 hrs); full front 1 day; full body 2–3 days.
-- Payment: for fixed-price packages, pay online at booking via SADAD with a 5% online payment discount (rounded down to whole riyals), or pay the full package price at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
-- Cancellation: full refund up to 48 hours before the confirmed slot (online payments go back to the card used); one free reschedule with 48 hours' notice.
+- Payment: pay the full package price at handover by bank transfer, Fawran or cash. Custom-panel jobs and custom-vehicle offers are estimates and are always paid at handover once the price is confirmed. ABK confirms the slot on WhatsApp.
+- Cancellation: free up to 48 hours before the confirmed slot; one free reschedule with 48 hours' notice.
 - Quote builder and booking: https://abktradingservice.com/en/b2c/ppf-installation (Arabic: https://abktradingservice.com/ar/b2c/ppf-installation). WhatsApp: +974 3083 8355.
 
 ### UAE installation enquiries
@@ -1073,7 +1073,7 @@ Car owners in the United Arab Emirates can [request a VTEK PPF quote in AED](htt
 - **Arabic Title:** كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/ppf-cost-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/ppf-cost-qatar
-- **Published:** 2026-10-02 (Updated: 2026-12-28)
+- **Published:** 2026-10-02 (Updated: 2026-12-31)
 - **Summary:** PPF prices in Qatar (2026): VTEK film from QAR 899 (partial front), QAR 1,599 (full front) & QAR 3,999 (full body), plus quote tips.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`, `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`
 
@@ -1137,7 +1137,7 @@ Car owners in the United Arab Emirates can [request a VTEK PPF quote in AED](htt
 - **Arabic Title:** فيلم PPF المطفي والملوّن في قطر: الأسعار والتشطيبات والعناية (دليل 2026)
 - **URL (EN):** https://abktradingservice.com/en/b2c/blog/matte-colored-ppf-qatar
 - **URL (AR):** https://abktradingservice.com/ar/b2c/blog/matte-colored-ppf-qatar
-- **Published:** 2026-10-20 (Updated: 2026-12-24)
+- **Published:** 2026-10-20 (Updated: 2026-12-31)
 - **Summary:** Matte & colored PPF in Qatar: installed VTEK MATTE from QAR 1,099 (partial front) to QAR 4,799 (full-body sedan), PRISM per car & warranty.
 - **Related Product SKUs:** `vtek-ppf-weather-armor-matte`, `vtek-ppf-weather-armor-prism`, `vtek-ppf-weather-armor-pro`, `vtek-ppf-weather-armor-pro-plus`
 
@@ -1210,8 +1210,8 @@ ABK serves both individual car owners and commercial businesses. You can purchas
 ### Q19: How does the WhatsApp Order Tray work?
 The WhatsApp Order Tray lets you browse products, set quantities, and compile a single multi-item order or commercial quote request. When ready, tap 'Send Order via WhatsApp' to launch a pre-formatted message with item details, quantities, and direct links.
 
-### Q20: Can I pay online?
-Yes. At checkout you can pay online on SADAD's secure page by credit or debit card, Apple Pay, Google Pay or NAPS debit card, as long as every item in your cart has a price. Or send your order on WhatsApp and pay on delivery or pickup by cash, card or bank transfer / Fawran. Card details are entered on SADAD's page and never reach ABK.
+### Q20: How do I pay for my order?
+You pay on delivery or pickup, by cash, card or bank transfer / Fawran. Send your order on WhatsApp first: we confirm availability, the total and the delivery time before anything is charged.
 
 ### Q21: Do you offer discounts or free delivery on retail orders?
 Yes. Orders placed through the website cart get 10% off from QAR 500 and 15% off from QAR 700, applied automatically to the products. Delivery is free from QAR 200 (otherwise QAR 25), and pickup from our Mesaimeer showroom is always free.
@@ -1227,7 +1227,7 @@ Allow 5–7 hours for Partial Front, one day for Full Front and 2–3 days for F
 Choose your car, coverage and film, then request a booking or send your quote on WhatsApp. ABK confirms the stock, price, slot and drop-off location in Doha. We reply Saturday to Thursday, 10:00 – 13:00 and 16:00 – 22:00 (Doha time).
 
 ### PPF Q3: How do I pay, and can I cancel?
-For a fixed-price package you can pay online when booking (through SADAD) for 5% off, or pay the full price at handover by bank transfer, Fawran or cash. Custom work is paid at handover after we confirm the price. Cancel at least 48 hours before your appointment for a full refund, or reschedule once for free with the same notice.
+You pay the full price at handover by bank transfer, Fawran or cash. For custom work we confirm the price first. Cancelling is free up to 48 hours before your appointment, and you can reschedule once for free with the same notice.
 
 ### PPF Q4: My car already has old PPF or a wrap. Can you still do it?
 Yes. Tell us in the booking form; old film or wrap has to be removed first, and we include that in the confirmed price.

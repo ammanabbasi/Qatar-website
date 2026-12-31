@@ -25,6 +25,7 @@ import {
 } from "./ppfInstall";
 import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS, VTEK_MATTE_PRISM_YEARS, yearsPhrase } from "./ppfEvidence";
 import { SITE } from "@/lib/constants";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import {
   DELIVERY,
   DISCOUNT_ENTRY,
@@ -254,7 +255,7 @@ export const FAQ: FaqEntry[] = [
       ar: "تتيح لك سلة الطلب تصفح المنتجات وتحديد الكميات وجمع طلبك أو طلب التسعير التجاري في رسالة موحدة واحدة، ثم إرسالها مباشرة لفريق المبيعات عبر واتساب بضغطة زر واحدة تشمل تفاصيل المنتجات وروابطها.",
     },
   },
-  {
+  ONLINE_PAYMENTS_ON ? {
     q: {
       en: "Can I pay online?",
       ar: "هل يمكنني الدفع عبر الإنترنت؟",
@@ -262,6 +263,15 @@ export const FAQ: FaqEntry[] = [
     a: {
       en: "Yes. At checkout you can pay online on SADAD's secure page by credit or debit card, Apple Pay, Google Pay or NAPS debit card, as long as every item in your cart has a price. Or send your order on WhatsApp and pay on delivery or pickup by cash, card or bank transfer / Fawran. Card details are entered on SADAD's page and never reach ABK.",
       ar: "نعم. عند إتمام الطلب يمكنك الدفع عبر الإنترنت على صفحة SADAD الآمنة بالبطاقة الائتمانية أو بطاقة الخصم أو Apple Pay أو Google Pay أو بطاقة الخصم نابس (NAPS)، بشرط أن يكون لكل منتج في سلتك سعر. أو أرسل طلبك عبر واتساب وادفع عند التوصيل أو الاستلام نقداً أو بالبطاقة أو بتحويل بنكي / فوران. تُدخل بيانات البطاقة في صفحة SADAD ولا تصل إلى ABK.",
+    },
+  } : {
+    q: {
+      en: "How do I pay for my order?",
+      ar: "كيف أدفع ثمن طلبي؟",
+    },
+    a: {
+      en: "You pay on delivery or pickup, by cash, card or bank transfer / Fawran. Send your order on WhatsApp first: we confirm availability, the total and the delivery time before anything is charged.",
+      ar: "تدفع عند التوصيل أو الاستلام نقداً أو بالبطاقة أو بتحويل بنكي / فوران. أرسل طلبك عبر واتساب أولاً، ونؤكد لك التوفر والمجموع وموعد التوصيل قبل أي دفع.",
     },
   },
   {
@@ -313,9 +323,12 @@ export const PPF_BOOKING_FAQ: FaqEntry[] = [
       en: "How do I pay, and can I cancel?",
       ar: "كيف أدفع، وهل يمكنني الإلغاء؟",
     },
-    a: {
+    a: ONLINE_PAYMENTS_ON ? {
       en: `For a fixed-price package you can pay online when booking (through SADAD) for ${PPF_ONLINE_DISCOUNT_PERCENT}% off, or pay the full price at handover by bank transfer, Fawran or cash. Custom work is paid at handover after we confirm the price. Cancel at least 48 hours before your appointment for a full refund, or reschedule once for free with the same notice.`,
       ar: `في الباقات ذات السعر الثابت يمكنك الدفع عبر الإنترنت عند الحجز (عبر SADAD) بخصم ${PPF_ONLINE_DISCOUNT_PERCENT}%، أو دفع السعر كاملاً عند استلام السيارة بتحويل بنكي أو عبر فوران أو نقداً. للأعمال المخصصة، تدفع عند الاستلام بعد تأكيد السعر. يمكنك الإلغاء واسترداد المبلغ كاملاً أو تعديل الموعد مرة واحدة مجاناً إذا أبلغتنا قبل الموعد بـ 48 ساعة على الأقل.`,
+    } : {
+      en: "You pay the full price at handover by bank transfer, Fawran or cash. For custom work we confirm the price first. Cancelling is free up to 48 hours before your appointment, and you can reschedule once for free with the same notice.",
+      ar: "تدفع السعر كاملاً عند استلام السيارة بتحويل بنكي أو عبر فوران أو نقداً. وللأعمال المخصصة نؤكد لك السعر أولاً. الإلغاء مجاني حتى 48 ساعة قبل الموعد، ويمكنك تعديل الموعد مرة واحدة مجاناً إذا أبلغتنا بالمهلة نفسها.",
     },
   },
   {

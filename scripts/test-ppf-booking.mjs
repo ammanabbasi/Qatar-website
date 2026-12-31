@@ -6,6 +6,9 @@
  *   node scripts/test-ppf-booking.mjs <path to playwright-core> http://localhost:3418 [group]
  *   HALF=1 or HALF=2 runs half the cars of the group "every", so two can run side by side.
  *
+ * While online payment is switched off (src/lib/payments/switch.ts) it checks that
+ * nothing offers it, on that same build; switched on, that paying online works.
+ *
  * Refuses to run against the live site.
  */
 import { createRequire } from "node:module";
@@ -13,6 +16,7 @@ import { createRequire } from "node:module";
 const [, , playwright, base, only] = process.argv;
 if (!/^http:\/\/localhost:\d+$/.test(base ?? "")) throw new Error("Give a localhost address; never test bookings on the live site.");
 const { chromium } = createRequire(import.meta.url)(playwright);
+const { ONLINE_PAYMENTS_ON } = await import("../src/lib/payments/switch.ts");
 const GPU = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"];
 const PAGE = "/b2c/ppf-installation";
 
@@ -63,8 +67,8 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
     await p.w.locator("input[name=name]").fill(o.name ?? "Test Person");
     await p.w.locator("input[name=mobile]").fill(o.mobile ?? "3083 8355");
     if (o.car) await p.w.locator("input[name=car]").fill(o.car);
-    if (o.pay) await p.w.locator('[class*="_pay"] label').nth(o.pay === "online" ? 0 : 1).click();
-    if (o.email) await p.w.locator("input[name=email]").fill(o.email);
+    if (o.pay && ONLINE_PAYMENTS_ON) await p.w.locator('[class*="_pay"] label').nth(o.pay === "online" ? 0 : 1).click();
+    if (o.email && ONLINE_PAYMENTS_ON) await p.w.locator("input[name=email]").fill(o.email);
     await p.w.locator("input[name=consent]").check();
   };
   p.submit = () => p.w.locator("form button[type=submit]").click();
@@ -79,23 +83,34 @@ const on3d = (p) => p.w.locator('canvas[data-ready="true"]').waitFor({ timeout: 
 const groups = {
   // The button under the main one switches how to pay. It never books by itself.
   async payment(b) {
-    for (const l of ["en", "ar"]) {
+    if (!ONLINE_PAYMENTS_ON) for (const l of ["en", "ar"]) {
+      const p = await visit(b, { l, at: "?pay=preview#quote" }), offer = /SADAD|online|Apple Pay|نابس|الإنترنت|إلكتروني/i;
+      await p.w.locator('[data-shape="sedan"]').click(); let text = await p.w.innerText(); await p.go(); await p.w.locator("form").waitFor(); text += await p.w.innerText();
+      check(!offer.test(text) && (await p.w.locator('[class*="_pay"], [class*="_swap"]').count()) === 0, `${l}: nothing offers to pay online`, text.match(offer)?.[0]);
+      check((l === "en" ? /You pay at handover.*Book, pay at handover/s : /تدفع عند التسليم.*احجز وادفع عند التسليم/s).test(text), `${l}: the form says to pay at handover`, text);
+      await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); text = await p.w.innerText();
+      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]) && !offer.test(text), `${l}: books as pay at handover`, JSON.stringify(p.bookings)); await p.end(`${l} without online payment`);
+    }
+    if (ONLINE_PAYMENTS_ON) for (const l of ["en", "ar"]) {
       const p = await visit(b, { l, at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go();
       const swap = p.w.locator('[class*="_swap"]'), main = p.w.locator("form button[type=submit]"), online = p.w.locator('[class*="_pay"] input').first();
-      check((await online.isChecked()) && digits(await main.innerText()) === 3799 && digits(await swap.innerText()) === 3999, `${l}: online is preselected, handover is offered at the full price`, await swap.innerText());
+      check(!(await online.isChecked()) && digits(await swap.innerText()) === 200, `${l}: handover is preselected, paying online is offered with what it saves`, await swap.innerText());
       await swap.click();
-      check(!(await online.isChecked()) && digits(await swap.innerText()) === 200 && p.bookings.length === 0, `${l}: one tap switches to handover and books nothing`, await swap.innerText());
-      await swap.click(); check(await online.isChecked(), `${l}: another tap goes back to paying online`);
-      await swap.click(); await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
+      check((await online.isChecked()) && digits(await main.innerText()) === 3799 && digits(await swap.innerText()) === 3999 && p.bookings.length === 0, `${l}: one tap switches to paying online and books nothing`, await swap.innerText());
+      await swap.click(); check(!(await online.isChecked()), `${l}: another tap goes back to handover`);
+      await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
       check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]), `${l}: then books as pay at handover, without an email`, JSON.stringify(p.bookings)); await p.end(`${l} payment switch`);
     }
+    let p;
     // Tapped straight from the car field: a price that changes in the same tap has to be seen first.
-    let p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("input[name=car]").fill("Nissan Patrol");
+    if (ONLINE_PAYMENTS_ON) {
+    p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("input[name=car]").fill("Nissan Patrol");
     const swap = p.w.locator('[class*="_swap"]'), online = p.w.locator('[class*="_pay"] input').first(), hint = p.w.locator('[id$="-car-hint"]');
     await swap.click(); await p.waitForTimeout(300);
     const box = await hint.boundingBox(), bar = await p.w.locator('[class*="_submit"]').boundingBox();
-    check((await online.isChecked()) && digits(await swap.innerText()) === 5499 && box.y + box.height <= bar.y, "a price that changes in the same tap is shown before switching", await swap.innerText());
-    await swap.click(); check(!(await online.isChecked()), "and the next tap switches"); await p.end("switch after a typed car");
+    check(!(await online.isChecked()) && digits(await swap.innerText()) === 275 && box.y + box.height <= bar.y, "a price that changes in the same tap is shown before switching", await swap.innerText());
+    await swap.click(); check(await online.isChecked(), "and the next tap switches"); await p.end("switch after a typed car");
+    }
     // Jobs without a fixed price are always paid at handover: nothing to switch.
     for (const at of ["?film=prism#quote", "?coverage=custom#quote"]) {
       p = await visit(b, { at }); await p.w.locator('[data-shape="sedan"]').click(); if (at.includes("custom")) await p.w.getByRole("button", { name: T.en.panel }).click();
@@ -118,7 +133,9 @@ const groups = {
   async booking(b) {
     for (const l of ["en", "ar"]) for (const phone of [true, false]) {
       const name = `${l} ${phone ? "phone" : "desktop"}`;
-      let p = await visit(b, { l, phone, at: "#quote", api: () => ({ json: { ok: true, ref: "PPF-ABC123", priceQar: 5224, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-ABC123"]] } } }) });
+      let p;
+      if (ONLINE_PAYMENTS_ON) {
+      p = await visit(b, { l, phone, at: "#quote", api: () => ({ json: { ok: true, ref: "PPF-ABC123", priceQar: 5224, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-ABC123"]] } } }) });
       await p.w.locator("input[type=search]").fill(l === "en" ? "land cruiser" : "لاند كروزر");
       await p.w.locator("input[type=search]").press("Enter");
       check(digits(await p.bar()) === 5499, `${name}: Full Body on a Land Cruiser is 5,499`, await p.bar());
@@ -131,6 +148,7 @@ const groups = {
         && sent.consent === true && sent.website === "" && sent.elapsedMs > 0 && sent.locale === l && sent.mobile === "3083 8355" && sent.parts.length === 0, `${name}: pay online sends the right booking`, JSON.stringify(sent));
       check(p.paid[0] === "ORDER_ID=PPF-ABC123", `${name}: goes on to SADAD`, String(p.paid));
       await p.end(`${name} online`);
+      }
 
       p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar: 1599, payment: "handover" } }) });
       await p.w.locator('[data-shape="sedan"]').click(); await p.go();
@@ -194,8 +212,8 @@ const groups = {
     // The same, tapped straight from the car field: the new price still has to be seen first.
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ pay: "online", email: "a@example.com" });
     await p.w.locator("input[name=car]").fill("Nissan Patrol"); await p.submit(); await p.waitForTimeout(300);
-    check(p.bookings.length === 0 && digits(await p.w.locator("form button[type=submit]").innerText()) === 5224, "a price that changes in the same tap isn't charged unseen", JSON.stringify(p.bookings));
-    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === 5224, "and the second tap books it", JSON.stringify(p.bookings)); await p.end("repriced in one tap");
+    check(p.bookings.length === 0 && digits(await p.w.locator(ONLINE_PAYMENTS_ON ? "form button[type=submit]" : 'form button[class*="_car"] small').innerText()) === (ONLINE_PAYMENTS_ON ? 5224 : 5499), "a price that changes in the same tap isn't charged unseen", JSON.stringify(p.bookings));
+    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === (ONLINE_PAYMENTS_ON ? 5224 : undefined), "and the second tap books it", JSON.stringify(p.bookings)); await p.end("repriced in one tap");
 
     // Sent with Enter from the car field: the year beside the name goes along, and the last one typed wins.
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="large-suv"]').click(); await p.go(); await p.fill({ pay: "handover", car: "Land Cruiser 2022" });
@@ -221,7 +239,7 @@ const groups = {
 
     // Missing answers.
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.submit(); await p.waitForTimeout(200);
-    check(p.bookings.length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute("name"))) === "name" && (await p.w.locator('[aria-invalid="true"]').count()) === 5, "an empty form points at the first missing answer", String(await p.w.locator('[aria-invalid="true"]').count()));
+    check(p.bookings.length === 0 && (await p.evaluate(() => document.activeElement?.getAttribute("name"))) === "name" && (await p.w.locator('[aria-invalid="true"]').count()) === 4, "an empty form points at the first missing answer", String(await p.w.locator('[aria-invalid="true"]').count()));
     check((await p.events("ppf_booking_attempt"))[0]?.outcome === "invalid", "and is tracked"); await p.end("empty form");
   },
 
@@ -370,7 +388,7 @@ const groups = {
     const jobs = cars.filter((_, i) => !half || i % 2 === half - 1).flatMap((car, i) => ["en", "ar"].flatMap((l) => [true, false].map((phone) => ({ car, i, l, phone }))));
     const one = async ({ car: [en, ar, body, file], i, l, phone }) => {
       const own = l === "en" ? en : ar, typed = file === "defender" ? `${own} 110` : own;
-      const name = `${en} ${l} ${phone ? "phone" : "desktop"}`, online = (i + (l === "ar") + phone) % 2 === 0;
+      const name = `${en} ${l} ${phone ? "phone" : "desktop"}`, online = ONLINE_PAYMENTS_ON && (i + (l === "ar") + phone) % 2 === 0;
       const p = await visit(b, { l, phone, at: "#quote", api: (o) => ({ json: o.payment === "online"
         ? { ok: true, ref: "PPF-EVERY1", priceQar: o.expectedPriceQar, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-EVERY1"]] } }
         : { ok: true, ref: "PPF-EVERY1", priceQar: 1, payment: "handover" } }) });

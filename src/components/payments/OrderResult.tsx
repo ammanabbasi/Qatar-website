@@ -9,6 +9,7 @@ import { Button, ButtonLink, buttonClasses } from "@/components/ui/Button";
 import { AlertIcon, CheckIcon, ClockIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { completePaidOrder } from "@/lib/cart";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import { formatNumber, formatPercent, formatQar } from "@/lib/pricing";
 import { setAdsUserData, trackPurchase, type GaItem } from "@/lib/analytics";
 
@@ -300,16 +301,18 @@ export function OrderResult({ order }: { order: OrderView }) {
               </>
             ) : order.status === "failed" ? (
               <>
-                <Link href={retryHref} className={`${buttonClasses("primary", "lg")} font-semibold`}>
-                  {t("tryAgain")}
-                </Link>
+                {ONLINE_PAYMENTS_ON ? (
+                  <Link href={retryHref} className={`${buttonClasses("primary", "lg")} font-semibold`}>
+                    {t("tryAgain")}
+                  </Link>
+                ) : null}
                 {/* The whole order goes in the message: sending it IS the order (or booking) on WhatsApp. */}
                 <ButtonLink
                   href={order.helpUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   size="lg"
-                  variant="secondary"
+                  variant={ONLINE_PAYMENTS_ON ? "secondary" : "primary"}
                   data-placement={order.kind === "ppf" ? "ppf_payment_fallback" : "cart"}
                   data-order-ref={order.ref}
                   data-conversion-value={failedFallbackValueQar}

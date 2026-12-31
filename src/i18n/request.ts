@@ -1,6 +1,8 @@
 import { getRequestConfig } from "next-intl/server";
 import { hasLocale } from "next-intl";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import { routing } from "./routing";
+import { withoutOnlinePayment } from "./without-online-payment";
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
@@ -8,8 +10,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ? requested
     : routing.defaultLocale;
 
+  const messages = (await import(`../../messages/${locale}.json`)).default;
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: ONLINE_PAYMENTS_ON ? messages : withoutOnlinePayment(messages, locale),
   };
 });

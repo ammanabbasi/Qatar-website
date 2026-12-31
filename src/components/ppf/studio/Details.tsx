@@ -155,7 +155,7 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
             </label>
           ))}
         </fieldset>
-      ) : <p className={styles.line}>{price.kind === "ask" ? t.payAsk : price.kind === "fixed" ? t.payLaterHint : t.payEstimate}</p>}
+      ) : <p className={styles.line}>{price.kind === "ask" ? t.payAsk : price.kind === "fixed" ? t.payFixed : t.payEstimate}</p>}
       {online && email(t.email)}
 
       <details className={styles.more} open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
