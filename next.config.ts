@@ -27,7 +27,10 @@ const securityHeaders = [
   },
 ];
 
-/** The private admin: never indexed, never cached, and the only place that may open the camera (barcodes). */
+/** The cookie of a device that opened the admin's private link (src/lib/admin/session.ts); the plain name is a local copy's. */
+const DEVICE_COOKIES = ["__Host-abk_device", "abk_device"];
+
+/** The private admin, for those devices only: never indexed, never cached, and the only place that may open the camera (barcodes). */
 const adminHeaders = [
   ...securityHeaders.filter((h) => h.key !== "Permissions-Policy" && h.key !== "X-Frame-Options" && h.key !== "Referrer-Policy"),
   { key: "X-Frame-Options", value: "DENY" },
@@ -53,6 +56,14 @@ const nextConfig: NextConfig = {
     // Root layout lives under dynamic [locale], so unmatched URLs need
     // app/global-not-found.tsx rather than Next's bare default 404.
     globalNotFound: true,
+  },
+  async rewrites() {
+    return {
+      // To any other device the admin's routes do not exist, whatever the method (the pages: src/proxy.ts).
+      beforeFiles: [{ source: "/api/admin/:path*", missing: DEVICE_COOKIES.map((key) => ({ type: "cookie" as const, key })), destination: "/api/none" }],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [
@@ -82,8 +93,14 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       // After the general rule: the last one wins for the same header.
-      { source: "/admin/:path*", headers: adminHeaders },
-      { source: "/api/admin/:path*", headers: adminHeaders },
+      ...DEVICE_COOKIES.flatMap((key) =>
+        ["/admin/:path*", "/api/admin/:path*"].map((source) => ({ source, has: [{ type: "cookie" as const, key }], headers: adminHeaders })),
+      ),
+      // Pages carry live prices: a browser asks again each time and gets a short "not changed" when it has the right copy.
+      // Next's own header would let it show an old page once, however old. The order page stays private.
+      ...["/:locale(en|ar)", "/:locale(en|ar)/:path((?!b2c/order/).*)"].map((source) => ({
+        source, headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=60, must-revalidate" }],
+      })),
       {
         // The barcode reader: its version is in the file name.
         source: "/scan/:path*",

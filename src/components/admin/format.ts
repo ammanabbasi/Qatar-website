@@ -1,6 +1,10 @@
 /** Words for numbers, days and names. The shop's clock is Qatar's wherever the phone is. */
 
-export { formatAmount, formatDh, latinDigits, parseAmount } from "@/lib/admin/money";
+import { formatDh as plainDh } from "@/lib/admin/money";
+export { formatAmount, latinDigits, parseAmount } from "@/lib/admin/money";
+
+/** "QAR 12.50", never split over two lines. */
+export const formatDh = (dh: number) => plainDh(dh).replace(" ", "\u00a0");
 
 const QATAR = 3 * 60 * 60 * 1000;
 export const today = (now = new Date()) => new Date(now.getTime() + QATAR).toISOString().slice(0, 10);

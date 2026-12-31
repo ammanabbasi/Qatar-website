@@ -1,4 +1,4 @@
-/** The private link: makes this device known, then shows the sign-in page. A wrong key looks like any missing page. */
+/** The private link: makes this device known, then shows the sign-in page. A wrong key ends at the website's own "not found", like any wrong address. */
 
 import { cookies } from "next/headers";
 import { deviceValue, isKnownDevice, isLinkKey } from "@/lib/admin/auth";
@@ -14,8 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   const names = cookieNames();
   // A home-screen icon made before the link was renewed still opens the admin on a device that is known today.
   const welcome = hasDatabase() && ((await isLinkKey(key).catch(() => false)) || (await isKnownDevice(jar.get(names.device)?.value).catch(() => false)));
-  if (!welcome) return new Response("Not found", { status: 404 });
+  if (!welcome) return new Response(null, { status: 307, headers: { Location: `/en/admin/enter/${encodeURIComponent(key)}` } });
   jar.set(names.device, await deviceValue(), cookieOptions());
   // A relative address: behind Railway's proxy the request's own host is an inside one.
-  return new Response(null, { status: 303, headers: { Location: "/admin", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  return new Response(null, { status: 303, headers: { Location: "/admin", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow, noarchive" } });
 }

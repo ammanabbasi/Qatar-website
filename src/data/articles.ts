@@ -331,7 +331,7 @@ export const ARTICLES: Article[] = [
         ar: "احسب سعر تركيب فيلم VTEK الأصلي لسيارتك خلال 30 ثانية",
       },
       body: {
-        en: `Select your vehicle body type (Sedan, SUV, or Large 4x4 / Sports car), coverage tier, and VTEK film grade to see your fixed installed price in Doha with a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty.`,
+        en: `Select your vehicle body type (Sedan, SUV, or Large 4x4 / Sports car), coverage tier, and VTEK film grade to see your fixed installed price in Doha with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty.`,
         ar: `اختر حجم سيارتك (سيدان، SUV، أو دفع رباعي كبير / سيارة رياضية) ومستوى التغطية وفئة فيلم VTEK لمعرفة سعر التركيب الثابت في الدوحة مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"}.`,
       },
       primaryHref: "/b2c/ppf-installation",
@@ -1618,7 +1618,7 @@ export const ARTICLES: Article[] = [
         ar: "احجز تركيب VTEK PPF بسعر ثابت (من {{ppf:pro.front-end|latn}})",
       },
       body: {
-        en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, with a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration on VTEK's NFC e-Warranty and a 12-month fitting guarantee.`,
+        en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration on VTEK's NFC e-Warranty and a 12-month fitting guarantee.`,
         ar: `يتم كل تركيب لدى ABK بفيلم VTEK Weather Armor الأصلي من مخزوننا المباشر، مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب نوعه وتسجيل في ضمان VTEK الإلكتروني NFC وضمان تركيب لمدة 12 شهراً.`,
       },
       primaryHref: "/b2c/ppf-installation",
@@ -1833,7 +1833,7 @@ export const ARTICLES: Article[] = [
           ar: "كم يدوم PPF المطفي في قطر؟",
         },
         a: {
-          en: `ABK supplies VTEK MATTE with a ${matte.warrantyYears}-year film warranty against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.`,
+          en: `ABK supplies VTEK MATTE with an ${matte.warrantyYears}-year film warranty against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.`,
           ar: `توفّر ABK فيلم VTEK MATTE بضمان ${matte.warrantyYears} سنوات للفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه لدى مركز معتمد، بينما يحمل PRO اللامع ${pro.warrantyYears} سنوات.`,
         },
       },

@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { call } from "../api";
-import { formatDh, itemLabel, mobileLabel } from "../format";
+import { formatAmount, formatDh, itemLabel, mobileLabel } from "../format";
 import { CustomerPicker, customerInput, owesText } from "../CustomerPicker";
 import { byBarcode, findItems, stockBadge } from "../ItemPicker";
 import { Icon } from "../icons";
@@ -151,7 +151,7 @@ export function SellScreen({ items, often, taxRateBp, taxName, start, notice, ma
           {top.map((i) => (
             <li key={i.id}>
               <button type="button" onClick={() => add(i)} className="flex h-full w-full flex-col gap-2 rounded-panel border border-line bg-panel p-2.5 text-left hover:border-ink active:bg-sunk">
-                <span className="flex w-full items-start justify-between gap-2"><Thumb src={i.image} size={56} /><span className="text-right font-bold tabular-nums">{i.price_dh === null ? "No price" : formatDh(i.price_dh)}</span></span>
+                <span className="flex w-full items-start justify-between gap-2"><Thumb src={i.image} size={56} /><span className="text-right font-bold tabular-nums">{i.price_dh === null ? "No price" : <>QAR {formatAmount(i.price_dh)}</>}</span></span>
                 <span className="line-clamp-3 text-sm leading-snug font-medium">{itemLabel(i)}</span>
                 {(i.counted || i.coming_soon) && <span className="mt-auto">{stockBadge(i)}</span>}
               </button>
