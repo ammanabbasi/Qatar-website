@@ -11,7 +11,7 @@ import { cataloguePages, visitPages } from "@/lib/catalogue/refresh";
 import { forgetCatalogue } from "@/lib/catalogue";
 import { setUpOwner } from "./auth";
 import { ready, tx } from "./db";
-import { keepPhotosReady } from "./services/media";
+import { keepPhotosReady, photosWork } from "./services/media";
 import { syncWebsiteOrders } from "./services/online";
 import { seedProducts } from "./services/products";
 
@@ -43,6 +43,7 @@ async function run(attempt: number): Promise<void> {
     if ((await setUpOwner()) === "no_password_yet") console.info("[admin] no owner account yet: set ADMIN_FIRST_PASSWORD");
     await syncWebsiteOrders();
     await keepPhotosReady();
+    if (await photosWork()) console.info("[admin] photos can be saved");
     boot.database = true;
     forgetCatalogue();
     const started = Date.now();

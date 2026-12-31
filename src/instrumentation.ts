@@ -9,9 +9,18 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.VERCEL || !process.env.DATABASE_URL?.trim()) return;
   // The admin's tables, first copy of the products and fresh pages. Not awaited: the website answers meanwhile.
-  const { startAdmin } = await import("./lib/admin/boot");
-  startAdmin();
+  // A fault while loading either of these must not stop the website itself.
+  try {
+    const { startAdmin } = await import("./lib/admin/boot");
+    startAdmin();
+  } catch (err) {
+    console.error(`[admin] could not start: ${err instanceof Error ? err.message : err}`);
+  }
   if (process.env.ORDER_SWEEP_DISABLED === "1") return; // kill switch (and for deterministic test runs)
-  const { startOrderSweep } = await import("./lib/payments/sweep");
-  startOrderSweep();
+  try {
+    const { startOrderSweep } = await import("./lib/payments/sweep");
+    startOrderSweep();
+  } catch (err) {
+    console.error(`[sweep] could not start: ${err instanceof Error ? err.message : err}`);
+  }
 }

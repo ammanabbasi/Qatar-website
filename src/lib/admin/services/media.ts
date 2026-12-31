@@ -8,10 +8,12 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import sharp from "sharp";
 import { need, type Ctx } from "../context";
 import { adminSchema, db } from "../db";
 import { AppError } from "../input";
+
+/** Loaded only when a photo is saved: if this library cannot load, the website and the rest of the admin still start. */
+const pictures = async () => (await import("sharp")).default;
 
 const LONGEST_SIDE = 1600;
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -19,6 +21,7 @@ export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 export async function savePhoto(ctx: Ctx, file: Buffer): Promise<{ path: string; width: number; height: number }> {
   need(ctx, "products");
   if (file.length > MAX_UPLOAD_BYTES) throw new AppError("That photo is too big. Please choose one under 25 MB.");
+  const sharp = await pictures();
   let out: { data: Buffer; info: { width: number; height: number } };
   try {
     // rotate(): phone photos carry their turn as a note, which is lost with the rest of the hidden data (place, phone model).
@@ -55,6 +58,18 @@ export async function readPhoto(hash: string): Promise<Buffer | null> {
   if (!rows[0]) return null;
   await keep(hash, rows[0].bytes);
   return rows[0].bytes;
+}
+
+/** For the start-up log: whether photos can be saved on this server. */
+export async function photosWork(): Promise<boolean> {
+  try {
+    const sharp = await pictures();
+    const dot = await sharp({ create: { width: 2, height: 2, channels: 3, background: "#fff" } }).webp().toBuffer();
+    return dot.length > 0;
+  } catch (err) {
+    console.error(`[admin] photos cannot be saved on this server: ${err instanceof Error ? err.message.split("\n")[0] : err}`);
+    return false;
+  }
 }
 
 /** After a release the disk is empty: puts the photos in use back, before visitors need them. */

@@ -39,6 +39,8 @@ const adminHeaders = [
 const nextConfig: NextConfig = {
   // The Railway Docker build sets NEXT_STANDALONE=1 to ship only the traced server.
   output: process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
+  // The picture library's own files, which the tracer finds only on some systems.
+  outputFileTracingIncludes: { "/api/admin/upload": ["./node_modules/@img/**/*"] },
   images: {
     formats: ["image/avif", "image/webp"],
   },
