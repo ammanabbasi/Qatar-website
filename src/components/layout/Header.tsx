@@ -13,7 +13,6 @@ import { buildPpfEnquiryWhatsAppUrl, buildUaePpfWhatsAppUrl, buildWhatsAppUrl, t
 import { UAE_PPF_PATH } from "@/lib/constants";
 import { useCart } from "@/lib/cart";
 import { findProduct, formatNumber, formatQar } from "@/lib/pricing";
-import { installedFromQar } from "@/lib/ppfOffer";
 
 /** The one standout retail item: professionally installed PPF. */
 const PPF_HREF = "/b2c/ppf-installation";
@@ -21,8 +20,11 @@ const PPF_HREF = "/b2c/ppf-installation";
 export function Header({
   audience,
   tone = "light",
+  ppfFrom,
 }: {
   audience: Audience;
+  /** Installed PPF "from" price of the live list, for the menu; null when unlisted. */
+  ppfFrom: number | null;
   /** "dark" pairs the glass bar with the dark homepage hero. */
   tone?: "light" | "dark";
 }) {
@@ -59,7 +61,6 @@ export function Header({
   const cartLabel = isRetail ? tc("open", { count }) : tt("open", { count });
   const badge = count > 99 ? "99+" : formatNumber(count, locale);
 
-  const ppfFrom = installedFromQar("pro");
   const homeHref = "/";
 
   const home = isRetail && pathname === homeHref;

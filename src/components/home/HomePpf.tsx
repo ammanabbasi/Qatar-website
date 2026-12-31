@@ -6,15 +6,20 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, SlidersIcon } from "@/components/ui/Icons";
 import { coveragePackages } from "@/components/ppf/PpfCoverage";
-import { PRESET_COVERAGES, PRESET_PRICES_QAR, type PresetCoverage } from "@/data/ppfInstall";
+import { PRESET_COVERAGES, listPriceQar, type PresetCoverage } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { formatQar } from "@/lib/pricing";
 import { UAE_PPF_PATH } from "@/lib/constants";
 import styles from "./HomePpf.module.css";
 
-export function HomePpf({ locale }: { locale: "en" | "ar" }) {
+export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
   const ar = locale === "ar";
   const [selected, setSelected] = useState<PresetCoverage>("full-front");
   const current = coveragePackages[selected];
+  const sedanPrice = (key: PresetCoverage) => {
+    const amount = listPriceQar(ppfPrices, "pro", key, "sedan");
+    return amount === null ? (ar ? "حسب الطلب" : "On request") : formatQar(amount, locale);
+  };
 
   return (
     <section id="ppf-installation" aria-labelledby="home-ppf-title" className={styles.band}>
@@ -62,7 +67,7 @@ export function HomePpf({ locale }: { locale: "en" | "ar" }) {
                     onChange={() => setSelected(key)}
                   />
                   <span>{coveragePackages[key].title[locale]}</span>
-                  <strong>{formatQar(PRESET_PRICES_QAR[key].sedan, locale)}</strong>
+                  <strong>{sedanPrice(key)}</strong>
                 </label>
               ))}
             </div>

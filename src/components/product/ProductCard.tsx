@@ -4,13 +4,17 @@ import { Link } from "@/i18n/navigation";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { isProductOut } from "./stock";
 import { type Audience } from "@/lib/whatsapp";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
 import type { Product } from "@/data/products";
 
+/** What a card draws: the catalogue page sends the browser no more than this. */
+export type CardProduct = Omit<Product, "longDesc" | "specs">;
+
 type Props = {
-  product: Product;
+  product: CardProduct;
   locale: "en" | "ar";
   audience?: Audience;
   /** Load immediately at high priority — for the first above-the-fold cards (LCP). */
@@ -39,6 +43,9 @@ export function ProductCard({
 }: Props) {
   const t = useTranslations();
   const name = product.name[locale];
+  const out = isProductOut(product);
+  // The card's main action: add to cart, or reserve when out of stock.
+  const primary = Boolean(product.price) || out;
 
   return (
     <div className={`group relative flex min-w-0 flex-col ${className}`}>
@@ -75,7 +82,7 @@ export function ProductCard({
                 </span>
               ) : null}
             </div>
-          ) : (
+          ) : out ? null : (
             <span className="shrink-0 whitespace-nowrap rounded-md bg-amber-500/10 px-2 py-0.5 text-caption font-semibold text-amber-800 dark:text-amber-300">
               {product.comingSoon
                 ? t("Products.comingSoon")
@@ -83,6 +90,7 @@ export function ProductCard({
             </span>
           )}
         </div>
+        {out ? <p className="text-caption font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}
         {/* line-clamp's overflow:hidden does not clip the link's stretched
             ::after: its containing block is the relative card root above.
             Three lines on phones: the variant (ULTIMATE / PRO PLUS / MATTE)
@@ -102,7 +110,7 @@ export function ProductCard({
         {/* Action buttons — above the stretched link overlay. Phones: one row,
             [Add (fills)] + a 44px icon-only WhatsApp button; sm+: stacked. */}
         <div className="relative z-10 mt-auto flex gap-1.5 pt-2.5 sm:flex-col sm:gap-2 sm:pt-3">
-          {product.price ? (
+          {primary ? (
             <AddToCartButton slug={product.slug} className="min-w-0 flex-1 sm:flex-none" />
           ) : null}
 
@@ -117,16 +125,16 @@ export function ProductCard({
               slug: product.slug,
             }}
             defaultUnit={defaultWholesaleUnit(product.category)}
-            retail={product.price ? { href: `/b2c/products/${product.slug}` } : undefined}
+            retail={product.price && !out ? { href: `/b2c/products/${product.slug}` } : undefined}
             placement="wholesale_card"
             className={`relative inline-flex items-center justify-center gap-1.5 rounded-pill font-semibold transition-colors duration-150 ease-soft text-footnote ${
-              product.price
+              primary
                 ? "h-11 w-11 shrink-0 border border-black/10 bg-(--color-surface) text-(--color-text) hover:border-(--color-brand) hover:bg-(--color-brand)/10 dark:border-white/15 dark:hover:border-(--color-brand) sm:w-full sm:pointer-fine:h-9"
                 : "h-11 w-full bg-(--color-brand) text-black hover:bg-(--color-brand-hover) shadow-xs"
             }`}
           >
-            <WhatsAppIcon className={`shrink-0 ${product.price ? "h-5 w-5 text-emerald-600 dark:text-emerald-400 sm:h-4 sm:w-4" : "h-4 w-4 text-black"}`} />
-            {product.price ? (
+            <WhatsAppIcon className={`shrink-0 ${primary ? "h-5 w-5 text-emerald-600 dark:text-emerald-400 sm:h-4 sm:w-4" : "h-4 w-4 text-black"}`} />
+            {primary ? (
               <span className="truncate max-sm:sr-only">{t("Products.inquireWholesale")}</span>
             ) : (
               <>

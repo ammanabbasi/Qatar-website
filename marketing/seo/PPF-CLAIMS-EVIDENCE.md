@@ -30,7 +30,7 @@ commitment ABK makes in its own booking terms. Everything else was removed (sect
 ## 2. How to refresh
 
 Open each URL, compare it with the copy, then bump `EVIDENCE_CHECKED_AT` in `src/data/ppfEvidence.ts` (the page, the
-WebPage `lastReviewed` date and `llms*.txt` all read it) and run `npm run llms:sync`. A source that no longer says it
+WebPage `lastReviewed` date and `llms*.txt` all read it) and release. A source that no longer says it
 means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same time.
 
 ## 3. Claims removed, and why

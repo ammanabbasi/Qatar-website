@@ -18,6 +18,18 @@ export function normaliseQatarMobile(value: string): string | null {
   return /^[3567]\d{7}$/.test(digits) ? `+974${digits}` : null;
 }
 
+/**
+ * For orders and reservations sent on WhatsApp: a Qatar mobile, or a number
+ * from another country written with its code (+966…, 00971…). Online payment
+ * needs a Qatar mobile, so it keeps using normaliseQatarMobile.
+ */
+export function normaliseMobile(value: string): string | null {
+  const qatar = normaliseQatarMobile(value);
+  if (qatar) return qatar;
+  const intl = toLatinDigits(value).replace(/[\s().-]/g, "").replace(/^00/, "+");
+  return /^\+[1-9]\d{7,14}$/.test(intl) && !intl.startsWith("+974") ? intl : null;
+}
+
 /** +97430838355 → 97430838355, the form SADAD's MOBILE_NO expects. */
 export function sadadMobile(e164: string): string {
   return e164.replace(/^\+/, "");

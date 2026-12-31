@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { buttonClasses } from "@/components/ui/Button";
 import { AlertIcon, BagIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
+import { availableEntry } from "@/components/product/stock";
 import type { CartProduct } from "@/data/cartCatalogue";
 import {
   getCart,
@@ -61,7 +62,9 @@ export function CartPageView({
   );
 
   const lines = resolveCartLines(cart.lines, catalogue);
-  const totals = cartTotals(lines);
+  // Out-of-stock lines stay in the cart but count towards no total.
+  const totals = cartTotals(lines.filter((l) => l.product.stock !== "out"));
+  const units = lines.reduce((sum, l) => sum + l.qty, 0);
   const removedName = removed ? findProduct(catalogue, removed.slug)?.name[locale] : undefined;
 
   const mode = !cart.hydrated
@@ -120,6 +123,7 @@ export function CartPageView({
     const popular = popularSlugs
       .map((slug) => findProduct(catalogue, slug))
       .filter((p): p is CartProduct => p !== undefined)
+      .map((p) => availableEntry(catalogue, p))
       .slice(0, 8);
     body = <EmptyCart popular={popular} notice={notice} />;
   } else {
@@ -191,7 +195,7 @@ export function CartPageView({
           </h1>
           {cart.hydrated && lines.length > 0 && cart.sentAt === null ? (
             <p className="text-footnote text-(--color-text-muted)">
-              {t("items", { count: totals.units })}
+              {t("items", { count: units })}
               {cart.ref ? (
                 <>
                   {" · "}

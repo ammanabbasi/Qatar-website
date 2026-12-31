@@ -1,9 +1,10 @@
-import {
-  PRODUCTS,
-  type AudienceScope,
-  type BrandKey,
-  type CategoryKey,
-  type LocalizedText,
+import type {
+  AudienceScope,
+  BrandKey,
+  CategoryKey,
+  LocalizedText,
+  Product,
+  StockState,
 } from "./products";
 
 /**
@@ -24,6 +25,8 @@ export type CartVariantOption = {
   originalPrice?: LocalizedText;
   slug: string;
   badge?: LocalizedText;
+  /** Absent: not counted, or announced / special order. Never a number. */
+  stock?: StockState;
 };
 
 export type CartProduct = {
@@ -41,18 +44,26 @@ export type CartProduct = {
   audience: AudienceScope;
   variantSize?: LocalizedText;
   variants?: CartVariantOption[];
+  /** The stock of the size this entry stands for. */
+  stock?: StockState;
 };
 
 export type CartCatalogue = Record<string, CartProduct>;
 
-let cached: CartCatalogue | null = null;
+// One projection per product list: the live list changes, so nothing is kept for good.
+const cache = new WeakMap<readonly Product[], CartCatalogue>();
 
-export function getCartCatalogue(): CartCatalogue {
-  if (cached) return cached;
+export function getCartCatalogue(products: readonly Product[]): CartCatalogue {
+  const hit = cache.get(products);
+  if (hit) return hit;
   const catalogue: CartCatalogue = {};
-  for (const p of PRODUCTS) {
+  for (const p of products) {
+    // Announced and special-order products make no stock claim either way.
+    const counted = !p.comingSoon && !p.specialOrder;
+    const stockOf = (stock: StockState | undefined) => (counted && stock ? { stock } : {});
     const hasVariants = Boolean(p.variants && p.variants.length > 0);
-    const defaultVariant = hasVariants ? p.variants![0] : undefined;
+    // The size listed under the product's own slug, else the first.
+    const defaultVariant = hasVariants ? (p.variants!.find((v) => v.slug === p.slug) ?? p.variants![0]) : undefined;
     const variantOptions: CartVariantOption[] | undefined = p.variants?.map((v) => ({
       id: v.id,
       size: v.size,
@@ -62,6 +73,7 @@ export function getCartCatalogue(): CartCatalogue {
       originalPrice: v.originalPrice,
       slug: v.slug,
       badge: v.badge,
+      ...stockOf(v.stock),
     }));
 
     catalogue[p.slug] = {
@@ -86,6 +98,7 @@ export function getCartCatalogue(): CartCatalogue {
       audience: p.audience,
       ...(defaultVariant ? { variantSize: defaultVariant.size } : {}),
       variants: variantOptions,
+      ...stockOf(defaultVariant ? defaultVariant.stock : p.stock),
     };
 
     if (p.variants) {
@@ -105,11 +118,12 @@ export function getCartCatalogue(): CartCatalogue {
             audience: p.audience,
             variantSize: v.size,
             variants: variantOptions,
+            ...stockOf(v.stock),
           };
         }
       }
     }
   }
-  cached = catalogue;
+  cache.set(products, catalogue);
   return catalogue;
 }

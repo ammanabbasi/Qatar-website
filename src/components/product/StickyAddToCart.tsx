@@ -18,6 +18,7 @@ export function StickyAddToCart({
   image,
   added,
   onAdd,
+  reserve = false,
 }: {
   /** The panel's own Add to cart button. */
   targetRef: RefObject<HTMLElement | null>;
@@ -25,9 +26,13 @@ export function StickyAddToCart({
   priceLabel: string;
   image: string;
   added: boolean;
+  /** Adds to the cart, or opens the reserve form when `reserve` is set. */
   onAdd: () => void;
+  /** Out of stock: the bar offers "Enquire & Reserve" instead. */
+  reserve?: boolean;
 }) {
   const t = useTranslations("Cart");
+  const tp = useTranslations("Products");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -71,15 +76,17 @@ export function StickyAddToCart({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-footnote font-semibold text-(--color-text)">{name}</p>
-          <p className="truncate text-caption font-semibold text-(--color-brand-deep)">{priceLabel}</p>
+          <p className={`truncate text-caption font-semibold ${reserve ? "text-(--color-danger)" : "text-(--color-brand-deep)"}`}>
+            {reserve ? `${tp("outOfStock")} · ${priceLabel}` : priceLabel}
+          </p>
         </div>
         <button
           type="button"
           onClick={onAdd}
           className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors duration-150 ease-soft hover:bg-(--color-brand-hover) active:bg-(--color-brand-deep) active:text-white"
         >
-          {added ? <CheckIcon className="h-4 w-4" /> : <BagIcon className="h-4 w-4" />}
-          {added ? t("viewCart") : t("addToCart")}
+          {reserve ? null : added ? <CheckIcon className="h-4 w-4" /> : <BagIcon className="h-4 w-4" />}
+          {reserve ? tp("enquireReserve") : added ? t("viewCart") : t("addToCart")}
         </button>
       </Container>
     </div>

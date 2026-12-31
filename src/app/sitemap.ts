@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTS, PRODUCT_DEFAULT_UPDATED_AT } from "@/data/products";
+import { PRODUCT_DEFAULT_UPDATED_AT } from "@/data/products";
 import { ARTICLES } from "@/data/articles";
 import {
   BRAND_LANDING_PAGES,
   CATEGORY_LANDING_PAGES,
 } from "@/data/categoriesAndBrands";
+import { getCatalogue } from "@/lib/catalogue";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { pageLanguages as languages } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
@@ -67,7 +68,8 @@ const HUB_PAGE_OVERRIDES: Record<string, string> = {
   shampoo: "2026-12-26",
 };
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { products } = await getCatalogue();
   const base = SITE.url;
   const staticLastMod = new Date(STATIC_PAGES_UPDATED_AT);
   const hubLastMod = new Date(HUB_PAGES_UPDATED_AT);
@@ -136,7 +138,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         alternates: { languages: languages(brandPath) },
       });
     }
-    for (const p of PRODUCTS) {
+    for (const p of products) {
       // Per-product lastmod: stable when the product hasn't changed,
       // bumps when `updatedAt` is updated in the data. Sitemaps that
       // claim `lastmod=now` on every URL get downgraded by Google.

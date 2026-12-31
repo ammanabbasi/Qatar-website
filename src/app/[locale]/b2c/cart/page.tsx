@@ -7,6 +7,7 @@ import { Shell } from "@/components/layout/Shell";
 import { CartPageView } from "@/components/cart/CartPageView";
 import { PRODUCTS, getStoreShelfProducts } from "@/data/products";
 import { allAddOnSlugs } from "@/data/addOns";
+import { getCatalogue } from "@/lib/catalogue";
 import { paymentsVisibility } from "@/lib/payments/config";
 
 // Build-time guard: a typo in the owner-editable add-on map fails the build
@@ -48,7 +49,8 @@ export default async function CartPage({
 
   // Priced best-sellers: the empty cart's "Popular right now" row and the
   // add-on fallback when a cart's own pairings run out.
-  const popularSlugs = getStoreShelfProducts("b2c", 12)
+  const { products } = await getCatalogue();
+  const popularSlugs = getStoreShelfProducts(products, "b2c", 12)
     .filter((p) => p.priceQar !== undefined)
     .map((p) => p.slug);
 

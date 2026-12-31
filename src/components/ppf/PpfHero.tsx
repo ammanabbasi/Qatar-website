@@ -4,22 +4,26 @@ import { Container } from "@/components/ui/Container";
 import { CheckIcon, ChevronIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { Link } from "@/i18n/navigation";
 import { UAE_PPF_PATH } from "@/lib/constants";
-import { PRESET_PRICES_QAR, type VehicleBodySelection } from "@/data/ppfInstall";
+import { listPriceQar, type VehicleBodySelection } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { formatQar } from "@/lib/pricing";
 import { coverageSizes } from "./PpfCoverage";
 import styles from "./PpfHero.module.css";
 
 type Props = {
   locale: "en" | "ar";
+  ppfPrices: PpfPriceRow[];
   body: VehicleBodySelection | null;
   vehicle: string;
   children: ReactNode;
 };
 
-export function PpfHero({ locale, body, vehicle, children }: Props) {
+export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
-  const price = size === "custom" ? null : formatQar(PRESET_PRICES_QAR["full-body"][size], locale);
+  // Null for an unlisted car, or a size the price list has no row for: WhatsApp quotes it.
+  const amount = size === "custom" ? null : listPriceQar(ppfPrices, "pro", "full-body", size);
+  const price = amount === null ? null : formatQar(amount, locale);
 
   return (
     <>
@@ -51,7 +55,7 @@ export function PpfHero({ locale, body, vehicle, children }: Props) {
               {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>
             <p className={styles.sub}>
-              {size === "custom" ? (
+              {size === "custom" || price === null ? (
                 ar ? "نؤكد سعر سيارتك عبر واتساب." : "We’ll confirm your car’s price on WhatsApp."
               ) : body ? (
                 <><bdi>{vehicle || coverageSizes[size][locale]}</bdi> · {ar ? "الهيكل بالكامل بفيلم PRO" : "Full body PRO"} <strong>{price}</strong></>

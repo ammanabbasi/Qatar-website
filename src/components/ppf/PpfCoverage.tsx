@@ -4,17 +4,19 @@ import { ArrowRightIcon, ClockIcon, SlidersIcon } from "@/components/ui/Icons";
 import {
   BODY_TYPES,
   PRESET_COVERAGES,
-  PRESET_PRICES_QAR,
+  listPriceQar,
   type BodyType,
   type PresetCoverage,
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import type { Model } from "./studio/models";
 import styles from "./PpfCoverage.module.css";
 
 type Props = {
   locale: "en" | "ar";
+  ppfPrices: PpfPriceRow[];
   body: VehicleBodySelection | null;
   vehicle: string;
   /** The car in the pictures. */
@@ -58,7 +60,7 @@ export const coveragePackages = {
   },
 };
 
-export function PpfCoverage({ locale, body, vehicle, model, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
+export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyChange, onChoose, onCustom, onUnknown }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
   const estimate = size === "custom";
@@ -101,7 +103,8 @@ export function PpfCoverage({ locale, body, vehicle, model, onBodyChange, onChoo
         <div className={styles.choices}>
           {PRESET_COVERAGES.map((key) => {
             const { title, duration, summary } = coveragePackages[key];
-            const prices = PRESET_PRICES_QAR[key];
+            const low = listPriceQar(ppfPrices, "pro", key, estimate ? "sedan" : size);
+            const high = estimate ? listPriceQar(ppfPrices, "pro", key, "large-suv") : low;
             return (
               <button
                 type="button"
@@ -123,13 +126,15 @@ export function PpfCoverage({ locale, body, vehicle, model, onBodyChange, onChoo
                 <span className={styles.summary}>{summary[locale]}</span>
                 <span className={styles.price}>
                   <strong>
-                    {estimate ? (
+                    {low === null || high === null ? (
+                      ar ? "حسب الطلب" : "On request"
+                    ) : estimate ? (
                       <>
                         {!ar && "QAR "}
-                        <bdi dir="ltr">{formatNumber(prices.sedan, locale)}–{formatNumber(prices["large-suv"], locale)}</bdi>
+                        <bdi dir="ltr">{formatNumber(low, locale)}–{formatNumber(high, locale)}</bdi>
                         {ar && " ر.ق"}
                       </>
-                    ) : formatQar(prices[size], locale)}
+                    ) : formatQar(low, locale)}
                   </strong>
                   <ArrowRightIcon className="rtl:-scale-x-100" />
                 </span>

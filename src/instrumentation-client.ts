@@ -325,7 +325,8 @@ function onClick(event: MouseEvent) {
   track(key, params);
 }
 
-if (typeof window !== "undefined") {
+// The private admin (/admin) is never measured: its addresses and WhatsApp links are about customers.
+if (typeof window !== "undefined" && !/^\/admin(\/|$)/.test(window.location.pathname)) {
   // Always capture landing UTM / AI-referrer / organic-search session attribution
   // immediately on arrival so internal Next.js navigations never lose the entry source.
   const sessionAttr = captureSessionAttribution();

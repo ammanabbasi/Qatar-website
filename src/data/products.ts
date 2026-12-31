@@ -66,6 +66,12 @@ export type AudienceScope = "b2c" | "b2b" | "both";
 
 export type LocalizedText = { en: string; ar: string };
 
+/**
+ * Live stock, from the admin. Absent until the item has had its first stock
+ * count: the website then shows it exactly as before. Never a number.
+ */
+export type StockState = "in" | "out";
+
 export type ProductVariant = {
   id: string;
   size: LocalizedText;
@@ -75,6 +81,7 @@ export type ProductVariant = {
   originalPrice?: LocalizedText;
   slug: string;
   badge?: LocalizedText;
+  stock?: StockState;
 };
 
 export type Product = {
@@ -116,6 +123,8 @@ export type Product = {
   comingSoon?: boolean;
   // Available by special order. Keep the quote controls, omit showroom stock claims.
   specialOrder?: boolean;
+  // For a product with sizes: "out" only when every size is out. Each size has its own.
+  stock?: StockState;
   // ISO date (YYYY-MM-DD). Bump when product copy/images change so the sitemap
   // signals a real update to crawlers. Sites that lie with `lastmod=now` on
   // every URL get demoted by Google's freshness heuristic.
@@ -1870,8 +1879,8 @@ export const PRODUCTS: Product[] = [
       ar: "ABK Rejuvenate — مجدد وملمّع البلاستيك والديكورات",
     },
     shortDesc: {
-      en: "Multi-surface trim restorer with 6 months durable gloss on faded plastic trims. Made in France. 60 ml, 250 ml, 350 ml & 500 ml (From QAR 50).",
-      ar: "مجدد وملمّع البلاستيك والديكورات مع لمعان يدوم ٦ أشهر كاملة. صُنع في فرنسا. متوفر بأحجام ٦٠ مل، ٢٥٠ مل، ٣٥٠ مل و٥٠٠ مل (ابتداءً من ٥٠ ر.ق).",
+      en: "Multi-surface trim restorer with 6 months durable gloss on faded plastic trims. Made in France. 60 ml, 250 ml, 350 ml & 500 ml.",
+      ar: "مجدد وملمّع البلاستيك والديكورات مع لمعان يدوم ٦ أشهر كاملة. صُنع في فرنسا. متوفر بأحجام ٦٠ مل، ٢٥٠ مل، ٣٥٠ مل و٥٠٠ مل.",
     },
     longDesc: {
       en: "Don't replace it... Rejuvenate it! ABK Rejuvenate Multi-Surface Plastic Restorer is our signature restorative formula engineered in France. It restores faded, sun-damaged exterior and interior plastic trims, rubber, and cladding back to deep OEM richness while delivering a resilient gloss barrier that lasts up to 6 months. Apply with a microfibre or sponge, allow to bond for 10–15 minutes, then wipe off with a new microfibre. Protect the surface for 6–7 hours during the healing period (driving not recommended).",
@@ -2078,22 +2087,22 @@ export const PRODUCTS: Product[] = [
       ar: "شريط لاصق — لتركيب PPF والطلاء",
     },
     shortDesc: {
-      en: "Clean-release yellow automotive masking tape (1\" QAR 2.5 | 2\" QAR 3.5) for PPF prep, machine polishing and trim protection.",
-      ar: "شريط لاصق أصفر احترافي سهل الإزالة بدون بقايا (١ بوصة ٢.٥ ر.ق | ٢ بوصة ٣.٥ ر.ق) للتلميع وتركيب PPF.",
+      en: "Clean-release yellow automotive masking tape (1\" and 2\") for PPF prep, machine polishing and trim protection.",
+      ar: "شريط لاصق أصفر احترافي سهل الإزالة بدون بقايا (١ بوصة و٢ بوصة) للتلميع وتركيب PPF.",
     },
     longDesc: {
-      en: "Clean-edge automotive yellow masking tape engineered for machine paint correction, PPF edge prep, and detailing work. Protects rubber window seals, textured black plastic trim, badges, and headlights against rotary or dual-action pad burn and compound splatter, then peels away cleanly with zero sticky adhesive residue. Available in 1-inch (24 mm, QAR 2.5) and 2-inch (48 mm, QAR 3.5) rolls.",
-      ar: "شريط حماية أصفر مخصص للسيارات بحواف دقيقة لأعمال تصحيح الطلاء بالماكينة وتجهيز تركيب أفلام الحماية PPF والتلميع التفصيلي. يحمي ربلات النوافذ والبلاستيك الأسود والشعارات والمصابيح من احتكاك وسائد التلميع وبقايا الكومباوند، ويُنزع بنظافة تامة دون ترك أي أثر لاصق. متوفر بمقاس ١ بوصة (٢٤ ملم بسعر ٢.٥ ر.ق) و٢ بوصة (٤٨ ملم بسعر ٣.٥ ر.ق).",
+      en: "Clean-edge automotive yellow masking tape engineered for machine paint correction, PPF edge prep, and detailing work. Protects rubber window seals, textured black plastic trim, badges, and headlights against rotary or dual-action pad burn and compound splatter, then peels away cleanly with zero sticky adhesive residue. Available in 1-inch (24 mm) and 2-inch (48 mm) rolls.",
+      ar: "شريط حماية أصفر مخصص للسيارات بحواف دقيقة لأعمال تصحيح الطلاء بالماكينة وتجهيز تركيب أفلام الحماية PPF والتلميع التفصيلي. يحمي ربلات النوافذ والبلاستيك الأسود والشعارات والمصابيح من احتكاك وسائد التلميع وبقايا الكومباوند، ويُنزع بنظافة تامة دون ترك أي أثر لاصق. متوفر بمقاس ١ بوصة (٢٤ ملم) و٢ بوصة (٤٨ ملم).",
     },
     images: ["/products/misc/fast-masking-tape.webp"],
     specs: [
-      { label: { en: "Price", ar: "السعر" }, value: { en: "1 Inch: QAR 2.5 | 2 Inch: QAR 3.5", ar: "١ بوصة: ٢.٥ ر.ق | ٢ بوصة: ٣.٥ ر.ق" } },
+      { label: { en: "Price", ar: "السعر" }, value: { en: "1 Inch (24 mm): QAR 2.5 | 2 Inch (48 mm): QAR 3.5", ar: "١ بوصة (٢٤ ملم): ٢٫٥ ر.ق | ٢ بوصة (٤٨ ملم): ٣٫٥ ر.ق" } },
       { label: { en: "Sizes", ar: "المقاسات" }, value: { en: "1 Inch (24 mm) · 2 Inch (48 mm)", ar: "١ بوصة (٢٤ ملم) · ٢ بوصة (٤٨ ملم)" } },
       { label: { en: "Type", ar: "النوع" }, value: { en: "Yellow Masking Tape", ar: "شريط لاصق أصفر" } },
       { label: { en: "Application", ar: "الاستخدام" }, value: { en: "PPF installation · paint prep · detailing", ar: "تركيب أفلام الحماية PPF وإعداد الطلاء والتلميع" } },
       { label: { en: "Adhesive", ar: "المادة اللاصقة" }, value: { en: "Clean peel, zero residue", ar: "إزالة نظيفة بدون بقايا" } },
     ],
-    price: { en: "From QAR 2.5", ar: "من ٢.٥ ر.ق" },
+    price: { en: "From QAR 2.5", ar: "من ٢٫٥ ر.ق" },
     priceQar: 2.5,
     variants: [
       {
@@ -2101,14 +2110,14 @@ export const PRODUCTS: Product[] = [
         slug: "fast-masking-tape",
         size: { en: "1 Inch (24 mm)", ar: "١ بوصة (٢٤ ملم)" },
         priceQar: 2.5,
-        price: { en: "QAR 2.5", ar: "٢.٥ ر.ق" },
+        price: { en: "QAR 2.5", ar: "٢٫٥ ر.ق" },
       },
       {
         id: "2inch",
         slug: "fast-masking-tape-2inch",
         size: { en: "2 Inch (48 mm)", ar: "٢ بوصة (٤٨ ملم)" },
         priceQar: 3.5,
-        price: { en: "QAR 3.5", ar: "٣.٥ ر.ق" },
+        price: { en: "QAR 3.5", ar: "٣٫٥ ر.ق" },
       },
     ],
     audience: "both",
@@ -2600,13 +2609,14 @@ export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   sprayer: ["foam cannon", "foam gun", "bottle", "مدفع رغوة"],
 };
 
-export function getProductBySlug(slug: string): Product | undefined {
-  return PRODUCTS.find(
+export function getProductBySlug(products: readonly Product[], slug: string): Product | undefined {
+  return products.find(
     (p) => p.slug === slug || p.variants?.some((v) => v.slug === slug),
   );
 }
 
 export function getRelatedProducts(
+  products: readonly Product[],
   product: Product,
   audience: AudienceScope,
   limit = 4,
@@ -2624,7 +2634,7 @@ export function getRelatedProducts(
       : p.brand === product.brand
         ? 2
         : 3;
-  return PRODUCTS.filter(
+  return products.filter(
     (p) =>
       p.slug !== product.slug &&
       (p.audience === "both" || p.audience === audience) &&
@@ -2678,25 +2688,31 @@ export const BRAND_IMAGES: Record<BrandKey, string> = {
 export const UNPROMOTED_BRANDS: readonly BrandKey[] = [];
 
 function visibleTo(audience: AudienceScope) {
-  return (p: Product) => p.audience === "both" || p.audience === audience;
+  return (p: Pick<Product, "audience">) => p.audience === "both" || p.audience === audience;
 }
 
 /** Categories that actually contain products for this audience, in display order. */
-export function getCategoriesFor(audience: AudienceScope): CategoryKey[] {
+export function getCategoriesFor(
+  products: readonly Pick<Product, "audience" | "category">[],
+  audience: AudienceScope,
+): CategoryKey[] {
   return CATEGORIES.filter((c) =>
-    PRODUCTS.some((p) => p.category === c && visibleTo(audience)(p)),
+    products.some((p) => p.category === c && visibleTo(audience)(p)),
   );
 }
 
 /** Brands that actually have products for this audience, in display order. */
-export function getBrandsFor(audience: AudienceScope): BrandKey[] {
+export function getBrandsFor(
+  products: readonly Pick<Product, "audience" | "brand">[],
+  audience: AudienceScope,
+): BrandKey[] {
   return BRANDS.filter((b) =>
-    PRODUCTS.some((p) => p.brand === b && visibleTo(audience)(p)),
+    products.some((p) => p.brand === b && visibleTo(audience)(p)),
   );
 }
 
 /** Trade & bulk band: price-on-request items and any pack of 4 L or more. Retail is the complement. */
-export function isTradePack(p: Product): boolean {
+export function isTradePack(p: Pick<Product, "priceQar" | "volumesMl">): boolean {
   return p.priceQar === undefined || p.volumesMl?.some((v) => v >= 4000) === true;
 }
 
@@ -2704,10 +2720,13 @@ export function isTradePack(p: Product): boolean {
  * Products visible to this audience, grouped by category (CATEGORIES order),
  * then use (CATEGORY_USES order), then `rank`, then catalogue order.
  */
-export function getProductsFor(audience: AudienceScope): Product[] {
-  const useIndex = (p: Product) => (p.use ? CATEGORY_USES[p.category].indexOf(p.use) : 0);
+export function getProductsFor<T extends Pick<Product, "audience" | "category" | "use" | "rank">>(
+  products: readonly T[],
+  audience: AudienceScope,
+): T[] {
+  const useIndex = (p: T) => (p.use ? CATEGORY_USES[p.category].indexOf(p.use) : 0);
   // Array.prototype.sort is stable, so catalogue order breaks the remaining ties.
-  return PRODUCTS.filter(visibleTo(audience)).sort(
+  return products.filter(visibleTo(audience)).sort(
     (a, b) =>
       CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
       useIndex(a) - useIndex(b) ||
@@ -2722,10 +2741,11 @@ export function getProductsFor(audience: AudienceScope): Product[] {
  * the product detail route refuses to generate.
  */
 export function getStoreShelfProducts(
+  products: readonly Product[],
   audience: AudienceScope,
   limit = 8,
 ): Product[] {
-  const visible = PRODUCTS.filter(visibleTo(audience));
+  const visible = products.filter(visibleTo(audience));
   // When curating for B2C, consumer retail products with explicit pricing (InstaFinish, ABK Rejuvenate)
   // lead the shelf ahead of commercial PPF/tint rolls to showcase the consumer retail range.
   const featured = visible.filter((p) => p.featured);

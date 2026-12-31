@@ -32,6 +32,7 @@ import {
   quotePpf,
   type PartKey,
 } from "@/data/ppfInstall";
+import { getCatalogueNow } from "@/lib/catalogue";
 import { callbackOrigin, newPaymentConfig } from "@/lib/payments/config";
 import { sendOrderEmails } from "@/lib/payments/email";
 import { createOrder, newOrderId, type Order } from "@/lib/payments/orders";
@@ -113,8 +114,9 @@ export async function POST(request: Request) {
   if (f.consent !== true) errors.push("consent");
   if (errors.length > 0) return json(422, { ok: false, error: "invalid_fields", fields: errors });
 
-  // Price comes from the shared table, never from the request.
-  const quote = quotePpf({ body, coverage, parts, film });
+  // Price comes from the live price list, never from the request.
+  const { ppfPrices } = await getCatalogueNow();
+  const quote = quotePpf(ppfPrices, { body, coverage, parts, film });
   const ref = makeBookingRef();
   const locale = f.locale === "ar" ? "ar" : "en";
   const config = newPaymentConfig();
@@ -124,8 +126,9 @@ export async function POST(request: Request) {
   // Paying online now: 5% off the package price (PPF_ONLINE_DISCOUNT_PERCENT).
   const onlineChargeQar = payOnline ? ppfOnlinePriceQar(quote.priceQar!) : null;
 
-  // The page priced the job from the table it was built with; if a deploy
-  // changed the price since, say so instead of charging a surprise amount.
+  // The page priced the job from the list it was rendered with; if the price
+  // changed since, say so instead of charging a surprise amount. (Paying at
+  // handover charges nothing now: the server's price is booked and shown.)
   // (A page from before the online discount sends the full price: never more
   // than the charge, so it is accepted.)
   const expected = Number(f.expectedPriceQar);

@@ -24,6 +24,21 @@ export function notifyPaymentUpdate(update: PaymentUpdate | null): void {
   if (update.sendPaidEmails) after(() => sendOrderEmails(order, "paid"));
   if (review) after(() => sendOrderEmails(order, "review", review));
   if (update.newlyPaid) after(() => checkOtherAttempts(order));
+  if (update.newlyPaid) after(() => saveInAdmin(order.id));
+}
+
+/**
+ * A paid order becomes a sale in the admin and takes its stock at once. The
+ * payment never depends on it: if it fails, the order sweep does it later.
+ */
+async function saveInAdmin(orderId: string): Promise<void> {
+  if (!process.env.DATABASE_URL?.trim()) return;
+  try {
+    const { syncWebsiteOrders } = await import("@/lib/admin/services/online");
+    await syncWebsiteOrders();
+  } catch (err) {
+    console.error(`[orders] ${orderId} not in the admin yet: ${err instanceof Error ? err.message : err}`);
+  }
 }
 
 /**

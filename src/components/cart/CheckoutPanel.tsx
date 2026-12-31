@@ -38,7 +38,7 @@ import { readBookingAttribution } from "@/lib/attribution";
 import { SITE } from "@/lib/constants";
 import type { PaymentsVisibility } from "@/lib/payments/config";
 import { orderRequestSignal, submitToSadad, useOnlinePayments, type SadadFormPayload } from "@/lib/payments/client";
-import { isEmail, normaliseQatarMobile } from "@/lib/payments/validate";
+import { isEmail, normaliseMobile, normaliseQatarMobile } from "@/lib/payments/validate";
 import { useCartUi } from "./CartProvider";
 import { CartProgress } from "./DiscountProgress";
 
@@ -59,9 +59,9 @@ function validate(details: CheckoutDetails, method: PaymentMethod): Errors {
     if (!knownArea(details.area)) errors.area = true;
     else if (details.area === AREA_OTHER && !details.areaOther.trim()) errors.areaOther = true;
   }
+  if (details.name.trim().length < 2) errors.name = true;
+  if (!(method === "online" ? normaliseQatarMobile : normaliseMobile)(details.mobile)) errors.mobile = true;
   if (method === "online") {
-    if (details.name.trim().length < 2) errors.name = true;
-    if (!normaliseQatarMobile(details.mobile)) errors.mobile = true;
     if (!isEmail(details.email.trim())) errors.email = true;
     if (details.fulfilment === "delivery" && details.address.trim().length < 4) errors.address = true;
   }
@@ -85,6 +85,7 @@ export function toCartMessageLines(lines: ResolvedLine[], locale: "en" | "ar"): 
     qty: l.qty,
     unitPriceQar: l.product.priceQar,
     priceIsFrom: isFromPrice(l.product),
+    ...(l.product.stock === "out" ? { outOfStock: true } : {}),
   }));
 }
 
@@ -95,7 +96,9 @@ export function toCartMessageLines(lines: ResolvedLine[], locale: "en" | "ar"): 
  * The WhatsApp send control is a real wa.me <a> only while the form is
  * valid: the analytics listener counts anchor clicks in the capture phase,
  * before any preventDefault could run, so an invalid tap must not be an
- * anchor at all or it would report a conversion that never happened.
+ * anchor at all or it would report a conversion that never happened. A click
+ * on it also sends a copy of the order to /api/cart-order, without holding the
+ * link back.
  *
  * Paying online needs a firm total, so it is offered only when every line
  * has a price; the server re-prices the cart anyway (src/app/api/checkout).
@@ -117,6 +120,7 @@ export function CheckoutPanel({
   holdOnlinePayment?: boolean;
 }) {
   const t = useTranslations("Cart");
+  const tp = useTranslations("Products");
   const tContact = useTranslations("Contact");
   const { locale } = useCartUi();
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
@@ -132,11 +136,14 @@ export function CheckoutPanel({
   const addressRef = useRef<HTMLInputElement>(null);
   const inputRefs = { name: nameRef, mobile: mobileRef, email: emailRef, address: addressRef };
   const checkoutStarted = useRef(false);
+  const websiteRef = useRef<HTMLInputElement>(null);
 
   const onlineOffered = useOnlinePayments(payments);
   const allPriced = totals.pricedLines > 0 && totals.unpricedLines === 0 && totals.fromPricedLines === 0;
+  const buyable = lines.filter((l) => l.product.stock !== "out");
+  const hasOut = buyable.length < lines.length;
   // While a payment is still being confirmed, don't invite a second one.
-  const onlineAllowed = allPriced && !holdOnlinePayment;
+  const onlineAllowed = allPriced && !hasOut && !holdOnlinePayment;
   const method: PaymentMethod = onlineOffered && onlineAllowed ? details.payment : "whatsapp";
 
   // Back from SADAD's page via the browser's back button restores this page
@@ -189,6 +196,7 @@ export function CheckoutPanel({
     fulfilment: details.fulfilment,
     areaLabel,
     notes: details.notes,
+    contact: { name: details.name, mobile: details.mobile },
   };
   const whatsappUrl = buildCartWhatsAppUrl(cartMessage);
   // When paying online fails for any reason (our server, the network, SADAD),
@@ -199,7 +207,7 @@ export function CheckoutPanel({
     contact: { name: details.name, mobile: details.mobile, address: details.address },
   });
 
-  const gaItems = () => lines.map((l) => gaItem(l.product, l.qty));
+  const gaItems = () => buyable.map((l) => gaItem(l.product, l.qty));
 
   const beginCheckout = () => {
     if (checkoutStarted.current) return;
@@ -213,8 +221,37 @@ export function CheckoutPanel({
     focusFirstInvalid();
   };
 
+  /**
+   * Keeps a copy of the order; WhatsApp carries it whether or not this works.
+   * Sent with keepalive, so it arrives even if the page is left for WhatsApp.
+   */
+  const saveOrder = () => {
+    void fetch("/api/cart-order", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ref: orderRef,
+        lines: lines.map((l) => ({ slug: l.slug, qty: l.qty })),
+        name: details.name.trim(),
+        mobile: details.mobile,
+        fulfilment: details.fulfilment,
+        area: details.area,
+        areaOther: details.areaOther,
+        // Only asked for when paying online.
+        address: method === "online" ? details.address : "",
+        notes: details.notes,
+        locale,
+        website: websiteRef.current?.value ?? "",
+      }),
+    }).catch(() => {
+      // The message itself is the order.
+    });
+  };
+
   const onSend = () => {
     beginCheckout();
+    saveOrder();
     // Let the browser follow the link before the page swaps to "Order sent?".
     window.setTimeout(() => markCartSent("b2c"), 600);
   };
@@ -277,6 +314,9 @@ export function CheckoutPanel({
       case "payments_unavailable":
       case "store_unavailable":
         setPayErrorState({ message: t("payUnavailable"), total: payTotal });
+        break;
+      case "out_of_stock":
+        setPayErrorState({ message: t("payOutOfStock"), total: payTotal });
         break;
       case "unpriced":
         setPayErrorState({ message: t("payNeedsPricesError"), total: payTotal });
@@ -398,11 +438,15 @@ export function CheckoutPanel({
                       {/* On its own line, so a long name never hides how many are ordered. */}
                       <span className="block font-normal text-(--color-text-muted)">× {formatNumber(l.qty, locale)}</span>
                     </span>
+                    {l.product.stock === "out" ? (
+                      <span className="shrink-0 font-bold text-(--color-danger)">{tp("outOfStock")}</span>
+                    ) : (
                     <span className="shrink-0 font-bold tabular-nums text-(--color-text)">
                       {l.product.priceQar !== undefined
                         ? formatQar(l.product.priceQar * l.qty, locale)
                         : t("priceOnRequest")}
                     </span>
+                    )}
                   </div>
                   {hasVariants && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -434,6 +478,7 @@ export function CheckoutPanel({
                               }`}
                             >
                               {v.size[locale]} ({v.price[locale]})
+                              {v.stock === "out" ? <span className="block font-medium">{tp("outOfStock")}</span> : null}
                             </button>
                           );
                         })}
@@ -612,7 +657,7 @@ export function CheckoutPanel({
                   value="online"
                   checked={method === "online"}
                   disabled={!onlineAllowed}
-                  aria-describedby={!allPriced ? "checkout-pay-online-note" : undefined}
+                  aria-describedby={!allPriced || hasOut ? "checkout-pay-online-note" : undefined}
                   onChange={() => {
                     setPayErrorState(null);
                     updateCheckoutDetails({ payment: "online" });
@@ -635,9 +680,9 @@ export function CheckoutPanel({
                     </span>
                   ))}
                 </span>
-                {!allPriced ? (
+                {!allPriced || hasOut ? (
                   <span id="checkout-pay-online-note" className="mt-1 text-caption text-(--color-text-muted)">
-                    {t("payOnlineNeedsPrices")}
+                    {hasOut ? t("payOutOfStock") : t("payOnlineNeedsPrices")}
                   </span>
                 ) : null}
               </label>
@@ -663,48 +708,56 @@ export function CheckoutPanel({
           </fieldset>
         ) : null}
 
-        {method === "online" ? (
-          <div role="group" aria-labelledby="checkout-details-title" className="flex flex-col gap-3">
-            <p id="checkout-details-title" className="text-footnote font-semibold text-(--color-text)">
-              {t("detailsTitle")}
-            </p>
-            {textField("name", {
-              label: t("nameLabel"),
-              error: t("nameError"),
-              max: NAME_MAX,
-              autoComplete: "name",
-            })}
-            {textField("mobile", {
-              label: t("mobileLabel"),
-              error: t("mobileError"),
-              max: MOBILE_MAX,
-              type: "tel",
-              inputMode: "tel",
-              autoComplete: "tel",
-              placeholder: t("mobilePlaceholder"),
-              dir: "ltr",
-            })}
-            {textField("email", {
-              label: t("emailLabel"),
-              error: t("emailError"),
-              max: EMAIL_MAX,
-              type: "email",
-              inputMode: "email",
-              autoComplete: "email",
-              hint: t("emailHint"),
-              dir: "ltr",
-            })}
-            {details.fulfilment === "delivery"
-              ? textField("address", {
-                  label: t("addressLabel"),
-                  error: t("addressError"),
-                  max: ADDRESS_MAX,
-                  autoComplete: "street-address",
-                  placeholder: t("addressPlaceholder"),
-                })
-              : null}
-          </div>
-        ) : null}
+        <div role="group" aria-labelledby="checkout-details-title" className="flex flex-col gap-3">
+          <p id="checkout-details-title" className="text-footnote font-semibold text-(--color-text)">
+            {t("detailsTitle")}
+          </p>
+          {textField("name", {
+            label: t("nameLabel"),
+            error: t("nameError"),
+            max: NAME_MAX,
+            autoComplete: "name",
+          })}
+          {textField("mobile", {
+            label: t("mobileLabel"),
+            error: t(method === "online" ? "mobileError" : "mobileErrorAny"),
+            max: MOBILE_MAX,
+            type: "tel",
+            inputMode: "tel",
+            autoComplete: "tel",
+            placeholder: t("mobilePlaceholder"),
+            dir: "ltr",
+          })}
+          {method === "online" ? textField("email", {
+            label: t("emailLabel"),
+            error: t("emailError"),
+            max: EMAIL_MAX,
+            type: "email",
+            inputMode: "email",
+            autoComplete: "email",
+            hint: t("emailHint"),
+            dir: "ltr",
+          }) : null}
+          {method === "online" && details.fulfilment === "delivery"
+            ? textField("address", {
+                label: t("addressLabel"),
+                error: t("addressError"),
+                max: ADDRESS_MAX,
+                autoComplete: "street-address",
+                placeholder: t("addressPlaceholder"),
+              })
+            : null}
+          {/* Honeypot: people never see or reach it. */}
+          <input
+            ref={websiteRef}
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden
+            className="sr-only"
+          />
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="checkout-notes" className="text-footnote font-semibold text-(--color-text)">

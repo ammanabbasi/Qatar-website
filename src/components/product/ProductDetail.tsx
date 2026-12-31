@@ -8,12 +8,14 @@ import { ChevronIcon, PinIcon, BadgeIcon } from "@/components/ui/Icons";
 import { ProductCard } from "./ProductCard";
 import { ProductGallery } from "./ProductGallery";
 import { ProductPurchasePanel } from "./ProductPurchasePanel";
+import { isProductOut } from "./stock";
 import { PpfInstallBanner } from "@/components/ppf/PpfInstallBanner";
 import { Link } from "@/i18n/navigation";
 import { getBrandLanding, getBrandSlugForKey } from "@/data/categoriesAndBrands";
 import { relatedGuides } from "@/data/articles";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import type { Product } from "@/data/products";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import type { Audience, WALocale } from "@/lib/whatsapp";
 import { SITE } from "@/lib/constants";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
@@ -21,11 +23,12 @@ import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 type Props = {
   product: Product;
   related: Product[];
+  ppfPrices: PpfPriceRow[];
   audience: Audience;
   locale: WALocale;
 };
 
-export function ProductDetail({ product, related, audience, locale }: Props) {
+export function ProductDetail({ product, related, ppfPrices, audience, locale }: Props) {
   const t = useTranslations();
   const name = product.name[locale];
   const longDesc = product.longDesc[locale];
@@ -36,6 +39,10 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
   // The brand's own site, when its hub names one (VORQN: vorqnlabs.com).
   const brandSite = brandSlug ? getBrandLanding(brandSlug)?.officialUrl?.[locale] : undefined;
   const productUrl = `${SITE.url}/${locale}/b2c/products/${product.slug}`;
+  // Every size at zero. One size out is the purchase panel's business.
+  const out = isProductOut(product);
+  // Announced and special-order products make no stock claim.
+  const stock = product.comingSoon || product.specialOrder ? undefined : product.stock;
 
   const productLd = productJsonLd({
     name,
@@ -49,10 +56,12 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
     images: product.images.map((src) => `${SITE.url}${src}`),
     url: productUrl,
     priceQar: product.priceQar,
+    stock,
     variants: product.variants?.map((v) => ({
       key: v.id,
       label: v.size[locale],
       priceQar: v.priceQar,
+      stock: product.comingSoon || product.specialOrder ? undefined : v.stock,
     })),
     specs: product.specs?.map((s) => ({
       label: s.label[locale],
@@ -163,7 +172,7 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                 <ul className="flex flex-col gap-2 text-footnote text-(--color-text)">
                   <li className="flex items-center gap-2.5">
                     <PinIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
-                    <span>{t("Products.availableAt")}</span>
+                    <span>{out ? t("Products.outOfStock") : t("Products.availableAt")}</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <BadgeIcon className="h-[18px] w-[18px] shrink-0 text-(--color-text-muted)" />
@@ -183,7 +192,7 @@ export function ProductDetail({ product, related, audience, locale }: Props) {
                 />
               </div>
 
-              <PpfInstallBanner slug={product.slug} locale={locale} />
+              <PpfInstallBanner slug={product.slug} locale={locale} ppfPrices={ppfPrices} />
 
               {/* Specs */}
               {product.specs && product.specs.length > 0 && (

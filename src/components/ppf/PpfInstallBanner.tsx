@@ -4,6 +4,7 @@ import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
 import { WORKMANSHIP_COVER_MONTHS, filmForSlug, installHref, installedFromQar } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 
 /**
  * The premium upsell on the retail page of each VTEK PPF film: the same film,
@@ -12,11 +13,11 @@ import { formatNumber, formatQar } from "@/lib/pricing";
  * and it tells crawlers the film and the installed service belong together.
  * Renders nothing for products that aren't an installable film.
  */
-export function PpfInstallBanner({ slug, locale }: { slug: string; locale: "en" | "ar" }) {
+export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
   const t = useTranslations("PpfPromo");
   const film = filmForSlug(slug);
   if (!film) return null;
-  const priceQar = installedFromQar(film.key);
+  const priceQar = installedFromQar(ppfPrices, film.key);
 
   return (
     <aside

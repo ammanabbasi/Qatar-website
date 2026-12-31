@@ -30,6 +30,8 @@ registerHooks({
       const url = resolveFile(path.join(src, specifier.slice(2)));
       if (url) return nextResolve(url, context);
     }
+    // Next.js resolves these itself; plain Node wants the file name.
+    if (/^next\/(cache|server|headers|navigation)$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
     const parent = context.parentURL?.startsWith("file:") ? fileURLToPath(context.parentURL) : null;
     if (parent?.startsWith(src) && (specifier.startsWith("./") || specifier.startsWith("../")) && !path.extname(specifier)) {
       const url = resolveFile(path.resolve(path.dirname(parent), specifier));

@@ -144,3 +144,39 @@ test("crashed page: the WhatsApp message carries the page and the stored cart", 
   assert.ok(!rescueWhatsAppMessage("en", "/en", null).includes("My cart:"), "no cart: no cart block");
   assert.ok(rescueWhatsAppMessage("ar", "/ar/b2c/cart", raw).includes("سلتي:"));
 });
+
+test("reserve: the message carries the product, size, quantity, customer and reference in both languages", async () => {
+  const { buildReserveWhatsAppMessage, buildReserveWhatsAppUrl } = await import("../src/lib/whatsapp.ts");
+  const request = {
+    productName: "Getsun Tire Shine",
+    size: "500 ml",
+    qty: 3,
+    name: "Fatima Al-Kuwari",
+    mobile: "+97433334444",
+    ref: "R-12",
+    productUrl: "https://abktradingservice.com/en/b2c/products/getsun-tire-shine?size=500ml",
+  };
+  const en = buildReserveWhatsAppMessage({ ...request, locale: "en" });
+  for (const part of ["out of stock", "Product: Getsun Tire Shine", "Size: 500 ml", "Quantity: 3", "Fatima Al-Kuwari", "+97433334444", "Ref: R-12", request.productUrl]) {
+    assert.ok(en.includes(part), part);
+  }
+  const ar = buildReserveWhatsAppMessage({ ...request, locale: "ar" });
+  for (const part of ["غير متوفر", "الحجم: 500 ml", "الكمية: ٣", "Fatima Al-Kuwari", "+97433334444", "رقم المرجع: R-12", request.productUrl]) {
+    assert.ok(ar.includes(part), part);
+  }
+  const unsaved = buildReserveWhatsAppMessage({ ...request, locale: "en", size: undefined, ref: undefined });
+  assert.doesNotMatch(unsaved, /Ref:|Size:|undefined/);
+  assert.equal(new URL(buildReserveWhatsAppUrl({ ...request, locale: "en" })).searchParams.get("text"), en);
+});
+
+test("cart: an out-of-stock line is marked in words and left out of the totals", () => {
+  const lines = [...cart.lines, { name: "Sold Out Wax", qty: 1, unitPriceQar: 500, outOfStock: true }];
+  const en = buildCartWhatsAppMessage({ ...cart, lines });
+  assert.ok(en.includes("2. Sold Out Wax × 1 — out of stock"));
+  assert.ok(en.includes("Subtotal (1 priced item): QAR 30"));
+  assert.ok(en.includes("Total: QAR 55"));
+  assert.doesNotMatch(en, /Discount|QAR 500/);
+  assert.ok(buildCartWhatsAppMessage({ ...cart, locale: "ar", lines }).includes("غير متوفر حالياً"));
+  const none = buildCartWhatsAppMessage({ ...cart, lines: [lines[1]] });
+  assert.doesNotMatch(none, /Delivery to|Total:/);
+});

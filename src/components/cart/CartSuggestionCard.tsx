@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { isCartProductOut } from "@/components/product/stock";
 import type { CartProduct } from "@/data/cartCatalogue";
 import { unitPriceLabel, type PriceLocale } from "@/lib/pricing";
 import { AddToCartButton } from "./AddToCartButton";
@@ -20,6 +21,7 @@ export function CartSuggestionCard({
   className?: string;
 }) {
   const t = useTranslations("Cart");
+  const tp = useTranslations("Products");
   const name = product.name[locale];
   const href = `/b2c/products/${product.parentSlug ?? product.slug}`;
 
@@ -49,6 +51,9 @@ export function CartSuggestionCard({
         >
           {unitPriceLabel(product, locale) ?? t("priceOnRequest")}
         </p>
+        {isCartProductOut(product) ? (
+          <p className="text-caption font-semibold text-(--color-danger)">{tp("outOfStock")}</p>
+        ) : null}
         {badge ? (
           <p className="w-fit rounded-md bg-(--color-brand)/15 px-1.5 py-0.5 text-caption font-semibold text-(--color-brand-deep)">
             {badge}

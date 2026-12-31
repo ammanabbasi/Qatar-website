@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ReserveButton, reserveSubject } from "@/components/product/ReserveForm";
 import { Link } from "@/i18n/navigation";
+import { buttonClasses } from "@/components/ui/Button";
 import { TrashIcon } from "@/components/ui/Icons";
 import { MAX_QTY, setLineQty, switchLineVariant } from "@/lib/cart";
 import { gaItem, trackCartEvent } from "@/lib/analytics";
@@ -47,6 +49,8 @@ export function CartLineItem({
     : "";
   const href = `/${audience}/products/${baseSlug}${sizeParam}`;
   const priced = product.priceQar !== undefined;
+  // Gone out of stock since it was added. The wholesale tray is only an enquiry.
+  const out = audience === "b2c" && product.stock === "out";
 
   return (
     <li className="flex gap-3 py-4">
@@ -73,6 +77,7 @@ export function CartLineItem({
             >
               {name}
             </Link>
+            {out ? <p className="mt-0.5 text-caption font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}
             {showPrices ? (
               <p
                 className={`mt-0.5 text-caption ${
@@ -124,6 +129,9 @@ export function CartLineItem({
                             {v.price[locale]}
                           </span>
                         ) : null}
+                        {audience === "b2c" && v.stock === "out" ? (
+                          <span className="block font-medium">{t("Products.outOfStock")}</span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -143,6 +151,19 @@ export function CartLineItem({
 
         {/* Wraps on the narrowest phones, where a long total ran out of the card. */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          {out ? (
+            <ReserveButton
+              subject={reserveSubject(
+                { slug: baseSlug, name: product.name, variants: product.variants },
+                locale,
+                line.slug,
+              )}
+              className={`${buttonClasses("secondary", "sm")} font-semibold max-md:min-h-11`}
+            >
+              {t("Products.enquireReserve")}
+              <span className="sr-only"> — {name}</span>
+            </ReserveButton>
+          ) : (
           <QuantityStepper
             value={qty}
             name={name}
@@ -157,7 +178,8 @@ export function CartLineItem({
               }
             }}
           />
-          {showPrices && priced ? (
+          )}
+          {showPrices && priced && !out ? (
             <span className="ms-auto whitespace-nowrap text-footnote font-semibold tabular-nums text-(--color-text)">
               {formatQar(product.priceQar! * qty, locale)}
             </span>

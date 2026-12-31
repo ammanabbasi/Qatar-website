@@ -272,3 +272,84 @@ test("amounts with a thousands separator are read, odd formats are not guessed",
   assert.equal(cb(" "), null);
   assert.equal(parseSadadWebhook({ websiteRefNo: "PPF-AB2CD-2345", transactionStatus: 3, txnAmount: 1599 }).amountQar, 1599);
 });
+
+// ───── Out of stock ─────────────────────────────────────────────────────────
+
+const { priceShopCart } = await import("../src/lib/payments/shop.ts");
+const { getCartCatalogue } = await import("../src/data/cartCatalogue.ts");
+const { productJsonLd } = await import("../src/lib/jsonld.ts");
+
+const text = (v: string) => ({ en: v, ar: v });
+const base = {
+  brand: "Getsun" as const,
+  category: "tyre" as const,
+  name: text("Shine"),
+  shortDesc: text("s"),
+  longDesc: text("l"),
+  images: ["/x.webp"],
+  audience: "both" as const,
+};
+const size = (slug: string, priceQar: number, stock?: "in" | "out") => ({
+  id: slug,
+  slug,
+  size: text(slug),
+  priceQar,
+  price: text(`QAR ${priceQar}`),
+  ...(stock ? { stock } : {}),
+});
+const shelf = [
+  { ...base, slug: "gone", priceQar: 20, price: text("QAR 20"), stock: "out" as const },
+  { ...base, slug: "uncounted", priceQar: 30, price: text("QAR 30") },
+  { ...base, slug: "small", priceQar: 10, price: text("From QAR 10"), variants: [size("small", 10, "out"), size("big", 40, "in")] },
+  { ...base, slug: "soon", comingSoon: true, stock: "out" as const },
+];
+
+test("an out-of-stock line is refused for online payment; other sizes still sell", () => {
+  for (const slug of ["gone", "small"]) {
+    assert.deepEqual(priceShopCart([{ slug, qty: 1 }], "pickup", shelf), { ok: false, error: "out_of_stock" });
+  }
+  assert.deepEqual(
+    priceShopCart([{ slug: "uncounted", qty: 1 }, { slug: "gone", qty: 1 }], "pickup", shelf),
+    { ok: false, error: "out_of_stock" },
+  );
+  const ok = priceShopCart([{ slug: "big", qty: 2 }, { slug: "uncounted", qty: 1 }], "pickup", shelf);
+  assert.equal(ok.ok && ok.totalQar, 110);
+});
+
+test("the cart catalogue carries each size's stock, never for uncounted or announced products", () => {
+  const catalogue = getCartCatalogue(shelf);
+  assert.equal(catalogue.gone.stock, "out");
+  assert.equal(catalogue.small.stock, "out");
+  assert.equal(catalogue.big.stock, "in");
+  assert.deepEqual(catalogue.big.variants?.map((v) => v.stock), ["out", "in"]);
+  assert.ok(!("stock" in catalogue.uncounted));
+  assert.ok(!("stock" in catalogue.soon));
+  assert.equal(getCartCatalogue(shelf), catalogue, "one projection per list");
+});
+
+test("search data says OutOfStock per size, and for the range only when every size is", () => {
+  const opts = {
+    name: "Shine",
+    description: "d",
+    brand: "Getsun",
+    category: "tyre" as const,
+    categoryLabel: "Tyre",
+    sku: "shine",
+    images: [],
+    url: "https://example.test/p",
+  };
+  type Offers = { offers: { availability: string; offers?: Array<{ availability: string }> } };
+  const of = (extra: object) => (productJsonLd({ ...opts, ...extra }) as unknown as Offers).offers;
+  const IN = "https://schema.org/InStock";
+  const OUT = "https://schema.org/OutOfStock";
+  assert.equal(of({ priceQar: 20, stock: "out" }).availability, OUT);
+  assert.equal(of({ priceQar: 20 }).availability, IN);
+  const sizes = (a?: "in" | "out", b?: "in" | "out") => [
+    { key: "a", label: "A", priceQar: 10, stock: a },
+    { key: "b", label: "B", priceQar: 40, stock: b },
+  ];
+  const mixed = of({ variants: sizes("out", "in") });
+  assert.equal(mixed.availability, IN);
+  assert.deepEqual(mixed.offers?.map((o) => o.availability), [OUT, IN]);
+  assert.equal(of({ variants: sizes("out", "out") }).availability, OUT);
+});

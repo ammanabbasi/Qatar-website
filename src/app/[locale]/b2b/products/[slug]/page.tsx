@@ -2,15 +2,16 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { getProductBySlug, PRODUCTS } from "@/data/products";
+import { isProductOut } from "@/components/product/stock";
+import { getProductBySlug } from "@/data/products";
+import { getCatalogue } from "@/lib/catalogue";
 import { metaDescription, pageMeta, productMetaTitle, productSocialImage } from "@/lib/seo";
 
-// Reject any slug not produced by generateStaticParams — b2c-only products
-// hit 404 under /b2b instead of rendering an orphan page no listing links to.
-export const dynamicParams = false;
-
+// Slugs not listed here are rendered on first visit, so a product added in the
+// admin redirects without a deploy. Unknown and b2c-only slugs call notFound().
 export async function generateStaticParams() {
-  return PRODUCTS.filter(
+  const { products } = await getCatalogue();
+  return products.filter(
     (p) => p.audience === "b2b" || p.audience === "both",
   ).flatMap((p) => {
     const slugs = [p.slug, ...(p.variants?.map((v) => v.slug).filter((s) => s !== p.slug) ?? [])];
@@ -24,8 +25,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) return {};
+  const product = getProductBySlug((await getCatalogue()).products, slug);
+  if (!product || product.audience === "b2c") return {};
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
   const t = await getTranslations({ locale, namespace: "Categories" });
   const categoryLabel = t(product.category);
@@ -36,7 +37,7 @@ export async function generateMetadata({
       : "Wholesale from ABK, Doha, Qatar. WhatsApp for pricing.",
   );
   return {
-    title: productMetaTitle(product.name[l], categoryLabel, l),
+    title: productMetaTitle(product.name[l], categoryLabel, l, isProductOut(product)),
     description: desc,
     keywords: [
       product.name[l],
@@ -56,7 +57,7 @@ export async function generateMetadata({
       product.audience === "both"
         ? `/b2c/products/${product.slug}`
         : `/b2b/products/${product.slug}`,
-      { image: productSocialImage(product.slug, product.name[l]) },
+      { image: productSocialImage(product, product.name[l]) },
     ),
   };
 }
@@ -69,8 +70,8 @@ export default async function B2BProductPage({
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const product = getProductBySlug(slug);
-  if (!product) notFound();
+  const product = getProductBySlug((await getCatalogue()).products, slug);
+  if (!product || product.audience === "b2c") notFound();
 
   // If accessed directly via a variant slug, redirect to canonical product URL with ?size=
   const variant = product.variants?.find((v) => v.slug === slug);

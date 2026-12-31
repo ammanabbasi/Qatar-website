@@ -11,6 +11,8 @@ import { BadgeIcon, TruckIcon, SparkleIcon } from "@/components/ui/Icons";
 import { FaqSection } from "@/components/home/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FAQ } from "@/data/faq";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
 import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS } from "@/data/ppfEvidence";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { formatNumber } from "@/lib/pricing";
@@ -59,8 +61,10 @@ export default async function AboutPage({
     l === "ar" ? "ar-QA-u-nu-arab" : "en-GB",
     { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
   );
+  // The answers carry price tokens: fill them from the live catalogue.
+  const faqs = fillText(FAQ, await getCatalogue());
   const faqLd = faqJsonLd(
-    FAQ.map((entry) => ({ question: entry.q[l], answer: entry.a[l] })),
+    faqs.map((entry) => ({ question: entry.q[l], answer: entry.a[l] })),
   );
   const bcLd = breadcrumbJsonLd([
     { name: l === "ar" ? "الرئيسية" : "Home", url: `${SITE.url}/${l}` },
@@ -204,7 +208,7 @@ export default async function AboutPage({
           </nav>
         </Container>
       </section>
-      <FaqSection locale={l} title={tFaq("title")} subtitle={tFaq("subtitle")} />
+      <FaqSection locale={l} title={tFaq("title")} subtitle={tFaq("subtitle")} items={faqs} />
     </Shell>
   );
 }

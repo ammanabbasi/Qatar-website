@@ -1,0 +1,694 @@
+/**
+ * The admin's money and stock, tested against a real Postgres on this computer.
+ *
+ *   ADMIN_TEST_DATABASE_URL=postgres://user@127.0.0.1:5455/abk_test npm run test:admin
+ *
+ * Refuses any database that is not on this computer, and wipes the test one
+ * first. Every person, price and cost below is made up.
+ */
+
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+const url = process.env.ADMIN_TEST_DATABASE_URL ?? "";
+if (!/@?(127\.0\.0\.1|localhost)[:/]/.test(url) || !/test/.test(url)) {
+  console.log("Skipped: set ADMIN_TEST_DATABASE_URL to a database on this computer whose name contains 'test'.");
+  process.exit(0);
+}
+for (const k of ["VERCEL", "VERCEL_ENV", "RAILWAY_ENVIRONMENT_NAME", "RAILWAY_PROJECT_ID", "SMTP_PASS", "ADMIN_LINK_KEY", "ADMIN_RESET_PASSWORD"]) delete process.env[k];
+process.env.DATABASE_URL = url;
+process.env.ADMIN_FIRST_PASSWORD = "Ab1";
+
+const { closeDb, db, tx } = await import("../src/lib/admin/db.ts");
+const { makeCtx, addMonths, shopDay } = await import("../src/lib/admin/context.ts");
+const { PRODUCTS } = await import("../src/data/products.ts");
+const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
+const { readCatalogueFromDb } = await import("../src/lib/catalogue/from-db.ts");
+const { CATEGORIES, CATEGORY_USES } = await import("../src/data/products.ts");
+/** A category whose items are pieces, not film rolls. */
+const CARE = CATEGORIES.find((c) => c !== "film" && CATEGORY_USES[c].length > 0)!;
+const S = {
+  products: await import("../src/lib/admin/services/products.ts"),
+  stock: await import("../src/lib/admin/services/stock.ts"),
+  sales: await import("../src/lib/admin/services/sales.ts"),
+  returns: await import("../src/lib/admin/services/returns.ts"),
+  customers: await import("../src/lib/admin/services/customers.ts"),
+  leads: await import("../src/lib/admin/services/leads.ts"),
+  online: await import("../src/lib/admin/services/online.ts"),
+  orders: await import("../src/lib/admin/services/orders.ts"),
+  jobs: await import("../src/lib/admin/services/jobs.ts"),
+  money: await import("../src/lib/admin/services/money.ts"),
+  reports: await import("../src/lib/admin/services/reports.ts"),
+  suppliers: await import("../src/lib/admin/services/suppliers.ts"),
+  warranties: await import("../src/lib/admin/services/warranties.ts"),
+  campaigns: await import("../src/lib/admin/services/campaigns.ts"),
+  today: await import("../src/lib/admin/services/today.ts"),
+  check: await import("../src/lib/admin/services/check.ts"),
+  settings: await import("../src/lib/admin/services/settings.ts"),
+  exports: await import("../src/lib/admin/services/exports.ts"),
+};
+const auth = await import("../src/lib/admin/auth.ts");
+const { createOrder, applyPaymentResult } = await import("../src/lib/payments/orders.ts");
+
+type Ctx = ReturnType<typeof makeCtx>;
+let ownerId = 0;
+let clock = Date.parse("2026-12-31T06:00:00Z"); // 9:00 in Doha
+const ctx = (): Ctx => makeCtx({ id: ownerId, role: "owner", name: "Owner" }, new Date((clock += 60_000)));
+let n = 0;
+const key = () => `test-key-${++n}`;
+const code = (c: string) => (e: unknown) => (e as { code?: string }).code === c;
+
+async function item(slug: string) {
+  const all = await S.products.listItems(ctx());
+  const found = all.find((i) => i.slug === slug);
+  assert.ok(found, `item ${slug}`);
+  return found;
+}
+/** Makes an item of our own, so no test depends on a real price. */
+async function newItem(name: string, priceDh: number | null, sizes: { sizeEn: string; priceDh: number | null }[] = []) {
+  const { id } = await S.products.saveProduct(ctx(), {
+    nameEn: name, nameAr: name, brand: "ABK", category: CARE, images: ["/products/test.webp"], onWebsite: true, sizes: sizes.length ? sizes : [{ priceDh }],
+  });
+  const p = await S.products.getProduct(ctx(), id);
+  return { productId: id, slug: p!.slug, ids: p!.sizes.map((s) => s.id), slugs: p!.sizes.map((s) => s.slug) };
+}
+async function booksOk() {
+  for (const c of await S.check.checkBooks(ctx())) assert.ok(c.ok, `${c.name}: ${c.detail}`);
+}
+const website = async (slug: string) => (await readCatalogueFromDb()).products.find((p) => p.slug === slug);
+
+before(async () => {
+  const { default: pg } = await import("pg");
+  const wipe = new pg.Client({ connectionString: url });
+  await wipe.connect();
+  await wipe.query("DROP SCHEMA IF EXISTS abk_admin_dev CASCADE; DROP TABLE IF EXISTS public.abk_orders_dev");
+  await wipe.end();
+  assert.equal(await auth.setUpOwner(), "ready");
+  ownerId = (await db.query<{ id: number }>("SELECT id FROM accounts WHERE role='owner'")).rows[0].id;
+  assert.equal(await tx((c) => S.products.seedProducts(c)), true);
+  assert.equal(await tx((c) => S.products.seedProducts(c)), false);
+});
+after(async () => {
+  await booksOk();
+  await closeDb();
+});
+
+test("the database gives the website exactly the products in the code", async () => {
+  const live = await readCatalogueFromDb();
+  assert.equal(live.products.length, PRODUCTS.length);
+  for (const [i, p] of PRODUCTS.entries()) assert.deepEqual(live.products[i], p, p.slug);
+  const sort = (rows: typeof live.ppfPrices) => [...rows].sort((a, b) => `${a.film}${a.coverage}${a.body}`.localeCompare(`${b.film}${b.coverage}${b.body}`));
+  assert.deepEqual(sort(live.ppfPrices), sort([...PPF_PRICE_SEED]));
+});
+
+test("sign-in: hashed password, slow-down, sign out everywhere, change and reset", async () => {
+  const from = { ip: "1.1.1.1", device: "Test" };
+  const hash = (await db.query<{ password_hash: string }>("SELECT password_hash FROM accounts WHERE role='owner'")).rows[0].password_hash;
+  assert.match(hash, /^scrypt\$/);
+  assert.ok(!hash.includes("Ab1"));
+
+  const now = new Date("2026-12-31T06:00:00Z");
+  const good = await auth.signIn("ABKowner ", "Ab1", from, now);
+  assert.ok(good.ok);
+  const session = await auth.readSession(good.token, now);
+  assert.equal(session?.accountId, ownerId);
+  assert.equal((await db.query("SELECT 1 FROM sessions WHERE token_hash = $1", [good.token])).rows.length, 0, "the token itself is not stored");
+
+  // Wrong passwords wait longer each time, are capped, and the right one works after the wait.
+  const waits: number[] = [];
+  let t = now.getTime();
+  for (let i = 0; i < 16; i++) {
+    const r = await auth.signIn("abkowner", "wrong", from, new Date(t));
+    assert.ok(!r.ok);
+    waits.push(r.waitSeconds);
+    t += r.waitSeconds * 1000 + 1;
+  }
+  assert.deepEqual(waits.slice(0, 6), [0, 0, 0, 5, 10, 20].map((w, i) => (i < 3 ? 0 : w)));
+  assert.equal(Math.max(...waits), 900);
+  const early = await auth.signIn("abkowner", "wrong", from, new Date(t));
+  assert.ok(!early.ok);
+  assert.ok(!(await auth.signIn("abkowner", "Ab1", from, new Date(t + 1000))).ok, "even the right password waits");
+  assert.ok((await auth.signIn("abkowner", "Ab1", from, new Date(t + 901_000))).ok, "never locked out for good");
+  // Someone guessing from many addresses can hold the owner up for a minute at most.
+  for (let i = 0; i < 20; i++) await auth.signIn("abkowner", "wrong", { ip: `2.2.2.${i}`, device: "x" }, new Date(t + 1_000_000 + i * 61_000));
+  assert.ok((await auth.signIn("abkowner", "Ab1", from, new Date(t + 1_000_000 + 20 * 61_000))).ok);
+
+  // The owner's own phone does not even wait that minute, and a made-up mark does not pass for one.
+  const flood = new Date(t + 5_000_000);
+  for (let i = 0; i < 20; i++) await auth.signIn("abkowner", "wrong", { ip: `4.4.4.${i}`, device: "x" }, flood);
+  assert.ok(!(await auth.signIn("abkowner", "Ab1", { ip: "5.5.5.5", device: "x" }, flood)).ok);
+  assert.ok(!(await auth.signIn("abkowner", "Ab1", { ip: "5.5.5.5", device: "x", known: "guess.guess" }, flood)).ok);
+  assert.ok((await auth.signIn("abkowner", "Ab1", { ip: "5.5.5.5", device: "x", known: good.known }, flood)).ok);
+
+  // Changing it: needs the old one, any length, and only this device stays signed in.
+  const other = await auth.signIn("abkowner", "Ab1", from, new Date(t + 9_000_000));
+  assert.ok(other.ok);
+  await assert.rejects(auth.changePassword(ctx(), session!.id, { current: "nope", next: "x", again: "x" }), code("wrong_password"));
+  await auth.changePassword(ctx(), session!.id, { current: "Ab1", next: "x", again: "x" });
+  assert.ok(await auth.readSession(good.token, now));
+  assert.equal(await auth.readSession(other.token, now), null);
+  // A restart with the first password still in Railway does not bring it back.
+  await auth.setUpOwner();
+  assert.ok(!(await auth.signIn("abkowner", "Ab1", { ip: "3.3.3.3", device: "x" }, new Date(t + 9_100_000))).ok);
+  assert.ok((await auth.signIn("abkowner", "x", { ip: "3.3.3.3", device: "x" }, new Date(t + 9_200_000))).ok);
+
+  // Forgotten: the reset value works once, signs everyone out, and does not undo a later change.
+  process.env.ADMIN_RESET_PASSWORD = "reset-1";
+  await auth.setUpOwner();
+  assert.equal(await auth.readSession(good.token, now), null);
+  const again = await auth.signIn("abkowner", "reset-1", from, new Date(t + 9_300_000));
+  assert.ok(again.ok);
+  const s2 = await auth.readSession(again.token, now);
+  await auth.changePassword(ctx(), s2!.id, { current: "reset-1", next: "mine", again: "mine" });
+  await auth.setUpOwner();
+  assert.ok((await auth.signIn("abkowner", "mine", from, new Date(t + 9_400_000))).ok);
+  delete process.env.ADMIN_RESET_PASSWORD;
+
+  await auth.endAllSessions(ctx());
+  assert.equal(await auth.readSession(again.token, now), null);
+
+  // The private link: a new one makes known devices strangers.
+  const device = await auth.deviceValue();
+  assert.ok(await auth.isKnownDevice(device));
+  assert.ok(!(await auth.isKnownDevice("guess")));
+  const { device: next } = await auth.renewLink(ctx());
+  assert.ok(!(await auth.isKnownDevice(device)));
+  assert.ok(await auth.isKnownDevice(next));
+});
+
+test("a staff account sells but never sees or touches costs", async () => {
+  const staff = () => makeCtx({ id: ownerId, role: "staff", name: "Staff" }, new Date((clock += 1000)));
+  const a = await newItem("Staff item", 1000);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 5, packCostDh: 400 });
+  const row = (await S.products.listItems(staff())).find((i) => i.id === a.ids[0])!;
+  assert.equal(row.avg_cost_dh, null);
+  assert.equal(row.value_dh, null);
+  const sale = await S.sales.makeSale(staff(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 1000 }] });
+  const view = await S.sales.getSale(staff(), sale.id);
+  assert.equal(view!.profitDh, null);
+  assert.ok(view!.lines.every((l) => l.cost_dh === null));
+  await assert.rejects(S.sales.makeSale(staff(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1, unitDh: 1 }], payments: [{ method: "cash", amountDh: 1 }] }), code("not_allowed"));
+  await assert.rejects(S.reports.figures(staff(), "2026-12-31", "2026-12-31"), code("not_allowed"));
+  await assert.rejects(S.stock.setCost(staff(), { variantId: a.ids[0], packCostDh: 1 }), code("not_allowed"));
+  await assert.rejects(S.returns.takeBack(staff(), { key: key(), saleId: sale.id, kind: "cancel", reason: "x" }), code("not_allowed"));
+  assert.equal((await S.today.todayPage(staff())).figures, null);
+  await S.returns.takeBack(ctx(), { key: key(), saleId: sale.id, kind: "cancel", reason: "test", refunds: [{ method: "cash", amountDh: 1000 }] });
+});
+
+test("average cost: value follows the goods to the last dirham", async () => {
+  const a = await newItem("Average item", 250);
+  const id = a.ids[0];
+  await S.stock.countItem(ctx(), { variantId: id, qty: 0 });
+  assert.equal((await website(a.slug))!.stock, "out");
+  const d1 = await S.stock.receiveDelivery(ctx(), { key: "delivery-1", supplierName: "Test Supplier", lines: [{ variantId: id, qty: 3, costDh: 1000 }] });
+  assert.equal((await website(a.slug))!.stock, "in");
+  assert.equal((await S.stock.receiveDelivery(ctx(), { key: "delivery-1", supplierName: "Test Supplier", lines: [{ variantId: id, qty: 3, costDh: 1000 }] })).id, d1.id, "sent twice, saved once");
+  const costs: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const s = await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: id, qty: 1 }], payments: [{ method: "cash", amountDh: 250 }] });
+    costs.push((await S.sales.getSale(ctx(), s.id))!.lines[0].cost_dh!);
+  }
+  assert.deepEqual(costs, [333, 334, 333]);
+  assert.equal(costs.reduce((x, y) => x + y), 1000);
+  assert.equal((await website(a.slug))!.stock, "out");
+  const sup = (await S.suppliers.listSuppliers(ctx())).find((s) => s.name === "Test Supplier")!;
+  assert.equal(sup.owed_dh, 1000);
+  await assert.rejects(S.suppliers.paySupplier(ctx(), { key: key(), supplierId: sup.id, amountDh: 1001, method: "bank" }), code("too_much"));
+  await S.suppliers.paySupplier(ctx(), { key: key(), supplierId: sup.id, amountDh: 1000, method: "bank" });
+  assert.equal((await S.suppliers.supplierPage(ctx(), sup.id))!.supplier.owed_dh, 0);
+  // A later delivery at another price never touches the profit already made.
+  await S.stock.receiveDelivery(ctx(), { key: key(), lines: [{ variantId: id, qty: 1, costDh: 9999 }], paidDh: 9999, method: "bank" });
+  const page = await S.sales.listSales(ctx(), {});
+  assert.equal((await S.sales.getSale(ctx(), page.find((s) => s.items.includes("Average item"))!.id))!.lines[0].cost_dh, 333);
+});
+
+test("a full shop day agrees to the dirham", async () => {
+  clock = Date.parse("2027-01-04T05:00:00Z"); // its own day, away from the other tests
+  const day = shopDay(new Date(clock));
+  // Clear the drawer first: the day starts with a known float.
+  const open = await S.money.dayCloseView(ctx());
+  await S.money.closeDay(ctx(), { key: key(), countedDh: 20000, openingDh: 0, note: "start of test day", expectedDh: open.expectedDh });
+  clock += 60_000;
+
+  const wax = await newItem("Day wax", 4550);
+  const cloth = await newItem("Day cloth", 250); // QAR 2.50
+  await S.stock.countItem(ctx(), { variantId: wax.ids[0], qty: 0 });
+  await S.stock.countItem(ctx(), { variantId: cloth.ids[0], qty: 10, packCostDh: 100 });
+  // Receive stock, half paid now.
+  await S.stock.receiveDelivery(ctx(), { key: key(), supplierName: "Day Supplier", invoiceNo: "77", lines: [{ variantId: wax.ids[0], qty: 5, costDh: 10000 }], paidDh: 4000, method: "cash" });
+
+  // Sell, website offer applied: 3 wax + 4 cloth = 146.50.
+  const basket = { channel: "walkin", lines: [{ variantId: wax.ids[0], qty: 3 }, { variantId: cloth.ids[0], qty: 4 }], discount: { type: "percent", value: 1000 } };
+  const price = await S.sales.priceSale(ctx(), basket);
+  assert.equal(price.subtotalDh, 14650);
+  assert.equal(price.discountDh, 1465);
+  assert.equal(price.totalDh, 13185);
+  // Split payment: cash, card, and the rest wrong → nothing saved.
+  await assert.rejects(S.sales.makeSale(ctx(), { ...basket, key: key(), payments: [{ method: "cash", amountDh: 5000 }] }), code("not_settled"));
+  const k = key();
+  const sale = await S.sales.makeSale(ctx(), {
+    ...basket, key: k, customer: { mobile: "5555 0001", name: "Test Buyer" }, expectedTotalDh: 13185, cashGivenDh: 10000, payments: [{ method: "cash", amountDh: 5185 }, { method: "card", amountDh: 8000 }],
+  });
+  assert.equal(sale.changeDh, 4815);
+  assert.equal((await S.sales.makeSale(ctx(), { ...basket, key: k, payments: [] })).id, sale.id, "a double tap is one sale");
+
+  // Return one wax: exactly what was paid for it comes back.
+  const view = (await S.sales.getSale(ctx(), sale.id))!;
+  assert.equal(view.lines.reduce((a, l) => a + l.net_dh, 0), 13185);
+  const line = view.lines[0];
+  const one = Math.round(line.net_dh / 3);
+  await assert.rejects(S.returns.takeBack(ctx(), { key: key(), kind: "return", saleId: sale.id, reason: "Did not like it", lines: [{ saleLineId: line.id, qty: 1, condition: "good" }], refunds: [{ method: "cash", amountDh: one + 1 }] }), code("refund_total"));
+  await S.returns.takeBack(ctx(), { key: key(), kind: "return", saleId: sale.id, reason: "Did not like it", lines: [{ saleLineId: line.id, qty: 1, condition: "good" }], refunds: [{ method: "cash", amountDh: one }] });
+  assert.equal((await item(wax.slug)).on_hand, 3);
+  await assert.rejects(S.returns.takeBack(ctx(), { key: key(), kind: "return", saleId: sale.id, reason: "x", lines: [{ saleLineId: line.id, qty: 3, condition: "good" }], refunds: [] }), code("too_many"));
+
+  // Exchange one cloth for one wax: the customer pays the difference.
+  const clothLine = view.lines[1];
+  const back = Math.round(clothLine.net_dh / 4);
+  const swap = await S.returns.takeBack(ctx(), {
+    key: key(), kind: "exchange", saleId: sale.id, reason: "Wrong item", lines: [{ saleLineId: clothLine.id, qty: 1, condition: "good" }],
+    newSale: { channel: "walkin", lines: [{ variantId: wax.ids[0], qty: 1 }], expectedTotalDh: 4550, payments: [{ method: "card", amountDh: 4550 - back }] },
+  });
+  assert.ok(swap.sale);
+
+  // Sell the last two, item goes out, reserve it, restock it.
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", lines: [{ variantId: wax.ids[0], qty: 2 }], deliveryDh: 2500, customer: { mobile: "+97455550002", name: "Second Buyer" }, payments: [{ method: "bank", amountDh: 11600, reference: "TT1" }] });
+  assert.equal((await website(wax.slug))!.stock, "out");
+  await assert.rejects(S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: wax.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 4550 }] }), code("not_enough"));
+  const r1 = await S.leads.saveReservation({ slug: wax.slug, qty: 2, name: "Waiting One", mobile: "5555 0003", locale: "ar" });
+  const r2 = await S.leads.saveReservation({ slug: wax.slug, qty: 1, name: "Waiting Two", mobile: "٥٥٥٥٠٠٠٤", locale: "en" });
+  assert.equal((await S.leads.saveReservation({ slug: wax.slug, qty: 3, name: "Waiting One", mobile: "+974 5555 0003", locale: "ar" })).ref, r1.ref, "asked twice, one place in the queue");
+  const restock = await S.stock.receiveDelivery(ctx(), { key: key(), supplierName: "day supplier", lines: [{ variantId: wax.ids[0], qty: 4, costDh: 9000 }] });
+  assert.deepEqual(restock.waiting, wax.ids);
+  const queue = await S.leads.waitingList(ctx(), wax.ids[0]);
+  assert.deepEqual(queue.map((q) => [q.ref, q.qty, q.available]), [[r1.ref, 3, true], [r2.ref, 1, true]], "oldest first");
+  await S.leads.setLeadStatus(ctx(), { id: queue[0].id, status: "messaged" });
+  await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", leadId: queue[0].id, customer: { id: queue[0].customer_id }, lines: [{ variantId: wax.ids[0], qty: 3 }], payments: [{ method: "cash", amountDh: 13650 }] });
+  assert.equal((await S.leads.waitingList(ctx(), wax.ids[0])).length, 1);
+
+  // Damage one, spend some, put a sale on account and get part of it paid.
+  await S.stock.writeOff(ctx(), { variantId: cloth.ids[0], qty: 1, reason: "damaged", note: "Torn" });
+  const spend = await S.money.addExpense(ctx(), { key: key(), category: "Delivery & fuel", amountDh: 1500, method: "cash" });
+  const wrong = await S.money.addExpense(ctx(), { key: key(), category: "Other", amountDh: 700, method: "cash" });
+  await S.money.cancelExpense(ctx(), { id: wrong.id, reason: "Entered twice" });
+  assert.ok(spend.id);
+  const trade = await S.customers.saveCustomer(ctx(), { mobile: "55550005", name: "Trade Buyer", wholesale: true, creditOn: true, creditLimitDh: 1000 });
+  await assert.rejects(S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", customer: { id: trade.id }, lines: [{ variantId: cloth.ids[0], qty: 5 }], payments: [{ method: "account", amountDh: 1250 }] }), code("over_limit"));
+  await S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", customer: { id: trade.id }, lines: [{ variantId: cloth.ids[0], qty: 5, unitDh: 200 }], payments: [{ method: "account", amountDh: 1000 }] });
+  await assert.rejects(S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: trade.id, amountDh: 1001, method: "cash" }), code("too_much"));
+  assert.equal((await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: trade.id, amountDh: 600, method: "cash" })).owesDh, 400);
+
+  // The report, worked out by hand.
+  const oneCloth = back;
+  const sales = 13185 - one + (4550 - oneCloth) + 11600 + 13650 + 1000;
+  // Wax: 5 at 20.00; 3 sold, 1 back, 1 exchanged, 2 sold = 5 x 20.00; then 3 of 4 at 22.50. Cloth at 1.00: 4 - 1 + 5.
+  const cost = 5 * 2000 + 3 * 2250 + 8 * 100;
+  const f = await S.reports.figures(ctx(), day, day);
+  assert.equal(f.sales_dh, sales);
+  assert.equal(f.cost_dh, cost);
+  assert.equal(f.gross_dh, sales - cost);
+  assert.equal(f.lost_dh, 100);
+  assert.equal(f.expenses_dh, 1500);
+  assert.equal(f.cost_missing, 0);
+  for (const rows of [await S.reports.byPeriod(ctx(), day, day, "day"), await S.reports.byPeriod(ctx(), day, day, "month"), await S.reports.byChannel(ctx(), day, day), await S.reports.byProduct(ctx(), day, day)]) {
+    assert.equal(rows.reduce((a: number, r: { sales_dh: number }) => a + r.sales_dh, 0), sales);
+    assert.equal(rows.reduce((a: number, r: { cost_dh: number }) => a + r.cost_dh, 0), cost);
+  }
+
+  // Close the day: the drawer holds what the records say.
+  const cash = 20000 - 4000 + 5185 - one + 13650 - 1500 + 600;
+  const close = await S.money.dayCloseView(ctx());
+  assert.equal(close.expectedDh, cash);
+  await assert.rejects(S.money.closeDay(ctx(), { key: key(), countedDh: cash - 500, expectedDh: cash }), code("needs_note"));
+  assert.equal((await S.money.closeDay(ctx(), { key: key(), countedDh: cash - 500, takenOutDh: 10000, expectedDh: cash, note: "Gave wrong change" })).differenceDh, -500);
+  assert.equal((await S.money.dayCloseView(ctx())).expectedDh, cash - 500 - 10000);
+  const g = await S.reports.figures(ctx(), day, day);
+  assert.equal(g.net_dh, sales - cost - 100 - 1500 + g.cash_diff_dh);
+
+  // What is owed, both ways.
+  const b = await S.reports.balances(ctx());
+  assert.equal(b.customers_owe_dh, 400);
+  assert.equal((await S.suppliers.listSuppliers(ctx())).find((s) => s.name === "Day Supplier")!.owed_dh, 6000 + 9000);
+  await booksOk();
+});
+
+test("the last unit is never sold twice, however many try at once", async () => {
+  const a = await newItem("Last one", 1000);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 1, packCostDh: 500 });
+  const tries = await Promise.allSettled(
+    Array.from({ length: 12 }, () => S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 1000 }] })),
+  );
+  assert.equal(tries.filter((t) => t.status === "fulfilled").length, 1);
+  for (const t of tries) if (t.status === "rejected") assert.equal(t.reason.code, "not_enough");
+  assert.equal((await item(a.slug)).on_hand, 0);
+  // "It is in my hand": the count is corrected on record, then it sells.
+  await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", foundItems: [a.ids[0]], lines: [{ variantId: a.ids[0], qty: 1 }], payments: [{ method: "cash", amountDh: 1000 }] });
+  const history = await S.stock.itemHistory(ctx(), a.ids[0]);
+  assert.deepEqual(history.map((h) => h.what), ["Sold", "Stock count", "Sold", "First count"]);
+  assert.ok(history.every((h) => h.who === "Owner"));
+});
+
+test("a sale before the first count works and keeps the website as it is", async () => {
+  const a = await newItem("Uncounted", 1000);
+  assert.equal((await website(a.slug))!.stock, undefined);
+  await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: a.ids[0], qty: 2 }], payments: [{ method: "cash", amountDh: 2000 }] });
+  assert.equal((await website(a.slug))!.stock, undefined);
+  assert.ok((await S.products.listItems(ctx())).find((i) => i.id === a.ids[0])!.stock === null);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 7 });
+  const now = await item(a.slug);
+  assert.equal(now.on_hand, 7);
+  assert.equal(now.cost_known, false);
+  // The cost comes later and fills the sales that had none, once.
+  const { filled } = await S.stock.setCost(ctx(), { variantId: a.ids[0], packCostDh: 300, fillSales: true });
+  assert.equal(filled, 1);
+  assert.equal((await item(a.slug)).value_dh, 2100);
+});
+
+function cartOrder(id: string, slug: string, qty: number, unitQar: number, createdAt = new Date(clock).toISOString()) {
+  const line = { slug, name: { en: "Online item", ar: "Online item" }, qty, unitQar, lineQar: unitQar * qty };
+  return {
+    v: 1, id, ref: id.slice(0, 8), kind: "shop", createdAt, locale: "en", pay: "online", status: "awaiting_payment", totalQar: unitQar * qty + 25,
+    customer: { name: "Online Buyer", mobile: "+97466660001", email: "t@example.com" }, notes: "", attribution: {}, events: [], flags: [], emails: {},
+    shop: { fulfilment: "delivery", area: { en: "Test", ar: "Test" }, address: "x", subtotalQar: unitQar * qty, discount: null, deliveryFeeQar: 25, lines: [line] },
+  } as unknown as Parameters<typeof createOrder>[0];
+}
+const paid = (orderId: string, amountQar: number, transactionNumber: string) => ({ orderId, outcome: "paid", transactionNumber, amountQar, sandbox: false, message: "ok" }) as unknown as Parameters<typeof applyPaymentResult>[0];
+
+test("website orders: old ones are history, new ones take stock, none twice, none lost", async () => {
+  clock = Date.parse("2026-12-30T08:00:00Z");
+  const a = await newItem("Online item", 5000);
+  const id = a.ids[0];
+  await S.stock.countItem(ctx(), { variantId: id, qty: 1, packCostDh: 2000 });
+  // From before the admin existed.
+  const old = cartOrder("ABK-OLD2-AAAA", a.slug, 1, 50, "2026-10-01T08:00:00Z");
+  await createOrder({ ...old, status: "paid", payment: { transactionNumber: "SD1", sandbox: false, paidAt: "2026-10-01T08:05:00Z", source: "callback" } } as typeof old);
+  await S.online.syncWebsiteOrders();
+  assert.equal((await item(a.slug)).on_hand, 1, "an old order takes no stock");
+  await db.query("UPDATE settings SET value = to_jsonb('2026-12-01T00:00:00.000Z'::text) WHERE key = 'private:ordersFrom'");
+
+  const first = cartOrder("ABK-NEW2-AAAA", a.slug, 1, 50);
+  await createOrder(first);
+  assert.equal((await S.online.syncWebsiteOrders()).saved, 0, "not paid, not a sale");
+  await applyPaymentResult(paid(first.id, 75, "SD2"), "callback" as never);
+  const runs = await Promise.all([S.online.syncWebsiteOrders(), S.online.syncWebsiteOrders(), S.online.syncWebsiteOrders()]);
+  assert.equal(runs.reduce((x, r) => x + r.saved, 0), 1, "three at once, saved once");
+  assert.equal((await item(a.slug)).on_hand, 0);
+  assert.equal((await website(a.slug))!.stock, "out");
+
+  // Paid after the last unit is gone: kept, alerted, and served first when stock arrives.
+  const late = cartOrder("ABK-RATE-AAAA", a.slug, 1, 50);
+  late.customer.mobile = "+97466660002";
+  await createOrder(late);
+  await applyPaymentResult(paid(late.id, 75, "SD3"), "callback" as never);
+  await S.online.syncWebsiteOrders();
+  assert.equal((await item(a.slug)).on_hand, 0);
+  const today = await S.today.todayPage(ctx());
+  assert.ok(today.alerts.some((x) => x.key === "short" && x.tone === "urgent"));
+  assert.equal((await S.orders.getOnlineOrder(ctx(), late.id))!.status, "Paid, item missing");
+  await S.stock.receiveDelivery(ctx(), { key: key(), lines: [{ variantId: id, qty: 2, costDh: 5000 }], paidDh: 5000, method: "bank" });
+  assert.equal((await item(a.slug)).on_hand, 1, "one went to the waiting order");
+  const lateSale = (await S.orders.getOnlineOrder(ctx(), late.id))!;
+  assert.equal(lateSale.short, 0);
+  assert.equal((await S.sales.getSale(ctx(), lateSale.saleId!))!.lines[0].cost_dh, 2500);
+
+  // The same basket paid twice: the goods leave once and the money is the customer's.
+  const second = cartOrder("ABK-NEW2-BBBB", a.slug, 1, 50);
+  await createOrder({ ...second, status: "paid", payment: { transactionNumber: "SD4", sandbox: false, paidAt: new Date(clock).toISOString(), source: "webhook" } } as typeof second);
+  await S.online.syncWebsiteOrders();
+  assert.equal((await item(a.slug)).on_hand, 1);
+  const buyer = (await S.customers.searchCustomers(ctx(), "66660001"))[0];
+  assert.equal(buyer.owes_dh, -7500);
+  const who = await db.query("SELECT 1 FROM customers WHERE mobile = '+97466660001'");
+  assert.equal(who.rows.length, 1, "one record per mobile number");
+  await S.customers.payBackAdvance(ctx(), { key: key(), customerId: buyer.id, amountDh: 7500, method: "sadad", reason: "Paid twice" });
+  await booksOk();
+});
+
+test("costs that are entered late, and goods given back before they were known", async () => {
+  clock = Date.parse("2027-03-01T08:00:00Z");
+  const day = shopDay(new Date(clock));
+  const cash = (amountDh: number) => [{ method: "cash", amountDh }];
+  const sell = async (id: number, qty: number, amountDh: number, more = {}) => {
+    const s = await S.sales.makeSale(ctx(), { key: key(), channel: "walkin", lines: [{ variantId: id, qty }], payments: cash(amountDh), ...more });
+    return (await S.sales.getSale(ctx(), s.id))!;
+  };
+  const giveBack = (sale: { id: number; lines: { id: number }[] }, qty: number, amountDh: number) =>
+    S.returns.takeBack(ctx(), { key: key(), saleId: sale.id, kind: "return", reason: "test", lines: [{ saleLineId: sale.lines[0].id, qty, condition: "good" }], refunds: cash(amountDh) });
+  const cost = async (id: number) => (await S.sales.getSale(ctx(), id))!.lines[0];
+
+  // Sold before the first count, then a delivery: the shelf keeps its cost, the past sale gets the one typed.
+  const a = await newItem("Late cost", 1000);
+  const early = await sell(a.ids[0], 2, 2000);
+  assert.equal(early.costMissing, true);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 0 });
+  await S.stock.receiveDelivery(ctx(), { key: key(), lines: [{ variantId: a.ids[0], qty: 3, costDh: 300 }], paidDh: 300, method: "bank" });
+  assert.equal((await item(a.slug)).no_cost_sales, 1);
+  assert.equal((await S.stock.setCost(ctx(), { variantId: a.ids[0], packCostDh: 120, fillSales: true })).filled, 1);
+  assert.equal((await cost(early.id)).cost_dh, 240);
+  assert.equal((await item(a.slug)).value_dh, 300);
+  assert.equal((await item(a.slug)).no_cost_sales, 0);
+  await assert.rejects(S.stock.setCost(ctx(), { variantId: a.ids[0], packCostDh: 5, fillSales: true }), code("has_cost"));
+
+  // One of three came back before anyone knew the cost: both records get their part.
+  const b = await newItem("Back early", 1000);
+  await S.stock.countItem(ctx(), { variantId: b.ids[0], qty: 5 });
+  const three = await sell(b.ids[0], 3, 3000);
+  await giveBack(three, 1, 1000);
+  await S.stock.setCost(ctx(), { variantId: b.ids[0], packCostDh: 101, fillSales: true });
+  assert.deepEqual([(await cost(three.id)).cost_dh, (await cost(three.id)).returned_cost_dh], [303, 101]);
+  assert.equal((await S.sales.getSale(ctx(), three.id))!.profitDh, 2000 - 202);
+  await giveBack(three, 2, 2000);
+  assert.equal((await S.sales.getSale(ctx(), three.id))!.profitDh, 0);
+
+  // Paid online for two with one on the shelf, then given back: only the unit that left carries cost.
+  const c = await newItem("Short order", 5000);
+  await S.stock.countItem(ctx(), { variantId: c.ids[0], qty: 1, packCostDh: 2000 });
+  const order = cartOrder("ABK-SHRT-AAAA", c.slug, 2, 50);
+  order.customer.mobile = "+97466660021";
+  await createOrder(order);
+  await applyPaymentResult(paid(order.id, 125, "SD21"), "callback" as never);
+  await S.online.syncWebsiteOrders();
+  const short = (await S.sales.getSale(ctx(), (await S.orders.getOnlineOrder(ctx(), order.id))!.saleId!))!;
+  const prepare = async () => (await S.orders.listOrders(ctx(), { show: "open", kind: "online" })).some((r) => r.ref === order.ref);
+  assert.equal(await prepare(), true);
+  await giveBack(short, 2, 10000);
+  assert.equal((await item(c.slug)).on_hand, 1);
+  assert.equal((await item(c.slug)).value_dh, 2000);
+  assert.deepEqual([(await cost(short.id)).cost_dh, (await cost(short.id)).returned_cost_dh], [2000, 2000]);
+  // Nothing left to prepare, and the delivery fee can still be given back, once.
+  assert.equal(await prepare(), false);
+  assert.equal((await S.orders.getOnlineOrder(ctx(), order.id))!.status, "Refunded");
+  const fee = () => S.returns.takeBack(ctx(), { key: key(), saleId: short.id, kind: "return", reason: "fee", lines: [], refundDelivery: true, refunds: [{ method: "bank", amountDh: 2500, reference: "TT9" }] });
+  await fee();
+  await assert.rejects(fee());
+  assert.equal((await S.sales.getSale(ctx(), short.id))!.profitDh, 0);
+
+  // Only the first sale stays: 20.00 sold at 2.40 cost. (The order is on the day it was paid, its return on this day.)
+  const f = await S.reports.figures(ctx(), day, day);
+  assert.deepEqual([f.sales_dh, f.cost_dh, f.cost_missing], [2000 - 12500, 240 - 2000, 0]);
+
+  // A warranty ends with the goods it was given for.
+  const buyer = await S.customers.saveCustomer(ctx(), { mobile: "66660022", name: "Warranty Buyer" });
+  const covered = await sell(b.ids[0], 1, 1000, { customer: { id: buyer.id } });
+  const w = await S.warranties.createWarranty(ctx(), { key: key(), saleId: covered.id, saleLineId: covered.lines[0].id, customer: { id: buyer.id }, product: "Back early", months: 12 });
+  await giveBack(covered, 1, 1000);
+  assert.equal((await S.warranties.warrantyPage(ctx(), w.id))!.state, "cancelled");
+  await booksOk();
+});
+
+test("a PPF job: booked online, film by the metre, partner's fee, warranty, profit", async () => {
+  clock = Date.parse("2027-02-01T08:00:00Z");
+  const day = shopDay(new Date(clock));
+  const film = (await S.products.listItems(ctx())).find((i) => i.unit === "film" && i.pack_base === 1500)!;
+  await S.stock.countItem(ctx(), { variantId: film.id, qty: 2, looseCm: 450, packCostDh: 150000 });
+  assert.equal((await S.products.getItem(ctx(), film.id))!.stock, "2 rolls + 4.5 m");
+  const booking = {
+    ...cartOrder("PPF-AAAAA-AAAA", "x", 1, 1), kind: "ppf", ref: "PPF-AAAAA", pay: "handover", status: "booked", totalQar: 5000, shop: undefined,
+    customer: { name: "Car Owner", mobile: "+97466660009", email: "" },
+    ppf: { body: "sedan", bodyLabel: { en: "Sedan", ar: "x" }, coverage: "full", coverageLabel: { en: "Full body", ar: "x" }, film: "pro", filmLabel: { en: "VTEK PRO", ar: "x" }, finish: "gloss", parts: [], isEstimate: false, existingFilm: false, car: "Toyota Land Cruiser 2023", preferredDate: "", priceQar: 5000 },
+  } as unknown as Parameters<typeof createOrder>[0];
+  await createOrder(booking);
+  await createOrder({ ...booking, id: "PPF-BBBBB-AAAA", ref: "PPF-BBBBB" });
+  await S.online.syncWebsiteOrders();
+  const { rows: jobs } = await db.query<{ id: number }>("SELECT j.id FROM jobs j JOIN customers c ON c.id = j.customer_id WHERE c.mobile = '+97466660009'");
+  assert.equal(jobs.length, 1, "the same booking sent twice is one job");
+  // The same person booking another car, or other parts, is another job.
+  await createOrder({ ...booking, id: "PPF-CCCCC-AAAA", ref: "PPF-CCCCC", ppf: { ...booking.ppf!, car: "Nissan Patrol 2024" } } as typeof booking);
+  await createOrder({ ...booking, id: "PPF-DDDDD-AAAA", ref: "PPF-DDDDD", ppf: { ...booking.ppf!, parts: [{ en: "Bonnet", ar: "x" }] } } as typeof booking);
+  await S.online.syncWebsiteOrders();
+  assert.equal((await db.query("SELECT 1 FROM jobs j JOIN customers c ON c.id = j.customer_id WHERE c.mobile = '+97466660009'")).rows.length, 3);
+  const jobId = jobs[0].id;
+  let job = (await S.jobs.jobPage(ctx(), jobId))!;
+  assert.deepEqual([job.make, job.model, job.year, job.price_dh], ["Toyota", "Land Cruiser", 2023, 500000]);
+  await S.jobs.saveJob(ctx(), { id: jobId, title: job.title, priceDh: 480000, bookedFor: day, fitterName: "Test Fitter", fitterFeeDh: 100000, car: { plate: "123456" } });
+  // 10.8 m of film whose rolls cost 1,500.00 per 15 m = 1,080.00
+  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 1000, rollNo: "ROLL-7" });
+  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 500, rollNo: "ROLL-7" });
+  job = (await S.jobs.jobPage(ctx(), jobId))!;
+  await S.jobs.undoFilm(ctx(), { id: job.film[1].id });
+  await S.jobs.useFilm(ctx(), { jobId, variantId: film.id, lengthCm: 80, rollNo: "ROLL-7" });
+  assert.equal((await S.products.getItem(ctx(), film.id))!.stock, "1 roll + 8.7 m");
+  await S.customers.receiveAccountPayment(ctx(), { key: key(), customerId: job.customer_id, jobId, amountDh: 100000, method: "bank", advance: true });
+  const done = await S.jobs.finishJob(ctx(), {
+    key: "finish-job-1", jobId, payments: [{ method: "account", amountDh: 100000 }, { method: "card", amountDh: 380000 }],
+    warranty: { product: "VTEK PRO", film: "VTEK PRO", rollNo: "ROLL-7", months: 60 },
+  });
+  assert.equal((await S.jobs.finishJob(ctx(), { key: "finish-job-1", jobId, payments: [] })).saleId, done.saleId);
+  const sale = (await S.sales.getSale(ctx(), done.saleId))!;
+  assert.equal(sale.lines[0].cost_dh, 108000 + 100000);
+  assert.equal(sale.profitDh, 480000 - 208000);
+  assert.equal((await S.suppliers.listSuppliers(ctx())).find((s) => s.name === "Test Fitter")!.owed_dh, 100000);
+  const f = await S.reports.figures(ctx(), day, day);
+  assert.deepEqual([f.sales_dh, f.cost_dh], [480000, 208000]);
+
+  for (const q of ["6666 0009", "123456", "123 456", sale.no, "ROLL-7", "Car Owner"]) {
+    const hit = await S.warranties.searchWarranties(ctx(), q);
+    assert.ok(hit.some((w) => w.id === done.warrantyId && w.state === "valid"), q);
+  }
+  const w = (await S.warranties.warrantyPage(ctx(), done.warrantyId!))!;
+  assert.equal(w.ends_on, addMonths(day, 60));
+  const claim = await S.warranties.addClaim(ctx(), { key: key(), warrantyId: w.id, problem: "Edge lifting" });
+  await S.warranties.closeClaim(ctx(), { id: claim.id, result: "repaired", note: "Fixed" });
+  await assert.rejects(S.warranties.closeClaim(ctx(), { id: claim.id, result: "rejected" }));
+  const later = makeCtx({ id: ownerId, role: "owner", name: "Owner" }, new Date("2032-02-02T08:00:00Z"));
+  assert.equal((await S.warranties.warrantyPage(later, w.id))!.state, "ended");
+  await S.warranties.cancelWarranty(ctx(), { id: w.id, reason: "Test" });
+  assert.equal((await S.warranties.warrantyPage(ctx(), w.id))!.state, "cancelled");
+  // Cancelled job: cut film is a loss, not a sale.
+  const j2 = await S.jobs.saveJob(ctx(), { key: key(), title: "Front", priceDh: 100000, customer: { mobile: "66660010" } });
+  await S.jobs.useFilm(ctx(), { jobId: j2.id, variantId: film.id, lengthCm: 100 });
+  await S.jobs.cancelJob(ctx(), { jobId: j2.id, reason: "No show", film: "wasted" });
+  assert.equal((await S.reports.figures(ctx(), day, day)).lost_dh, 10000);
+  await booksOk();
+});
+
+test("marketing lists hold only people who said yes", async () => {
+  clock = Date.parse("2028-03-01T08:00:00Z");
+  const buyer = (await S.customers.searchCustomers(ctx(), "55550001"))[0];
+  const filter = { category: CARE, olderThanMonths: 12 };
+  let list = await S.campaigns.campaignList(ctx(), filter);
+  assert.equal(list.people.length, 0);
+  assert.ok(list.withoutPermission > 0);
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: buyer.id, allowed: true, source: "Asked in the shop" });
+  list = await S.campaigns.campaignList(ctx(), filter);
+  assert.deepEqual(list.people.map((p) => p.mobile), ["+97455550001"]);
+  await S.customers.saveMarketingAnswer(ctx(), { customerId: buyer.id, allowed: false, source: "WhatsApp" });
+  assert.equal((await S.campaigns.campaignList(ctx(), filter)).people.length, 0, "the latest answer counts");
+});
+
+test("saved records cannot be changed, even by a mistake in the code", async () => {
+  for (const sql of [
+    "UPDATE sales SET total_dh = 1", "DELETE FROM sales", "UPDATE sale_lines SET net_dh = 0", "UPDATE stock_moves SET qty = 0", "DELETE FROM stock_moves", "UPDATE payments SET amount_dh = 1", "DELETE FROM payments",
+    "UPDATE sale_lines SET cost_dh = cost_dh + 1 WHERE cost_dh IS NOT NULL", "UPDATE variants SET on_hand = on_hand + 1", "UPDATE variants SET stock_value_dh = stock_value_dh + 1 WHERE on_hand > 0", "DELETE FROM returns",
+  ]) await assert.rejects(tx((c) => c.query(sql)), sql);
+});
+
+test("tax: added on top, split over the lines, given back with a return", async () => {
+  await S.settings.saveSettings(ctx(), { taxRateBp: 500 });
+  const a = await newItem("Taxed", 333);
+  await S.stock.countItem(ctx(), { variantId: a.ids[0], qty: 5, packCostDh: 100 });
+  const s = await S.sales.makeSale(ctx(), { key: key(), channel: "whatsapp", deliveryDh: 2500, lines: [{ variantId: a.ids[0], qty: 3 }], payments: [{ method: "card", amountDh: 999 + 50 + 2500 + 125 }] });
+  const v = (await S.sales.getSale(ctx(), s.id))!;
+  assert.equal(v.tax_dh, 175);
+  const done = await S.returns.takeBack(ctx(), { key: key(), kind: "cancel", saleId: s.id, reason: "Mistake", refunds: [{ method: "card", amountDh: v.total_dh }] });
+  assert.equal(done.totalDh, v.total_dh);
+  await S.settings.saveSettings(ctx(), { taxRateBp: 0 });
+});
+
+test("products: prices, sizes and photos reach the website; the address never changes", async () => {
+  const p = await newItem("Sized Wax", null, [{ sizeEn: "500 ml", priceDh: 2000 }, { sizeEn: "1 L", priceDh: 3500 }]);
+  let live = (await website(p.slug))!;
+  assert.equal(live.price!.en, "From QAR 20");
+  assert.equal(live.variants!.length, 2);
+  await S.stock.countItem(ctx(), { variantId: p.ids[0], qty: 0 });
+  live = (await website(p.slug))!;
+  assert.equal(live.stock, undefined, "one size out, the other not counted: the product is not out");
+  assert.equal(live.variants![0].stock, "out");
+  assert.deepEqual(Object.keys(live.variants![0]).filter((k) => !["id", "slug", "size", "priceQar", "price", "stock"].includes(k)), [], "no numbers or costs leave the admin");
+  const c = ctx();
+  await S.products.setPrice(c, { variantId: p.ids[1], priceDh: 250 });
+  assert.ok(c.websiteChanged);
+  live = (await website(p.slug))!;
+  assert.equal(live.price!.en, "From QAR 2.5");
+  await S.products.saveProduct(ctx(), { id: p.productId, nameEn: "Renamed Wax", brand: "ABK", category: CARE, images: ["/products/test.webp"], onWebsite: false, sizes: [{ id: p.ids[0], sizeEn: "500 ml", priceDh: 2000 }, { id: p.ids[1], sizeEn: "1 L", priceDh: 250 }] });
+  assert.equal(await website(p.slug), undefined);
+  assert.equal((await S.products.getProduct(ctx(), p.productId))!.slug, p.slug);
+  await assert.rejects(S.products.saveProduct(ctx(), { nameEn: "Bad", brand: "ABK", category: CARE, images: ["https://example.com/a.jpg"], onWebsite: true, sizes: [{ priceDh: 1 }] }));
+  await S.products.saveBarcode(ctx(), { variantId: p.ids[0], barcode: "6291041500213" });
+  await assert.rejects(S.products.saveBarcode(ctx(), { variantId: p.ids[1], barcode: "6291041500213" }), code("exists"));
+});
+
+test("sizes are all priced or none, and a product is never added twice", async () => {
+  await assert.rejects(newItem("Mixed", null, [{ sizeEn: "S", priceDh: 100 }, { sizeEn: "L", priceDh: null }]), code("mixed_prices"));
+  const two = await newItem("Two sizes", null, [{ sizeEn: "S", priceDh: 100 }, { sizeEn: "L", priceDh: 200 }]);
+  await assert.rejects(S.products.setPrice(ctx(), { variantId: two.ids[0], priceDh: null }), code("mixed_prices"));
+  await assert.rejects(S.products.setPrice(ctx(), { variantId: two.ids[0], priceDh: 0 }));
+  await assert.rejects(newItem("two sizes", 100), code("exists"));
+  // Several sizes with no price: out only when every size is.
+  const none = await newItem("On request", null, [{ sizeEn: "S", priceDh: null }, { sizeEn: "L", priceDh: null }]);
+  await S.stock.countItem(ctx(), { variantId: none.ids[0], qty: 0 });
+  assert.equal((await website(none.slug))!.stock, undefined);
+  await S.stock.countItem(ctx(), { variantId: none.ids[1], qty: 1 });
+  assert.equal((await website(none.slug))!.stock, "in");
+  await S.stock.countItem(ctx(), { variantId: none.ids[1], qty: 0 });
+  assert.equal((await website(none.slug))!.stock, "out");
+});
+
+test("quotes, WhatsApp cart orders and Excel files", async () => {
+  clock = Date.parse("2027-01-04T15:00:00Z");
+  const a = await newItem("Quoted", 12000);
+  const q = await S.sales.saveQuote(ctx(), { key: key(), channel: "wholesale", customer: { mobile: "55550008", name: "Quote Buyer" }, lines: [{ variantId: a.ids[0], qty: 2, unitDh: 10000 }] });
+  const quote = (await S.sales.getQuote(ctx(), q.id))!;
+  assert.equal(quote.total_dh, 20000);
+  await S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", quoteId: q.id, customer: { id: quote.customer_id }, lines: quote.content.lines, payments: [{ method: "bank", amountDh: 20000 }] });
+  await assert.rejects(S.sales.makeSale(ctx(), { key: key(), channel: "wholesale", quoteId: q.id, lines: quote.content.lines, payments: [{ method: "bank", amountDh: 20000 }] }), code("already_sold"));
+
+  const cart = { ref: "ABK-2345", name: "Cart Person", mobile: "+971501234567", locale: "en", fulfilment: "delivery", area: "test", lines: [{ slug: a.slug, qty: 1 }] };
+  const lead = await S.leads.saveCartLead(cart);
+  assert.equal(lead.ref, "ABK-2345");
+  await S.leads.saveCartLead({ ...cart, lines: [{ slug: a.slug, qty: 2 }] });
+  const rows = (await S.orders.listOrders(ctx(), { show: "open", kind: "whatsapp" })).filter((r) => r.ref === "ABK-2345");
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].title, /^2 × /);
+  // A sold-out line stays visible but is not in the order's total.
+  const gone = await newItem("Sold out", 9900);
+  await S.stock.countItem(ctx(), { variantId: gone.ids[0], qty: 0 });
+  const mixed = await S.leads.saveCartLead({ ...cart, ref: "ABK-2346", mobile: "+97455550031", lines: [{ slug: a.slug, qty: 1 }, { slug: gone.slug, qty: 1 }] });
+  const saved = (await db.query<{ detail: { lines: { out?: true }[]; totalDh?: number | null } }>("SELECT detail FROM leads WHERE ref = $1", [mixed.ref])).rows[0].detail;
+  assert.deepEqual(saved.lines.map((l) => l.out ?? false), [false, true]);
+  assert.ok(!JSON.stringify(saved).includes("219"), "the sold-out item is not in the total");
+  const file = await S.exports.exportFile(ctx(), "money", new URLSearchParams({ from: "2026-12-01", to: "2027-02-28" }));
+  assert.equal(file.bytes.subarray(0, 2).toString(), "PK");
+  for (const name of ["stock", "customers", "campaign"]) assert.ok((await S.exports.exportFile(ctx(), name, new URLSearchParams())).bytes.length > 500);
+});
+
+test("a backup restores into an empty database, row for row", async () => {
+  const { makeBackup } = await import("../src/lib/admin/backup.ts");
+  const { restoreBackup } = await import("../src/lib/admin/restore.ts");
+  const file = await makeBackup(ctx());
+  const { default: pg } = await import("pg");
+  const c = new pg.Client({ connectionString: url });
+  await c.connect();
+  try {
+    await c.query("DROP SCHEMA IF EXISTS abk_admin_restored CASCADE; DROP TABLE IF EXISTS public.abk_orders_restored");
+    await c.query("BEGIN");
+    const { counts } = await restoreBackup(c, file, "abk_admin_restored", "public.abk_orders_restored");
+    await c.query("COMMIT");
+    assert.ok(counts.sales > 5 && counts.stock_moves > 20 && counts.website_orders >= 4);
+    const sum = async (table: string) => (await c.query(`SELECT count(*)::int AS n, md5(coalesce(string_agg(x::text, '|' ORDER BY x::text), '')) AS h FROM (SELECT row_to_json(t) AS x FROM ${table} t) y`)).rows[0];
+    for (const t of Object.keys(counts)) {
+      // The backup writes its own line in the activity log after the copy was taken.
+      const from = t === "website_orders" ? "public.abk_orders_dev" : t === "activity" ? "(SELECT * FROM abk_admin_dev.activity WHERE action <> 'Backup downloaded')" : `abk_admin_dev.${t}`;
+      const to = t === "website_orders" ? "public.abk_orders_restored" : `abk_admin_restored.${t}`;
+      assert.deepEqual(await sum(to), await sum(from), t);
+    }
+    // The restored copy works: new records get new numbers, and saved ones still cannot be changed.
+    await c.query("SET search_path = abk_admin_restored");
+    await c.query("INSERT INTO suppliers (name, created_by) SELECT 'After restore', id FROM accounts WHERE role = 'owner'");
+    await assert.rejects(c.query("UPDATE sales SET total_dh = 1"));
+    await assert.rejects(restoreBackup(c, file, "abk_admin_restored", "public.abk_orders_restored"), /already exists/);
+    await assert.rejects(restoreBackup(c, file.subarray(0, file.length - 200), "abk_admin_other", "public.abk_orders_other"));
+  } finally {
+    await c.end();
+  }
+});

@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { useCartUi } from "@/components/cart/CartProvider";
 import { QuantityStepper } from "@/components/cart/QuantityStepper";
+import { ReserveButton, reserveSubject } from "@/components/product/ReserveForm";
+import { isCartProductOut } from "@/components/product/stock";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { ArrowRightIcon, CloseIcon, PlusIcon, SearchIcon } from "@/components/ui/Icons";
 import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
@@ -44,6 +46,9 @@ export function HomeProductCard({ slug, price, description }: Props) {
   const selectedSlug = variant?.slug ?? slug;
   const selectedName = variant ? `${name} (${variant.size[locale]})` : name;
   const details = variant ? `${href}?size=${variant.id}` : href;
+  // Out as a whole (the card's button), and the size picked in quick view.
+  const out = isCartProductOut(product);
+  const selectedOut = variant ? variant.stock === "out" : out;
   const available = MAX_QTY.b2c - (lines.find((l) => l.slug === selectedSlug)?.qty ?? 0);
 
   function showPreview(event: MouseEvent<HTMLButtonElement>) {
@@ -72,7 +77,12 @@ export function HomeProductCard({ slug, price, description }: Props) {
       <div className={styles.content}>
         <h3><Link href={href}>{name}</Link></h3>
         <Price label={price} original={product.originalPriceLabel?.[locale]} />
-        {variant ? (
+        {out ? <p className="text-footnote font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}
+        {out ? (
+          <ReserveButton subject={reserveSubject(product, locale)} className={styles.action}>
+            {t("Products.enquireReserve")}<span className="sr-only"> · {name}</span>
+          </ReserveButton>
+        ) : variant ? (
           <button type="button" className={styles.action} disabled={!hydrated} onClick={showPreview} aria-haspopup="dialog">
             {t("Cart.selectSize")}<span className="sr-only"> · {name}</span>
             <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
@@ -115,6 +125,7 @@ export function HomeProductCard({ slug, price, description }: Props) {
                 <h3>{name}</h3>
                 <div aria-live="polite" aria-atomic="true">
                   <Price label={variant?.price[locale] ?? price} original={(variant?.originalPrice ?? product.originalPriceLabel)?.[locale]} />
+                  {selectedOut ? <p className="text-footnote font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}
                 </div>
                 <p className="text-footnote text-(--color-text-muted)">{description}</p>
                 <Link href={details} className={styles.details}>
@@ -134,12 +145,19 @@ export function HomeProductCard({ slug, price, description }: Props) {
                             onChange={() => { setSize(i); setQuantity(1); }}
                           />
                           {item.size[locale]}
+                          {item.stock === "out" ? <span className="block text-caption">{t("Products.outOfStock")}</span> : null}
                         </label>
                       ))}
                     </div>
                   </fieldset>
                 )}
                 <div className={styles.buy}>
+                  {selectedOut ? (
+                    <ReserveButton key={selectedSlug} subject={reserveSubject(product, locale, selectedSlug)}>
+                      {t("Products.enquireReserve")}
+                    </ReserveButton>
+                  ) : (
+                  <>
                   {available > 0 && (
                     <QuantityStepper
                       name={selectedName}
@@ -163,12 +181,14 @@ export function HomeProductCard({ slug, price, description }: Props) {
                     {available > 0 && <PlusIcon className="size-4" />}
                     {available > 0 ? t("Cart.addToCart") : t("Cart.viewCart")}
                   </button>
+                  </>
+                  )}
                 </div>
                 <WholesaleInquiryButton
                   subject={{ name: selectedName, slug: selectedSlug, url: `${SITE.url}/${locale}${details}` }}
                   defaultUnit={defaultWholesaleUnit(product.category)}
                   placement="wholesale_tile"
-                  retail={{ href: details }}
+                  retail={selectedOut ? undefined : { href: details }}
                   className={styles.trade}
                 >
                   <WhatsAppIcon className="size-4 text-emerald-700" />

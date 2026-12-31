@@ -27,6 +27,15 @@ const securityHeaders = [
   },
 ];
 
+/** The private admin: never indexed, never cached, and the only place that may open the camera (barcodes). */
+const adminHeaders = [
+  ...securityHeaders.filter((h) => h.key !== "Permissions-Policy" && h.key !== "X-Frame-Options" && h.key !== "Referrer-Policy"),
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "Permissions-Policy", value: "geolocation=(), microphone=(), camera=(self), interest-cohort=()" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+];
+
 const nextConfig: NextConfig = {
   // The Railway Docker build sets NEXT_STANDALONE=1 to ship only the traced server.
   output: process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
@@ -68,6 +77,14 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      // After the general rule: the last one wins for the same header.
+      { source: "/admin/:path*", headers: adminHeaders },
+      { source: "/api/admin/:path*", headers: adminHeaders },
+      {
+        // The barcode reader: its version is in the file name.
+        source: "/scan/:path*",
+        headers: [...securityHeaders, { key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

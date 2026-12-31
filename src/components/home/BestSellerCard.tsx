@@ -9,6 +9,7 @@ import { ChevronIcon } from "@/components/ui/Icons";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { isProductOut } from "@/components/product/stock";
 import { type Audience, type WALocale } from "@/lib/whatsapp";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
@@ -30,6 +31,7 @@ export function BestSellerCard({ products, locale }: Props) {
   const l = locale === "ar" ? "ar" : "en";
   const name = current.name[l];
   const desc = current.shortDesc[l];
+  const out = isProductOut(current);
 
   const prev = () => {
     setCurrentIndex((prevIdx) =>
@@ -69,7 +71,9 @@ export function BestSellerCard({ products, locale }: Props) {
                 {desc}
               </p>
 
-              {!current.price ? (
+              {out ? (
+                <p className="mt-2 text-footnote font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p>
+              ) : !current.price ? (
                 <p className="mt-2 text-footnote font-medium text-(--color-text-muted)">
                   {t("Cart.priceOnRequest")}
                 </p>
@@ -77,7 +81,7 @@ export function BestSellerCard({ products, locale }: Props) {
 
               {/* Cart first, wholesale inquiry and view details */}
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-                {current.price ? (
+                {current.price || out ? (
                   <AddToCartButton key={current.slug} slug={current.slug} variant="primary" />
                 ) : null}
                 {/* Opens the wholesale form (company, address, quantity) first. */}
@@ -88,7 +92,7 @@ export function BestSellerCard({ products, locale }: Props) {
                     slug: current.slug,
                   }}
                   defaultUnit={defaultWholesaleUnit(current.category)}
-                  retail={current.price ? { href: `/b2c/products/${current.slug}` } : undefined}
+                  retail={current.price && !out ? { href: `/b2c/products/${current.slug}` } : undefined}
                   placement="wholesale_best_seller"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-(--color-brand) bg-(--color-brand)/10 px-5 text-footnote font-bold text-(--color-text) hover:bg-(--color-brand) hover:text-black transition-colors"
                 >

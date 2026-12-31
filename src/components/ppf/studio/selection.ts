@@ -2,6 +2,7 @@ import {
   PART_KEYS, PRESET_PARTS, quotePpf, quotePpfRange,
   type BodyType, type CoverageKey, type FilmKey, type PartKey, type PresetCoverage, type VehicleBodySelection,
 } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { matchQatarCar, resolveCarModelName, splitCarQuery, type QatarCarEntry } from "@/data/qatarCars";
 import { toLatinDigits } from "@/lib/payments/validate";
 
@@ -58,7 +59,7 @@ export type StudioPrice =
   | { kind: "empty" };
 
 /** The job as it is booked. Every figure comes from quotePpf; this only decides how to talk about it. */
-export function settle({ car, coverage, picked, film }: Quote): { coverage: CoverageKey; parts: PartKey[]; price: StudioPrice } {
+export function settle(prices: readonly PpfPriceRow[], { car, coverage, picked, film }: Quote): { coverage: CoverageKey; parts: PartKey[]; price: StudioPrice } {
   const panels = panelsOf(car?.shape);
   const own = panels.filter((p) => picked.has(p));
   const booked = coverage === "custom" ? packageFor(own, car?.shape) ?? "custom" : coverage;
@@ -66,30 +67,41 @@ export function settle({ car, coverage, picked, film }: Quote): { coverage: Cove
   const price = ((): StudioPrice => {
     if (booked === "custom" && own.length === 0) return { kind: "empty" };
     if (!car?.shape) {
-      const range = quotePpfRange({ coverage: booked, parts, film });
+      const range = quotePpfRange(prices, { coverage: booked, parts, film });
       return range ? { kind: "range", min: range.minQar, max: range.maxQar } : { kind: "ask" };
     }
-    const { priceQar, isEstimate } = quotePpf({ body: priceBody(car.shape), coverage: booked, parts, film });
+    const { priceQar, isEstimate } = quotePpf(prices, { body: priceBody(car.shape), coverage: booked, parts, film });
     return priceQar === null ? { kind: "ask" } : { kind: isEstimate ? "estimate" : "fixed", qar: priceQar };
   })();
   return { coverage: booked, parts, price };
 }
 
+/**
+ * After a booking is saved the server's price, taken from the live list, is the
+ * one shown, even if it changed while the form was being filled in. Undefined:
+ * the reply carried no quote. A car we don't list keeps its range.
+ */
+export function confirmedPrice(price: StudioPrice, serverQar: number | null | undefined): StudioPrice {
+  if (serverQar === undefined || price.kind === "range" || price.kind === "empty") return price;
+  if (serverQar === null) return { kind: "ask" };
+  return { kind: price.kind === "estimate" ? "estimate" : "fixed", qar: serverQar };
+}
+
 /** Whether two quotes are the same job at the same price, so nothing changes for the customer. */
-export function sameJob(a: Quote, b: Quote): boolean {
+export function sameJob(prices: readonly PpfPriceRow[], a: Quote, b: Quote): boolean {
   const job = (q: Quote) => {
-    const { coverage, parts, price } = settle(q);
+    const { coverage, parts, price } = settle(prices, q);
     return JSON.stringify([bodyOf(q.car), coverage, coverage === "custom" ? parts : [], price]);
   };
   return job(a) === job(b);
 }
 
 /** What adding (or removing) one panel does to the price; 0 inside the minimum job. */
-export function partDelta(quote: Quote, part: PartKey): number | null {
+export function partDelta(prices: readonly PpfPriceRow[], quote: Quote, part: PartKey): number | null {
   if (!quote.car?.shape) return null;
   const without = new Set(quote.picked);
   without.delete(part);
-  const a = settle({ ...quote, coverage: "custom", picked: without }).price;
-  const b = settle({ ...quote, coverage: "custom", picked: new Set([...without, part]) }).price;
+  const a = settle(prices, { ...quote, coverage: "custom", picked: without }).price;
+  const b = settle(prices, { ...quote, coverage: "custom", picked: new Set([...without, part]) }).price;
   return "qar" in b ? b.qar - ("qar" in a ? a.qar : 0) : null;
 }

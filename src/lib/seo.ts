@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
+import { PRODUCTS } from "@/data/products";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 
 /**
@@ -10,8 +11,9 @@ export const SOCIAL_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
 export type SocialImage = {
   url: string;
-  width: number;
-  height: number;
+  /** Left out for a photo whose size is not known here. */
+  width?: number;
+  height?: number;
   alt: string;
 };
 
@@ -30,9 +32,10 @@ export function defaultSocialImage(locale: Locale): SocialImage {
   };
 }
 
-/** Per-product card from `npm run og:products` — `public/og/products/<slug>.jpg`. */
-export function productSocialImage(slug: string, alt: string): SocialImage {
-  return { url: `${SITE.url}/og/products/${slug}.jpg`, ...SOCIAL_IMAGE_SIZE, alt };
+/** Per-product card from `npm run og:products` — `public/og/products/<slug>.jpg`. A product added in the admin has none, so its own photo stands in. */
+export function productSocialImage(product: { slug: string; images: string[] }, alt: string): SocialImage {
+  if (PRODUCTS.some((p) => p.slug === product.slug)) return { url: `${SITE.url}/og/products/${product.slug}.jpg`, ...SOCIAL_IMAGE_SIZE, alt };
+  return { url: `${SITE.url}${encodeURI(product.images[0])}`, alt };
 }
 
 type PageMetaOptions = {
@@ -167,6 +170,8 @@ export function productMetaTitle(
   name: string,
   categoryLabel: string,
   locale: "en" | "ar",
+  /** Drops the "available / buy in Doha" tail, which would not be true. */
+  outOfStock = false,
 ): { absolute: string } {
   const ar = locale === "ar";
   const lower = name.toLowerCase();
@@ -178,6 +183,9 @@ export function productMetaTitle(
     : ar
       ? [` — ${categoryLabel} في الدوحة، قطر`, " — متوفر في الدوحة، قطر", " في قطر", ""]
       : [` — ${categoryLabel} in Doha, Qatar`, " — Buy in Doha, Qatar", " in Qatar", ""];
+  if (outOfStock) {
+    for (let i = tails.length - 1; i >= 0; i--) if (/متوفر|Buy /.test(tails[i])) tails.splice(i, 1);
+  }
   for (const tail of tails) {
     const stem = `${name}${tail}`;
     if (`${stem}${BRAND_SUFFIX}`.length <= TITLE_MAX) return { absolute: `${stem}${BRAND_SUFFIX}` };

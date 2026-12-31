@@ -52,6 +52,8 @@ export type CartMessageLine = {
   unitPriceQar?: number;
   /** Multi-size product priced "From QAR …" — staff confirm the size. */
   priceIsFrom?: boolean;
+  /** Gone out of stock: listed in words, left out of every total. */
+  outOfStock?: boolean;
 };
 
 export type CartMessageContext = {
@@ -168,6 +170,7 @@ export function buildCartWhatsAppMessage({
   let fromPricedLines = 0;
   let unpricedLines = 0;
   for (const l of lines) {
+    if (l.outOfStock) continue;
     if (l.unitPriceQar !== undefined) {
       pricedSubtotal += l.unitPriceQar * l.qty;
       pricedLines += 1;
@@ -189,8 +192,11 @@ export function buildCartWhatsAppMessage({
   // be laid out left-to-right by WhatsApp; a leading RLM keeps them RTL.
   const rlm = ar ? "‏" : "";
   const items = lines.map((l, i) => {
-    const price =
-      l.unitPriceQar !== undefined
+    const price = l.outOfStock
+      ? ar
+        ? "غير متوفر حالياً، أرجو إبلاغي عند توفره"
+        : "out of stock, please tell me when it's back"
+      : l.unitPriceQar !== undefined
         ? `${l.priceIsFrom ? (ar ? "من " : "from ") : ""}${qar(l.unitPriceQar * l.qty)}`
         : ar
           ? "السعر عند الطلب"
@@ -224,7 +230,9 @@ export function buildCartWhatsAppMessage({
   }
 
   const area = areaLabel?.trim() || "—";
-  switch (quote.kind) {
+  // With every line out of stock there is nothing to deliver or charge for yet.
+  const nothingAvailable = lines.length > 0 && pricedLines + unpricedLines === 0;
+  switch (nothingAvailable ? null : quote.kind) {
     case "pickup":
       summary.push(ar ? "الاستلام: من معرض مسيمير" : "Pickup: Mesaimeer showroom");
       break;
@@ -236,6 +244,7 @@ export function buildCartWhatsAppMessage({
       );
       break;
     case "fee":
+      if (quote.kind !== "fee") break;
       summary.push(
         ar
           ? `التوصيل إلى: ${area} — ${qar(quote.feeQar)} (مجاني للطلبات بقيمة ${threshold} فأكثر)`
@@ -243,6 +252,7 @@ export function buildCartWhatsAppMessage({
       );
       break;
     case "provisional":
+      if (quote.kind !== "provisional") break;
       summary.push(
         ar
           ? `التوصيل إلى: ${area} — ${qar(quote.feeQar)}، أو مجاني إذا بلغ الطلب ${threshold} بعد التسعير`
@@ -305,6 +315,50 @@ export function buildCartWhatsAppMessage({
 
 export function buildCartWhatsAppUrl(ctx: CartMessageContext): string {
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildCartWhatsAppMessage(ctx))}`;
+}
+
+/** "Enquire & Reserve" for an out-of-stock product. */
+export type ReserveMessageContext = {
+  locale: WALocale;
+  productName: string;
+  size?: string;
+  qty: number;
+  name: string;
+  mobile: string;
+  /** Our saved request's reference; absent when saving failed. */
+  ref?: string;
+  productUrl: string;
+};
+
+export function buildReserveWhatsAppMessage({
+  locale,
+  productName,
+  size,
+  qty,
+  name,
+  mobile,
+  ref,
+  productUrl,
+}: ReserveMessageContext): string {
+  const ar = locale === "ar";
+  const rlm = ar ? "‏" : "";
+  return [
+    ar ? "السلام عليكم ABK، أود حجز منتج غير متوفر حالياً." : "Hi ABK, I'd like to reserve a product that is out of stock.",
+    ar ? `المنتج: ${productName}` : `Product: ${productName}`,
+    size ? (ar ? `${rlm}الحجم: ${size}` : `Size: ${size}`) : null,
+    ar ? `الكمية: ${formatNumber(qty, locale)}` : `Quantity: ${qty}`,
+    ar ? `الاسم: ${name.trim()}` : `Name: ${name.trim()}`,
+    ar ? `${rlm}الجوال: ${mobile}` : `Mobile: ${mobile}`,
+    ref ? (ar ? `رقم المرجع: ${ref}` : `Ref: ${ref}`) : null,
+    ar ? `الرابط: ${productUrl}` : `Link: ${productUrl}`,
+    ar ? "أرجو إبلاغي عند توفره. شكراً لكم!" : "Please tell me when it arrives. Thank you!",
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+}
+
+export function buildReserveWhatsAppUrl(ctx: ReserveMessageContext): string {
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildReserveWhatsAppMessage(ctx))}`;
 }
 
 /** Wholesale quote tray — the original tray message plus the full business address. */

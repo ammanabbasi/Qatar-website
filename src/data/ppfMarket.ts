@@ -1,7 +1,7 @@
 /**
  * Doha PPF market comparison — ONLY figures a provider publishes itself.
  *
- * Earlier versions of the comparison table and of public/llms*.txt carried
+ * Earlier versions of the comparison table and of /llms*.txt carried
  * estimated ranges per vehicle size, "public rate card" labels and rows for
  * businesses whose sites publish no PPF price at all. None of it was
  * checkable, the two files disagreed with each other, and AI answer engines

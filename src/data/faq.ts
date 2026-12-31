@@ -17,11 +17,8 @@
 import {
   CUSTOM_MINIMUM_QAR,
   FILMS,
-  FILM_PRESET_PRICES_QAR,
   PPF_ONLINE_DISCOUNT_PERCENT,
-  PRESET_PRICES_QAR,
   ULTIMATE_WARRANTY_YEARS,
-  fromPrice,
 } from "./ppfInstall";
 import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS, VTEK_MATTE_PRISM_YEARS, yearsPhrase } from "./ppfEvidence";
 import { SITE } from "@/lib/constants";
@@ -35,14 +32,10 @@ import {
   formatQar as qar,
 } from "@/lib/pricing";
 
-// Prices and warranty years in the answers below are read from ppfInstall.ts,
-// so the FAQ text (and its FAQPage JSON-LD) can never quote a stale price.
+// Warranty years in the answers below are read from ppfInstall.ts. Prices are
+// {{tokens}}: pass an entry through fillText (src/lib/catalogue/text.ts) before
+// showing it or putting it in JSON-LD.
 const film = (key: string) => FILMS.find((f) => f.key === key)!;
-const fe = PRESET_PRICES_QAR["front-end"];
-const ff = PRESET_PRICES_QAR["full-front"];
-const fb = PRESET_PRICES_QAR["full-body"];
-const fbProPlus = FILM_PRESET_PRICES_QAR["pro-plus"]["full-body"];
-const fbMatte = FILM_PRESET_PRICES_QAR.matte["full-body"];
 
 const reviewsReadOn = (l: "en" | "ar") =>
   new Date(EVIDENCE_CHECKED_AT).toLocaleDateString(l === "ar" ? "ar-QA-u-nu-arab" : "en-GB", {
@@ -126,8 +119,8 @@ export const FAQ: FaqEntry[] = [
       ar: "كم تبلغ تكلفة فيلم حماية الطلاء في قطر؟",
     },
     a: {
-      en: `Installed VTEK PPF from ABK starts at ${qar(fromPrice("front-end"), "en")} for a partial front kit, ${qar(fromPrice("full-front"), "en")} for a full front and ${qar(fromPrice("full-body"), "en")} for a full body, depending on car size and film. Film by the roll is quoted on WhatsApp.`,
-      ar: `يبدأ تركيب فيلم VTEK من ABK من ${qar(fromPrice("front-end"), "ar")} للواجهة الجزئية، و${qar(fromPrice("full-front"), "ar")} للواجهة الكاملة، و${qar(fromPrice("full-body"), "ar")} للهيكل بالكامل، حسب حجم السيارة ونوع الفيلم. أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
+      en: `Installed VTEK PPF from ABK starts at {{ppf:pro.front-end}} for a partial front kit, {{ppf:pro.full-front}} for a full front and {{ppf:pro.full-body}} for a full body, depending on car size and film. Film by the roll is quoted on WhatsApp.`,
+      ar: `يبدأ تركيب فيلم VTEK من ABK من {{ppf:pro.front-end}} للواجهة الجزئية، و{{ppf:pro.full-front}} للواجهة الكاملة، و{{ppf:pro.full-body}} للهيكل بالكامل، حسب حجم السيارة ونوع الفيلم. أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
     },
   },
   {
@@ -136,8 +129,8 @@ export const FAQ: FaqEntry[] = [
       ar: "ما أفضل طلاء سيراميكي يصلح لحرارة قطر؟",
     },
     a: {
-      en: "Polysilazane and graphene-hybrid ceramic coatings rated for high-UV exposure perform best in Qatar's climate. German Autotriz systems stocked at ABK — including 3D Matrix Ultra, 3D Matrix Hybrid, REVO +15 and ION+ +15 — are formulated for Gulf summers and resist hard-water spotting common in Doha.",
-      ar: "تُؤدي طلاءات البوليسيلازان والنانو سيراميك المعزز بالجرافين المصممة لمقاومة الأشعة فوق البنفسجية أفضل أداء في مناخ قطر. أنظمة Autotriz الألمانية المتوفرة لدى ABK — مثل 3D Matrix Ultra و3D Matrix Hybrid وREVO +15 وION+ +15 — مصممة لصيف الخليج وتقاوم بقع الماء العسر الشائعة في الدوحة.",
+      en: "Polysilazane and graphene-hybrid ceramic coatings rated for high-UV exposure perform best in Qatar's climate. German Autotriz systems sold at ABK — including 3D Matrix Ultra, 3D Matrix Hybrid, REVO +15 and ION+ +15 — are formulated for Gulf summers and resist hard-water spotting common in Doha.",
+      ar: "تُؤدي طلاءات البوليسيلازان والنانو سيراميك المعزز بالجرافين المصممة لمقاومة الأشعة فوق البنفسجية أفضل أداء في مناخ قطر. أنظمة Autotriz الألمانية التي تُباع لدى ABK — مثل 3D Matrix Ultra و3D Matrix Hybrid وREVO +15 وION+ +15 — مصممة لصيف الخليج وتقاوم بقع الماء العسر الشائعة في الدوحة.",
     },
   },
   {
@@ -191,7 +184,7 @@ export const FAQ: FaqEntry[] = [
       ar: "أين يمكنني شراء منتجات العناية بالسيارات في قطر؟",
     },
     a: {
-      en: "ABK Trading and Service in Mesaimeer, Doha stocks a full range of car care products — car shampoos, polishing compounds, ceramic coatings, tyre shine, glass cleaners, paint protection film and more. Walk in Saturday to Thursday or order via WhatsApp at +974 30838355.",
+      en: "ABK Trading and Service in Mesaimeer, Doha sells a full range of car care products — car shampoos, polishing compounds, ceramic coatings, tyre shine, glass cleaners, paint protection film and more. Walk in Saturday to Thursday or order via WhatsApp at +974 30838355.",
       ar: "يوفر متجر ABK للتجارة والخدمات في مسيمير، الدوحة مجموعة كاملة من منتجات العناية بالسيارات — شامبوهات السيارات، مركبات التلميع، الطلاءات السيراميكية، ملمعات الإطارات، منظفات الزجاج، أفلام حماية الطلاء والمزيد. زرنا من السبت إلى الخميس أو اطلب عبر واتساب 30838355 974+.",
     },
   },
@@ -201,8 +194,8 @@ export const FAQ: FaqEntry[] = [
       ar: "ما أفضل شامبو سيارات للمناخ الحار مثل قطر؟",
     },
     a: {
-      en: "pH-balanced car shampoos that do not strip wax or coatings perform best in Gulf heat. Autotriz Rich Foam Shampoo and Briller Wash and Wax are formulated to clean safely without spotting even in direct sunlight. Both are available at ABK Trading in Doha.",
-      ar: "شامبوهات السيارات المتوازنة الحموضة التي لا تزيل الشمع أو الطلاءات تؤدي أفضل أداء في حرارة الخليج. شامبو Autotriz Rich Foam وBriller Wash and Wax صُمما للتنظيف الآمن دون ترك بقع حتى تحت الشمس المباشرة. كلاهما متوفر لدى ABK في الدوحة.",
+      en: "pH-balanced car shampoos that do not strip wax or coatings perform best in Gulf heat. Autotriz Rich Foam Shampoo and Briller Wash and Wax are formulated to clean safely without spotting even in direct sunlight. Both are sold at ABK Trading in Doha.",
+      ar: "شامبوهات السيارات المتوازنة الحموضة التي لا تزيل الشمع أو الطلاءات تؤدي أفضل أداء في حرارة الخليج. شامبو Autotriz Rich Foam وBriller Wash and Wax صُمما للتنظيف الآمن دون ترك بقع حتى تحت الشمس المباشرة. كلاهما يُباع لدى ABK في الدوحة.",
     },
   },
   {
@@ -231,7 +224,7 @@ export const FAQ: FaqEntry[] = [
       ar: "هل يمكن لملمّع السيارات إزالة الخدوش من سيارتي؟",
     },
     a: {
-      en: "Yes — polishing compounds like Autotriz Heavy Cut 901 remove sanding marks and deep swirls, while finishing polishes like Autotriz Ultimate Polish 302 restore a high-gloss, hologram-free finish. For best results, professional machine polishing is recommended. ABK stocks these compounds at our Mesaimeer store.",
+      en: "Yes — polishing compounds like Autotriz Heavy Cut 901 remove sanding marks and deep swirls, while finishing polishes like Autotriz Ultimate Polish 302 restore a high-gloss, hologram-free finish. For best results, professional machine polishing is recommended. ABK sells these compounds at our Mesaimeer store.",
       ar: "نعم — مركبات التلميع مثل Autotriz Heavy Cut 901 تزيل علامات السنفرة والدوائر العميقة، بينما الملمعات النهائية مثل Autotriz Ultimate Polish 302 تعيد لمعاناً عالياً خالياً من الهالات. للحصول على أفضل النتائج، يُنصح بالتلميع الاحترافي بالمكينة. توفر ABK هذه المركبات في متجرنا بمسيمير.",
     },
   },
@@ -360,8 +353,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "كم تكلفة تركيب PPF في قطر، وهل يمكن تركيب الهيكل بالكامل بأقل من 5,000 ريال؟",
     },
     a: {
-      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs ${qar(fb.sedan, "en")} for a full body on a sedan or coupe, ${qar(fb.suv, "en")} on a mid-size SUV or crossover and ${qar(fb["large-suv"], "en")} on a large SUV or sports car (Land Cruiser, Patrol, Porsche 911, Corvette), so sedans and mid-size SUVs are both under QAR 5,000. A full front starts at ${qar(ff.sedan, "en")} and a partial front at ${qar(fe.sedan, "en")}. Prices include the film, the fitting, the ${film("pro").warrantyYears}-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
-      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل ${qar(fb.sedan, "ar")} للسيدان والكوبيه و${qar(fb.suv, "ar")} لسيارات SUV المتوسطة والكروس أوفر و${qar(fb["large-suv"], "ar")} لسيارات SUV الكبيرة والسيارات الرياضية (لاندكروزر، باترول، بورش 911، كورفيت)، وبذلك يقل سعر السيدان وSUV المتوسطة عن 5,000 ريال قطري. تبدأ الواجهة الكاملة من ${qar(ff.sedan, "ar")} والواجهة الجزئية من ${qar(fe.sedan, "ar")}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
+      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs {{ppf:pro.full-body.sedan}} for a full body on a sedan or coupe, {{ppf:pro.full-body.suv}} on a mid-size SUV or crossover and {{ppf:pro.full-body.large-suv}} on a large SUV or sports car (Land Cruiser, Patrol, Porsche 911, Corvette). A full front starts at {{ppf:pro.full-front.sedan}} and a partial front at {{ppf:pro.front-end.sedan}}. Prices include the film, the fitting, the ${film("pro").warrantyYears}-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
+      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل {{ppf:pro.full-body.sedan}} للسيدان والكوبيه و{{ppf:pro.full-body.suv}} لسيارات SUV المتوسطة والكروس أوفر و{{ppf:pro.full-body.large-suv}} لسيارات SUV الكبيرة والسيارات الرياضية (لاندكروزر، باترول، بورش 911، كورفيت). تبدأ الواجهة الكاملة من {{ppf:pro.full-front.sedan}} والواجهة الجزئية من {{ppf:pro.front-end.sedan}}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
     },
   },
   {
@@ -390,8 +383,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "أي فيلم من VTEK أختار؟",
     },
     a: {
-      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${film("pro").warrantyYears}-year VTEK warranty, full body from ${qar(fb.sedan, "en")}. PRO PLUS is another gloss option (${film("pro-plus").warrantyYears}-year VTEK warranty) from ${qar(fbProPlus.sedan, "en")}. MATTE gives a satin finish (${film("matte").warrantyYears}-year warranty) from ${qar(fbMatte.sedan, "en")}, and PRISM changes the colour (${film("prism").warrantyYears}-year warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${ULTIMATE_WARRANTY_YEARS}-year warranty, is available by special roll order.`,
-      ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من ${qar(fb.sedan, "ar")}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من ${qar(fbProPlus.sedan, "ar")}. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من ${qar(fbMatte.sedan, "ar")}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
+      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${film("pro").warrantyYears}-year VTEK warranty, full body from {{ppf:pro.full-body.sedan}}. PRO PLUS is another gloss option (${film("pro-plus").warrantyYears}-year VTEK warranty) from {{ppf:pro-plus.full-body.sedan}}. MATTE gives a satin finish (${film("matte").warrantyYears}-year warranty) from {{ppf:matte.full-body.sedan}}, and PRISM changes the colour (${film("prism").warrantyYears}-year warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${ULTIMATE_WARRANTY_YEARS}-year warranty, is available by special roll order.`,
+      ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من {{ppf:pro.full-body.sedan}}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من {{ppf:pro-plus.full-body.sedan}}. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من {{ppf:matte.full-body.sedan}}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
     },
   },
   {
@@ -400,8 +393,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل تكفي الواجهة الكاملة أم أختار الهيكل بالكامل؟",
     },
     a: {
-      en: `A full front covers the panels that take stone chips on Qatar's highways — bonnet, front bumper, fenders, mirrors and headlights — from ${qar(ff.sedan, "en")} on a sedan. A full body (from ${qar(fb.sedan, "en")}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls, and suits a new or high-value car you plan to keep.`,
-      ar: `تغطي الواجهة الكاملة القطع التي تتعرض للحصى على الطرق السريعة في قطر — الكبوت والصدام الأمامي والرفارف والمرايا والمصابيح — بسعر يبدأ من ${qar(ff.sedan, "ar")} للسيدان. أما الهيكل بالكامل (من ${qar(fb.sedan, "ar")}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل، وهو الأنسب لسيارة جديدة أو عالية القيمة تنوي الاحتفاظ بها.`,
+      en: `A full front covers the panels that take stone chips on Qatar's highways — bonnet, front bumper, fenders, mirrors and headlights — from {{ppf:pro.full-front.sedan}} on a sedan. A full body (from {{ppf:pro.full-body.sedan}}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls, and suits a new or high-value car you plan to keep.`,
+      ar: `تغطي الواجهة الكاملة القطع التي تتعرض للحصى على الطرق السريعة في قطر — الكبوت والصدام الأمامي والرفارف والمرايا والمصابيح — بسعر يبدأ من {{ppf:pro.full-front.sedan}} للسيدان. أما الهيكل بالكامل (من {{ppf:pro.full-body.sedan}}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل، وهو الأنسب لسيارة جديدة أو عالية القيمة تنوي الاحتفاظ بها.`,
     },
   },
   {

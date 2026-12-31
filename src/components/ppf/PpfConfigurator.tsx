@@ -25,6 +25,7 @@ import {
   type FilmKey,
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { formatQar } from "@/lib/pricing";
 import { buildPpfBookingWhatsAppUrl, buildPpfCustomOfferWhatsAppUrl, buildPpfEnquiryWhatsAppUrl } from "@/lib/whatsapp";
 import {
@@ -39,7 +40,7 @@ import { readBookingAttribution } from "@/lib/attribution";
 import type { PaymentsVisibility } from "@/lib/payments/config";
 import { orderRequestSignal, submitToSadad, useOnlinePayments, type SadadFormPayload } from "@/lib/payments/client";
 import { EMPTY_CONTACT, type BookingResult, type Contact, type Problem, type Step, type StudioProps } from "./studio/booking";
-import { bodyOf, carFrom, carName, readCar, settle, type Quote, type StudioCar } from "./studio/selection";
+import { bodyOf, carFrom, carName, confirmedPrice, readCar, settle, type Quote, type StudioCar } from "./studio/selection";
 
 type L = "en" | "ar";
 type Opening = {
@@ -70,7 +71,7 @@ const sheetEntry = () => (window.history.state as { ppfSheet?: Step } | null)?.p
  * quote window they open. What the customer chose lives here, outside the
  * window, so closing and reopening picks up exactly where they left off.
  */
-export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisibility }) {
+export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: PpfPriceRow[]; payments?: PaymentsVisibility }) {
   const t = useTranslations("PpfInstall");
   const locale = useLocale() as L;
   const qar = (n: number) => formatQar(n, locale);
@@ -107,7 +108,9 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
   const closeTimer = useRef(0);
 
   const { car, film } = quote;
-  const { coverage, parts, price } = settle(quote);
+  const { coverage, parts, price: quoted } = settle(ppfPrices, quote);
+  // A saved booking shows the price the server booked it at.
+  const price = confirmedPrice(quoted, result?.priceQar);
   const body = bodyOf(car);
   const priceQar = "qar" in price ? price.qar : null;
 
@@ -412,7 +415,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
           // Measured on this device's clock alone, so a phone set fast or slow still counts as a person.
           elapsedMs: Date.now() - startedAt.current,
           payment,
-          // The price this page shows; a deploy that changed it in between is caught server-side.
+          // The price this page shows; a change to the price list in between is caught server-side.
           ...(payNow && { expectedPriceQar: charged }),
           ...readBookingAttribution(),
         }),
@@ -434,6 +437,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       // Real saves return the server quote (null for a custom offer).
       // The anti-spam acknowledgement deliberately has no quote.
       confirmed = next.saved && Boolean(out.ref) && out.priceQar !== undefined;
+      if (confirmed) next.priceQar = out.priceQar;
       if (confirmed || !next.saved) {
         trackPpfBookingAttempt({
           outcome: next.saved ? "saved" : "not_saved",
@@ -446,7 +450,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       trackPpfBookingAttempt({ outcome: "network_error", payment });
     }
     if (confirmed) {
-      const reported = trackPpfBooking({ ref: next.ref, priceQar: sadad ? charged : priceQar, coverage, film, body });
+      const reported = trackPpfBooking({ ref: next.ref, priceQar: sadad ? charged : next.priceQar ?? null, coverage, film, body });
       // Leaving for SADAD at once can cancel the Ads conversion ping: let it go out first (1.2 s at most).
       if (sadad) await reported;
     }
@@ -479,7 +483,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         aria-busy={!hydrated}
         className="min-w-0 [&_:disabled]:cursor-progress"
       >
-        <PpfHero locale={locale} body={body} vehicle={carName(car)}>
+        <PpfHero locale={locale} ppfPrices={ppfPrices} body={body} vehicle={carName(car)}>
           {paymentCancelled ? (
             <p role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-white/10 p-3 text-footnote">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-(--color-brand)" />
@@ -517,6 +521,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
         <div id="packages" className="scroll-mt-14">
           <PpfCoverage
             locale={locale}
+            ppfPrices={ppfPrices}
             body={body}
             vehicle={carName(car)}
             model={modelFor(car ?? { shape: "sedan", make: "", model: "" })}
@@ -540,7 +545,7 @@ export function PpfConfigurator({ payments = "off" }: { payments?: PaymentsVisib
       >
         {Studio ? (
           <Studio
-            locale={locale} active={open} quote={quote} onQuote={(patch) => setQuote((q) => ({ ...q, ...patch }))}
+            locale={locale} ppfPrices={ppfPrices} active={open} quote={quote} onQuote={(patch) => setQuote((q) => ({ ...q, ...patch }))}
             contact={contact} onContact={(patch) => setContact((c) => ({ ...c, ...patch }))}
             step={step} onStep={goTo} onlinePayment={onlineOffered}
             sending={sending} problem={problem} result={result}

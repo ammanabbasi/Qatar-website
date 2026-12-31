@@ -1,9 +1,9 @@
 /**
  * Online payment (SADAD) for the whole site: both payment screens, every price
- * and sentence about paying online, the search data and public/llms*.txt.
+ * and sentence about paying online, the search data and /llms*.txt.
  *
  * Off since 2026-12-31: ABK isn't using SADAD for now (owner). To bring it
- * back, set this to true, run `npm run llms:sync` and release. All of its
+ * back, set this to true, run `npm run test:text` with UPDATE_FIXTURE=1 and release. All of its
  * wording is still here, next to what is shown meanwhile
  * (src/i18n/without-online-payment.ts and wherever this constant is read).
  *

@@ -1,13 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FAQ, type FaqEntry } from "@/data/faq";
+import type { FaqEntry } from "@/data/faq";
 
 type Props = {
   locale: "en" | "ar";
   title: string;
   subtitle?: string;
-  /** Defaults to the site FAQ; the installation page passes its own. */
-  items?: FaqEntry[];
+  /** With the price tokens already filled (fillText). */
+  items: FaqEntry[];
   /** Tighter rows on phones, for long lists. */
   compact?: boolean;
 };
@@ -18,7 +18,7 @@ type Props = {
  * here MUST match what's emitted in the FAQPage JSON-LD on the same page,
  * or Google flags it as cloaking. Styled as Apple's hairline accordion.
  */
-export function FaqSection({ locale, title, subtitle, items = FAQ, compact = false }: Props) {
+export function FaqSection({ locale, title, subtitle, items, compact = false }: Props) {
   return (
     <section className="py-10 lg:py-14">
       <Container>

@@ -13,12 +13,11 @@ import { paymentsVisibility } from "@/lib/payments/config";
 import { PpfDetails } from "@/components/ppf/PpfDetails";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PPF_BOOKING_FAQ, PPF_INSTALL_FAQ, PPF_MORE_FAQ, type FaqEntry } from "@/data/faq";
-import {
-  PRESET_PRICES_QAR,
-  PRICES_UPDATED_AT,
-  presetPriceList,
-  quotePpf,
-} from "@/data/ppfInstall";
+import { fromPrice, presetPriceList } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
+import { formatNumber } from "@/lib/pricing";
 import { EVIDENCE_CHECKED_AT } from "@/data/ppfEvidence";
 import {
   breadcrumbJsonLd,
@@ -33,6 +32,23 @@ import { buildPpfEnquiryWhatsAppUrl } from "@/lib/whatsapp";
 
 const PATH = "/b2c/ppf-installation";
 
+/** The page's title and description, with the "from" prices of the live list. */
+async function pageText(locale: Locale, prices: PpfPriceRow[]) {
+  const meta = await getTranslations({ locale, namespace: "Meta" });
+  const front = fromPrice(prices, "front-end");
+  const fullFront = fromPrice(prices, "full-front");
+  const fullBody = fromPrice(prices, "full-body");
+  if (front === null || fullFront === null || fullBody === null) {
+    return { title: meta("ppfInstallTitleNoPrice"), description: meta("ppfInstallDescriptionNoPrice") };
+  }
+  // These two texts write their figures in Western digits in both languages.
+  const n = (v: number) => formatNumber(v, "en");
+  return {
+    title: meta("ppfInstallTitle", { fullBody: n(fullBody) }),
+    description: meta("ppfInstallDescription", { front: n(front), fullFront: n(fullFront), fullBody: n(fullBody) }),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -40,10 +56,11 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const meta = await getTranslations({ locale, namespace: "Meta" });
+  const { ppfPrices } = await getCatalogue();
+  const text = await pageText(locale as Locale, ppfPrices);
   return {
-    title: fitTitle(meta("ppfInstallTitle")),
-    description: clampDescription(meta("ppfInstallDescription")),
+    title: fitTitle(text.title),
+    description: clampDescription(text.description),
     ...pageMeta(locale as Locale, PATH),
   };
 }
@@ -71,47 +88,51 @@ export default async function PpfInstallationPage({
   const l = locale as "en" | "ar";
   const ar = l === "ar";
   const t = await getTranslations({ locale, namespace: "PpfInstall" });
-  const meta = await getTranslations({ locale, namespace: "Meta" });
+  const catalogue = await getCatalogue();
+  const { ppfPrices } = catalogue;
+  const text = await pageText(l, ppfPrices);
+  // The answers carry price tokens: fill them from the live list.
+  const bookingFaq = fillText(PPF_BOOKING_FAQ, catalogue);
+  const moreFaq = fillText(PPF_MORE_FAQ, catalogue);
   const nav = await getTranslations({ locale, namespace: "Nav" });
   const allMessages = await getMessages();
   const ppfClientMessages = { PpfInstall: allMessages.PpfInstall };
 
-  const fullBody = PRESET_PRICES_QAR["full-body"];
-  const low = PRESET_PRICES_QAR["front-end"].sedan;
-  const high =
-    quotePpf({ body: "large-suv", coverage: "full-body", parts: [], film: "pro-plus" }).priceQar ??
-    fullBody["large-suv"];
+  const priceList = presetPriceList(ppfPrices);
+  const listed = priceList.map((p) => p.priceQar);
   const pageUrl = `${SITE.url}/${l}${PATH}`;
-  const modified = [PRICES_UPDATED_AT, EVIDENCE_CHECKED_AT].sort().at(-1)!;
+  const modified = [catalogue.ppfPricesUpdated, EVIDENCE_CHECKED_AT].sort().at(-1)!;
 
   return (
     <Shell audience="b2c" locale={l} floatingWhatsApp={false} retailPromo={false} flushFooter>
-      <JsonLd id="ld-business" data={localBusinessJsonLd(l)} />
+      <JsonLd id="ld-business" data={localBusinessJsonLd(l, catalogue)} />
       <JsonLd
         id="ld-webpage"
         data={webPageJsonLd({
-          name: meta("ppfInstallTitle"),
-          description: meta("ppfInstallDescription"),
+          name: text.title,
+          description: text.description,
           url: pageUrl,
           locale: l,
           dateModified: modified,
           lastReviewed: EVIDENCE_CHECKED_AT,
         })}
       />
-      <JsonLd
-        id="ld-service"
-        data={serviceJsonLd({
-          name: meta("ppfInstallTitle"),
-          description: meta("ppfInstallDescription"),
-          url: pageUrl,
-          serviceType: "Paint protection film installation",
-          lowPriceQar: low,
-          highPriceQar: high,
-          prices: presetPriceList(),
-          locale: l,
-          termsUrl: `${SITE.url}/${l}/terms`,
-        })}
-      />
+      {listed.length > 0 && (
+        <JsonLd
+          id="ld-service"
+          data={serviceJsonLd({
+            name: text.title,
+            description: text.description,
+            url: pageUrl,
+            serviceType: "Paint protection film installation",
+            lowPriceQar: Math.min(...listed),
+            highPriceQar: Math.max(...listed),
+            prices: priceList,
+            locale: l,
+            termsUrl: `${SITE.url}/${l}/terms`,
+          })}
+        />
+      )}
       <JsonLd
         id="ld-breadcrumb"
         data={breadcrumbJsonLd([
@@ -122,13 +143,13 @@ export default async function PpfInstallationPage({
       {/* FAQPage schema must sit on the same page as the rendered Q/A. */}
       <JsonLd
         id="ld-faq"
-        data={faqJsonLd(PPF_INSTALL_FAQ.map((e) => ({ question: e.q[l], answer: e.a[l] })))}
+        data={faqJsonLd(fillText(PPF_INSTALL_FAQ, catalogue).map((e) => ({ question: e.q[l], answer: e.a[l] })))}
       />
 
       <NextIntlClientProvider messages={ppfClientMessages}>
-        <PpfConfigurator payments={paymentsVisibility()} />
+        <PpfConfigurator ppfPrices={ppfPrices} payments={paymentsVisibility()} />
       </NextIntlClientProvider>
-      <PpfDetails locale={l} />
+      <PpfDetails locale={l} ppfPrices={ppfPrices} updatedOn={catalogue.ppfPricesUpdated} />
 
       <section id="terms-and-aftercare" className="scroll-mt-16 py-9 lg:py-14">
         <Container className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-16">
@@ -143,13 +164,13 @@ export default async function PpfInstallationPage({
             </p>
           </div>
           <div className="min-w-0 border-t border-(--color-border)">
-            <Questions items={PPF_BOOKING_FAQ} locale={l} />
+            <Questions items={bookingFaq} locale={l} />
             <details className="group/more">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-4 font-semibold text-(--color-link) [&::-webkit-details-marker]:hidden">
                 {ar ? "المزيد عن التركيب والعناية" : "More about installation and care"}
                 <PlusIcon className="size-5 shrink-0 group-open/more:rotate-45 motion-safe:transition-transform" />
               </summary>
-              <Questions items={PPF_MORE_FAQ} locale={l} />
+              <Questions items={moreFaq} locale={l} />
             </details>
           </div>
         </Container>

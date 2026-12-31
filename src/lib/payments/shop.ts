@@ -12,6 +12,7 @@
  */
 
 import { getCartCatalogue } from "@/data/cartCatalogue";
+import type { Product } from "@/data/products";
 import { cartTotals, findProduct, quoteDelivery, quoteDiscount, resolveCartLines } from "@/lib/pricing";
 import type { Fulfilment } from "@/lib/pricing";
 import type { OrderLine } from "./orders";
@@ -29,13 +30,13 @@ export type PricedCart =
       deliveryFeeQar: number;
       totalQar: number;
     }
-  | { ok: false; error: "empty" | "too_many_items" | "invalid_line" | "unknown_item" | "unpriced" };
+  | { ok: false; error: "empty" | "too_many_items" | "invalid_line" | "unknown_item" | "out_of_stock" | "unpriced" };
 
-export function priceShopCart(input: unknown, fulfilment: Fulfilment): PricedCart {
+export function priceShopCart(input: unknown, fulfilment: Fulfilment, products: readonly Product[]): PricedCart {
   if (!Array.isArray(input) || input.length === 0) return { ok: false, error: "empty" };
   if (input.length > MAX_LINES) return { ok: false, error: "too_many_items" };
 
-  const catalogue = getCartCatalogue();
+  const catalogue = getCartCatalogue(products);
   const wanted: { slug: string; qty: number }[] = [];
   for (const raw of input) {
     const line = raw as { slug?: unknown; qty?: unknown } | null;
@@ -47,6 +48,7 @@ export function priceShopCart(input: unknown, fulfilment: Fulfilment): PricedCar
     if (wanted.some((w) => w.slug === slug)) return { ok: false, error: "invalid_line" };
     const product = findProduct(catalogue, slug);
     if (!product || product.audience === "b2b") return { ok: false, error: "unknown_item" };
+    if (product.stock === "out") return { ok: false, error: "out_of_stock" };
     wanted.push({ slug, qty });
   }
 

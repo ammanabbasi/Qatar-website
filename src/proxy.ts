@@ -9,5 +9,6 @@ export const config = {
   // every page view: warm TTFB from Bangalore was 1.09 s with it and 0.30 s without
   // (real-user TTFB on /en was 1.4 s). Those pages are all statically generated with
   // setRequestLocale, and the language switch sets NEXT_LOCALE itself.
-  matcher: "/((?!en(?:/|$)|ar(?:/|$)|api|trpc|_next|_vercel|.*\\..*).*)",
+  // The private admin has no language prefix, so it stays out as well.
+  matcher: "/((?!en(?:/|$)|ar(?:/|$)|admin(?:/|$)|api|trpc|_next|_vercel|.*\\..*).*)",
 };

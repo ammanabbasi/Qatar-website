@@ -88,6 +88,8 @@ function DrawerDialog({
     (panel.querySelector<HTMLElement>("[data-autofocus]") ?? panel).focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      // The reserve form is a modal dialog above the drawer and handles its own keys.
+      if (document.querySelector("dialog.wholesale-sheet[open]")) return;
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
@@ -196,7 +198,9 @@ function RetailDrawer({ titleId, onClose }: { titleId: string; onClose: () => vo
   const details = useCheckoutDetails();
   const { removed, remove, undo, setPaused } = useRemoveWithUndo("b2c");
   const lines = resolveCartLines(cart.lines, catalogue);
-  const totals = cartTotals(lines);
+  // Out-of-stock lines stay in the cart but count towards no total.
+  const totals = cartTotals(lines.filter((l) => l.product.stock !== "out"));
+  const units = lines.reduce((sum, l) => sum + l.qty, 0);
   const discount = quoteDiscount(totals);
   const removedName = removed ? findProduct(catalogue, removed.slug)?.name[locale] : undefined;
 
@@ -205,7 +209,7 @@ function RetailDrawer({ titleId, onClose }: { titleId: string; onClose: () => vo
       <DrawerHeader
         titleId={titleId}
         title={t("title")}
-        subtitle={lines.length > 0 ? t("items", { count: totals.units }) : undefined}
+        subtitle={lines.length > 0 ? t("items", { count: units }) : undefined}
         closeLabel={t("close")}
         onClose={onClose}
       />

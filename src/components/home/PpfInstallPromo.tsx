@@ -3,7 +3,8 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "@/components/ppf/PpfCarLine";
-import { BODY_TYPES, COVERAGES } from "@/data/ppfInstall";
+import { BODY_TYPES, COVERAGES, listPriceQar } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import {
   WORKMANSHIP_COVER_MONTHS,
   fromPrice,
@@ -17,11 +18,15 @@ import { formatNumber, formatQar } from "@/lib/pricing";
  * Retail home: the premium "installed PPF" band straight after the hero.
  * Dark carbon card on the light page, one gold accent, a blueprint-style car
  * with the front end marked as the protected zone. Every figure is derived
- * from src/data/ppfInstall.ts.
+ * from the live price list and src/data/ppfInstall.ts.
  */
-export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
+export function PpfInstallPromo({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
   const t = useTranslations("PpfPromo");
-  const from = installedFromQar("pro") ?? 0;
+  const qar = (v: number | null) => (v === null ? t("onRequest") : formatQar(v, locale));
+  const from = qar(installedFromQar(ppfPrices, "pro"));
+  const fullFront = qar(fromPrice(ppfPrices, "full-front"));
+  const fullBody = qar(fromPrice(ppfPrices, "full-body"));
+  const midSuv = qar(listPriceQar(ppfPrices, "pro", "full-body", "suv"));
   const body = BODY_TYPES.find((b) => b.key === "sedan")!;
   const coverage = COVERAGES.find((c) => c.key === "front-end")!;
   const warranty = glossWarrantyRange();
@@ -32,9 +37,9 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
     {
       title: t("fact2Title"),
       body: t("fact2Body", {
-        front: formatQar(fromPrice("front-end"), locale),
-        full: formatQar(fromPrice("full-front"), locale),
-        body: formatQar(fromPrice("full-body"), locale),
+        front: qar(fromPrice(ppfPrices, "front-end")),
+        full: fullFront,
+        body: fullBody,
       }),
     },
     {
@@ -85,12 +90,12 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
                     {locale === "ar" ? "الهيكل الكامل (12 قطعة)" : "Full-Body (12 Panels)"}
                   </p>
                   <p className="mt-1 text-title font-bold leading-none tabular-nums text-white">
-                    {formatQar(fromPrice("full-body"), locale)}
+                    {fullBody}
                   </p>
                   <p className="mt-1 text-caption text-white/55">
                     {locale === "ar"
-                      ? `${body.name[locale]} · SUV من ${formatQar(4799, locale)}`
-                      : `${body.name[locale]} · Mid SUV ${formatQar(4799, locale)}`}
+                      ? `${body.name[locale]} · SUV من ${midSuv}`
+                      : `${body.name[locale]} · Mid SUV ${midSuv}`}
                   </p>
                 </div>
                 <div className="border-s border-white/12 ps-3">
@@ -98,12 +103,12 @@ export function PpfInstallPromo({ locale }: { locale: "en" | "ar" }) {
                     {locale === "ar" ? "باقات الواجهة" : "Front Packages"}
                   </p>
                   <p className="mt-1 text-title font-bold leading-none tabular-nums text-white">
-                    {formatQar(from, locale)}
+                    {from}
                   </p>
                   <p className="mt-1 text-caption text-white/55">
                     {locale === "ar"
-                      ? `واجهة أساسية · كاملة ${formatQar(fromPrice("full-front"), locale)}`
-                      : `Partial · Full Front ${formatQar(fromPrice("full-front"), locale)}`}
+                      ? `واجهة أساسية · كاملة ${fullFront}`
+                      : `Partial · Full Front ${fullFront}`}
                   </p>
                 </div>
               </div>

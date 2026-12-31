@@ -4,15 +4,16 @@ import { notFound, redirect } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { Shell } from "@/components/layout/Shell";
 import { ProductDetail } from "@/components/product/ProductDetail";
-import { getProductBySlug, getRelatedProducts, PRODUCTS } from "@/data/products";
+import { isProductOut } from "@/components/product/stock";
+import { getProductBySlug, getRelatedProducts } from "@/data/products";
+import { getCatalogue } from "@/lib/catalogue";
 import { metaDescription, pageMeta, productMetaTitle, productSocialImage } from "@/lib/seo";
 
-// Reject any slug not produced by generateStaticParams — b2b-only products
-// hit 404 under /b2c instead of rendering an orphan page no listing links to.
-export const dynamicParams = false;
-
+// Slugs not listed here are rendered on first visit, so a product added in the
+// admin gets a page without a deploy. Unknown and b2b-only slugs call notFound().
 export async function generateStaticParams() {
-  return PRODUCTS.filter(
+  const { products } = await getCatalogue();
+  return products.filter(
     (p) => p.audience === "b2c" || p.audience === "both",
   ).flatMap((p) => {
     const slugs = [p.slug, ...(p.variants?.map((v) => v.slug).filter((s) => s !== p.slug) ?? [])];
@@ -26,8 +27,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) return {};
+  const product = getProductBySlug((await getCatalogue()).products, slug);
+  if (!product || product.audience === "b2b") return {};
+  const out = isProductOut(product);
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
   const t = await getTranslations({ locale });
   const categoryLabel = t(`Categories.${product.category}`);
@@ -38,12 +40,16 @@ export async function generateMetadata({
       ? t("Meta.specialOrderProductDescription", { product: product.name[l] })
       : metaDescription(
           product.shortDesc[l],
-          l === "ar"
-            ? "متوفر لدى ABK في الدوحة، قطر. اطلب عبر واتساب."
-            : "In stock at ABK, Doha, Qatar. WhatsApp to order.",
+          out
+            ? l === "ar"
+              ? "غير متوفر حالياً لدى ABK في الدوحة. احجز طلبك عبر واتساب."
+              : "Out of stock at ABK, Doha. Reserve yours on WhatsApp."
+            : l === "ar"
+              ? "متوفر لدى ABK في الدوحة، قطر. اطلب عبر واتساب."
+              : "In stock at ABK, Doha, Qatar. WhatsApp to order.",
         );
   return {
-    title: productMetaTitle(product.name[l], categoryLabel, l),
+    title: productMetaTitle(product.name[l], categoryLabel, l, out),
     description: desc,
     keywords: [
       product.name[l],
@@ -54,7 +60,7 @@ export async function generateMetadata({
         : ["car care Qatar", "Doha"]),
     ],
     ...pageMeta(locale as Locale, `/b2c/products/${product.slug}`, {
-      image: productSocialImage(product.slug, product.name[l]),
+      image: productSocialImage(product, product.name[l]),
     }),
   };
 }
@@ -67,8 +73,9 @@ export default async function B2CProductPage({
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const product = getProductBySlug(slug);
-  if (!product) notFound();
+  const { products, ppfPrices } = await getCatalogue();
+  const product = getProductBySlug(products, slug);
+  if (!product || product.audience === "b2b") notFound();
 
   // If accessed directly via a variant slug, redirect to canonical product URL with ?size=
   if (slug !== product.slug) {
@@ -77,7 +84,7 @@ export default async function B2CProductPage({
     redirect(`/${locale}/b2c/products/${product.slug}${sizeParam}`);
   }
 
-  const related = getRelatedProducts(product, "b2c");
+  const related = getRelatedProducts(products, product, "b2c");
   const l = locale as "en" | "ar";
 
   return (
@@ -85,6 +92,7 @@ export default async function B2CProductPage({
       <ProductDetail
         product={product}
         related={related}
+        ppfPrices={ppfPrices}
         audience="b2c"
         locale={l}
       />

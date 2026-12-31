@@ -4,9 +4,9 @@ import {
   BODY_TYPES,
   CUSTOM_MINIMUM_QAR,
   PRESET_COVERAGES,
-  PRICES_UPDATED_AT,
   quotePpf,
 } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import { coveragePackages, coverageSizes } from "./PpfCoverage";
 
@@ -16,10 +16,10 @@ const COLUMNS = [
   { key: "matte", title: "MATTE" },
 ] as const;
 
-export async function PpfPriceList({ locale }: { locale: "en" | "ar" }) {
+export async function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[]; updatedOn: string }) {
   const t = await getTranslations({ locale, namespace: "PpfInstall" });
   const ar = locale === "ar";
-  const updated = new Date(PRICES_UPDATED_AT).toLocaleDateString(ar ? "ar-QA" : "en-QA", {
+  const updated = new Date(updatedOn).toLocaleDateString(ar ? "ar-QA" : "en-QA", {
     year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
   });
 
@@ -57,7 +57,7 @@ export async function PpfPriceList({ locale }: { locale: "en" | "ar" }) {
                     <span className="hidden sm:inline">{name[locale]}</span>
                   </th>
                   {COLUMNS.map(({ key: film, title }) => {
-                    const { priceQar } = quotePpf({ body, coverage, film, parts: [] });
+                    const { priceQar } = quotePpf(ppfPrices, { body, coverage, film, parts: [] });
                     return (
                       <td key={film} className="text-center">
                         {priceQar !== null ? (

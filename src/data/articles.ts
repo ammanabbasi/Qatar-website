@@ -3,12 +3,7 @@ import {
   COVERAGES,
   CUSTOM_MINIMUM_QAR,
   FILMS,
-  FILM_PRESET_PRICES_QAR,
   PPF_ONLINE_DISCOUNT_PERCENT,
-  PRESET_PRICES_QAR,
-  PRICES_UPDATED_AT,
-  fromPrice,
-  quotePpf,
 } from "./ppfInstall";
 import { QATAR_CARS } from "./qatarCars";
 import { UAE_PPF_PATH } from "@/lib/constants";
@@ -98,35 +93,15 @@ export type Article = {
   }>;
 };
 
-// Prices in the PPF articles are read from ppfInstall.ts, so the guide can
-// never quote a figure the quote builder no longer shows.
+// Product and installed PPF prices in these texts are {{tokens}}, filled from
+// the live catalogue when a page is rendered (src/lib/catalogue/text.ts).
 const q = (n: number, l: "en" | "ar") => formatQar(n, l);
-const P = PRESET_PRICES_QAR;
 const pro = FILMS.find((f) => f.key === "pro")!;
 const proPlus = FILMS.find((f) => f.key === "pro-plus")!;
 const matte = FILMS.find((f) => f.key === "matte")!;
 const prism = FILMS.find((f) => f.key === "prism")!;
-const M = FILM_PRESET_PRICES_QAR.matte;
-const proPlusFullBodySedan = quotePpf({
-  body: "sedan",
-  coverage: "full-body",
-  parts: [],
-  film: "pro-plus",
-}).priceQar!;
-const proPlusFullBodySuv = quotePpf({
-  body: "suv",
-  coverage: "full-body",
-  parts: [],
-  film: "pro-plus",
-}).priceQar!;
-const proPlusFullBodyLargeSuv = quotePpf({
-  body: "large-suv",
-  coverage: "full-body",
-  parts: [],
-  film: "pro-plus",
-}).priceQar!;
-// Cars for the "price by car" table in the PPF cost guide. Size class and price both
-// come from the quote builder's data, so the table always matches a real quote.
+// Cars for the "price by car" table in the PPF cost guide. Size class comes from
+// the quote builder's data and each price from the live price list.
 const PPF_PRICE_COVERAGES = ["front-end", "full-front", "full-body"] as const;
 const PPF_PRICE_CARS = [
   "toyota-land-cruiser",
@@ -148,11 +123,8 @@ const PPF_PRICE_CARS = [
   if (!car) throw new Error(`PPF price table: unknown car "${id}"`);
   return car;
 });
-const pricesAsOf = (l: "en" | "ar") =>
-  new Date(PRICES_UPDATED_AT).toLocaleDateString(l === "ar" ? "ar-QA" : "en-QA", {
-    year: "numeric",
-    month: "long",
-  });
+// Filled in when the page is shown (src/lib/catalogue/text.ts).
+const PRICES_AS_OF = "{{ppfdate:month}}";
 
 // Film warranty range of what ABK installs (the quote builder's films). ULTIMATE
 // (15 years) is a special roll order and is not installed from the builder, so a
@@ -177,8 +149,8 @@ const PPF_INSTALL_CTA: NonNullable<Article["cta"]> = {
     ar: "تريد تركيب PPF؟ اطّلع على أسعار التركيب.",
   },
   body: {
-    en: `Genuine VTEK film from ABK, fitted at a VTEK-authorised centre in Doha with a 12-month workmanship cover — from ${q(fromPrice("front-end"), "en")} for a partial front kit and ${q(fromPrice("full-body"), "en")} for a full body.`,
-    ar: `فيلم VTEK أصلي من ABK يُركَّب في مركز معتمد من VTEK في الدوحة مع ضمان تركيب لمدة 12 شهراً — من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-body"), "ar")} للهيكل بالكامل.`,
+    en: `Genuine VTEK film from ABK, fitted at a VTEK-authorised centre in Doha with a 12-month workmanship cover — from {{ppf:pro.front-end}} for a partial front kit and {{ppf:pro.full-body}} for a full body.`,
+    ar: `فيلم VTEK أصلي من ABK يُركَّب في مركز معتمد من VTEK في الدوحة مع ضمان تركيب لمدة 12 شهراً — من {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-body}} للهيكل بالكامل.`,
   },
   action: { en: "Build your quote", ar: "احسب السعر" },
 };
@@ -197,8 +169,8 @@ export const ARTICLES: Article[] = [
       ar: "سعر حماية PPF للسيارات في قطر 2026: الأمامية والهيكل الكامل",
     },
     description: {
-      en: `PPF prices in Qatar (2026): VTEK film from ${q(fromPrice("front-end"), "en")} (partial front), ${q(fromPrice("full-front"), "en")} (full front) & ${q(fromPrice("full-body"), "en")} (full body), plus quote tips.`,
-      ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
+      en: `PPF prices in Qatar (2026): VTEK film from {{ppf:pro.front-end}} (partial front), {{ppf:pro.full-front}} (full front) & {{ppf:pro.full-body}} (full body), plus quote tips.`,
+      ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VTEK من {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-front}} للواجهة الكاملة و{{ppf:pro.full-body}} للهيكل كاملاً، وكيف تقارن العروض في الدوحة.`,
     },
     date: "2026-10-02",
     updated: "2026-12-31",
@@ -216,8 +188,8 @@ export const ARTICLES: Article[] = [
           ar: "أسعار PPF في قطر باختصار",
         },
         body: {
-          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor PRO film (${pro.warrantyYears}-year warranty), as of ${pricesAsOf("en")}. Partial front kit: ${q(P["front-end"].sedan, "en")} for a sedan or coupe, ${q(P["front-end"].suv, "en")} for an SUV and ${q(P["front-end"]["large-suv"], "en")} for a large SUV, pickup or sports car. Full front: ${q(P["full-front"].sedan, "en")}, ${q(P["full-front"].suv, "en")} and ${q(P["full-front"]["large-suv"], "en")}. Full body: ${q(P["full-body"].sedan, "en")}, ${q(P["full-body"].suv, "en")} and ${q(P["full-body"]["large-suv"], "en")}. PRO PLUS film (${proPlus.warrantyYears}-year warranty) and MATTE film (${matte.warrantyYears}-year warranty) have fixed full-body prices of ${q(proPlusFullBodySedan, "en")} (sedan), ${q(proPlusFullBodySuv, "en")} (Mid SUV), and ${q(proPlusFullBodyLargeSuv, "en")} (Large SUV or sports car). PRISM colour film is priced per car. Every price includes the film, fitting at a VTEK-authorised centre in Doha, VTEK NFC e-Warranty registration and a 12-month ABK workmanship cover.`,
-          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي (ضمان ${pro.warrantyYears} سنوات)، حتى ${pricesAsOf("ar")}. الواجهة الجزئية: ${q(P["front-end"].sedan, "ar")} للسيدان أو الكوبيه، و${q(P["front-end"].suv, "ar")} لسيارات SUV، و${q(P["front-end"]["large-suv"], "ar")} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: ${q(P["full-front"].sedan, "ar")} و${q(P["full-front"].suv, "ar")} و${q(P["full-front"]["large-suv"], "ar")}. الهيكل بالكامل: ${q(P["full-body"].sedan, "ar")} و${q(P["full-body"].suv, "ar")} و${q(P["full-body"]["large-suv"], "ar")}. وتبلغ أسعار الهيكل الكامل الثابتة لفيلمي PRO PLUS (ضمان ${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) وMATTE (ضمان ${matte.warrantyYears} سنوات): ${q(proPlusFullBodySedan, "ar")} للسيدان، و${q(proPlusFullBodySuv, "ar")} لـ SUV المتوسطة، و${q(proPlusFullBodyLargeSuv, "ar")} لـ SUV الكبيرة أو السيارة الرياضية. ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان تركيب من ABK لمدة 12 شهراً.`,
+          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor PRO film (${pro.warrantyYears}-year warranty), as of ${PRICES_AS_OF}. Partial front kit: {{ppf:pro.front-end.sedan}} for a sedan or coupe, {{ppf:pro.front-end.suv}} for an SUV and {{ppf:pro.front-end.large-suv}} for a large SUV, pickup or sports car. Full front: {{ppf:pro.full-front.sedan}}, {{ppf:pro.full-front.suv}} and {{ppf:pro.full-front.large-suv}}. Full body: {{ppf:pro.full-body.sedan}}, {{ppf:pro.full-body.suv}} and {{ppf:pro.full-body.large-suv}}. PRO PLUS film (${proPlus.warrantyYears}-year warranty) and MATTE film (${matte.warrantyYears}-year warranty) have fixed full-body prices of {{ppf:pro-plus.full-body.sedan}} (sedan), {{ppf:pro-plus.full-body.suv}} (Mid SUV), and {{ppf:pro-plus.full-body.large-suv}} (Large SUV or sports car). PRISM colour film is priced per car. Every price includes the film, fitting at a VTEK-authorised centre in Doha, VTEK NFC e-Warranty registration and a 12-month ABK workmanship cover.`,
+          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي (ضمان ${pro.warrantyYears} سنوات)، حتى ${PRICES_AS_OF}. الواجهة الجزئية: {{ppf:pro.front-end.sedan}} للسيدان أو الكوبيه، و{{ppf:pro.front-end.suv}} لسيارات SUV، و{{ppf:pro.front-end.large-suv}} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: {{ppf:pro.full-front.sedan}} و{{ppf:pro.full-front.suv}} و{{ppf:pro.full-front.large-suv}}. الهيكل بالكامل: {{ppf:pro.full-body.sedan}} و{{ppf:pro.full-body.suv}} و{{ppf:pro.full-body.large-suv}}. وتبلغ أسعار الهيكل الكامل الثابتة لفيلمي PRO PLUS (ضمان ${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) وMATTE (ضمان ${matte.warrantyYears} سنوات): {{ppf:pro-plus.full-body.sedan}} للسيدان، و{{ppf:pro-plus.full-body.suv}} لـ SUV المتوسطة، و{{ppf:pro-plus.full-body.large-suv}} لـ SUV الكبيرة أو السيارة الرياضية. ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان تركيب من ABK لمدة 12 شهراً.`,
         },
         link: {
           href: UAE_PPF_PATH,
@@ -242,21 +214,21 @@ export const ARTICLES: Article[] = [
               [
                 covName,
                 { en: `Weather Armor PRO (${pro.warrantyYears}-yr gloss)`, ar: `Weather Armor PRO (لامع · ${pro.warrantyYears} سنوات)` },
-                ...BODY_TYPES.map((b) => ({ en: q(P[cov][b.key], "en"), ar: q(P[cov][b.key], "ar") })),
+                ...BODY_TYPES.map((b) => ({ en: `{{ppf:pro.${cov}.${b.key}}}`, ar: `{{ppf:pro.${cov}.${b.key}}}` })),
               ],
               [
                 covName,
                 { en: `PRO PLUS (${proPlus.warrantyYears}-yr) / MATTE (${matte.warrantyYears}-yr)`, ar: `PRO PLUS (${proPlus.warrantyYears} ${proPlus.warrantyYears <= 10 ? "سنوات" : "سنة"}) / MATTE (${matte.warrantyYears} سنوات)` },
                 ...BODY_TYPES.map((b) => ({
-                  en: q(FILM_PRESET_PRICES_QAR["pro-plus"][cov][b.key], "en"),
-                  ar: q(FILM_PRESET_PRICES_QAR["pro-plus"][cov][b.key], "ar"),
+                  en: `{{ppf:pro-plus.${cov}.${b.key}}}`,
+                  ar: `{{ppf:pro-plus.${cov}.${b.key}}}`,
                 })),
               ],
             ];
           }),
           source: {
-            en: `Source: ABK fixed installed price schedule, updated ${pricesAsOf("en")}. PRISM colour-change PPF (${matte.warrantyYears}-yr warranty) is quoted per vehicle.`,
-            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${pricesAsOf("ar")}. يُسعَّر فيلم PRISM الملوّن (ضمان ${matte.warrantyYears} سنوات) حسب السيارة.`,
+            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}. PRISM colour-change PPF (${matte.warrantyYears}-yr warranty) is quoted per vehicle.`,
+            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}. يُسعَّر فيلم PRISM الملوّن (ضمان ${matte.warrantyYears} سنوات) حسب السيارة.`,
           },
         },
       },
@@ -266,8 +238,8 @@ export const ARTICLES: Article[] = [
           ar: "سعر PPF حسب السيارة: لاند كروزر وباترول وجيتور T2 وغيرها",
         },
         body: {
-          en: `Full-body VTEK PRO film costs ${q(P["full-body"]["large-suv"], "en")} installed on a Land Cruiser or Patrol, ${q(P["full-body"].suv, "en")} on a Jetour T2 and ${q(P["full-body"].sedan, "en")} on a Camry. ABK prices by class, not by badge, so cars in the same class cost the same. Sports cars such as the Porsche 911 and Chevrolet Corvette take the large-SUV price, because fitting film to them takes as much labour. If your car is not in the table, the quote builder finds its class from the make and model.`,
-          ar: `يبلغ سعر تركيب فيلم VTEK PRO للهيكل بالكامل ${q(P["full-body"]["large-suv"], "ar")} للاند كروزر أو باترول، و${q(P["full-body"].suv, "ar")} لجيتور T2، و${q(P["full-body"].sedan, "ar")} لكامري. تسعّر ABK حسب الفئة لا حسب العلامة، لذا يتساوى سعر السيارات من الفئة نفسها. وتُحسب السيارات الرياضية مثل بورش 911 وشيفروليه كورفيت بسعر SUV الكبيرة لأن تركيب الفيلم عليها يتطلب جهداً مماثلاً. وإن لم تجد سيارتك في الجدول، تحدد أداة التسعير فئتها من الشركة والموديل.`,
+          en: `Full-body VTEK PRO film costs {{ppf:pro.full-body.large-suv}} installed on a Land Cruiser or Patrol, {{ppf:pro.full-body.suv}} on a Jetour T2 and {{ppf:pro.full-body.sedan}} on a Camry. ABK prices by class, not by badge, so cars in the same class cost the same. Sports cars such as the Porsche 911 and Chevrolet Corvette take the large-SUV price, because fitting film to them takes as much labour. If your car is not in the table, the quote builder finds its class from the make and model.`,
+          ar: `يبلغ سعر تركيب فيلم VTEK PRO للهيكل بالكامل {{ppf:pro.full-body.large-suv}} للاند كروزر أو باترول، و{{ppf:pro.full-body.suv}} لجيتور T2، و{{ppf:pro.full-body.sedan}} لكامري. تسعّر ABK حسب الفئة لا حسب العلامة، لذا يتساوى سعر السيارات من الفئة نفسها. وتُحسب السيارات الرياضية مثل بورش 911 وشيفروليه كورفيت بسعر SUV الكبيرة لأن تركيب الفيلم عليها يتطلب جهداً مماثلاً. وإن لم تجد سيارتك في الجدول، تحدد أداة التسعير فئتها من الشركة والموديل.`,
         },
         link: {
           href: "/b2c/ppf-installation#quote",
@@ -286,11 +258,11 @@ export const ARTICLES: Article[] = [
           rows: PPF_PRICE_CARS.map((car) => [
             { en: `${car.make.en} ${car.model.en}`, ar: `${car.make.ar} ${car.model.ar}` },
             BODY_TYPES.find((b) => b.key === car.body)!.name,
-            ...PPF_PRICE_COVERAGES.map((cov) => ({ en: q(P[cov][car.body], "en"), ar: q(P[cov][car.body], "ar") })),
+            ...PPF_PRICE_COVERAGES.map((cov) => ({ en: `{{ppf:pro.${cov}.${car.body}}}`, ar: `{{ppf:pro.${cov}.${car.body}}}` })),
           ]),
           source: {
-            en: `Source: ABK fixed installed price schedule, updated ${pricesAsOf("en")}. For cars with factory paint; removing old film or correcting paint is quoted separately.`,
-            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${pricesAsOf("ar")}. للسيارات بطلاء المصنع؛ وتُسعَّر إزالة الفيلم القديم أو تصحيح الطلاء على حدة.`,
+            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}. For cars with factory paint; removing old film or correcting paint is quoted separately.`,
+            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}. للسيارات بطلاء المصنع؛ وتُسعَّر إزالة الفيلم القديم أو تصحيح الطلاء على حدة.`,
           },
         },
       },
@@ -310,8 +282,8 @@ export const ARTICLES: Article[] = [
           ar: "واجهة جزئية أم واجهة كاملة أم هيكل كامل؟",
         },
         body: {
-          en: `A partial front kit (from ${q(fromPrice("front-end"), "en")}) is the entry point: it takes the first hit from stones on the bumper, mirrors and headlights. A full front (from ${q(fromPrice("full-front"), "en")}) suits highway commuters because it covers the whole bonnet with no visible film line. A full body (from ${q(fromPrice("full-body"), "en")}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls — the choice for a new or high-value car you plan to keep. If you only want certain panels, they can be priced individually from ${q(CUSTOM_MINIMUM_QAR, "en")}.`,
-          ar: `الواجهة الجزئية (من ${q(fromPrice("front-end"), "ar")}) هي نقطة البداية: تتلقى الضربة الأولى من الحصى على الصدام والمرايا والمصابيح. والواجهة الكاملة (من ${q(fromPrice("full-front"), "ar")}) تناسب من يقود كثيراً على الطرق السريعة لأنها تغطي الكبوت كاملاً دون خط ظاهر للفيلم. أما الهيكل بالكامل (من ${q(fromPrice("full-body"), "ar")}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل — وهو خيار السيارة الجديدة أو عالية القيمة التي تنوي الاحتفاظ بها. وإن أردت قطعاً محددة فقط، يمكن تسعيرها منفردة بدءاً من ${q(CUSTOM_MINIMUM_QAR, "ar")}.`,
+          en: `A partial front kit (from {{ppf:pro.front-end}}) is the entry point: it takes the first hit from stones on the bumper, mirrors and headlights. A full front (from {{ppf:pro.full-front}}) suits highway commuters because it covers the whole bonnet with no visible film line. A full body (from {{ppf:pro.full-body}}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls — the choice for a new or high-value car you plan to keep. If you only want certain panels, they can be priced individually from ${q(CUSTOM_MINIMUM_QAR, "en")}.`,
+          ar: `الواجهة الجزئية (من {{ppf:pro.front-end}}) هي نقطة البداية: تتلقى الضربة الأولى من الحصى على الصدام والمرايا والمصابيح. والواجهة الكاملة (من {{ppf:pro.full-front}}) تناسب من يقود كثيراً على الطرق السريعة لأنها تغطي الكبوت كاملاً دون خط ظاهر للفيلم. أما الهيكل بالكامل (من {{ppf:pro.full-body}}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل — وهو خيار السيارة الجديدة أو عالية القيمة التي تنوي الاحتفاظ بها. وإن أردت قطعاً محددة فقط، يمكن تسعيرها منفردة بدءاً من ${q(CUSTOM_MINIMUM_QAR, "ar")}.`,
         },
       },
       {
@@ -374,8 +346,8 @@ export const ARTICLES: Article[] = [
           ar: "كم سعر تركيب PPF للهيكل الكامل في قطر لعام 2026؟",
         },
         a: {
-          en: `At ABK Trading & Service in Doha, installed full-body VTEK Weather Armor PRO PPF (10-year warranty) costs ${q(P["full-body"].sedan, "en")} for a sedan/coupe, ${q(P["full-body"].suv, "en")} for a medium SUV, and ${q(P["full-body"]["large-suv"], "en")} for a large SUV, pickup or sports car. Partial front packages start from ${q(fromPrice("front-end"), "en")} and full-front packages start from ${q(fromPrice("full-front"), "en")}.`,
-          ar: `في شركة ABK للتجارة والخدمات بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل الكامل (ضمان 10 سنوات) ${q(P["full-body"].sedan, "ar")} للسيدان والكوبيه، و${q(P["full-body"].suv, "ar")} لسيارات SUV المتوسطة، و${q(P["full-body"]["large-suv"], "ar")} لسيارات الدفع الرباعي الكبيرة والبيك أب والسيارات الرياضية. وتبدأ باقات الواجهة الجزئية من ${q(fromPrice("front-end"), "ar")} والواجهة الكاملة من ${q(fromPrice("full-front"), "ar")}.`,
+          en: `At ABK Trading & Service in Doha, installed full-body VTEK Weather Armor PRO PPF (10-year warranty) costs {{ppf:pro.full-body.sedan}} for a sedan/coupe, {{ppf:pro.full-body.suv}} for a medium SUV, and {{ppf:pro.full-body.large-suv}} for a large SUV, pickup or sports car. Partial front packages start from {{ppf:pro.front-end}} and full-front packages start from {{ppf:pro.full-front}}.`,
+          ar: `في شركة ABK للتجارة والخدمات بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل الكامل (ضمان 10 سنوات) {{ppf:pro.full-body.sedan}} للسيدان والكوبيه، و{{ppf:pro.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:pro.full-body.large-suv}} لسيارات الدفع الرباعي الكبيرة والبيك أب والسيارات الرياضية. وتبدأ باقات الواجهة الجزئية من {{ppf:pro.front-end}} والواجهة الكاملة من {{ppf:pro.full-front}}.`,
         },
       },
       {
@@ -645,7 +617,7 @@ export const ARTICLES: Article[] = [
           ar: "شرح نفاذية الضوء وعزل الأشعة تحت الحمراء وبقية الأرقام",
         },
         body: {
-          en: "Tint shopping comes with jargon. VLT (visible light transmission) is the percentage of visible light that passes through: a 70%–80% VLT film is nearly clear, whereas a 5% VLT film is limousine-dark. Heat rejection numbers split into TSER (total solar energy rejected) and IR rejection (the infrared portion you feel as burning skin heat). Because ceramic particles target infrared rather than visible light, a lighter ceramic film can still reject a lot of heat, so a darker film is not automatically a cooler one. VTEK describes its Solar Armor nano-ceramic films (ABK stocks VUE, APEX and ICONIC) as metal-free with no signal interference, but it publishes no heat-rejection percentage; its only published figure is 99% UV blocking for the entry-level CORE film. Ask for the spec sheet of the exact film before you compare heat claims between quotes.",
+          en: "Tint shopping comes with jargon. VLT (visible light transmission) is the percentage of visible light that passes through: a 70%–80% VLT film is nearly clear, whereas a 5% VLT film is limousine-dark. Heat rejection numbers split into TSER (total solar energy rejected) and IR rejection (the infrared portion you feel as burning skin heat). Because ceramic particles target infrared rather than visible light, a lighter ceramic film can still reject a lot of heat, so a darker film is not automatically a cooler one. VTEK describes its Solar Armor nano-ceramic films (ABK sells VUE, APEX and ICONIC) as metal-free with no signal interference, but it publishes no heat-rejection percentage; its only published figure is 99% UV blocking for the entry-level CORE film. Ask for the spec sheet of the exact film before you compare heat claims between quotes.",
           ar: "يأتي شراء التظليل مصحوباً بمصطلحات تقنية. نفاذية الضوء المرئي (VLT) هي نسبة الضوء المرئي الذي يمر عبر الفيلم: فيلم بنفاذية 70%–80% يكاد يكون شفافاً، بينما فيلم 5% غامق كزجاج الليموزين. أما أرقام العزل الحراري فتنقسم إلى إجمالي الطاقة الشمسية المرفوضة (TSER) وعزل الأشعة تحت الحمراء (IRR). ولأن حبيبات السيراميك تستهدف الأشعة تحت الحمراء لا الضوء المرئي، يمكن لفيلم سيراميكي أفتح أن يعزل حرارة كبيرة، فالفيلم الأغمق ليس بالضرورة أبرد. وتصف VTEK أفلام Solar Armor النانو سيراميكية (وتوفر ABK منها فئات VUE وAPEX وICONIC) بأنها خالية من المعادن ولا تشوّش على الإشارات، لكنها لا تنشر أي نسبة لعزل الحرارة؛ والرقم الوحيد المنشور هو حجب 99% من الأشعة فوق البنفسجية لفيلم CORE الأساسي. اطلب ورقة المواصفات للفيلم نفسه قبل مقارنة وعود العزل الحراري بين العروض.",
         },
       },
@@ -670,11 +642,11 @@ export const ARTICLES: Article[] = [
     inlineCta: {
       badge: { en: "Nano-Ceramic Window Film in Doha", ar: "فيلم تظليل نانو سيراميك في الدوحة" },
       title: {
-        en: "VTEK Solar Armor Film, Stocked in Mesaimeer",
-        ar: "أفلام VTEK Solar Armor متوفرة في مسيمير",
+        en: "VTEK Solar Armor Film, Sold in Mesaimeer",
+        ar: "أفلام VTEK Solar Armor تُباع في مسيمير",
       },
       body: {
-        en: "ABK stocks genuine VTEK Solar Armor (VUE, APEX & ICONIC) nano-ceramic window film rolls in Mesaimeer, Doha. Tell us which windows your permit covers and we will help you pick a film.",
+        en: "ABK sells genuine VTEK Solar Armor (VUE, APEX & ICONIC) nano-ceramic window film rolls in Mesaimeer, Doha. Tell us which windows your permit covers and we will help you pick a film.",
         ar: "توفر ABK رولات أفلام التظليل النانو سيراميك الأصلية VTEK Solar Armor (فئات VUE وAPEX وICONIC) في مسيمير بالدوحة. أخبرنا بالنوافذ التي يشملها تصريحك وسنساعدك في اختيار الفيلم.",
       },
       primaryHref: "https://wa.me/97430838355?text=Hi%20ABK%2C%20I%20want%20to%20enquire%20about%20VTEK%20Solar%20Armor%20window%20film%20in%20Qatar.",
@@ -799,7 +771,7 @@ export const ARTICLES: Article[] = [
       ar: "سعر النانو سيراميك للسيارات في قطر 2026 حسب حجم السيارة",
     },
     description: {
-      en: "2026 ceramic coating prices in Qatar: Doha studio estimates QAR 800–3,200 (sedans to large 4x4s), Autotriz kits QAR 250–280, and how to compare quotes.",
+      en: "2026 ceramic coating prices in Qatar: Doha studio estimates QAR 800–3,200 (sedans to large 4x4s), Autotriz kits {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}, and how to compare quotes.",
       ar: "أسعار الطلاء السيراميكي في قطر لعام 2026 للسيدان وسيارات SUV المتوسطة والكبيرة — نطاقات الأسعار في الدوحة وأسعار أطقم Autotriz الألمانية الأصلية.",
     },
     date: "2026-06-11",
@@ -830,8 +802,8 @@ export const ARTICLES: Article[] = [
           ar: "كم يكلف السيراميك في قطر ولماذا يتفاوت السعر",
         },
         body: {
-          en: "By ABK's estimate, having a car ceramic coated at a Doha studio costs from about QAR 800 for a sedan to QAR 3,200 or more for a large 4x4, wash and polish included. ProDip, one of the few studios that publishes a price, lists QAR 1,500 with a 5-year warranty (read 3 November 2026). The coating on its own costs QAR 250 to QAR 280 for a 50 ml Autotriz kit at ABK, which the maker says covers about two sedans. ABK sells the kits only and does not apply ceramic coating.\n\nQuotes vary because the work behind them varies. The main cost drivers are: vehicle size (a Land Cruiser or Patrol takes far more product and labour than a sedan or compact crossover), paint condition (a brand-new car may need only a single-stage gloss enhancement polish, while a sun-damaged daily driver needs multi-stage paint correction with cutting compounds before any coating can bond), the coating chemistry itself (true German 9H SiO2/3D-matrix professional ceramics with multi-year durability cost more than consumer spray sealants), the number of cured layers, and whether wheel faces, glass, and leather trim are included.",
-          ar: "بحسب تقدير ABK، تتراوح تكلفة تطبيق السيراميك لدى مراكز الدوحة من نحو 800 ريال للسيدان إلى 3,200 ريال أو أكثر لسيارات الدفع الرباعي الكبيرة، شاملة الغسيل والتلميع. وتنشر ProDip، وهي من المراكز القليلة التي تعلن سعراً، 1,500 ريال مع ضمان 5 سنوات (قُرئ في 3 نوفمبر 2026). أما المنتج وحده فسعره من 250 إلى 280 ريالاً لطقم Autotriz بحجم 50 مل لدى ABK، وتذكر الشركة المصنّعة أنه يغطي نحو سيارتي سيدان. تبيع ABK الأطقم فقط ولا تطبّق السيراميك.\n\nتتفاوت العروض لأن العمل وراءها يتفاوت. أبرز محددات التكلفة: حجم المركبة (لاند كروزر أو باترول يستهلك منتجاً وجهداً أكبر بكثير من السيدان أو الكروس أوفر)، وحالة الطلاء (سيارة جديدة قد تكتفي بتلميع خفيف بمرحلة واحدة، بينما تحتاج سيارة متضررة من الشمس إلى تصحيح طلاء متعدد المراحل قبل أي طلاء)، وكيمياء منتج السيراميك نفسه (السيراميك الألماني الاحترافي الحقيقي بصلابة 9H ومتانة لسنوات أغلى من البخاخات الاستهلاكية)، وعدد الطبقات، وما إذا كانت الباقة تشمل الجنوط والزجاج والجلد الداخلي.",
+          en: "By ABK's estimate, having a car ceramic coated at a Doha studio costs from about QAR 800 for a sedan to QAR 3,200 or more for a large 4x4, wash and polish included. ProDip, one of the few studios that publishes a price, lists QAR 1,500 with a 5-year warranty (read 3 November 2026). The coating on its own costs {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} to {{max:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} for a 50 ml Autotriz kit at ABK, which the maker says covers about two sedans. ABK sells the kits only and does not apply ceramic coating.\n\nQuotes vary because the work behind them varies. The main cost drivers are: vehicle size (a Land Cruiser or Patrol takes far more product and labour than a sedan or compact crossover), paint condition (a brand-new car may need only a single-stage gloss enhancement polish, while a sun-damaged daily driver needs multi-stage paint correction with cutting compounds before any coating can bond), the coating chemistry itself (true German 9H SiO2/3D-matrix professional ceramics with multi-year durability cost more than consumer spray sealants), the number of cured layers, and whether wheel faces, glass, and leather trim are included.",
+          ar: "بحسب تقدير ABK، تتراوح تكلفة تطبيق السيراميك لدى مراكز الدوحة من نحو 800 ريال للسيدان إلى 3,200 ريال أو أكثر لسيارات الدفع الرباعي الكبيرة، شاملة الغسيل والتلميع. وتنشر ProDip، وهي من المراكز القليلة التي تعلن سعراً، 1,500 ريال مع ضمان 5 سنوات (قُرئ في 3 نوفمبر 2026). أما المنتج وحده فسعره من {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn|unit=ريالاً|sep= إلى }} لطقم Autotriz بحجم 50 مل لدى ABK، وتذكر الشركة المصنّعة أنه يغطي نحو سيارتي سيدان. تبيع ABK الأطقم فقط ولا تطبّق السيراميك.\n\nتتفاوت العروض لأن العمل وراءها يتفاوت. أبرز محددات التكلفة: حجم المركبة (لاند كروزر أو باترول يستهلك منتجاً وجهداً أكبر بكثير من السيدان أو الكروس أوفر)، وحالة الطلاء (سيارة جديدة قد تكتفي بتلميع خفيف بمرحلة واحدة، بينما تحتاج سيارة متضررة من الشمس إلى تصحيح طلاء متعدد المراحل قبل أي طلاء)، وكيمياء منتج السيراميك نفسه (السيراميك الألماني الاحترافي الحقيقي بصلابة 9H ومتانة لسنوات أغلى من البخاخات الاستهلاكية)، وعدد الطبقات، وما إذا كانت الباقة تشمل الجنوط والزجاج والجلد الداخلي.",
         },
       },
       {
@@ -840,13 +812,13 @@ export const ARTICLES: Article[] = [
           ar: "متوسط أسعار الطلاء السيراميكي في الدوحة حسب حجم السيارة (سيدان، SUV متوسطة، دفع رباعي كبير)",
         },
         body: {
-          en: "Few Doha studios publish ceramic prices, so these brackets are ABK's own estimate of typical quotes, not a price list. Full ceramic coating packages (including decontamination wash, machine polish, and 9H nano-ceramic application) typically fall into three vehicle-size brackets: (1) Sedans, Hatchbacks & Coupes: QAR 800 to QAR 1,800 depending on single-stage vs two-stage paint correction and 1-year vs 3–5-year coating durability; (2) Medium SUVs & Crossovers (e.g., Toyota Prado, Jetour T2, Porsche Cayenne, Nissan X-Trail, Range Rover Sport): QAR 1,200 to QAR 2,500 for a full exterior 9H multi-layer package with single- or two-stage polish; (3) Large SUVs & Pickups (e.g., Toyota Land Cruiser 300, Nissan Patrol, Lexus LX, GMC Yukon, Ford F-150): QAR 1,600 to QAR 3,200+ due to the larger surface area and roof/panel prep time. ProDip is one studio that publishes a figure: QAR 1,500 with a 5-year warranty (read 3 November 2026). If you are buying the genuine German ceramic coating kit directly to supply your detailer or apply yourself, ABK stocks the complete Autotriz Germany lineup in Mesaimeer at fixed retail QAR prices (table below).",
+          en: "Few Doha studios publish ceramic prices, so these brackets are ABK's own estimate of typical quotes, not a price list. Full ceramic coating packages (including decontamination wash, machine polish, and 9H nano-ceramic application) typically fall into three vehicle-size brackets: (1) Sedans, Hatchbacks & Coupes: QAR 800 to QAR 1,800 depending on single-stage vs two-stage paint correction and 1-year vs 3–5-year coating durability; (2) Medium SUVs & Crossovers (e.g., Toyota Prado, Jetour T2, Porsche Cayenne, Nissan X-Trail, Range Rover Sport): QAR 1,200 to QAR 2,500 for a full exterior 9H multi-layer package with single- or two-stage polish; (3) Large SUVs & Pickups (e.g., Toyota Land Cruiser 300, Nissan Patrol, Lexus LX, GMC Yukon, Ford F-150): QAR 1,600 to QAR 3,200+ due to the larger surface area and roof/panel prep time. ProDip is one studio that publishes a figure: QAR 1,500 with a 5-year warranty (read 3 November 2026). If you are buying the genuine German ceramic coating kit directly to supply your detailer or apply yourself, ABK sells the complete Autotriz Germany lineup in Mesaimeer at fixed retail QAR prices (table below).",
           ar: "قليل من مراكز الدوحة ينشر أسعار السيراميك، لذا فهذه الفئات تقدير من ABK للأسعار المعتادة وليست قائمة أسعار. تنقسم أسعار باقات الطلاء السيراميكي الكاملة (شاملة الغسيل التفصيلي، والتلميع الآلي لتصحيح الطلاء، وتطبيق النانو سيراميك 9H) عادةً إلى ثلاث فئات حسب حجم المركبة: (1) سيارات السيدان والكوبيه والهاتشباك: من 800 إلى 1,800 ريال قطري بحسب مراحل تصحيح الطلاء ومدة ضمان السيراميك؛ (2) سيارات الدفع الرباعي المتوسطة والكروس أوفر (مثل تويوتا برادو، جيتور T2، بورش كايين، نيسان إكس تريل، رينج روفر سبورت): من 1,200 إلى 2,500 ريال قطري لباقة سيراميك 9H متعددة الطبقات مع تلميع؛ (3) سيارات الدفع الرباعي الكبيرة والبيك أب (مثل لاند كروزر، نيسان باترول، لكزس LX، جمسي يوكون): من 1,600 إلى 3,200+ ريال قطري نظراً لكبر المساحة السطحية. وتنشر ProDip سعراً واحداً: 1,500 ر.ق مع ضمان 5 سنوات (قُرئ في 3 نوفمبر 2026). أما عند شراء أطقم السيراميك الألماني الأصلي مباشرة من معرض ABK في مسيمير لتزويد مركز التلميع أو للتطبيق الشخصي، فيبين الجدول أدناه الأسعار الرسمية بالريال القطري.",
         },
         table: {
           caption: {
-            en: "Autotriz Germany ceramic coating kits stocked at ABK Mesaimeer, Doha (QAR).",
-            ar: "أطقم النانو سيراميك الألمانية Autotriz المتوفرة في معرض ABK بمسيمير، الدوحة (بالريال القطري).",
+            en: "Autotriz Germany ceramic coating kits sold at ABK Mesaimeer, Doha (QAR).",
+            ar: "أطقم النانو سيراميك الألمانية Autotriz التي تُباع في معرض ABK بمسيمير، الدوحة (بالريال القطري).",
           },
           head: [
             { en: "Autotriz Coating", ar: "منتج Autotriz" },
@@ -859,37 +831,37 @@ export const ARTICLES: Article[] = [
               { en: "Autotriz REVO +15", ar: "Autotriz REVO +15" },
               { en: "50 ml", ar: "50 مل" },
               { en: "Paintwork · Rapid-flash hydrophobic nano-ceramic", ar: "الطلاء الخارجي · نانو سيراميك سريع الجفاف طارد للماء" },
-              { en: "QAR 250", ar: "250 ر.ق" },
+              { en: "{{price:autotriz-revo-ceramic-coating}}", ar: "{{price:autotriz-revo-ceramic-coating|latn}}" },
             ],
             [
               { en: "Autotriz ION+ +15", ar: "Autotriz ION+ +15" },
               { en: "50 ml", ar: "50 مل" },
               { en: "Paintwork · Surface-ionized nano-ceramic", ar: "الطلاء الخارجي · نانو سيراميك مؤيّن السطح" },
-              { en: "QAR 250", ar: "250 ر.ق" },
+              { en: "{{price:autotriz-ion-plus-ceramic-coating}}", ar: "{{price:autotriz-ion-plus-ceramic-coating|latn}}" },
             ],
             [
               { en: "Autotriz 3D Matrix Ultra", ar: "Autotriz 3D Matrix Ultra" },
               { en: "50 ml", ar: "50 مل" },
               { en: "Paintwork · Polysilazane, above 9H (professional use)", ar: "الطلاء الخارجي · بوليسيلازان بصلابة تفوق 9H (للاستخدام الاحترافي)" },
-              { en: "QAR 280", ar: "280 ر.ق" },
+              { en: "{{price:autotriz-3d-matrix-ultra}}", ar: "{{price:autotriz-3d-matrix-ultra|latn}}" },
             ],
             [
               { en: "Autotriz 3D Matrix Hybrid", ar: "Autotriz 3D Matrix Hybrid" },
               { en: "50 ml", ar: "50 مل" },
               { en: "Paintwork · Graphene-infused polysilazane (anti-water-spot)", ar: "الطلاء الخارجي · بوليسيلازان معزز بالجرافين لتقليل بقع الماء" },
-              { en: "QAR 280", ar: "280 ر.ق" },
+              { en: "{{price:autotriz-3d-matrix-hybrid}}", ar: "{{price:autotriz-3d-matrix-hybrid|latn}}" },
             ],
             [
               { en: "Autotriz Leather & Vinyl", ar: "Autotriz Leather & Vinyl" },
               { en: "50 ml", ar: "50 مل" },
               { en: "Interior leather, synthetic leather, vinyl & plastic", ar: "الجلد الطبيعي والصناعي والفينيل والبلاستيك الداخلي" },
-              { en: "QAR 280", ar: "280 ر.ق" },
+              { en: "{{price:autotriz-leather-and-vinyl}}", ar: "{{price:autotriz-leather-and-vinyl|latn}}" },
             ],
             [
               { en: "Autotriz Fabric & Textile", ar: "Autotriz Fabric & Textile" },
               { en: "300 ml", ar: "300 مل" },
               { en: "Fabric seats, carpets, mats & convertible soft tops", ar: "المقاعد القماشية والسجاد والدعاسات والأسقف القماشية" },
-              { en: "QAR 280", ar: "280 ر.ق" },
+              { en: "{{price:autotriz-fabric-textile-coating}}", ar: "{{price:autotriz-fabric-textile-coating|latn}}" },
             ],
           ],
           source: {
@@ -904,8 +876,8 @@ export const ARTICLES: Article[] = [
           ar: "التطبيق الاحترافي مقابل شراء أطقم السيراميك مباشرة",
         },
         body: {
-          en: "Consumer and professional ceramic kits can deliver outstanding results when paint is properly prepped with a dual-action polisher (using compounds like Autotriz Extreme Cut 801 or Power Cut 701 followed by Autotriz Ultimate Polish 302). Because ceramic coating locks in whatever is underneath, any swirl marks or hard-water etching must be levelled before coating. Many smart car owners in Qatar buy their genuine Autotriz 3D Matrix Ultra (9H, QAR 280) or REVO +15 kit (QAR 250) directly from ABK in Mesaimeer (product only — ABK does not apply ceramic coatings) so they know authentic German chemistry is going onto their paint, or pair it with installed VTEK PPF (from QAR 899 partial front / QAR 3,999 full body).",
-          ar: "تحقق أطقم السيراميك الاحترافية نتائج مذهلة عند تحضير الطلاء جيداً بآلة تلميع مزدوجة الحركة (باستخدام مركبات مثل Autotriz Extreme Cut 801 أو Power Cut 701 ثم ملمع التشطيب Autotriz Ultimate Polish 302). ولأن السيراميك يثبّت ما تحته، يجب إزالة دوائر الغسيل وبقع الماء قبل تطبيق الطبقة. يفضّل كثير من ملاك السيارات في قطر شراء طقم Autotriz 3D Matrix Ultra (بصلابة 9H، بسعر 280 ر.ق) أو REVO +15 (250 ر.ق) الأصلي مباشرة من معرض ABK في مسيمير (المنتج فقط دون خدمة تطبيق) لضمان استخدام تركيبة ألمانية أصلية 100%، أو جمعه مع تركيب أفلام الحماية VTEK PPF (ابتداءً من 899 ر.ق للواجهة الجزئية و3,999 ر.ق للهيكل الكامل).",
+          en: "Consumer and professional ceramic kits can deliver outstanding results when paint is properly prepped with a dual-action polisher (using compounds like Autotriz Extreme Cut 801 or Power Cut 701 followed by Autotriz Ultimate Polish 302). Because ceramic coating locks in whatever is underneath, any swirl marks or hard-water etching must be levelled before coating. Many smart car owners in Qatar buy their genuine Autotriz 3D Matrix Ultra (9H, {{price:autotriz-3d-matrix-ultra}}) or REVO +15 kit ({{price:autotriz-revo-ceramic-coating}}) directly from ABK in Mesaimeer (product only — ABK does not apply ceramic coatings) so they know authentic German chemistry is going onto their paint, or pair it with installed VTEK PPF (from {{ppf:pro.front-end}} partial front / {{ppf:pro.full-body}} full body).",
+          ar: "تحقق أطقم السيراميك الاحترافية نتائج مذهلة عند تحضير الطلاء جيداً بآلة تلميع مزدوجة الحركة (باستخدام مركبات مثل Autotriz Extreme Cut 801 أو Power Cut 701 ثم ملمع التشطيب Autotriz Ultimate Polish 302). ولأن السيراميك يثبّت ما تحته، يجب إزالة دوائر الغسيل وبقع الماء قبل تطبيق الطبقة. يفضّل كثير من ملاك السيارات في قطر شراء طقم Autotriz 3D Matrix Ultra (بصلابة 9H، بسعر {{price:autotriz-3d-matrix-ultra|latn}}) أو REVO +15 ({{price:autotriz-revo-ceramic-coating|latn}}) الأصلي مباشرة من معرض ABK في مسيمير (المنتج فقط دون خدمة تطبيق) لضمان استخدام تركيبة ألمانية أصلية 100%، أو جمعه مع تركيب أفلام الحماية VTEK PPF (ابتداءً من {{ppf:pro.front-end|latn}} للواجهة الجزئية و{{ppf:pro.full-body|latn}} للهيكل الكامل).",
         },
       },
       {
@@ -924,8 +896,8 @@ export const ARTICLES: Article[] = [
           ar: "اشترِ أطقم سيراميك Autotriz الأصلية في مسيمير، الدوحة",
         },
         body: {
-          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz German nano-ceramic coatings, polishing compounds, and GrünesAuto pads. Order online or message us on WhatsApp at +974 30838355 with your vehicle model and year — we will recommend the right Autotriz ceramic kit (QAR 250–280) or quote an installed VTEK PPF package for your car. Visit our showroom Saturday to Thursday, 10:00–13:00 and 16:00–22:00.",
-          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد في قطر لطلاءات النانو سيراميك الألمانية Autotriz ومركبات التلميع وإسفنجات GrünesAuto. اطلب عبر الموقع أو راسلنا على واتساب +974 30838355 بطراز سيارتك وسنوصيك بطقم السيراميك المناسب (250–280 ر.ق) أو بعرض سعر تركيب أفلام الحماية VTEK PPF. تفضل بزيارة معرضنا من السبت إلى الخميس، 10:00–13:00 و16:00–22:00.",
+          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz German nano-ceramic coatings, polishing compounds, and GrünesAuto pads. Order online or message us on WhatsApp at +974 30838355 with your vehicle model and year — we will recommend the right Autotriz ceramic kit ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) or quote an installed VTEK PPF package for your car. Visit our showroom Saturday to Thursday, 10:00–13:00 and 16:00–22:00.",
+          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد في قطر لطلاءات النانو سيراميك الألمانية Autotriz ومركبات التلميع وإسفنجات GrünesAuto. اطلب عبر الموقع أو راسلنا على واتساب +974 30838355 بطراز سيارتك وسنوصيك بطقم السيراميك المناسب ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}) أو بعرض سعر تركيب أفلام الحماية VTEK PPF. تفضل بزيارة معرضنا من السبت إلى الخميس، 10:00–13:00 و16:00–22:00.",
         },
       },
     ],
@@ -939,12 +911,12 @@ export const ARTICLES: Article[] = [
     inlineCta: {
       badge: { en: "Genuine German Ceramic Kits", ar: "أطقم سيراميك ألمانية أصلية" },
       title: {
-        en: "Buy Autotriz Nano-Ceramic Kits Direct in Doha (QAR 250–280)",
-        ar: "اشترِ أطقم النانو سيراميك الألمانية Autotriz مباشرة في الدوحة (250–280 ر.ق)",
+        en: "Buy Autotriz Nano-Ceramic Kits Direct in Doha ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}})",
+        ar: "اشترِ أطقم النانو سيراميك الألمانية Autotriz مباشرة في الدوحة ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}})",
       },
       body: {
-        en: "Whether you supply your own detailer or run a studio, get 100% genuine German Autotriz REVO +15 (QAR 250), ION+ +15 (QAR 250), or 3D Matrix Ultra/Hybrid 9H (QAR 280) from ABK's Mesaimeer showroom.",
-        ar: "سواء كنت تزود مركز التلميع أو تطبق بنفسك، احصل على أطقم السيراميك الألمانية الأصلية Autotriz REVO +15 (250 ر.ق) وION+ +15 (250 ر.ق) و3D Matrix Ultra/Hybrid 9H (280 ر.ق) مباشرة من معرض ABK في مسيمير.",
+        en: "Whether you supply your own detailer or run a studio, get 100% genuine German Autotriz REVO +15 ({{price:autotriz-revo-ceramic-coating}}), ION+ +15 ({{price:autotriz-ion-plus-ceramic-coating}}), or 3D Matrix Ultra/Hybrid 9H ({{range:autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) from ABK's Mesaimeer showroom.",
+        ar: "سواء كنت تزود مركز التلميع أو تطبق بنفسك، احصل على أطقم السيراميك الألمانية الأصلية Autotriz REVO +15 ({{price:autotriz-revo-ceramic-coating|latn}}) وION+ +15 ({{price:autotriz-ion-plus-ceramic-coating|latn}}) و3D Matrix Ultra/Hybrid 9H ({{range:autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}) مباشرة من معرض ABK في مسيمير.",
       },
       primaryHref: "https://wa.me/97430838355?text=Hi%20ABK%2C%20I%20would%20like%20to%20order%20an%20Autotriz%20Ceramic%20Coating%20kit%20in%20Qatar.",
       primaryLabel: { en: "Order Kit on WhatsApp (+974 3083 8355)", ar: "اطلب الطقم عبر واتساب" },
@@ -959,8 +931,8 @@ export const ARTICLES: Article[] = [
           ar: "كم تكلفة الطلاء السيراميكي في قطر لسيارات الدفع الرباعي المتوسطة (SUV)؟",
         },
         a: {
-          en: "By ABK's estimate of Doha studio quotes, a full 9H ceramic coating package (including decontamination wash, machine polish, and multi-layer coating) for a medium SUV (such as a Toyota Prado, Jetour T2, Porsche Cayenne, or Range Rover Sport) typically costs QAR 1,200 to QAR 2,500. Sedans range from QAR 800 to QAR 1,800, and large 4x4s (Land Cruiser, Patrol, Yukon) range from QAR 1,600 to QAR 3,200+. If you buy the genuine German Autotriz ceramic kit directly from ABK in Mesaimeer, 50ml kits cost QAR 250 (REVO +15 / ION+ +15) to QAR 280 (3D Matrix Ultra / Hybrid 9H).",
-          ar: "بحسب تقدير ABK لأسعار مراكز الدوحة، تتراوح تكلفة باقة النانو سيراميك 9H الكاملة (شاملة الغسيل التفصيلي والتلميع الآلي) لسيارة SUV متوسطة (مثل تويوتا برادو، جيتور T2، بورش كايين، أو رينج روفر سبورت) بين 1,200 و2,500 ريال قطري. وتتراوح للسيدان بين 800 و1,800 ر.ق، وللدفع الرباعي الكبير (لاند كروزر وباترول) بين 1,600 و3,200+ ر.ق. وعند شراء طقم السيراميك الألماني الأصلي Autotriz مباشرة من معرض ABK في مسيمير يبلغ سعر الطقم (50 مل) من 250 ر.ق (REVO +15 / ION+ +15) إلى 280 ر.ق (3D Matrix Ultra / Hybrid 9H).",
+          en: "By ABK's estimate of Doha studio quotes, a full 9H ceramic coating package (including decontamination wash, machine polish, and multi-layer coating) for a medium SUV (such as a Toyota Prado, Jetour T2, Porsche Cayenne, or Range Rover Sport) typically costs QAR 1,200 to QAR 2,500. Sedans range from QAR 800 to QAR 1,800, and large 4x4s (Land Cruiser, Patrol, Yukon) range from QAR 1,600 to QAR 3,200+. If you buy the genuine German Autotriz ceramic kit directly from ABK in Mesaimeer, 50ml kits cost {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating}} (REVO +15 / ION+ +15) to {{range:autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} (3D Matrix Ultra / Hybrid 9H).",
+          ar: "بحسب تقدير ABK لأسعار مراكز الدوحة، تتراوح تكلفة باقة النانو سيراميك 9H الكاملة (شاملة الغسيل التفصيلي والتلميع الآلي) لسيارة SUV متوسطة (مثل تويوتا برادو، جيتور T2، بورش كايين، أو رينج روفر سبورت) بين 1,200 و2,500 ريال قطري. وتتراوح للسيدان بين 800 و1,800 ر.ق، وللدفع الرباعي الكبير (لاند كروزر وباترول) بين 1,600 و3,200+ ر.ق. وعند شراء طقم السيراميك الألماني الأصلي Autotriz مباشرة من معرض ABK في مسيمير يبلغ سعر الطقم (50 مل) من {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating|latn}} (REVO +15 / ION+ +15) إلى {{range:autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}} (3D Matrix Ultra / Hybrid 9H).",
         },
       },
       {
@@ -969,8 +941,8 @@ export const ARTICLES: Article[] = [
           ar: "أي طقم سيراميك من Autotriz هو الأفضل لمناخ قطر؟",
         },
         a: {
-          en: "Autotriz 3D Matrix Ultra (50ml kit: QAR 280) and Autotriz 3D Matrix Hybrid (50ml kit: QAR 280) offer the highest crosslinking density and chemical/UV resistance for 50°C Gulf summers, while Autotriz REVO +15 (50ml: QAR 250) and ION+ +15 (50ml: QAR 250) provide extreme hydrophobic water-beading to prevent hard-water mineral spots.",
-          ar: "يوفر كل من Autotriz 3D Matrix Ultra (طقم 50 مل: 280 ر.ق) وAutotriz 3D Matrix Hybrid (طقم 50 مل: 280 ر.ق) أعلى كثافة ترابط ومقاومة للأشعة فوق البنفسجية والحرارة، بينما يمنح Autotriz REVO +15 وION+ +15 (بسعر 250 ر.ق) عزلاً مائياً فائقاً يمنع تكون بقع الماء الكلسية.",
+          en: "Autotriz 3D Matrix Ultra (50ml kit: {{price:autotriz-3d-matrix-ultra}}) and Autotriz 3D Matrix Hybrid (50ml kit: {{price:autotriz-3d-matrix-hybrid}}) offer the highest crosslinking density and chemical/UV resistance for 50°C Gulf summers, while Autotriz REVO +15 (50ml: {{price:autotriz-revo-ceramic-coating}}) and ION+ +15 (50ml: {{price:autotriz-ion-plus-ceramic-coating}}) provide extreme hydrophobic water-beading to prevent hard-water mineral spots.",
+          ar: "يوفر كل من Autotriz 3D Matrix Ultra (طقم 50 مل: {{price:autotriz-3d-matrix-ultra|latn}}) وAutotriz 3D Matrix Hybrid (طقم 50 مل: {{price:autotriz-3d-matrix-hybrid|latn}}) أعلى كثافة ترابط ومقاومة للأشعة فوق البنفسجية والحرارة، بينما يمنح Autotriz REVO +15 وION+ +15 (بسعر {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating|latn}}) عزلاً مائياً فائقاً يمنع تكون بقع الماء الكلسية.",
         },
       },
       {
@@ -1047,8 +1019,8 @@ export const ARTICLES: Article[] = [
           ar: "إزالة البقع المحفورة: متى تحتاج إلى التلميع",
         },
         body: {
-          en: "If a spot remains after chemical cleaning, the mineral has etched a physical crater into the clear coat, and the only fix is mechanical: polishing levels the surrounding clear coat down to the depth of the etching. Light etching responds to a finishing polish like Autotriz Ultimate Polish 302 (QAR 135) on a GrünesAuto German foam pad (DA: QAR 30 | Rotary: QAR 28). Deeper mineral craters need a cutting compound such as Autotriz Extreme Cut 801 (1L: QAR 130) or Power Cut 701 (4L: QAR 280) followed by a finishing pass. ABK sells these compounds, polishes and pads at its Mesaimeer showroom but does not polish cars or correct paint, so use them yourself or hand them to your detailer.",
-          ar: "إذا بقيت البقعة بعد التنظيف الكيميائي، فقد حفرت المعادن فوهة فعلية في طبقة الكلير، والحل الوحيد ميكانيكي: التلميع الذي يسوّي الكلير المحيط حتى عمق الحفر. الحفر الخفيف يستجيب لملمع تشطيب مثل Autotriz Ultimate Polish 302 (بسعر 135 ر.ق) مع إسفنجة تلميع ألمانية GrünesAuto (أجهزة DA: 30 ر.ق | أجهزة Rotary: 28 ر.ق). أما الضرر الأعمق فيحتاج مركب قطع مثل Autotriz Extreme Cut 801 (1 لتر: 130 ر.ق) أو Power Cut 701 (4 لتر: 280 ر.ق) تتبعه مرحلة تشطيب. تبيع ABK هذه المركبات والملمعات والإسفنجات في معرضها بمسيمير لكنها لا تلمّع السيارات ولا تصحّح الطلاء، فاستخدمها بنفسك أو سلّمها لمركز التلميع الذي تتعامل معه.",
+          en: "If a spot remains after chemical cleaning, the mineral has etched a physical crater into the clear coat, and the only fix is mechanical: polishing levels the surrounding clear coat down to the depth of the etching. Light etching responds to a finishing polish like Autotriz Ultimate Polish 302 ({{price:autotriz-ultimate-polish-302}}) on a GrünesAuto German foam pad (DA: {{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in}} | Rotary: {{range:grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in}}). Deeper mineral craters need a cutting compound such as Autotriz Extreme Cut 801 (1L: {{price:autotriz-extreme-cut-801}}) or Power Cut 701 (4L: {{price:autotriz-power-cut-701}}) followed by a finishing pass. ABK sells these compounds, polishes and pads at its Mesaimeer showroom but does not polish cars or correct paint, so use them yourself or hand them to your detailer.",
+          ar: "إذا بقيت البقعة بعد التنظيف الكيميائي، فقد حفرت المعادن فوهة فعلية في طبقة الكلير، والحل الوحيد ميكانيكي: التلميع الذي يسوّي الكلير المحيط حتى عمق الحفر. الحفر الخفيف يستجيب لملمع تشطيب مثل Autotriz Ultimate Polish 302 (بسعر {{price:autotriz-ultimate-polish-302|latn}}) مع إسفنجة تلميع ألمانية GrünesAuto (أجهزة DA: {{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in|latn}} | أجهزة Rotary: {{range:grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in|latn}}). أما الضرر الأعمق فيحتاج مركب قطع مثل Autotriz Extreme Cut 801 (1 لتر: {{price:autotriz-extreme-cut-801|latn}}) أو Power Cut 701 (4 لتر: {{price:autotriz-power-cut-701|latn}}) تتبعه مرحلة تشطيب. تبيع ABK هذه المركبات والملمعات والإسفنجات في معرضها بمسيمير لكنها لا تلمّع السيارات ولا تصحّح الطلاء، فاستخدمها بنفسك أو سلّمها لمركز التلميع الذي تتعامل معه.",
         },
       },
       {
@@ -1057,8 +1029,8 @@ export const ARTICLES: Article[] = [
           ar: "الوقاية: امنع عودة البقع",
         },
         body: {
-          en: "Three habits eliminate most water spotting in Qatar. First, never let water dry on the car — towel-dry after every wash and avoid parking near irrigation sprinklers. Second, wash in the early morning or evening, in shade, so water does not flash-evaporate mid-wash. Third — and most effective — give the paint a sacrificial hydrophobic layer. A ceramic coating such as Autotriz REVO +15 (QAR 250) makes water bead and roll off before it can evaporate in place, and the slick surface releases any deposits that do form with a gentle wash. Owners who combine a ceramic coating or VTEK PPF with proper drying habits almost never see etched spots again.",
-          ar: "ثلاث عادات تقضي على معظم بقع الماء في قطر. أولاً، لا تدع الماء يجف على السيارة أبداً — جففها بالمنشفة بعد كل غسيل وتجنب الوقوف قرب مرشات الري. ثانياً، اغسل في الصباح الباكر أو المساء وفي الظل، حتى لا يتبخر الماء فوراً أثناء الغسيل. ثالثاً — وهو الأكثر فاعلية — امنح الطلاء طبقة حماية طاردة للماء. الطلاء السيراميكي مثل Autotriz REVO +15 (بسعر 250 ر.ق) يجعل الماء يتكوّر وينزلق قبل أن يتبخر مكانه، والسطح الأملس يتخلى عن أي رواسب تتكون بغسلة لطيفة.",
+          en: "Three habits eliminate most water spotting in Qatar. First, never let water dry on the car — towel-dry after every wash and avoid parking near irrigation sprinklers. Second, wash in the early morning or evening, in shade, so water does not flash-evaporate mid-wash. Third — and most effective — give the paint a sacrificial hydrophobic layer. A ceramic coating such as Autotriz REVO +15 ({{price:autotriz-revo-ceramic-coating}}) makes water bead and roll off before it can evaporate in place, and the slick surface releases any deposits that do form with a gentle wash. Owners who combine a ceramic coating or VTEK PPF with proper drying habits almost never see etched spots again.",
+          ar: "ثلاث عادات تقضي على معظم بقع الماء في قطر. أولاً، لا تدع الماء يجف على السيارة أبداً — جففها بالمنشفة بعد كل غسيل وتجنب الوقوف قرب مرشات الري. ثانياً، اغسل في الصباح الباكر أو المساء وفي الظل، حتى لا يتبخر الماء فوراً أثناء الغسيل. ثالثاً — وهو الأكثر فاعلية — امنح الطلاء طبقة حماية طاردة للماء. الطلاء السيراميكي مثل Autotriz REVO +15 (بسعر {{price:autotriz-revo-ceramic-coating|latn}}) يجعل الماء يتكوّر وينزلق قبل أن يتبخر مكانه، والسطح الأملس يتخلى عن أي رواسب تتكون بغسلة لطيفة.",
         },
       },
       {
@@ -1067,8 +1039,8 @@ export const ARTICLES: Article[] = [
           ar: "كل ما تحتاجه في مكان واحد في الدوحة",
         },
         body: {
-          en: "ABK Trading & Service in Mesaimeer stocks the full chain of water-spot solutions: pH-balanced shampoos, glass cleaners, finishing polishes, cutting compounds, PVA drying towels (QAR 18), and professional ceramic coatings. ABK supplies these detailing products and ceramic coatings as products only — we do not perform paint correction or apply ceramic coatings (our only installed service is VTEK PPF fitted at a partner centre in Doha). Message us on WhatsApp at +974 30838355 with a photo of your paint and we will recommend the exact product from our Doha stock.",
-          ar: "يوفر ABK للتجارة والخدمات في مسيمير سلسلة الحلول الكاملة لبقع الماء: شامبوهات متوازنة الحموضة، ومنظفات زجاج، وملمعات تشطيب، ومركبات قطع، ومناشف تجفيف PVA (بسعر 18 ر.ق)، وطلاءات سيراميكية احترافية. وتبيع ABK مستحضرات التلميع وطلاءات السيراميك كمنتجات فقط — لا نقدّم خدمة تصحيح الطلاء ولا تطبيق السيراميك (الخدمة الوحيدة التي نبيعها مع التركيب هي أفلام VTEK PPF لدى مركز شريك في الدوحة). راسلنا على واتساب +974 30838355 مع صورة لطلاء سيارتك وسنوصيك بالمنتج المناسب فوراً.",
+          en: "ABK Trading & Service in Mesaimeer supplies the full chain of water-spot solutions: pH-balanced shampoos, glass cleaners, finishing polishes, cutting compounds, PVA drying towels ({{price:premium-chamois-leather-towel}}), and professional ceramic coatings. ABK supplies these detailing products and ceramic coatings as products only — we do not perform paint correction or apply ceramic coatings (our only installed service is VTEK PPF fitted at a partner centre in Doha). Message us on WhatsApp at +974 30838355 with a photo of your paint and we will recommend the exact product from our Doha range.",
+          ar: "يوفر ABK للتجارة والخدمات في مسيمير سلسلة الحلول الكاملة لبقع الماء: شامبوهات متوازنة الحموضة، ومنظفات زجاج، وملمعات تشطيب، ومركبات قطع، ومناشف تجفيف PVA (بسعر {{price:premium-chamois-leather-towel|latn}})، وطلاءات سيراميكية احترافية. وتبيع ABK مستحضرات التلميع وطلاءات السيراميك كمنتجات فقط — لا نقدّم خدمة تصحيح الطلاء ولا تطبيق السيراميك (الخدمة الوحيدة التي نبيعها مع التركيب هي أفلام VTEK PPF لدى مركز شريك في الدوحة). راسلنا على واتساب +974 30838355 مع صورة لطلاء سيارتك وسنوصيك بالمنتج المناسب فوراً.",
         },
       },
     ],
@@ -1086,8 +1058,8 @@ export const ARTICLES: Article[] = [
         ar: "أزل البقع الكلسية واحمِ طلاء سيارتك من ماء الدوحة العسر",
       },
       body: {
-        en: "Send us a photo of your water spots on WhatsApp — we will recommend the exact Autotriz polish (from QAR 135), GrünesAuto pad (QAR 30), or REVO +15 nano-ceramic kit (QAR 250) in stock in Mesaimeer.",
-        ar: "أرسل صورة لبقع الماء على سيارتك عبر واتساب — وسنوصيك بملمع Autotriz المناسب (من 135 ر.ق) أو طقم النانو سيراميك REVO +15 (بسعر 250 ر.ق) المتوفر في مسيمير.",
+        en: "Send us a photo of your water spots on WhatsApp — we will recommend the exact Autotriz polish (from {{price:autotriz-ultimate-polish-302}}), GrünesAuto pad ({{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in}}), or REVO +15 nano-ceramic kit ({{price:autotriz-revo-ceramic-coating}}) sold in Mesaimeer.",
+        ar: "أرسل صورة لبقع الماء على سيارتك عبر واتساب — وسنوصيك بملمع Autotriz المناسب (من {{price:autotriz-ultimate-polish-302|latn}}) أو طقم النانو سيراميك REVO +15 (بسعر {{price:autotriz-revo-ceramic-coating|latn}}) الذي يُباع في مسيمير.",
       },
       primaryHref: "https://wa.me/97430838355?text=Hi%20ABK%2C%20I%20need%20a%20water%20spot%20remover%20or%20polish%20recommendation%20for%20my%20car%20in%20Qatar.",
       primaryLabel: { en: "Message Us on WhatsApp (+974 3083 8355)", ar: "تواصل عبر واتساب (+974 3083 8355)" },
@@ -1102,8 +1074,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف أزيل بقع الماء العسر المطبوعة على طلاء السيارة في قطر؟",
         },
         a: {
-          en: "Fresh mineral rings wash off with pH-balanced shampoo (Autotriz Nano Rich Foam) or Briller Glass Cleaner on windows. If Qatar's sun has baked the minerals into the clear coat, level the etching mechanically using Autotriz Ultimate Polish 302 (QAR 135) with a GrünesAuto foam pad (QAR 28–30), or Autotriz Extreme Cut 801 (1L: QAR 130) for deeper craters.",
-          ar: "البقع الحديثة تُزال بشامبو متوازن الحموضة (Autotriz Nano Rich Foam) أو منظف الزجاج Briller للنوافذ. أما البقع المحفورة بفعل الشمس فتُعالج بالتلميع الآلي باستخدام Autotriz Ultimate Polish 302 (بسعر 135 ر.ق) مع إسفنجة GrünesAuto (بسعر 28–30 ر.ق)، أو مركب القطع Extreme Cut 801 (1 لتر: 130 ر.ق) للبقع العميقة.",
+          en: "Fresh mineral rings wash off with pH-balanced shampoo (Autotriz Nano Rich Foam) or Briller Glass Cleaner on windows. If Qatar's sun has baked the minerals into the clear coat, level the etching mechanically using Autotriz Ultimate Polish 302 ({{price:autotriz-ultimate-polish-302}}) with a GrünesAuto foam pad ({{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in,grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in}}), or Autotriz Extreme Cut 801 (1L: {{price:autotriz-extreme-cut-801}}) for deeper craters.",
+          ar: "البقع الحديثة تُزال بشامبو متوازن الحموضة (Autotriz Nano Rich Foam) أو منظف الزجاج Briller للنوافذ. أما البقع المحفورة بفعل الشمس فتُعالج بالتلميع الآلي باستخدام Autotriz Ultimate Polish 302 (بسعر {{price:autotriz-ultimate-polish-302|latn}}) مع إسفنجة GrünesAuto (بسعر {{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in,grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in|latn}})، أو مركب القطع Extreme Cut 801 (1 لتر: {{price:autotriz-extreme-cut-801|latn}}) للبقع العميقة.",
         },
       },
       {
@@ -1112,8 +1084,8 @@ export const ARTICLES: Article[] = [
           ar: "هل يمنع الطلاء السيراميكي تكون بقع الماء في الدوحة؟",
         },
         a: {
-          en: "Yes. Applying a hydrophobic nano-ceramic coating like Autotriz REVO +15 (QAR 250) or 3D Matrix Hybrid (QAR 280) causes rinse water to bead and roll off before evaporating, preventing mineral rings from bonding to the clear coat.",
-          ar: "نعم، تطبيق طبقة نانو سيراميك طاردة للماء مثل Autotriz REVO +15 (بسعر 250 ر.ق) أو 3D Matrix Hybrid (بسعر 280 ر.ق) يجعل قطرات الماء تتكوّر وتنزلق قبل تبخرها، مما يمنع التصاق الأملاح بطبقة الكلير.",
+          en: "Yes. Applying a hydrophobic nano-ceramic coating like Autotriz REVO +15 ({{price:autotriz-revo-ceramic-coating}}) or 3D Matrix Hybrid ({{price:autotriz-3d-matrix-hybrid}}) causes rinse water to bead and roll off before evaporating, preventing mineral rings from bonding to the clear coat.",
+          ar: "نعم، تطبيق طبقة نانو سيراميك طاردة للماء مثل Autotriz REVO +15 (بسعر {{price:autotriz-revo-ceramic-coating|latn}}) أو 3D Matrix Hybrid (بسعر {{price:autotriz-3d-matrix-hybrid|latn}}) يجعل قطرات الماء تتكوّر وتنزلق قبل تبخرها، مما يمنع التصاق الأملاح بطبقة الكلير.",
         },
       },
       {
@@ -1122,8 +1094,8 @@ export const ARTICLES: Article[] = [
           ar: "ما أفضل منشفة لتجفيف السيارة في قطر بدون ترك أثر؟",
         },
         a: {
-          en: "ABK stocks high-absorbency PVA Synthetic Chamois Drying Towels (QAR 18) and 40×40cm / 40×60cm 380 GSM microfibre towels (QAR 8–10) in Mesaimeer, Doha to absorb rinse water before it flash-dries.",
-          ar: "توفر ABK مناشف التجفيف فائقة الامتصاص PVA Chamois (بسعر 18 ر.ق) ومناشف المايكروفايبر الاحترافية 380 GSM (بسعر 8–10 ر.ق) في معرض مسيمير لتجفيف الماء فوراً قبل تبخره.",
+          en: "ABK sells high-absorbency PVA Synthetic Chamois Drying Towels ({{price:premium-chamois-leather-towel}}) and 40×40cm / 40×60cm 380 GSM microfibre towels ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel}}) in Mesaimeer, Doha to absorb rinse water before it flash-dries.",
+          ar: "توفر ABK مناشف التجفيف فائقة الامتصاص PVA Chamois (بسعر {{price:premium-chamois-leather-towel|latn}}) ومناشف المايكروفايبر الاحترافية 380 GSM (بسعر {{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel|latn}}) في معرض مسيمير لتجفيف الماء فوراً قبل تبخره.",
         },
       },
     ],
@@ -1213,8 +1185,8 @@ export const ARTICLES: Article[] = [
         ar: "احمِ سيارتك من حرارة 50°م والأشعة فوق البنفسجية ورمل الطرق في الدوحة",
       },
       body: {
-        en: "Combine installed VTEK self-healing PPF (from QAR 899, fitted at a partner centre in Doha), VTEK Solar Armor window film rolls, and Autotriz nano-ceramic coating kits (from QAR 250; films and coatings sold as products only).",
-        ar: "اجمع بين تركيب أفلام الحماية VTEK PPF ذاتية المعالجة (من 899 ر.ق لدى مركز شريك في الدوحة) ورولات تظليل VTEK Solar Armor وأطقم النانو سيراميك Autotriz (من 250 ر.ق؛ تُباع الرولات والسيراميك كمنتجات فقط).",
+        en: "Combine installed VTEK self-healing PPF (from {{ppf:pro.front-end}}, fitted at a partner centre in Doha), VTEK Solar Armor window film rolls, and Autotriz nano-ceramic coating kits (from {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}; films and coatings sold as products only).",
+        ar: "اجمع بين تركيب أفلام الحماية VTEK PPF ذاتية المعالجة (من {{ppf:pro.front-end|latn}} لدى مركز شريك في الدوحة) ورولات تظليل VTEK Solar Armor وأطقم النانو سيراميك Autotriz (من {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}؛ تُباع الرولات والسيراميك كمنتجات فقط).",
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "Get Installed PPF Quote", ar: "احسب سعر تركيب PPF" },
@@ -1228,8 +1200,8 @@ export const ARTICLES: Article[] = [
           ar: "ما أفضل طريقة لحماية سيارة جديدة من حرارة صيف قطر التي تتجاوز 50°م؟",
         },
         a: {
-          en: "A three-layer defence works best in Doha: (1) VTEK Weather Armor TPU PPF on the partial front (from QAR 899) or full body (from QAR 3,999) to stop highway stone chips and sand abrasion; (2) Autotriz German nano-ceramic coating (kits from QAR 250) to prevent hard-water spots and UV oxidation; and (3) VTEK Solar Armor nano-ceramic window film on the rear side doors, with the QR 20 Traffic Department permit, to cut infrared cabin heat without signal interference.",
-          ar: "أفضل حماية في الدوحة تعتمد على ثلاث طبقات: (1) تركيب فيلم VTEK PPF على الواجهة الجزئية (من 899 ر.ق) أو الهيكل الكامل (من 3,999 ر.ق) لمنع ضربات الحصى وسافي الرمل؛ (2) تطبيق النانو سيراميك الألماني Autotriz (من 250 ر.ق للطقم) لمنع بقع الماء الكلسية؛ (3) فيلم VTEK Solar Armor على الأبواب الخلفية الجانبية بتصريح إدارة المرور (20 ريالاً) لتقليل حرارة الأشعة تحت الحمراء داخل المقصورة دون التأثير على الإشارات.",
+          en: "A three-layer defence works best in Doha: (1) VTEK Weather Armor TPU PPF on the partial front (from {{ppf:pro.front-end}}) or full body (from {{ppf:pro.full-body}}) to stop highway stone chips and sand abrasion; (2) Autotriz German nano-ceramic coating (kits from {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) to prevent hard-water spots and UV oxidation; and (3) VTEK Solar Armor nano-ceramic window film on the rear side doors, with the QR 20 Traffic Department permit, to cut infrared cabin heat without signal interference.",
+          ar: "أفضل حماية في الدوحة تعتمد على ثلاث طبقات: (1) تركيب فيلم VTEK PPF على الواجهة الجزئية (من {{ppf:pro.front-end|latn}}) أو الهيكل الكامل (من {{ppf:pro.full-body|latn}}) لمنع ضربات الحصى وسافي الرمل؛ (2) تطبيق النانو سيراميك الألماني Autotriz (من {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}} للطقم) لمنع بقع الماء الكلسية؛ (3) فيلم VTEK Solar Armor على الأبواب الخلفية الجانبية بتصريح إدارة المرور (20 ريالاً) لتقليل حرارة الأشعة تحت الحمراء داخل المقصورة دون التأثير على الإشارات.",
         },
       },
       {
@@ -1248,8 +1220,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف أمنع تشقق الإطارات وبهتان البلاستيك الخارجي في قطر؟",
         },
         a: {
-          en: "Apply a UV-blocking dressing like Briller Quick Tyre Shine after washing to keep rubber sidewalls supple, and use ABK Rejuvenate Plastic Restorer (Made in France, from QAR 50) to restore and seal faded exterior bumpers and trims.",
-          ar: "استخدم ملمع الإطارات الواقي من الأشعة فوق البنفسجية Briller Quick Tyre Shine بعد الغسيل لحماية المطاط من التشقق، واستخدم مجدد البلاستيك الفرنسي ABK Rejuvenate (ابتداءً من 50 ر.ق) لاستعادة وحماية الصدامات والأجزاء البلاستيكية.",
+          en: "Apply a UV-blocking dressing like Briller Quick Tyre Shine after washing to keep rubber sidewalls supple, and use ABK Rejuvenate Plastic Restorer (Made in France, from {{min:abk-rejuvenate-plastic-restorer,abk-rejuvenate-plastic-restorer-250ml,abk-rejuvenate-plastic-restorer-350ml,abk-rejuvenate-plastic-restorer-500ml}}) to restore and seal faded exterior bumpers and trims.",
+          ar: "استخدم ملمع الإطارات الواقي من الأشعة فوق البنفسجية Briller Quick Tyre Shine بعد الغسيل لحماية المطاط من التشقق، واستخدم مجدد البلاستيك الفرنسي ABK Rejuvenate (ابتداءً من {{min:abk-rejuvenate-plastic-restorer,abk-rejuvenate-plastic-restorer-250ml,abk-rejuvenate-plastic-restorer-350ml,abk-rejuvenate-plastic-restorer-500ml|latn}}) لاستعادة وحماية الصدامات والأجزاء البلاستيكية.",
         },
       },
     ],
@@ -1322,12 +1294,12 @@ export const ARTICLES: Article[] = [
             [
               { en: "Published Doha price at ABK", ar: "السعر المعلن لدى ABK في الدوحة" },
               {
-                en: `Installed from ${q(fromPrice("front-end"), "en")} (partial front) / ${q(fromPrice("full-body"), "en")} (full-body sedan)`,
-                ar: `شامل التركيب من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-body"), "ar")} للهيكل الكامل`,
+                en: `Installed from {{ppf:pro.front-end}} (partial front) / {{ppf:pro.full-body}} (full-body sedan)`,
+                ar: `شامل التركيب من {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-body}} للهيكل الكامل`,
               },
               {
-                en: "QAR 250–280 per 50 ml Autotriz kit (product only)",
-                ar: "250–280 ر.ق لطقم Autotriz سعة 50 مل (المنتج فقط)",
+                en: "{{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} per 50 ml Autotriz kit (product only)",
+                ar: "{{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}} لطقم Autotriz سعة 50 مل (المنتج فقط)",
               },
             ],
           ],
@@ -1354,8 +1326,8 @@ export const ARTICLES: Article[] = [
       {
         heading: { en: "The Best of Both Worlds: PPF + Ceramic", ar: "الأفضل من العالمين: الجمع بين PPF والسيراميك" },
         body: {
-          en: "Many car owners in Qatar combine both technologies strategically: installing VTEK PPF on the high-impact partial front (from QAR 899) or full front (from QAR 1,599) and applying an Autotriz German ceramic coating (kits QAR 250–280, product only) on the remaining unfilmed painted panels. For the filmed panels themselves, VTEK notes in its FAQ that standard silicone-based paint ceramics do not bond well to PPF; instead, maintain PPF with dedicated film-safe products such as Autotriz PPF Refresh (1L: QAR 130) and Autotriz Nano Rich Foam Shampoo (20L: QAR 450 promo). At ABK Trading & Service in Mesaimeer, we supply both installed VTEK PPF packages and genuine German Autotriz products so every panel gets the right chemistry.",
-          ar: "يجمع كثير من ملاك السيارات في قطر بين التقنيتين بذكاء: تركيب فيلم VTEK PPF على الواجهة الجزئية المعرضة للحصى (ابتداءً من 899 ر.ق) أو الواجهة الكاملة (من 1,599 ر.ق) وتطبيق النانو سيراميك الألماني Autotriz (أطقم 250–280 ر.ق، المنتج فقط) على باقي ألواح الطلاء غير المغلفة. أما الأسطح المغلفة بفيلم PPF فتوضح VTEK في أسئلتها الشائعة أن طلاءات السيراميك السيليكونية العادية لا تلتصق جيداً بالفيلم، لذا يُنصح بصيانتها بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (1 لتر: 130 ر.ق) وشامبو Autotriz Nano Rich Foam. توفر ABK في مسيمير باقات تركيب VTEK PPF وأطقم Autotriz الألمانية الأصلية معاً.",
+          en: "Many car owners in Qatar combine both technologies strategically: installing VTEK PPF on the high-impact partial front (from {{ppf:pro.front-end}}) or full front (from {{ppf:pro.full-front}}) and applying an Autotriz German ceramic coating (kits {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}, product only) on the remaining unfilmed painted panels. For the filmed panels themselves, VTEK notes in its FAQ that standard silicone-based paint ceramics do not bond well to PPF; instead, maintain PPF with dedicated film-safe products such as Autotriz PPF Refresh (1L: {{price:autotriz-ppf-refresh-1l}}) and Autotriz Nano Rich Foam Shampoo (20L: {{price:autotriz-rich-foam-shampoo}}{{sale:autotriz-rich-foam-shampoo}} promo{{/sale}}). At ABK Trading & Service in Mesaimeer, we supply both installed VTEK PPF packages and genuine German Autotriz products so every panel gets the right chemistry.",
+          ar: "يجمع كثير من ملاك السيارات في قطر بين التقنيتين بذكاء: تركيب فيلم VTEK PPF على الواجهة الجزئية المعرضة للحصى (ابتداءً من {{ppf:pro.front-end|latn}}) أو الواجهة الكاملة (من {{ppf:pro.full-front|latn}}) وتطبيق النانو سيراميك الألماني Autotriz (أطقم {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}، المنتج فقط) على باقي ألواح الطلاء غير المغلفة. أما الأسطح المغلفة بفيلم PPF فتوضح VTEK في أسئلتها الشائعة أن طلاءات السيراميك السيليكونية العادية لا تلتصق جيداً بالفيلم، لذا يُنصح بصيانتها بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (1 لتر: {{price:autotriz-ppf-refresh-1l|latn}}) وشامبو Autotriz Nano Rich Foam. توفر ABK في مسيمير باقات تركيب VTEK PPF وأطقم Autotriz الألمانية الأصلية معاً.",
         },
       },
     ],
@@ -1370,8 +1342,8 @@ export const ARTICLES: Article[] = [
     inlineCta: {
       badge: { en: "Compare Installed PPF & German Ceramic", ar: "قارن بين تركيب PPF وأطقم السيراميك الألماني" },
       title: {
-        en: "Get Partial Front VTEK PPF (from QAR 899) + Autotriz Ceramic (from QAR 250)",
-        ar: "احصل على حماية الواجهة الجزئية VTEK PPF (من 899 ر.ق) + سيراميك Autotriz (من 250 ر.ق)",
+        en: "Get Partial Front VTEK PPF (from {{ppf:pro.front-end}}) + Autotriz Ceramic (from {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}})",
+        ar: "احصل على حماية الواجهة الجزئية VTEK PPF (من {{ppf:pro.front-end|latn}}) + سيراميك Autotriz (من {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}})",
       },
       body: {
         en: "Can't decide between PPF and ceramic coating? The smartest value combo in Doha is installing VTEK PPF on high-impact front panels and coating the rest of the body with genuine Autotriz ceramic.",
@@ -1380,7 +1352,7 @@ export const ARTICLES: Article[] = [
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "Build Installed PPF Quote", ar: "احسب سعر تركيب PPF" },
       secondaryHref: "/b2c/categories/ceramic",
-      secondaryLabel: { en: "Shop Autotriz Ceramic Kits (QAR 250–280)", ar: "تصفح أطقم سيراميك Autotriz" },
+      secondaryLabel: { en: "Shop Autotriz Ceramic Kits ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}})", ar: "تصفح أطقم سيراميك Autotriz" },
     },
     faqs: [
       {
@@ -1399,8 +1371,8 @@ export const ARTICLES: Article[] = [
           ar: "هل يمكن الجمع بين فيلم PPF والطلاء السيراميكي على نفس السيارة؟",
         },
         a: {
-          en: "Yes — the most effective setup is installing VTEK PPF on high-impact front panels (from QAR 899 partial front or QAR 1,599 full front) and applying an Autotriz ceramic coating (QAR 250–280 kit) on the unfilmed panels. On the PPF itself, VTEK recommends PPF-specific maintenance products such as Autotriz PPF Refresh (QAR 130) rather than standard silicone paint ceramics.",
-          ar: "نعم — الحل الأمثل هو تركيب فيلم VTEK PPF على الواجهة الأمامية (من 899 ر.ق للواجهة الجزئية أو 1,599 ر.ق للواجهة الكاملة) وتطبيق سيراميك Autotriz (بسعر 250–280 ر.ق للطقم) على باقي الألواح غير المغلفة. أما سطح الفيلم نفسه فتوصي VTEK بصيانته بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (بسعر 130 ر.ق) بدلاً من السيراميك السيليكوني العادي.",
+          en: "Yes — the most effective setup is installing VTEK PPF on high-impact front panels (from {{ppf:pro.front-end}} partial front or {{ppf:pro.full-front}} full front) and applying an Autotriz ceramic coating ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} kit) on the unfilmed panels. On the PPF itself, VTEK recommends PPF-specific maintenance products such as Autotriz PPF Refresh ({{price:autotriz-ppf-refresh-1l}}) rather than standard silicone paint ceramics.",
+          ar: "نعم — الحل الأمثل هو تركيب فيلم VTEK PPF على الواجهة الأمامية (من {{ppf:pro.front-end|latn}} للواجهة الجزئية أو {{ppf:pro.full-front|latn}} للواجهة الكاملة) وتطبيق سيراميك Autotriz (بسعر {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}} للطقم) على باقي الألواح غير المغلفة. أما سطح الفيلم نفسه فتوصي VTEK بصيانته بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (بسعر {{price:autotriz-ppf-refresh-1l|latn}}) بدلاً من السيراميك السيليكوني العادي.",
         },
       },
       {
@@ -1409,8 +1381,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف يقارن سعر PPF بسعر الطلاء السيراميكي في الدوحة؟",
         },
         a: {
-          en: "Installed VTEK PPF at ABK starts at QAR 899 for a partial front kit, QAR 1,599 for full front, and QAR 3,999 for full body (10-year warranty). By ABK's estimate, studio ceramic coating in Doha costs QAR 800–2,500, while genuine Autotriz ceramic kits sold directly at ABK's Mesaimeer showroom cost QAR 250–280.",
-          ar: "يبدأ تركيب فيلم VTEK PPF لدى ABK من 899 ر.ق للواجهة الجزئية و1,599 ر.ق للواجهة الكاملة و3,999 ر.ق للهيكل الكامل (ضمان 10 سنوات). بينما يتراوح تطبيق السيراميك في المراكز بحسب تقدير ABK بين 800 و2,500 ر.ق، وتُباع أطقم السيراميك الألماني الأصلي Autotriz مباشرة في معرض ABK بمسيمير بسعر 250–280 ر.ق.",
+          en: "Installed VTEK PPF at ABK starts at {{ppf:pro.front-end}} for a partial front kit, {{ppf:pro.full-front}} for full front, and {{ppf:pro.full-body}} for full body (10-year warranty). By ABK's estimate, studio ceramic coating in Doha costs QAR 800–2,500, while genuine Autotriz ceramic kits sold directly at ABK's Mesaimeer showroom cost {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}.",
+          ar: "يبدأ تركيب فيلم VTEK PPF لدى ABK من {{ppf:pro.front-end|latn}} للواجهة الجزئية و{{ppf:pro.full-front|latn}} للواجهة الكاملة و{{ppf:pro.full-body|latn}} للهيكل الكامل (ضمان 10 سنوات). بينما يتراوح تطبيق السيراميك في المراكز بحسب تقدير ABK بين 800 و2,500 ر.ق، وتُباع أطقم السيراميك الألماني الأصلي Autotriz مباشرة في معرض ABK بمسيمير بسعر {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}.",
         },
       },
     ],
@@ -1469,15 +1441,15 @@ export const ARTICLES: Article[] = [
           label: { en: "Compare car shampoos and pack sizes", ar: "قارن أنواع شامبو السيارات وأحجام العبوات" },
         },
         body: {
-          en: "A quality car shampoo is the most-used product in any detailing kit. In Qatar, you need a pH-balanced formula that cleans effectively without stripping wax, sealant, or ceramic coating protection. Autotriz Nano Rich Foam Shampoo (20L drum: QAR 450 promo, was QAR 500; 1:80 dilution) produces thick, lubricating snow foam engineered to renew PPF and ceramic topcoats while lifting sand safely. Briller Wash & Wax (20L drum: QAR 350 promo, was QAR 400; 1:50 dilution) combines cleaning and gloss protection in one step for commercial bays, while Insta Finish Wash & Wax (473 ml: QAR 45) gives home detailers a ready-portioned USA concentrate. All three are stocked in Mesaimeer, Doha.",
-          ar: "شامبو السيارات عالي الجودة هو المنتج الأكثر استخداماً في أي مجموعة عناية أو مغسلة سيارات. في قطر، تحتاج إلى تركيبة متوازنة الحموضة تنظف بفعالية دون إزالة الشمع أو طبقة النانو سيراميك. ينتج شامبو Autotriz Nano Rich Foam (برميل 20 لتر بسعر عرض 450 ر.ق بدلاً من 500 ر.ق؛ تخفيف 1:80) رغوة كثيفة تجدد طبقة PPF والسيراميك وترفع الرمل بأمان. ويجمع شامبو Briller Wash & Wax (برميل 20 لتر بسعر عرض 350 ر.ق بدلاً من 400 ر.ق؛ تخفيف 1:50) بين التنظيف والتشميع في خطوة واحدة، كما يتوفر شامبو Insta Finish Wash & Wax الأمريكي (473 مل: 45 ر.ق) للعناية المنزلية في معرض ABK بمسيمير.",
+          en: "A quality car shampoo is the most-used product in any detailing kit. In Qatar, you need a pH-balanced formula that cleans effectively without stripping wax, sealant, or ceramic coating protection. Autotriz Nano Rich Foam Shampoo (20L drum: {{price:autotriz-rich-foam-shampoo}}{{sale:autotriz-rich-foam-shampoo}} promo{{/sale}}{{sale:autotriz-rich-foam-shampoo}}, was {{was:autotriz-rich-foam-shampoo}}{{/sale}}; 1:80 dilution) produces thick, lubricating snow foam engineered to renew PPF and ceramic topcoats while lifting sand safely. Briller Wash & Wax (20L drum: {{price:briller-wash-and-wax}}{{sale:briller-wash-and-wax}} promo{{/sale}}{{sale:briller-wash-and-wax}}, was {{was:briller-wash-and-wax}}{{/sale}}; 1:50 dilution) combines cleaning and gloss protection in one step for commercial bays, while Insta Finish Wash & Wax (473 ml: {{price:insta-finish-wash-and-wax}}) gives home detailers a ready-portioned USA concentrate. All three are sold in Mesaimeer, Doha.",
+          ar: "شامبو السيارات عالي الجودة هو المنتج الأكثر استخداماً في أي مجموعة عناية أو مغسلة سيارات. في قطر، تحتاج إلى تركيبة متوازنة الحموضة تنظف بفعالية دون إزالة الشمع أو طبقة النانو سيراميك. ينتج شامبو Autotriz Nano Rich Foam (برميل 20 لتر بسعر {{sale:autotriz-rich-foam-shampoo}}عرض {{/sale}}{{price:autotriz-rich-foam-shampoo|latn}}{{sale:autotriz-rich-foam-shampoo}} بدلاً من {{was:autotriz-rich-foam-shampoo|latn}}{{/sale}}؛ تخفيف 1:80) رغوة كثيفة تجدد طبقة PPF والسيراميك وترفع الرمل بأمان. ويجمع شامبو Briller Wash & Wax (برميل 20 لتر بسعر {{sale:briller-wash-and-wax}}عرض {{/sale}}{{price:briller-wash-and-wax|latn}}{{sale:briller-wash-and-wax}} بدلاً من {{was:briller-wash-and-wax|latn}}{{/sale}}؛ تخفيف 1:50) بين التنظيف والتشميع في خطوة واحدة، كما يُباع شامبو Insta Finish Wash & Wax الأمريكي (473 مل: {{price:insta-finish-wash-and-wax|latn}}) للعناية المنزلية في معرض ABK بمسيمير.",
         },
       },
       {
         heading: { en: "Polishing Compounds: Restoring Paint to Showroom Condition", ar: "مركبات التلميع وإسفنجات القص: استعادة الطلاء لحالة المعرض" },
         body: {
-          en: "Qatar's sand and dust cause micro-scratches and swirl marks that dull paint over time. Polishing compounds remove these imperfections by levelling the clear coat. Autotriz Heavy Cut 901 (QAR 130) and Extreme Cut 801 (1L: QAR 130) are professional German cutting compounds that remove deep scratches, P1500 sanding marks, and severe oxidation. Autotriz Power Cut 701 (4L: QAR 280) and One Step Finish (4L: QAR 265) handle medium defects, while Autotriz Ultimate Polish 302 (QAR 135) restores hologram-free clarity. Pair them with GrünesAuto 6-inch German foam pads (DA: QAR 30 | Rotary: QAR 28 across Step 1, 2, 3) or the Autotriz 8-inch Single-Sided Wool Pad (QAR 40).",
-          ar: "يتسبب رمل وغبار قطر في خدوش دقيقة ودوائر غسيل تُبهت لمعة الطلاء بمرور الوقت، وتزيل مركبات التلميع الاحترافية هذه العيوب عبر تسوية طبقة الكلير. يُعد Autotriz Heavy Cut 901 (130 ر.ق) وExtreme Cut 801 (عبوة 1 لتر: 130 ر.ق) من أقوى مركبات القطع الألمانية لإزالة الخدوش العميقة والأكسدة، بينما يعالج Power Cut 701 (عبوة 4 لتر: 280 ر.ق) وOne Step Finish (عبوة 4 لتر: 265 ر.ق) العيوب المتوسطة، ويمنح ملمع التشطيب Autotriz Ultimate Polish 302 (بسعر 135 ر.ق) لمعاناً خالياً من الهولوجرام مع إسفنجات GrünesAuto الألمانية مقاس 6 بوصة (أجهزة DA: 30 ر.ق | أجهزة Rotary: 28 ر.ق) أو وسادة الصوف المفردة من Autotriz مقاس 8 إنش (40 ر.ق).",
+          en: "Qatar's sand and dust cause micro-scratches and swirl marks that dull paint over time. Polishing compounds remove these imperfections by levelling the clear coat. Autotriz Heavy Cut 901 ({{price:autotriz-heavy-cut-901}}) and Extreme Cut 801 (1L: {{price:autotriz-extreme-cut-801}}) are professional German cutting compounds that remove deep scratches, P1500 sanding marks, and severe oxidation. Autotriz Power Cut 701 (4L: {{price:autotriz-power-cut-701}}) and One Step Finish (4L: {{price:autotriz-one-step-finish}}) handle medium defects, while Autotriz Ultimate Polish 302 ({{price:autotriz-ultimate-polish-302}}) restores hologram-free clarity. Pair them with GrünesAuto 6-inch German foam pads (DA: {{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in}} | Rotary: {{range:grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in}} across Step 1, 2, 3) or the Autotriz 8-inch Single-Sided Wool Pad ({{price:autotriz-wool-pad-8in}}).",
+          ar: "يتسبب رمل وغبار قطر في خدوش دقيقة ودوائر غسيل تُبهت لمعة الطلاء بمرور الوقت، وتزيل مركبات التلميع الاحترافية هذه العيوب عبر تسوية طبقة الكلير. يُعد Autotriz Heavy Cut 901 ({{price:autotriz-heavy-cut-901|latn}}) وExtreme Cut 801 (عبوة 1 لتر: {{price:autotriz-extreme-cut-801|latn}}) من أقوى مركبات القطع الألمانية لإزالة الخدوش العميقة والأكسدة، بينما يعالج Power Cut 701 (عبوة 4 لتر: {{price:autotriz-power-cut-701|latn}}) وOne Step Finish (عبوة 4 لتر: {{price:autotriz-one-step-finish|latn}}) العيوب المتوسطة، ويمنح ملمع التشطيب Autotriz Ultimate Polish 302 (بسعر {{price:autotriz-ultimate-polish-302|latn}}) لمعاناً خالياً من الهولوجرام مع إسفنجات GrünesAuto الألمانية مقاس 6 بوصة (أجهزة DA: {{range:grunes-auto-pad-step1-da-6in,grunes-auto-pad-step2-da-6in,grunes-auto-pad-step3-da-6in|latn}} | أجهزة Rotary: {{range:grunes-auto-pad-step1-rotary-6in,grunes-auto-pad-step2-rotary-6in,grunes-auto-pad-step3-rotary-6in|latn}}) أو وسادة الصوف المفردة من Autotriz مقاس 8 إنش ({{price:autotriz-wool-pad-8in|latn}}).",
         },
       },
       {
@@ -1487,8 +1459,8 @@ export const ARTICLES: Article[] = [
           label: { en: "Shop waxes and trim dressings", ar: "تسوّق الشمع ومنتجات العناية بالبلاستيك" },
         },
         body: {
-          en: "Qatar's intense UV radiation degrades tyre rubber and exterior plastic trim, causing grey fading and sidewall cracking. Regular application of Briller Quick Tyre Shine (20L aqua-based drum: QAR 280) or Getsun / Smart Car Tyre Shine aerosols (QAR 15) protects rubber against UV damage, while ABK Rejuvenate Plastic Restorer (Made in France, from QAR 50 for 60ml up to QAR 280 for 500ml) revives sun-bleached bumpers and trims for up to 6 months. For wheels and engine bays, Briller Alloy Rim Cleaner (20L: QAR 300 promo, was QAR 350), Autotriz Hyper Wheel Cleaner (20L: QAR 400), Briller Heavy Duty Degreaser (20L: QAR 300), and Getsun Engine Cleaner Foam Spray (QAR 15) dissolve baked-on brake dust and grease.",
-          ar: "تُتلف الأشعة فوق البنفسجية الشديدة في قطر مطاط الإطارات والأجزاء البلاستيكية الخارجية. يحمي ملمع الإطارات المائي Briller Quick Tyre Shine (برميل 20 لتر: 280 ر.ق) وبخاخات Getsun وSmart Car (بسعر 15 ر.ق) الجوانب المطاطية من التشقق، بينما يعيد مجدد البلاستيك الفرنسي ABK Rejuvenate (من 50 ر.ق لعبوة 60 مل حتى 280 ر.ق لعبوة 500 مل) اللون الأصلي للصدامات الباهتة لمدة تصل إلى 6 أشهر. ولتنظيف الجنوط والمحركات، يزيل منظف الجنوط Briller Alloy Rim Cleaner (برميل 20 لتر بسعر عرض 300 ر.ق بدلاً من 350 ر.ق) وAutotriz Hyper Wheel Cleaner (400 ر.ق) ومزيل الشحوم Briller Heavy Duty Degreaser (300 ر.ق) وبخاخ المحرك Getsun (15 ر.ق) أصعب تراكمات غبار الفرامل والزيوت.",
+          en: "Qatar's intense UV radiation degrades tyre rubber and exterior plastic trim, causing grey fading and sidewall cracking. Regular application of Briller Quick Tyre Shine (20L aqua-based drum: {{price:briller-quick-tyre-shine}}) or Getsun / Smart Car Tyre Shine aerosols ({{range:getsun-tire-shine,smart-car-tyre-foam}}) protects rubber against UV damage, while ABK Rejuvenate Plastic Restorer (Made in France, from {{price:abk-rejuvenate-plastic-restorer}} for 60ml up to {{price:abk-rejuvenate-plastic-restorer-500ml}} for 500ml) revives sun-bleached bumpers and trims for up to 6 months. For wheels and engine bays, Briller Alloy Rim Cleaner (20L: {{price:briller-alloy-rim-cleaner}}{{sale:briller-alloy-rim-cleaner}} promo{{/sale}}{{sale:briller-alloy-rim-cleaner}}, was {{was:briller-alloy-rim-cleaner}}{{/sale}}), Autotriz Hyper Wheel Cleaner (20L: {{price:autotriz-hyper-wheel-cleaner}}), Briller Heavy Duty Degreaser (20L: {{price:briller-heavy-duty-degreaser}}), and Getsun Engine Cleaner Foam Spray ({{price:getsun-foam-out-engine-degreaser}}) dissolve baked-on brake dust and grease.",
+          ar: "تُتلف الأشعة فوق البنفسجية الشديدة في قطر مطاط الإطارات والأجزاء البلاستيكية الخارجية. يحمي ملمع الإطارات المائي Briller Quick Tyre Shine (برميل 20 لتر: {{price:briller-quick-tyre-shine|latn}}) وبخاخات Getsun وSmart Car (بسعر {{range:getsun-tire-shine,smart-car-tyre-foam|latn}}) الجوانب المطاطية من التشقق، بينما يعيد مجدد البلاستيك الفرنسي ABK Rejuvenate (من {{price:abk-rejuvenate-plastic-restorer|latn}} لعبوة 60 مل حتى {{price:abk-rejuvenate-plastic-restorer-500ml|latn}} لعبوة 500 مل) اللون الأصلي للصدامات الباهتة لمدة تصل إلى 6 أشهر. ولتنظيف الجنوط والمحركات، يزيل منظف الجنوط Briller Alloy Rim Cleaner (برميل 20 لتر بسعر {{sale:briller-alloy-rim-cleaner}}عرض {{/sale}}{{price:briller-alloy-rim-cleaner|latn}}{{sale:briller-alloy-rim-cleaner}} بدلاً من {{was:briller-alloy-rim-cleaner|latn}}{{/sale}}) وAutotriz Hyper Wheel Cleaner ({{price:autotriz-hyper-wheel-cleaner|latn}}) ومزيل الشحوم Briller Heavy Duty Degreaser ({{price:briller-heavy-duty-degreaser|latn}}) وبخاخ المحرك Getsun ({{price:getsun-foam-out-engine-degreaser|latn}}) أصعب تراكمات غبار الفرامل والزيوت.",
         },
       },
       {
@@ -1497,8 +1469,8 @@ export const ARTICLES: Article[] = [
           ar: "موردو مواد ومستلزمات تلميع وغسيل السيارات في قطر (تجزئة وجملة)",
         },
         body: {
-          en: "Whether you are searching for car detailing material suppliers in Qatar to equip a commercial car wash, a detailing studio, or your own garage, ABK Trading & Service in Mesaimeer, Doha lists 64 products (58 stocked or special-order SKUs plus 6 upcoming VORQN LABS films) directly from authorized brand supply chains. Commercial workshops can order 20L chemical drums (Briller and Autotriz shampoos, APCs, degreasers, glass cleaners, wheel cleaners, and dressings from QAR 265–500), VTEK Weather Armor PPF and Solar Armor window film master rolls, high-pressure foam guns (QAR 180), microfibre towels (QAR 8–10), and masking tapes (QAR 2.5–3.5) with fast delivery across Doha, Al Rayyan, Lusail, Al Wakrah, and Al Khor (confirmed per order on WhatsApp) or free Mesaimeer showroom pickup. Visit our Mesaimeer showroom Saturday to Thursday (10:00–13:00 and 16:00–22:00) or message +974 3083 8355 on WhatsApp.",
-          ar: "سواء كنت تبحث عن موردي مواد تلميع وغسيل السيارات في قطر لتجهيز مغسلة سيارات تجارية أو مركز عناية وتلميع أو كراجك الخاص، تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة 64 منتجاً (58 صنفاً متوفراً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) مباشرة من قنوات التوريد المعتمدة. يمكن للمراكز والمغاسل طلب براميل 20 لتر الاقتصادية (شامبوهات ومنظفات ومزيلات شحوم وملمعات Briller وAutotriz من 265 إلى 500 ر.ق)، ورولات أفلام الحماية والتظليل VTEK، ومسدسات الرغوة (180 ر.ق)، ومناشف المايكروفايبر (8–10 ر.ق) مع توصيل سريع لجميع مناطق الدوحة والريان ولوسيل والوكرة والخور (يُؤكَّد عبر واتساب) أو استلام مجاني من المعرض. تفضل بزيارة معرضنا في مسيمير أو تواصل عبر واتساب 30838355 974+.",
+          en: "Whether you are searching for car detailing material suppliers in Qatar to equip a commercial car wash, a detailing studio, or your own garage, ABK Trading & Service in Mesaimeer, Doha lists 64 products (58 regular or special-order SKUs plus 6 upcoming VORQN LABS films) directly from authorized brand supply chains. Commercial workshops can order 20L chemical drums (Briller and Autotriz shampoos, APCs, degreasers, glass cleaners, wheel cleaners, and dressings from {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), VTEK Weather Armor PPF and Solar Armor window film master rolls, high-pressure foam guns ({{price:autotriz-foam-gun}}), microfibre towels ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel}}), and masking tapes ({{range:fast-masking-tape,fast-masking-tape-2inch}}) with fast delivery across Doha, Al Rayyan, Lusail, Al Wakrah, and Al Khor (confirmed per order on WhatsApp) or free Mesaimeer showroom pickup. Visit our Mesaimeer showroom Saturday to Thursday (10:00–13:00 and 16:00–22:00) or message +974 3083 8355 on WhatsApp.",
+          ar: "سواء كنت تبحث عن موردي مواد تلميع وغسيل السيارات في قطر لتجهيز مغسلة سيارات تجارية أو مركز عناية وتلميع أو كراجك الخاص، تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة 64 منتجاً (58 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) مباشرة من قنوات التوريد المعتمدة. يمكن للمراكز والمغاسل طلب براميل 20 لتر الاقتصادية (شامبوهات ومنظفات ومزيلات شحوم وملمعات Briller وAutotriz من {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn|sep= إلى }})، ورولات أفلام الحماية والتظليل VTEK، ومسدسات الرغوة ({{price:autotriz-foam-gun|latn}})، ومناشف المايكروفايبر ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel|latn}}) مع توصيل سريع لجميع مناطق الدوحة والريان ولوسيل والوكرة والخور (يُؤكَّد عبر واتساب) أو استلام مجاني من المعرض. تفضل بزيارة معرضنا في مسيمير أو تواصل عبر واتساب 30838355 974+.",
         },
       },
     ],
@@ -1531,8 +1503,8 @@ export const ARTICLES: Article[] = [
           ar: "أين يمكنني شراء مواد تلميع وغسيل السيارات بالجملة في قطر؟",
         },
         a: {
-          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 70, Street 1306, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (58 stocked or special-order SKUs plus 6 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums (QAR 265–500), German polishing compounds, GrünesAuto foam pads, and VTEK PPF and window film rolls.",
-          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (58 صنفاً متوفراً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر 265–500 ر.ق)، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، ورولات أفلام الحماية والتظليل VTEK.",
+          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 70, Street 1306, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (58 regular or special-order SKUs plus 6 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums ({{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), German polishing compounds, GrünesAuto foam pads, and VTEK PPF and window film rolls.",
+          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (58 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 6 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn}})، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، ورولات أفلام الحماية والتظليل VTEK.",
         },
       },
       {
@@ -1547,12 +1519,12 @@ export const ARTICLES: Article[] = [
       },
       {
         q: {
-          en: "What 20L bulk chemical drums are in stock for Qatar car washes?",
-          ar: "ما هي براميل 20 لتر المتوفرة للمغاسل ومراكز التلميع في قطر؟",
+          en: "What 20L bulk chemical drums are sold for Qatar car washes?",
+          ar: "ما هي براميل 20 لتر التي تُباع للمغاسل ومراكز التلميع في قطر؟",
         },
         a: {
-          en: "ABK stocks ten 20L workshop drums in Doha: Autotriz Nano Rich Foam Shampoo (QAR 450 promo), Autotriz Hyper Wheel Cleaner (QAR 400), Autotriz PPF Gel (QAR 500), Briller Wash & Wax (QAR 350 promo), Briller Multipurpose Cleaner APC (QAR 350 promo), Briller Heavy Duty Degreaser (QAR 300), Briller Alloy Rim Cleaner (QAR 300 promo), Briller Glass Cleaner (QAR 265), Briller Quick Tyre Shine (QAR 280), and Briller Quick Dressing (QAR 450).",
-          ar: "توفر ABK عشرة براميل سعة 20 لتر في الدوحة: شامبو Autotriz Nano Rich Foam (عرض 450 ر.ق)، ومنظف الجنوط Autotriz Hyper Wheel Cleaner (400 ر.ق)، وجل الأفلام Autotriz PPF Gel (500 ر.ق)، وشامبو Briller Wash & Wax (عرض 350 ر.ق)، والمنظف الشامل Briller APC (عرض 350 ر.ق)، ومزيل الشحوم القوي (300 ر.ق)، ومنظف الجنوط Briller Alloy Rim Cleaner (عرض 300 ر.ق)، ومنظف الزجاج (265 ر.ق)، وملمع الإطارات Quick Tyre Shine (280 ر.ق)، وملمع البلاستيك والمقصورة Quick Dressing (450 ر.ق).",
+          en: "ABK sells ten 20L workshop drums in Doha: Autotriz Nano Rich Foam Shampoo ({{price:autotriz-rich-foam-shampoo}}{{sale:autotriz-rich-foam-shampoo}} promo{{/sale}}), Autotriz Hyper Wheel Cleaner ({{price:autotriz-hyper-wheel-cleaner}}), Autotriz PPF Gel ({{price:autotriz-ppf-gel-20l}}), Briller Wash & Wax ({{price:briller-wash-and-wax}}{{sale:briller-wash-and-wax}} promo{{/sale}}), Briller Multipurpose Cleaner APC ({{price:briller-multipurpose-cleaner}}{{sale:briller-multipurpose-cleaner}} promo{{/sale}}), Briller Heavy Duty Degreaser ({{price:briller-heavy-duty-degreaser}}), Briller Alloy Rim Cleaner ({{price:briller-alloy-rim-cleaner}}{{sale:briller-alloy-rim-cleaner}} promo{{/sale}}), Briller Glass Cleaner ({{price:briller-glass-cleaner}}), Briller Quick Tyre Shine ({{price:briller-quick-tyre-shine}}), and Briller Quick Dressing ({{price:briller-quick-dressing}}).",
+          ar: "توفر ABK عشرة براميل سعة 20 لتر في الدوحة: شامبو Autotriz Nano Rich Foam ({{sale:autotriz-rich-foam-shampoo}}عرض {{/sale}}{{price:autotriz-rich-foam-shampoo|latn}})، ومنظف الجنوط Autotriz Hyper Wheel Cleaner ({{price:autotriz-hyper-wheel-cleaner|latn}})، وجل الأفلام Autotriz PPF Gel ({{price:autotriz-ppf-gel-20l|latn}})، وشامبو Briller Wash & Wax ({{sale:briller-wash-and-wax}}عرض {{/sale}}{{price:briller-wash-and-wax|latn}})، والمنظف الشامل Briller APC ({{sale:briller-multipurpose-cleaner}}عرض {{/sale}}{{price:briller-multipurpose-cleaner|latn}})، ومزيل الشحوم القوي ({{price:briller-heavy-duty-degreaser|latn}})، ومنظف الجنوط Briller Alloy Rim Cleaner ({{sale:briller-alloy-rim-cleaner}}عرض {{/sale}}{{price:briller-alloy-rim-cleaner|latn}})، ومنظف الزجاج ({{price:briller-glass-cleaner|latn}})، وملمع الإطارات Quick Tyre Shine ({{price:briller-quick-tyre-shine|latn}})، وملمع البلاستيك والمقصورة Quick Dressing ({{price:briller-quick-dressing|latn}}).",
         },
       },
     ],
@@ -1617,8 +1589,8 @@ export const ARTICLES: Article[] = [
           ar: "الأسعار: ما تنشره مراكز التركيب في الدوحة",
         },
         body: {
-          en: `Few Doha installers publish PPF prices. White Crown Care lists PPF from QAR 2,500 for the front end and QAR 6,999 for the full car (CROWN ULTRA bundled with other services). Trust Car Care lists front-end protection from QAR 1,500 and full body from QAR 5,500 after a free inspection at Salwa Road and Mawater City. ProDip starts from QAR 5,500 depending on coverage and body size (all read 21 December 2026). ABK publishes fixed installed prices for VTEK film: ${q(fromPrice("front-end"), "en")} for a partial front kit, ${q(fromPrice("full-front"), "en")} for a full front and ${q(fromPrice("full-body"), "en")} for a full-body sedan, supplied from ABK's stock and fitted by a VTEK-authorised partner centre in Doha. Compare what is included (film brand, warranty term, coverage, extras) rather than the headline figure.`,
-          ar: `قليل من مراكز التركيب في الدوحة ينشر أسعار PPF. تذكر White Crown Care أسعاراً تبدأ من 2,500 ر.ق للواجهة الأمامية ومن 6,999 ر.ق للسيارة كاملة (فيلم CROWN ULTRA ضمن باقات تشمل خدمات أخرى). وتذكر Trust Car Care أسعاراً تبدأ من 1,500 ر.ق للواجهة الأمامية ومن 5,500 ر.ق للهيكل الكامل بعد فحص مجاني في فرعي طريق سلوى ومدينة مواتر. وتبدأ أسعار ProDip من 5,500 ر.ق بحسب التغطية وحجم السيارة (قُرئت جميعها في 21 ديسمبر 2026). وتنشر ABK أسعاراً ثابتة للتركيب بفيلم VTEK: ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(fromPrice("full-front"), "ar")} للواجهة الكاملة و${q(fromPrice("full-body"), "ar")} للهيكل الكامل لسيارة السيدان، من مخزون ABK وبتركيب في مركز شريك معتمد من VTEK في الدوحة. قارن ما تتضمنه الباقة (علامة الفيلم ومدة الضمان والتغطية والإضافات) لا الرقم الأول فقط.`,
+          en: `Few Doha installers publish PPF prices. White Crown Care lists PPF from QAR 2,500 for the front end and QAR 6,999 for the full car (CROWN ULTRA bundled with other services). Trust Car Care lists front-end protection from QAR 1,500 and full body from QAR 5,500 after a free inspection at Salwa Road and Mawater City. ProDip starts from QAR 5,500 depending on coverage and body size (all read 21 December 2026). ABK publishes fixed installed prices for VTEK film: {{ppf:pro.front-end}} for a partial front kit, {{ppf:pro.full-front}} for a full front and {{ppf:pro.full-body}} for a full-body sedan, supplied from ABK's stock and fitted by a VTEK-authorised partner centre in Doha. Compare what is included (film brand, warranty term, coverage, extras) rather than the headline figure.`,
+          ar: `قليل من مراكز التركيب في الدوحة ينشر أسعار PPF. تذكر White Crown Care أسعاراً تبدأ من 2,500 ر.ق للواجهة الأمامية ومن 6,999 ر.ق للسيارة كاملة (فيلم CROWN ULTRA ضمن باقات تشمل خدمات أخرى). وتذكر Trust Car Care أسعاراً تبدأ من 1,500 ر.ق للواجهة الأمامية ومن 5,500 ر.ق للهيكل الكامل بعد فحص مجاني في فرعي طريق سلوى ومدينة مواتر. وتبدأ أسعار ProDip من 5,500 ر.ق بحسب التغطية وحجم السيارة (قُرئت جميعها في 21 ديسمبر 2026). وتنشر ABK أسعاراً ثابتة للتركيب بفيلم VTEK: {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-front}} للواجهة الكاملة و{{ppf:pro.full-body}} للهيكل الكامل لسيارة السيدان، من مخزون ABK وبتركيب في مركز شريك معتمد من VTEK في الدوحة. قارن ما تتضمنه الباقة (علامة الفيلم ومدة الضمان والتغطية والإضافات) لا الرقم الأول فقط.`,
         },
       },
       {
@@ -1642,8 +1614,8 @@ export const ARTICLES: Article[] = [
     inlineCta: {
       badge: { en: "Authorized VTEK Installation in Doha", ar: "تركيب VTEK معتمد في الدوحة" },
       title: {
-        en: "Book Fixed-Price VTEK PPF Installation (From QAR 899)",
-        ar: "احجز تركيب VTEK PPF بسعر ثابت (من 899 ر.ق)",
+        en: "Book Fixed-Price VTEK PPF Installation (From {{ppf:pro.front-end}})",
+        ar: "احجز تركيب VTEK PPF بسعر ثابت (من {{ppf:pro.front-end|latn}})",
       },
       body: {
         en: `Every ABK installation uses genuine VTEK Weather Armor film from our own distributor stock, with a ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration on VTEK's NFC e-Warranty and a 12-month fitting guarantee.`,
@@ -1716,8 +1688,8 @@ export const ARTICLES: Article[] = [
       ar: "PPF مطفي وملوّن في قطر: الأسعار والتشطيبات (2026)",
     },
     description: {
-      en: `Matte & colored PPF in Qatar: installed VTEK MATTE from ${q(M["front-end"].sedan, "en")} (partial front) to ${q(M["full-body"].sedan, "en")} (full-body sedan), PRISM per car & warranty.`,
-      ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من ${q(M["front-end"].sedan, "ar")} للواجهة الجزئية إلى ${q(M["full-body"].sedan, "ar")} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
+      en: `Matte & colored PPF in Qatar: installed VTEK MATTE from {{ppf:matte.front-end.sedan}} (partial front) to {{ppf:matte.full-body.sedan}} (full-body sedan), PRISM per car & warranty.`,
+      ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من {{ppf:matte.front-end.sedan}} للواجهة الجزئية إلى {{ppf:matte.full-body.sedan}} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
     },
     date: "2026-10-20",
     updated: "2026-12-31",
@@ -1735,8 +1707,8 @@ export const ARTICLES: Article[] = [
           ar: "أسعار PPF المطفي والملوّن في قطر باختصار",
         },
         body: {
-          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor MATTE (satin TPU, ${matte.warrantyYears}-year warranty), as of ${pricesAsOf("en")}: partial front kit from ${q(M["front-end"].sedan, "en")}, full front from ${q(M["full-front"].sedan, "en")} and full body from ${q(M["full-body"].sedan, "en")} for a sedan or coupe. Mid SUVs, large SUVs, pickups and sports cars cost more (table below). Colour film — Weather Armor PRISM, ${prism.warrantyYears}-year warranty — is priced per car because colour, coverage and panel count vary: send the car and the colour on WhatsApp for a fixed quote. Every price includes the film, fitting at a VTEK-authorised centre in Doha, NFC e-Warranty registration and ABK's 12-month workmanship cover.`,
-          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor MATTE الأصلي (TPU ساتان، ضمان ${matte.warrantyYears} سنوات)، حتى ${pricesAsOf("ar")}: الواجهة الجزئية من ${q(M["front-end"].sedan, "ar")} والواجهة الكاملة من ${q(M["full-front"].sedan, "ar")} والهيكل بالكامل من ${q(M["full-body"].sedan, "ar")} للسيدان والكوبيه، وتزيد الأسعار لسيارات SUV المتوسطة والكبيرة والبيك أب والسيارات الرياضية (انظر الجدول). أما الفيلم الملوّن Weather Armor PRISM (ضمان ${prism.warrantyYears} سنوات) فيُسعَّر لكل سيارة لأن اللون وحجم التغطية وعدد القطع تختلف — أرسل سيارتك واللون المطلوب عبر واتساب لتحصل على سعر ثابت. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان ABK للتركيب لمدة 12 شهراً.`,
+          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor MATTE (satin TPU, ${matte.warrantyYears}-year warranty), as of ${PRICES_AS_OF}: partial front kit from {{ppf:matte.front-end.sedan}}, full front from {{ppf:matte.full-front.sedan}} and full body from {{ppf:matte.full-body.sedan}} for a sedan or coupe. Mid SUVs, large SUVs, pickups and sports cars cost more (table below). Colour film — Weather Armor PRISM, ${prism.warrantyYears}-year warranty — is priced per car because colour, coverage and panel count vary: send the car and the colour on WhatsApp for a fixed quote. Every price includes the film, fitting at a VTEK-authorised centre in Doha, NFC e-Warranty registration and ABK's 12-month workmanship cover.`,
+          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor MATTE الأصلي (TPU ساتان، ضمان ${matte.warrantyYears} سنوات)، حتى ${PRICES_AS_OF}: الواجهة الجزئية من {{ppf:matte.front-end.sedan}} والواجهة الكاملة من {{ppf:matte.full-front.sedan}} والهيكل بالكامل من {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، وتزيد الأسعار لسيارات SUV المتوسطة والكبيرة والبيك أب والسيارات الرياضية (انظر الجدول). أما الفيلم الملوّن Weather Armor PRISM (ضمان ${prism.warrantyYears} سنوات) فيُسعَّر لكل سيارة لأن اللون وحجم التغطية وعدد القطع تختلف — أرسل سيارتك واللون المطلوب عبر واتساب لتحصل على سعر ثابت. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان ABK للتركيب لمدة 12 شهراً.`,
         },
         table: {
           caption: {
@@ -1750,13 +1722,13 @@ export const ARTICLES: Article[] = [
           rows: (["front-end", "full-front", "full-body"] as const).map((cov) => [
             COVERAGES.find((c) => c.key === cov)!.name,
             ...BODY_TYPES.map((b) => ({
-              en: q(M[cov][b.key], "en"),
-              ar: q(M[cov][b.key], "ar"),
+              en: `{{ppf:matte.${cov}.${b.key}}}`,
+              ar: `{{ppf:matte.${cov}.${b.key}}}`,
             })),
           ]),
           source: {
-            en: `Source: ABK fixed price list, updated ${pricesAsOf("en")}.`,
-            ar: `المصدر: قائمة أسعار ABK الثابتة، آخر تحديث ${pricesAsOf("ar")}.`,
+            en: `Source: ABK fixed price list, updated ${PRICES_AS_OF}.`,
+            ar: `المصدر: قائمة أسعار ABK الثابتة، آخر تحديث ${PRICES_AS_OF}.`,
           },
         },
       },
@@ -1841,8 +1813,8 @@ export const ARTICLES: Article[] = [
           ar: "كم سعر PPF المطفي في قطر؟",
         },
         a: {
-          en: `At ABK, installed VTEK Weather Armor MATTE costs ${q(M["full-body"].sedan, "en")} for a full-body sedan or coupe, ${q(M["full-body"].suv, "en")} for a mid SUV and ${q(M["full-body"]["large-suv"], "en")} for a large SUV, pickup or sports car. Full-front kits start at ${q(M["full-front"].sedan, "en")} and partial front kits at ${q(M["front-end"].sedan, "en")}.`,
-          ar: `لدى ABK يبلغ سعر تركيب VTEK Weather Armor MATTE للهيكل بالكامل ${q(M["full-body"].sedan, "ar")} للسيدان والكوبيه، و${q(M["full-body"].suv, "ar")} لسيارات SUV المتوسطة، و${q(M["full-body"]["large-suv"], "ar")} لسيارات SUV الكبيرة والبيك أب والسيارات الرياضية. وتبدأ الواجهة الكاملة من ${q(M["full-front"].sedan, "ar")} والواجهة الجزئية من ${q(M["front-end"].sedan, "ar")}.`,
+          en: `At ABK, installed VTEK Weather Armor MATTE costs {{ppf:matte.full-body.sedan}} for a full-body sedan or coupe, {{ppf:matte.full-body.suv}} for a mid SUV and {{ppf:matte.full-body.large-suv}} for a large SUV, pickup or sports car. Full-front kits start at {{ppf:matte.full-front.sedan}} and partial front kits at {{ppf:matte.front-end.sedan}}.`,
+          ar: `لدى ABK يبلغ سعر تركيب VTEK Weather Armor MATTE للهيكل بالكامل {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، و{{ppf:matte.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:matte.full-body.large-suv}} لسيارات SUV الكبيرة والبيك أب والسيارات الرياضية. وتبدأ الواجهة الكاملة من {{ppf:matte.full-front.sedan}} والواجهة الجزئية من {{ppf:matte.front-end.sedan}}.`,
         },
       },
       {
@@ -2031,8 +2003,8 @@ export const ARTICLES: Article[] = [
           ar: "مقارنة العروض على أساس متكافئ",
         },
         body: {
-          en: `When you hold two quotes, line up the brand and exact film line, gloss or matte, the coverage (partial front, full front or full body) and which edges are wrapped, the written warranty and who issues it, the installer's own workmanship guarantee, and whether film removal or paint preparation is included. A cheaper quote that names no film line is not comparable. ABK's fixed installed prices for genuine VTEK Weather Armor PRO start at ${q(fromPrice("front-end"), "en")} for a partial front kit and ${q(P["full-body"].sedan, "en")} for a full-body sedan, with a 12-month ABK workmanship cover on top of the film warranty.`,
-          ar: `عندما تحمل عرضين، قابِل بين العلامة وخط الفيلم بدقة، واللامع أو المطفي، والتغطية (واجهة جزئية أو كاملة أو هيكل كامل) وأي الحواف تُلَفّ، والضمان المكتوب ومن يُصدره، وضمان المُركّب لجودة عمله، وهل تُشمل إزالة الفيلم أو تجهيز الطلاء. والعرض الأرخص الذي لا يذكر خط الفيلم لا يصلح للمقارنة. تبدأ أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي من ${q(fromPrice("front-end"), "ar")} للواجهة الجزئية و${q(P["full-body"].sedan, "ar")} للهيكل بالكامل (سيدان)، مع ضمان تركيب من ABK لمدة 12 شهراً فوق ضمان الفيلم.`,
+          en: `When you hold two quotes, line up the brand and exact film line, gloss or matte, the coverage (partial front, full front or full body) and which edges are wrapped, the written warranty and who issues it, the installer's own workmanship guarantee, and whether film removal or paint preparation is included. A cheaper quote that names no film line is not comparable. ABK's fixed installed prices for genuine VTEK Weather Armor PRO start at {{ppf:pro.front-end}} for a partial front kit and {{ppf:pro.full-body.sedan}} for a full-body sedan, with a 12-month ABK workmanship cover on top of the film warranty.`,
+          ar: `عندما تحمل عرضين، قابِل بين العلامة وخط الفيلم بدقة، واللامع أو المطفي، والتغطية (واجهة جزئية أو كاملة أو هيكل كامل) وأي الحواف تُلَفّ، والضمان المكتوب ومن يُصدره، وضمان المُركّب لجودة عمله، وهل تُشمل إزالة الفيلم أو تجهيز الطلاء. والعرض الأرخص الذي لا يذكر خط الفيلم لا يصلح للمقارنة. تبدأ أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor PRO الأصلي من {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-body.sedan}} للهيكل بالكامل (سيدان)، مع ضمان تركيب من ABK لمدة 12 شهراً فوق ضمان الفيلم.`,
         },
       },
     ],

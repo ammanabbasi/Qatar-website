@@ -16,7 +16,6 @@ import {
   type BrandKey,
   type CategoryKey,
   type PackKey,
-  type Product,
   type UseKey,
 } from "@/data/products";
 import { buildSearchDoc, queryTokens, scoreDoc } from "@/lib/search";
@@ -27,11 +26,16 @@ import {
   type GridFilters,
   type SortKey,
 } from "./ProductGridView";
+import type { CardProduct } from "./ProductCard";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import type { Audience } from "@/lib/whatsapp";
 
 type Props = {
   audience: Audience;
   locale: "en" | "ar";
+  /** The live catalogue, from the page. */
+  products: CardProduct[];
+  ppfPrices: PpfPriceRow[];
 };
 
 function asBrand(v: string | null): BrandKey | "all" {
@@ -77,7 +81,7 @@ function resolveCategoryUse(
 type ActiveFilters = GridFilters & { pricedOnly: boolean };
 type FacetKey = "category" | "use" | "brand" | "pack";
 
-function packOf(p: Product): PackKey {
+function packOf(p: CardProduct): PackKey {
   return isTradePack(p) ? "trade" : "retail";
 }
 
@@ -85,7 +89,7 @@ function packOf(p: Product): PackKey {
  * Whether `p` passes every active filter except the `skip` facet's own. Picking
  * a category resets the use, so the category facet ignores `use` as well.
  */
-function passes(p: Product, f: ActiveFilters, skip?: FacetKey): boolean {
+function passes(p: CardProduct, f: ActiveFilters, skip?: FacetKey): boolean {
   if (skip !== "category" && f.category !== "all" && p.category !== f.category) return false;
   if (skip !== "category" && skip !== "use" && f.use !== "all" && p.use !== f.use) return false;
   if (skip !== "brand" && f.brand !== "all" && p.brand !== f.brand) return false;
@@ -100,12 +104,12 @@ function passes(p: Product, f: ActiveFilters, skip?: FacetKey): boolean {
  * selected one.
  */
 function facetOptions<K extends string>(
-  pool: Product[],
+  pool: CardProduct[],
   filters: ActiveFilters,
   facet: FacetKey,
   keys: readonly K[],
   selected: K | "all",
-  keyOf: (p: Product) => K | undefined,
+  keyOf: (p: CardProduct) => K | undefined,
 ): Required<FacetOption<K>>[] {
   const counts = new Map<K, number>();
   for (const p of pool) {
@@ -126,8 +130,8 @@ function facetOptions<K extends string>(
  * selected, which must stay visible so it can be cleared.
  */
 function buildFacets(
-  pool: Product[],
-  catalogue: Product[],
+  pool: CardProduct[],
+  catalogue: CardProduct[],
   f: ActiveFilters,
   categories: CategoryKey[],
 ) {
@@ -195,7 +199,7 @@ function revealResults() {
 }
 
 /** Price sort keeps price-on-request products last, in their catalogue order. */
-function byPrice(products: Product[], direction: 1 | -1): Product[] {
+function byPrice(products: CardProduct[], direction: 1 | -1): CardProduct[] {
   const priced = products.filter((p) => p.priceQar !== undefined);
   const unpriced = products.filter((p) => p.priceQar === undefined);
   priced.sort((a, b) => direction * ((a.priceQar ?? 0) - (b.priceQar ?? 0)));
@@ -214,7 +218,7 @@ function byPrice(products: Product[], direction: 1 | -1): Product[] {
  * The search box is the one exception: it filters from local state on every
  * keystroke and writes `?q=` to the URL a moment later.
  */
-export function ProductGrid({ audience, locale }: Props) {
+export function ProductGrid({ audience, locale, products: catalogue, ppfPrices }: Props) {
   const t = useTranslations();
   const params = useSearchParams();
   const retail = true;
@@ -260,8 +264,8 @@ export function ProductGrid({ audience, locale }: Props) {
     revealResults();
   }, [refineKey]);
 
-  const categories = useMemo(() => getCategoriesFor(audience), [audience]);
-  const baseProducts = useMemo(() => getProductsFor(audience), [audience]);
+  const categories = useMemo(() => getCategoriesFor(catalogue, audience), [catalogue, audience]);
+  const baseProducts = useMemo(() => getProductsFor(catalogue, audience), [catalogue, audience]);
 
   // Both languages are indexed, so an English brand name typed on the Arabic
   // page (or an Arabic word on the English page) still finds the product.
@@ -323,6 +327,7 @@ export function ProductGrid({ audience, locale }: Props) {
       audience={audience}
       locale={locale}
       products={products}
+      ppfPrices={ppfPrices}
       categories={facets.categories}
       uses={facets.uses}
       brands={facets.brands}

@@ -3,16 +3,16 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, ChevronIcon } from "@/components/ui/Icons";
-import { CATEGORY_THUMBS, getCategoriesFor, type CategoryKey } from "@/data/products";
+import { CATEGORY_THUMBS, getCategoriesFor, type CategoryKey, type Product } from "@/data/products";
 import styles from "./CategoryShelf.module.css";
 
 // Keep every catalogue category discoverable without a horizontal scroller.
 const featured: CategoryKey[] = ["shampoo", "polish", "ceramic", "interior", "tyre", "fragrance"];
 
-export function CategoryShelf({ locale }: { locale: "en" | "ar" }) {
+export function CategoryShelf({ locale, products }: { locale: "en" | "ar"; products: Product[] }) {
   const t = useTranslations();
   const ar = locale === "ar";
-  const categories = getCategoriesFor("b2c");
+  const categories = getCategoriesFor(products, "b2c");
   const first = featured.filter((key) => categories.includes(key));
   const rest = categories.filter((key) => !featured.includes(key));
 

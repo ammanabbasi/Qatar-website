@@ -1,0 +1,62 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../components/admin";
+
+/* The shop counter. A light worktop, a dark till that holds the total and the
+   one main button, and ABK's gold for that button only. */
+@theme {
+  --color-ground: #f1f3f5;
+  --color-panel: #ffffff;
+  --color-sunk: #e6e9ed;
+  --color-till: #171b21;
+  --color-till-soft: #2a3039;
+  --color-ink: #171b21;
+  --color-soft: #565e6a;
+  --color-line: #dde1e6;
+  --color-gold: #f5a623;
+  --color-gold-press: #e0930f;
+  --color-gold-pale: #fdf0d8;
+  --color-gold-ink: #8a4d00;
+  --color-good: #0b6b43;
+  --color-good-pale: #dff3e8;
+  --color-bad: #b3261e;
+  --color-bad-pale: #fde7e5;
+  --color-info: #1b56b8;
+  --color-info-pale: #e4edfb;
+  --font-sans: var(--font-inter, system-ui), -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-arabic: var(--font-plex-arabic), "Segoe UI", Tahoma, sans-serif;
+  --radius-key: 10px;
+  --radius-panel: 14px;
+}
+
+:root {
+  --tabs: 60px;
+  --safe: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 64rem) {
+  :root { --tabs: 0px; }
+}
+
+@layer base {
+  html { background: var(--color-ground); color: var(--color-ink); color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-block: 80px 160px; }
+  body { font-family: var(--font-sans); font-size: 16px; line-height: 1.45; font-feature-settings: "tnum", "cv11"; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+  button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), summary, [role="button"] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-info); outline-offset: 2px; }
+  /* A long price or name shrinks its own column; it never makes the page wider than the phone. */
+  .grid > * { min-width: 0; }
+  /* 16px and up: an iPhone zooms the page into anything smaller. */
+  input, select, textarea { font-size: 16px; }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+  dialog { color: inherit; }
+  [dir="rtl"], [lang="ar"] { font-family: var(--font-arabic); }
+}
+
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: #fff; }
+}

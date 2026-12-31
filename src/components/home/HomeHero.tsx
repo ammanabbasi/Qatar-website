@@ -5,12 +5,14 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronIcon, PinIcon, SparkleIcon, TruckIcon } from "@/components/ui/Icons";
 import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP, formatPercent, formatQar } from "@/lib/pricing";
 import { fromPrice } from "@/lib/ppfOffer";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import styles from "./HomeHero.module.css";
 
 type Props = { locale: "en" | "ar" };
 
-export function HomeHero({ locale }: Props) {
+export function HomeHero({ locale, ppfPrices }: Props & { ppfPrices: PpfPriceRow[] }) {
   const t = useTranslations("Home");
+  const frontFrom = fromPrice(ppfPrices, "front-end");
   return (
     <>
       <section aria-labelledby="home-title" className={styles.hero}>
@@ -30,8 +32,13 @@ export function HomeHero({ locale }: Props) {
               {t("heroTitleLine1B2c")}<br />{t("heroTitleLine2B2c")}
             </h1>
             <p className={styles.lead}>
-              {t("heroBodyB2c")}<br />
-              {t("heroPrice", { price: formatQar(fromPrice("front-end"), locale).replace(" ", "\u00a0") })}
+              {t("heroBodyB2c")}
+              {frontFrom !== null && (
+                <>
+                  <br />
+                  {t("heroPrice", { price: formatQar(frontFrom, locale).replace(" ", "\u00a0") })}
+                </>
+              )}
             </p>
             <div className={styles.actions}>
               <Link href="/b2c/products" className={styles.primary}>

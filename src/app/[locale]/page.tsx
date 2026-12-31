@@ -8,6 +8,7 @@ import { CategoryShelf } from "@/components/home/CategoryShelf";
 import { HomeProducts } from "@/components/home/HomeProducts";
 import { HomePpf } from "@/components/home/HomePpf";
 import { HomeStory } from "@/components/home/HomeStory";
+import { getCatalogue } from "@/lib/catalogue";
 import { localBusinessJsonLd } from "@/lib/jsonld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMeta } from "@/lib/seo";
@@ -36,14 +37,16 @@ export default async function Home({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const l = locale as "en" | "ar";
-  const jsonLd = localBusinessJsonLd(l);
+  const catalogue = await getCatalogue();
+  const { products, ppfPrices } = catalogue;
+  const jsonLd = localBusinessJsonLd(l, catalogue);
   return (
     <Shell audience="b2c" locale={l} retailPromo={false} floatingWhatsApp={false} flushFooter compactFooter>
       <JsonLd id="ld-localbusiness-b2c" data={jsonLd} />
-      <HomeHero locale={l} />
-      <CategoryShelf locale={l} />
-      <HomeProducts locale={l} />
-      <HomePpf locale={l} />
+      <HomeHero locale={l} ppfPrices={ppfPrices} />
+      <CategoryShelf locale={l} products={products} />
+      <HomeProducts locale={l} products={products} />
+      <HomePpf locale={l} ppfPrices={ppfPrices} />
       <HomeStory locale={l} />
     </Shell>
   );

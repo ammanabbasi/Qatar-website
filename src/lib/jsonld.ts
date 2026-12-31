@@ -1,9 +1,10 @@
 import { SITE } from "./constants";
 import { defaultSocialImage } from "./seo";
-import { BODY_TYPES, COVERAGES, FILMS, type PresetPrice } from "@/data/ppfInstall";
-import { PRODUCTS, type CategoryKey, type UseKey } from "@/data/products";
+import { BODY_TYPES, COVERAGES, FILMS, fromPrice, type PresetPrice } from "@/data/ppfInstall";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { CategoryKey, StockState, UseKey } from "@/data/products";
 import { ONLINE_PAYMENTS_ON } from "./payments/switch";
-import { DELIVERY } from "./pricing";
+import { DELIVERY, formatNumber } from "./pricing";
 
 /**
  * Single source of truth for the @id values used to link nodes together.
@@ -208,7 +209,16 @@ export function websiteJsonLd(locale: "en" | "ar" = "en") {
  * shop type here contradicts the GBP category and the site's own copy, which
  * is exactly the kind of disagreement AI answer engines resolve against us.
  */
-export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
+export function localBusinessJsonLd(
+  locale: "en" | "ar",
+  /** The live catalogue, for the product count and the installed-PPF "from" prices. */
+  { products, ppfPrices }: { products: readonly unknown[]; ppfPrices: readonly PpfPriceRow[] },
+) {
+  const fullBody = fromPrice(ppfPrices, "full-body");
+  const front = fromPrice(ppfPrices, "front-end");
+  const priced = fullBody !== null && front !== null;
+  // Western digits in both languages, as the name has always been written.
+  const n = (v: number | null) => formatNumber(v ?? 0, "en");
   return {
     "@context": "https://schema.org",
     "@type": "AutoPartsStore",
@@ -255,16 +265,16 @@ export function localBusinessJsonLd(locale: "en" | "ar" = "en") {
           "@type": "OfferCatalog",
           name:
             locale === "ar"
-              ? `كتالوج منتجات العناية بالسيارات (${PRODUCTS.length} منتجاً)`
-              : `Retail Car Care & Detailing Catalogue (${PRODUCTS.length} SKUs)`,
+              ? `كتالوج منتجات العناية بالسيارات (${products.length} منتجاً)`
+              : `Retail Car Care & Detailing Catalogue (${products.length} SKUs)`,
           url: `${SITE.url}/${locale}/b2c/products`,
         },
         {
           "@type": "OfferCatalog",
           name:
             locale === "ar"
-              ? "باقات تركيب أفلام حماية الطلاء VTEK PPF في الدوحة (الهيكل الكامل من 3,999 ر.ق)"
-              : "Installed VTEK PPF Packages in Doha (Full-Body from QAR 3,999, Front from QAR 899)",
+              ? `باقات تركيب أفلام حماية الطلاء VTEK PPF في الدوحة${priced ? ` (الهيكل الكامل من ${n(fullBody)} ر.ق)` : ""}`
+              : `Installed VTEK PPF Packages in Doha${priced ? ` (Full-Body from QAR ${n(fullBody)}, Front from QAR ${n(front)})` : ""}`,
           url: `${SITE.url}/${locale}/b2c/ppf-installation`,
         },
         {
@@ -372,6 +382,11 @@ function productCategoryJsonLd(category: CategoryKey, use: UseKey | undefined, l
   ];
 }
 
+/** In stock unless counted and at zero. */
+function availability(stock: StockState | undefined): string {
+  return stock === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
+}
+
 export function productJsonLd(opts: {
   name: string;
   description: string;
@@ -386,7 +401,9 @@ export function productJsonLd(opts: {
   images: string[];
   url: string;
   priceQar?: number;
-  variants?: Array<{ key: string; label: string; priceQar: number }>;
+  variants?: Array<{ key: string; label: string; priceQar: number; stock?: StockState }>;
+  /** A single-size product's stock; sizes carry their own. */
+  stock?: StockState;
   specs?: Array<{ label: string; value: string }>;
 }) {
   const hasVariants = opts.variants && opts.variants.length > 1;
@@ -443,7 +460,8 @@ export function productJsonLd(opts: {
             lowPrice: Math.min(...variantPrices),
             highPrice: Math.max(...variantPrices),
             offerCount: opts.variants!.length,
-            availability: "https://schema.org/InStock",
+            // Out only when every size is.
+            availability: availability(opts.variants!.every((v) => v.stock === "out") ? "out" : "in"),
             url: opts.url,
             seller: { "@id": IDS.organization },
             offers: opts.variants!.map((v) => ({
@@ -452,7 +470,7 @@ export function productJsonLd(opts: {
               sku: `${opts.sku}-${v.key}`,
               price: v.priceQar,
               priceCurrency: "QAR",
-              availability: "https://schema.org/InStock",
+              availability: availability(v.stock),
               itemCondition: "https://schema.org/NewCondition",
               url: opts.url,
               seller: { "@id": IDS.organization },
@@ -468,7 +486,7 @@ export function productJsonLd(opts: {
               "@type": "Offer",
               price: opts.priceQar,
               priceCurrency: "QAR",
-              availability: "https://schema.org/InStock",
+              availability: availability(opts.stock),
               itemCondition: "https://schema.org/NewCondition",
               url: opts.url,
               seller: { "@id": IDS.organization },

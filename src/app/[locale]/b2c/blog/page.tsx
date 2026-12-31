@@ -8,6 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { ArticleCard } from "@/components/blog/ArticleCard";
 import { ARTICLES } from "@/data/articles";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { itemListJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { SITE } from "@/lib/constants";
@@ -37,11 +39,12 @@ export default async function BlogListingPage({
   setRequestLocale(locale);
   const l = locale as "en" | "ar";
   const t = await getTranslations({ locale, namespace: "Blog" });
+  const articles = fillText(ARTICLES, await getCatalogue());
 
   const listLd = itemListJsonLd({
     name: l === "ar" ? "مقالات العناية بالسيارات" : "Car Care Articles",
     url: `${SITE.url}/${l}/b2c/blog`,
-    items: ARTICLES.map((a) => ({
+    items: articles.map((a) => ({
       name: a.title[l],
       url: `${SITE.url}/${l}/b2c/blog/${a.slug}`,
     })),
@@ -64,7 +67,7 @@ export default async function BlogListingPage({
       <section className="pb-8 pt-8 sm:pt-10">
         <Container>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {ARTICLES.map((article) => (
+            {articles.map((article) => (
               <ArticleCard key={article.slug} article={article} locale={l} headingLevel="h2" />
             ))}
           </div>

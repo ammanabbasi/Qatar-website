@@ -377,6 +377,8 @@ const groups = {
   // Every drawn car, in both languages and both sizes: each coverage and film costs what the server's price list says, and both ways to pay book it.
   async every(b) {
     const { quotePpf, ppfOnlinePriceQar } = await import("../src/data/ppfInstall.ts");
+    // A server without a database prices from the list in the code.
+    const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
     const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = ["pro", "pro-plus", "matte", "prism"];
     const cars = [
       ["Toyota Camry", "تويوتا كامري", "sedan", "camry"], ["Lexus ES", "لكزس ES", "sedan", "lexus-es"], ["Mercedes S-Class", "مرسيدس إس كلاس", "sedan", "s-class"],
@@ -396,7 +398,7 @@ const groups = {
       check(p.three.some((u) => u.includes(`/${file}.glb`)) && (await p.w.locator('[class*="_note"]').innerText()).includes(own), `${name}: its own drawing`, await p.w.locator('[class*="_note"]').innerText());
       const shown = (await p.w.locator('button[class*="_car"]').innerText()).split("\n")[0].trim();
       const wrong = [], price = async (sel, what) => {
-        const { priceQar } = quotePpf({ body, ...sel }), bar = await p.bar();
+        const { priceQar } = quotePpf(PPF_PRICE_SEED, { body, ...sel }), bar = await p.bar();
         if (priceQar === null ? /\d|[٠-٩]/.test(bar) : digits(bar) !== priceQar) wrong.push(`${what}: ${bar}, not ${priceQar}`);
       };
       for (const coverage of ["front-end", "full-front", "full-body"]) { await p.pick(coverage); for (const film of films) { await p.film(film); await price({ coverage, parts: [], film }, `${coverage} ${film}`); } }
@@ -405,7 +407,7 @@ const groups = {
       await p.w.getByRole("button", { name: l === "en" ? "Roof" : "السقف" }).click();
       for (const film of films) { await p.film(film); await price({ coverage: "custom", parts: [...front, "roof"], film }, `panels and roof ${film}`); }
       check(wrong.length === 0, `${name}: 20 prices match the price list`, wrong.join(" | "));
-      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 3], due = quotePpf({ body, coverage, parts: [], film }).priceQar;
+      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 3], due = quotePpf(PPF_PRICE_SEED, { body, coverage, parts: [], film }).priceQar;
       await p.pick(coverage); await p.film(film); await p.go(); await p.fill({ pay: online ? "online" : "handover", email: online ? "test@example.com" : "" }); await p.submit();
       await (online ? p.getByText("SADAD stand-in") : p.w.locator('[class*="_done"]')).waitFor();
       const sent = p.bookings[0];

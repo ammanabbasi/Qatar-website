@@ -2,6 +2,7 @@ import type { CartProduct } from "@/data/cartCatalogue";
 import { CONVERSION_EVENT_NAMES, sendTo } from "@/lib/ads-conversions";
 import { adsUserData } from "@/lib/ads-user-data";
 import { attributionEventParams } from "@/lib/attribution";
+import { WHATSAPP_PHONE } from "@/lib/whatsapp";
 
 /**
  * GA4 ecommerce events for the retail cart.
@@ -398,6 +399,50 @@ export function trackDealerEnquiry(opts: {
   });
 }
 
+
+/**
+ * The reserve form opens WhatsApp itself (no anchor click for the delegated
+ * listener to see), so it reports the same WhatsApp enquiry here. The same
+ * transaction id goes on the form's "Open WhatsApp" link, so a tap on it
+ * after this is counted once by Ads. Never pass the name or mobile.
+ *
+ * Resolves once gtag reports the conversion handed off, or after 1.2 s.
+ */
+export function trackReserveWhatsApp(opts: { product: string; transactionId: string }): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  const locale = window.location.pathname.split("/")[1] || "";
+  (window as WindowWithPlausible).plausible?.("whatsapp_click", {
+    props: { audience: "b2c", product: opts.product },
+  });
+  return new Promise<void>((resolve) => {
+    const gtag = (window as WindowWithGtag).gtag;
+    if (typeof gtag !== "function") return resolve();
+    const params = {
+      ...attributionEventParams(),
+      link_url: `https://wa.me/${WHATSAPP_PHONE}`,
+      page_path: window.location.pathname,
+      placement: "reserve",
+      order_ref: opts.transactionId,
+      audience: "b2c",
+      product: opts.product,
+      ...(locale === "en" || locale === "ar" ? { locale } : {}),
+    };
+    gtag("event", CONVERSION_EVENT_NAMES.whatsapp, params);
+    const target = sendTo("whatsapp");
+    if (!target) return resolve();
+    const timer = window.setTimeout(resolve, 1200);
+    gtag("event", "conversion", {
+      send_to: target,
+      ...params,
+      transaction_id: opts.transactionId,
+      event_timeout: 1000,
+      event_callback: () => {
+        window.clearTimeout(timer);
+        resolve();
+      },
+    });
+  });
+}
 
 /**
  * A wholesale inquiry form was opened. The send itself is the wa.me anchor

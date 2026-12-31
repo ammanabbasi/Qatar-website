@@ -6,14 +6,17 @@
  * Doha does the fitting. Partner centres are deliberately not named anywhere
  * on the site (owner decision 2026-10-02).
  *
- * Pure data + pure functions: the configurator (client) shows these prices
- * live, and the booking route (server) recomputes them from the same table so
- * a tampered request can never change the quoted price.
+ * Pure data + pure functions. The prices themselves are not here: every price
+ * function takes the price list (PpfPriceRow[], from the live catalogue) as its
+ * first argument. The configurator (client) receives that list from the page,
+ * and the booking route (server) recomputes from its own copy, so a tampered
+ * request can never change the quoted price.
  *
  * Selling prices only. This repo is public — costs, installer fees and
  * margins must never be added here.
  */
 
+import type { PpfPriceRow } from "./ppfPriceSeed";
 import type { LocalizedText } from "./products";
 
 export type BodyType = "sedan" | "suv" | "large-suv";
@@ -53,30 +56,6 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
     examples: { en: "e.g. Land Cruiser, Patrol, Defender, 911, Corvette", ar: "مثل لاند كروزر، باترول، ديفندر، 911، كورفيت" },
   },
 ];
-
-/** Weather Armor PRO prices (QAR), updated 2026-10-04. */
-export const PRESET_PRICES_QAR: Record<Exclude<CoverageKey, "custom">, Record<BodyType, number>> = {
-  "front-end": { sedan: 899, suv: 1049, "large-suv": 1199 },
-  "full-front": { sedan: 1599, suv: 1899, "large-suv": 2199 },
-  "full-body": { sedan: 3999, suv: 4799, "large-suv": 5499 },
-};
-
-/** Weather Armor PRO PLUS and MATTE fixed package prices (QAR). */
-export const FILM_PRESET_PRICES_QAR: Record<
-  "pro-plus" | "matte",
-  Record<Exclude<CoverageKey, "custom">, Record<BodyType, number>>
-> = {
-  "pro-plus": {
-    "front-end": { sedan: 1099, suv: 1249, "large-suv": 1399 },
-    "full-front": { sedan: 1899, suv: 2299, "large-suv": 2599 },
-    "full-body": { sedan: 4799, suv: 5699, "large-suv": 6499 },
-  },
-  matte: {
-    "front-end": { sedan: 1099, suv: 1249, "large-suv": 1399 },
-    "full-front": { sedan: 1899, suv: 2299, "large-suv": 2599 },
-    "full-body": { sedan: 4799, suv: 5699, "large-suv": 6499 },
-  },
-};
 
 /** A single-part job still carries a booking, film delivery and a centre slot. */
 export const CUSTOM_MINIMUM_QAR = 500;
@@ -230,7 +209,7 @@ export type PpfSelection = {
 };
 
 export type PpfQuote = {
-  /** null when the job is priced individually (PRISM, custom vehicle offer, or no parts chosen). */
+  /** null when the job is priced individually (PRISM, custom vehicle offer, or no parts chosen) or has no listed price. */
   priceQar: number | null;
   /** Custom-parts totals are estimates; presets are fixed prices. */
   isEstimate: boolean;
@@ -254,12 +233,22 @@ export function isPart(v: unknown): v is PartKey {
   return PARTS.some((p) => p.key === v);
 }
 
-/** Price of a PRO job before any film upgrade. */
-function proPrice(sel: { body: BodyType; coverage: CoverageKey; parts: PartKey[]; film: FilmKey }): number | null {
-  if (sel.coverage !== "custom") return PRESET_PRICES_QAR[sel.coverage][sel.body];
-  if (sel.parts.length === 0) return null;
-  const fullBody = PRESET_PRICES_QAR["full-body"][sel.body];
-  const share = PARTS.filter((p) => sel.parts.includes(p.key)).reduce((s, p) => s + p.share, 0);
+/** One fixed price from the list; null when the list has no such row. */
+export function listPriceQar(
+  prices: readonly PpfPriceRow[],
+  film: PpfPriceRow["film"],
+  coverage: PpfPriceRow["coverage"],
+  body: BodyType,
+): number | null {
+  return prices.find((r) => r.film === film && r.coverage === coverage && r.body === body)?.priceQar ?? null;
+}
+
+/** Estimate for hand-picked panels in PRO, before any film upgrade. */
+function proPartsPrice(prices: readonly PpfPriceRow[], body: BodyType, parts: PartKey[]): number | null {
+  if (parts.length === 0) return null;
+  const fullBody = listPriceQar(prices, "pro", "full-body", body);
+  if (fullBody === null) return null;
+  const share = PARTS.filter((p) => parts.includes(p.key)).reduce((s, p) => s + p.share, 0);
   return Math.min(fullBody, Math.max(CUSTOM_MINIMUM_QAR, roundUp50(fullBody * share)));
 }
 
@@ -273,7 +262,7 @@ export function ppfOnlinePriceQar(priceQar: number): number {
   return Math.floor((priceQar * (100 - PPF_ONLINE_DISCOUNT_PERCENT)) / 100);
 }
 
-export function quotePpf(sel: PpfSelection): PpfQuote {
+export function quotePpf(prices: readonly PpfPriceRow[], sel: PpfSelection): PpfQuote {
   if (sel.body === "custom") {
     return { priceQar: null, isEstimate: true };
   }
@@ -283,15 +272,11 @@ export function quotePpf(sel: PpfSelection): PpfQuote {
   if (!film || film.uplift === null) return { priceQar: null, isEstimate };
 
   if (sel.coverage !== "custom") {
-    if (filmKey === "pro") {
-      return { priceQar: PRESET_PRICES_QAR[sel.coverage][sel.body], isEstimate: false };
-    }
-    if (filmKey === "pro-plus" || filmKey === "matte") {
-      return { priceQar: FILM_PRESET_PRICES_QAR[filmKey][sel.coverage][sel.body], isEstimate: false };
-    }
+    // Packages are priced film by film in the list (PRISM has left by now).
+    return { priceQar: listPriceQar(prices, filmKey as PpfPriceRow["film"], sel.coverage, sel.body), isEstimate: false };
   }
 
-  const base = proPrice({ ...sel, body: sel.body });
+  const base = proPartsPrice(prices, sel.body, sel.parts);
   if (base === null) return { priceQar: null, isEstimate };
   return {
     priceQar: film.uplift === 0 ? base : roundUp50(base * (1 + film.uplift)),
@@ -303,26 +288,29 @@ export function quotePpf(sel: PpfSelection): PpfQuote {
  * Guide price range (Sedan -> Large SUV) when the customer chooses the
  * "Not sure / Custom offer by Make & Model" path (`body === "custom"`).
  */
-export function quotePpfRange(sel: {
-  coverage: CoverageKey;
-  parts: PartKey[];
-  film: FilmKey;
-}): { minQar: number; maxQar: number } | null {
-  const low = quotePpf({ ...sel, body: "sedan" }).priceQar;
-  const high = quotePpf({ ...sel, body: "large-suv" }).priceQar;
+export function quotePpfRange(
+  prices: readonly PpfPriceRow[],
+  sel: {
+    coverage: CoverageKey;
+    parts: PartKey[];
+    film: FilmKey;
+  },
+): { minQar: number; maxQar: number } | null {
+  const low = quotePpf(prices, { ...sel, body: "sedan" }).priceQar;
+  const high = quotePpf(prices, { ...sel, body: "large-suv" }).priceQar;
   if (low === null || high === null) return null;
   return { minQar: low, maxQar: high };
 }
 
-/** Lowest PRO price per coverage — the "From QAR …" on each card. */
-export function fromPrice(coverage: Exclude<CoverageKey, "custom">): number {
-  return Math.min(...Object.values(PRESET_PRICES_QAR[coverage]));
+/** Lowest listed PRO price per coverage — the "From QAR …" on each card; null when none is listed. */
+export function fromPrice(prices: readonly PpfPriceRow[], coverage: Exclude<CoverageKey, "custom">): number | null {
+  const listed = BODY_TYPES.map((b) => listPriceQar(prices, "pro", coverage, b.key)).filter((p) => p !== null);
+  return listed.length > 0 ? Math.min(...listed) : null;
 }
 
 /**
- * Shown as "Prices updated …" next to the price list. Bump it whenever
- * PRESET_PRICES_QAR or a film uplift changes — and update the same figures in
- * public/llms.txt and public/llms-full.txt, which are static files.
+ * The day of the prices in src/data/ppfPriceSeed.ts. Once a price is changed
+ * in the admin, the website shows that day instead (catalogue.ppfPricesUpdated).
  */
 export const PRICES_UPDATED_AT = "2026-12-24";
 
@@ -342,12 +330,12 @@ export type PresetPrice = {
   priceQar: number;
 };
 
-export function presetPriceList(): PresetPrice[] {
+export function presetPriceList(prices: readonly PpfPriceRow[]): PresetPrice[] {
   const out: PresetPrice[] = [];
   for (const film of FILMS) {
     for (const coverage of PRESET_COVERAGES) {
       for (const { key: body } of BODY_TYPES) {
-        const { priceQar } = quotePpf({ body, coverage, parts: [], film: film.key });
+        const { priceQar } = quotePpf(prices, { body, coverage, parts: [], film: film.key });
         if (priceQar !== null) out.push({ coverage, body, film: film.key, priceQar });
       }
     }

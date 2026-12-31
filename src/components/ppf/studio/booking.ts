@@ -1,3 +1,4 @@
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import type { Quote, StudioCar } from "./selection";
 
 /** What the quote window and the page behind it share. */
@@ -27,9 +28,13 @@ export type BookingResult = {
   ref: string;
   /** The customer chose to pay now, but online payment couldn't start: saved as pay at handover. */
   paymentUnavailable?: boolean;
+  /** What the server booked it at; null for a job priced on WhatsApp. */
+  priceQar?: number | null;
 };
 export type StudioProps = {
   locale: "en" | "ar";
+  /** The live installed-PPF price list. */
+  ppfPrices: PpfPriceRow[];
   /** False while the window is closed; everything the customer chose stays. */
   active: boolean;
   quote: Quote;

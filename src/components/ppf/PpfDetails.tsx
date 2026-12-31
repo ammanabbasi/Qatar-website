@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 import { PlusIcon } from "@/components/ui/Icons";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import { PpfFilmChoice } from "./PpfFilmChoice";
 import { PpfPriceList } from "./PpfPriceList";
 import { PpfTrustStrip } from "./PpfTrustStrip";
@@ -22,7 +23,7 @@ function Detail({ id, title, children }: { id: string; title: string; children: 
   );
 }
 
-export function PpfDetails({ locale }: { locale: "en" | "ar" }) {
+export function PpfDetails({ locale, ppfPrices, updatedOn }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[]; updatedOn: string }) {
   const ar = locale === "ar";
   return (
     <section
@@ -36,7 +37,7 @@ export function PpfDetails({ locale }: { locale: "en" | "ar" }) {
         </h2>
         <div className="min-w-0 self-start border-t border-(--color-border) lg:col-start-2 lg:row-span-2">
           <Detail id="prices" title={ar ? "جميع أسعار التركيب حسب حجم السيارة" : "All installed prices by car size"}>
-            <PpfPriceList locale={locale} />
+            <PpfPriceList locale={locale} ppfPrices={ppfPrices} updatedOn={updatedOn} />
           </Detail>
           <Detail id="films" title={ar ? "مقارنة تشطيبات أفلام VTEK" : "Compare VTEK film finishes"}>
             <PpfFilmChoice locale={locale} />

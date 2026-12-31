@@ -13,7 +13,8 @@ import { Link } from "@/i18n/navigation";
 import { ARTICLES, getArticleBySlug, relatedGuides } from "@/data/articles";
 import { ArticleTable } from "@/components/blog/ArticleTable";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
-import { getProductBySlug } from "@/data/products";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
 import { clampDescription, defaultSocialImage, fitTitle, pageMeta } from "@/lib/seo";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { SITE } from "@/lib/constants";
@@ -32,8 +33,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const article = getArticleBySlug(slug);
-  if (!article) return {};
+  const raw = getArticleBySlug(slug);
+  if (!raw) return {};
+  const article = fillText(raw, await getCatalogue());
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
   return {
     title: fitTitle(article.seoTitle?.[l] ?? article.title[l]),
@@ -56,8 +58,10 @@ export default async function ArticlePage({
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const article = getArticleBySlug(slug);
-  if (!article) notFound();
+  const raw = getArticleBySlug(slug);
+  if (!raw) notFound();
+  const catalogue = await getCatalogue();
+  const article = fillText(raw, catalogue);
   const l = locale as "en" | "ar";
   const t = await getTranslations({ locale, namespace: "Blog" });
   const nav = await getTranslations({ locale, namespace: "Nav" });
@@ -118,7 +122,7 @@ export default async function ArticlePage({
 
   // Resolve related products
   const relatedProducts = article.relatedProducts
-    .map((s) => getProductBySlug(s))
+    .map((s) => catalogue.products.find((p) => p.slug === s))
     .filter(Boolean);
 
   const crumb = "tap-area text-caption text-white/60 transition-colors hover:text-white";

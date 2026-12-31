@@ -13,6 +13,8 @@ import { MAX_QTY } from "@/lib/cart";
 import { QuantityStepper } from "@/components/cart/QuantityStepper";
 import { discountRuleValues } from "@/components/cart/DiscountProgress";
 import { StickyAddToCart } from "./StickyAddToCart";
+import { ReserveForm, reserveSubject } from "./ReserveForm";
+import { isSizeOut } from "./stock";
 import type { CategoryKey, Product, UseKey } from "@/data/products";
 
 type Props = {
@@ -88,6 +90,7 @@ export function ProductPurchasePanel({
   const { add, openDrawer } = useCartUi();
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [reserving, setReserving] = useState(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -139,6 +142,9 @@ export function ProductPurchasePanel({
   const currentName = selectedVariant
     ? `${product.name[locale]} (${selectedVariant.size[locale]})`
     : name;
+  // The size being looked at has run out: reserve instead of buying.
+  const out = isSizeOut(product, selectedVariant);
+  const openReserve = () => setReserving(true);
 
   const handleSelectVariant = (variantId: string) => {
     setSelectedVariantId(variantId);
@@ -228,7 +234,13 @@ export function ProductPurchasePanel({
       )}
 
       {/* Stock & Delivery Status */}
-      {showroomStock && (
+      {out && (
+        <div role="status" className="flex items-center gap-2.5 rounded-xl bg-(--color-danger)/10 px-3.5 py-2.5 text-footnote font-semibold text-(--color-danger)">
+          <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--color-danger)" />
+          <span>{t("outOfStock")}</span>
+        </div>
+      )}
+      {showroomStock && !out && (
         <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-footnote font-medium text-emerald-800 dark:text-emerald-300">
           <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
           <span>{t("stockAvailable")}</span>
@@ -236,7 +248,7 @@ export function ProductPurchasePanel({
       )}
 
       {/* Retail order discount — the cart applies it, so only priced items show it */}
-      {!isB2b && currentPriceDisplay ? (
+      {!isB2b && currentPriceDisplay && !out ? (
         <div className="flex items-start gap-2.5 rounded-xl bg-(--color-brand)/10 px-3.5 py-2.5 text-footnote">
           <SparkleIcon className="mt-0.5 h-4 w-4 shrink-0 text-(--color-brand-deep)" />
           <p>
@@ -344,6 +356,10 @@ export function ProductPurchasePanel({
                       {v.price[locale]}
                     </span>
                   </div>
+                  {/* In words, not by colour alone. */}
+                  {isSizeOut(product, v) ? (
+                    <span className="mt-0.5 text-caption font-semibold text-(--color-danger)">{t("outOfStock")}</span>
+                  ) : null}
                 </button>
               );
             })}
@@ -352,7 +368,7 @@ export function ProductPurchasePanel({
       )}
 
       {/* ── QUANTITY SELECTOR ── */}
-      {comingSoon ? null : (
+      {comingSoon || out ? null : (
         <div className="flex items-center justify-between gap-3 pt-1">
           <span className="text-footnote font-semibold text-(--color-text)">{t("quantity")}</span>
           <QuantityStepper
@@ -366,7 +382,39 @@ export function ProductPurchasePanel({
 
       {/* ── ACTION CTAS ── */}
       <div className="flex flex-col gap-3 pt-2">
-        {currentPriceDisplay ? (
+        {out ? (
+          <>
+            <button
+              ref={addButtonRef}
+              type="button"
+              aria-haspopup="dialog"
+              onClick={openReserve}
+              className={`${buttonClasses("primary", "lg")} w-full font-semibold active:bg-(--color-brand-deep) active:text-white max-[374px]:px-3`}
+            >
+              {t("enquireReserve")}
+            </button>
+            {currentPriceDisplay ? (
+              <StickyAddToCart
+                targetRef={addButtonRef}
+                name={currentName}
+                priceLabel={currentPriceDisplay}
+                image={product.images[0]}
+                added={false}
+                onAdd={openReserve}
+                reserve
+              />
+            ) : null}
+            {reserving ? (
+              <ReserveForm
+                subject={reserveSubject(product, locale, currentSlug)}
+                onClosed={() => {
+                  setReserving(false);
+                  addButtonRef.current?.focus({ preventScroll: true });
+                }}
+              />
+            ) : null}
+          </>
+        ) : currentPriceDisplay ? (
           <>
             <button
               ref={addButtonRef}
@@ -413,7 +461,7 @@ export function ProductPurchasePanel({
             </span>
           </div>
           {/* Only promise warehouse supply for products stocked in Doha. */}
-          {showroomStock && (
+          {showroomStock && !out && (
             <p className="text-caption leading-relaxed text-(--color-text-muted)">
               {t("wholesaleTradeDesc")}
             </p>
@@ -427,7 +475,7 @@ export function ProductPurchasePanel({
               slug: currentSlug,
             }}
             defaultUnit={defaultWholesaleUnit(product.category)}
-            retail={!isB2b && currentPriceDisplay ? {} : undefined}
+            retail={!isB2b && currentPriceDisplay && !out ? {} : undefined}
             placement="wholesale_product_page"
             className="flex w-full items-center justify-center gap-2.5 rounded-full bg-(--color-brand) px-4 py-3.5 text-body font-bold text-black sm:px-6 shadow-md transition-all hover:bg-(--color-brand-hover) active:scale-[0.99]"
           >

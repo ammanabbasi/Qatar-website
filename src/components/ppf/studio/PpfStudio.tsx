@@ -9,7 +9,7 @@ import { COPY } from "./copy";
 import { Details } from "./Details";
 import { Result } from "./Result";
 import { WhatsApp } from "./WhatsApp";
-import { SHAPES, carFrom, carName, packageFor, panelsOf, partDelta, readCar, settle, type StudioCar, type StudioPrice } from "./selection";
+import { SHAPES, carFrom, carName, confirmedPrice, packageFor, panelsOf, partDelta, readCar, settle, type StudioCar, type StudioPrice } from "./selection";
 import { MODELS, modelFor, modelsOf, ownModel, type Model } from "./models";
 import { Stage, pictureUrl, preferredMode, type StageMode } from "./Stage";
 import type { StudioState, ViewKey } from "./engine";
@@ -38,7 +38,7 @@ function useWide() {
 }
 
 export function PpfStudio(props: StudioProps) {
-  const { locale, active, quote, onQuote, step, onStep, onlinePayment, result, onClose, quoteHref, onWhatsApp } = props;
+  const { locale, ppfPrices, active, quote, onQuote, step, onStep, onlinePayment, result, onClose, quoteHref, onWhatsApp } = props;
   const { car, coverage, picked, film } = quote;
   const t = COPY[locale];
   const comma = locale === "ar" ? "، " : ", ";
@@ -84,12 +84,13 @@ export function PpfStudio(props: StudioProps) {
     heading.current?.focus({ preventScroll: true });
   }, [screen, active]);
 
-  const { coverage: booked, parts: partList, price } = settle(quote);
+  const { coverage: booked, parts: partList, price } = settle(ppfPrices, quote);
   const parts = new Set(partList);
   const panels = panelsOf(car?.shape);
   const pickedHere = panels.filter((p) => picked.has(p));
   const becomes = coverage === "custom" ? packageFor(pickedHere, car?.shape) : null;
   const canPayOnline = onlinePayment && price.kind === "fixed";
+  const saved = confirmedPrice(price, result?.priceQar);
   // Their own model when we have drawn it; otherwise they can compare three of the same kind.
   const own = ownModel(car);
   const choices = car?.shape && !own ? modelsOf(car.shape) : [];
@@ -107,7 +108,7 @@ export function PpfStudio(props: StudioProps) {
     const next = new Set(picked);
     const adding = !next.delete(part);
     if (adding) next.add(part);
-    const delta = partDelta(quote, part);
+    const delta = partDelta(ppfPrices, quote, part);
     onQuote({ picked: next });
     setShowCover(true);
     const text = (adding ? t.added : t.removed).replace("{part}", partName(part));
@@ -172,7 +173,7 @@ export function PpfStudio(props: StudioProps) {
       : price.kind === "range" ? t.rangeHint
         : price.kind === "empty" ? t.emptyHint : t.askHint;
   const cardPrice = (cov: CoverageKey, f: FilmKey) => {
-    const p = settle({ ...quote, coverage: cov, film: f }).price;
+    const p = settle(ppfPrices, { ...quote, coverage: cov, film: f }).price;
     return p.kind === "empty" ? "" : p.kind === "estimate" ? money(p.qar) : wording(p);
   };
   const filmInfo = FILMS.find((f) => f.key === film)!;
@@ -193,7 +194,7 @@ export function PpfStudio(props: StudioProps) {
           describe={describe}
           loadingLabel={t.loading3d}
           tip={(p) => {
-            const d = coverage === "custom" ? partDelta(quote, p) : null;
+            const d = coverage === "custom" ? partDelta(ppfPrices, quote, p) : null;
             return d ? `${partName(p)} ${picked.has(p) ? "−" : "+"}${money(d)}` : partName(p);
           }}
           onPick={onPick}
@@ -264,7 +265,7 @@ export function PpfStudio(props: StudioProps) {
             <Result
               {...props} result={result} heading={heading} summary={summary} car={carName(car) || t.shapes[car?.shape ?? "large-suv"]}
               covered={booked === "front-end" ? t.coverage["front-end"].line : partList.map(partName).join(comma)}
-              price={wording(price)} priceQar={"qar" in price ? price.qar : undefined}
+              price={wording(saved)} priceQar={"qar" in saved ? saved.qar : undefined}
             />
           ) : step === "details" && car ? (
             <Details
@@ -345,7 +346,7 @@ export function PpfStudio(props: StudioProps) {
                     <div className={styles.partList}>
                       {panels.map((key) => {
                         const on = picked.has(key);
-                        const delta = partDelta(quote, key);
+                        const delta = partDelta(ppfPrices, quote, key);
                         return (
                           <button key={key} type="button" aria-pressed={on} onClick={() => toggle(key, false)}>
                             <i aria-hidden="true">{on && <CheckIcon className="size-3.5" />}</i>

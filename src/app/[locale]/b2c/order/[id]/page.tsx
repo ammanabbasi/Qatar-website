@@ -10,6 +10,8 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { OrderResult, type OrderView } from "@/components/payments/OrderResult";
 import { getCartCatalogue } from "@/data/cartCatalogue";
+import type { Product } from "@/data/products";
+import { getCatalogueNow } from "@/lib/catalogue";
 import { findProduct } from "@/lib/pricing";
 import { isValidOrderToken, orderCookieName, orderLinkPath, orderPagePath } from "@/lib/payments/config";
 import { isOrderId, readOrder, type Order } from "@/lib/payments/orders";
@@ -44,8 +46,8 @@ function statusFor(order: Order): OrderView["status"] {
   return "pending";
 }
 
-function toView(order: Order, locale: "en" | "ar"): OrderView {
-  const catalogue = getCartCatalogue();
+function toView(order: Order, locale: "en" | "ar", products: Product[]): OrderView {
+  const catalogue = getCartCatalogue(products);
   const shop = order.shop;
   const ppf = order.ppf;
   const lines = (shop?.lines ?? []).map((l) => ({
@@ -154,8 +156,10 @@ function toView(order: Order, locale: "en" | "ar"): OrderView {
  */
 async function OrderUnavailable({ locale, orderRef }: { locale: "en" | "ar"; orderRef?: string }) {
   const t = await getTranslations({ locale, namespace: "Order" });
+  // A customer is waiting for this page: it renders even with the database down.
+  const catalogue = await getCatalogueNow();
   return (
-    <Shell audience="b2c" locale={locale} headerTone="light" floatingWhatsApp={false}>
+    <Shell audience="b2c" locale={locale} headerTone="light" floatingWhatsApp={false} catalogue={catalogue}>
       <Container className="py-20 text-center">
         <h1 className="text-headline font-bold tracking-tight text-(--color-text)">{t("notFoundTitle")}</h1>
         <p className="mx-auto mt-3 max-w-md text-body text-(--color-text-muted)">{t("notFoundMessage")}</p>
@@ -212,11 +216,12 @@ export default async function OrderPage({
   // The layout only ships shared namespaces to the browser; this page's own
   // strings travel with it, as PpfInstall does on the installation page.
   const allMessages = await getMessages();
+  const catalogue = await getCatalogueNow();
 
   return (
-    <Shell audience="b2c" locale={l} headerTone="light" floatingWhatsApp={false}>
+    <Shell audience="b2c" locale={l} headerTone="light" floatingWhatsApp={false} catalogue={catalogue}>
       <NextIntlClientProvider messages={{ Order: allMessages.Order }}>
-        <OrderResult order={toView(found.order, l)} />
+        <OrderResult order={toView(found.order, l, catalogue.products)} />
       </NextIntlClientProvider>
     </Shell>
   );

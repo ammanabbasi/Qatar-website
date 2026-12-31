@@ -55,11 +55,14 @@ export function CartProvider({
   audience,
   locale,
   catalogue,
+  complete,
   children,
 }: {
   audience: Audience;
   locale: WALocale;
   catalogue: CartCatalogue;
+  /** False on a page built without the database: products added in the admin are missing from it. */
+  complete: boolean;
   children: ReactNode;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -70,10 +73,11 @@ export function CartProvider({
   // Lines for products that no longer exist (a renamed slug, an old tray
   // entry) can't be shown or removed, yet would still count in the badge.
   useEffect(() => {
+    if (!complete) return;
     const known = (slug: string) => findProduct(catalogue, slug) !== undefined;
     pruneUnknownLines("b2c", known);
     pruneUnknownLines("b2b", known);
-  }, [catalogue]);
+  }, [catalogue, complete]);
 
   const openDrawer = useCallback(() => {
     returnFocus.current =
@@ -107,7 +111,8 @@ export function CartProvider({
   const add = useCallback(
     (slug: string, qty = 1) => {
       const product = findProduct(catalogue, slug);
-      if (!product) return false;
+      // Retail can't buy what is out of stock; the wholesale tray is only an enquiry.
+      if (!product || (audience === "b2c" && product.stock === "out")) return false;
       const added = addToCart(audience, slug, qty);
       if (added === 0) return false;
       if (audience === "b2c") {

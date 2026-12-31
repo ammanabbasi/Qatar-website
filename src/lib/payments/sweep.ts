@@ -14,6 +14,8 @@
  *  3. A PPF booking whose staff alert never went out (SMTP down when it was
  *     booked) is alerted now, so no saved booking goes unseen. Five minutes'
  *     grace first: the booking request sends its own alert just after replying.
+ *  4. Paid orders and PPF bookings the admin does not have yet (its database
+ *     step failed when they came in) are saved there.
  *
  * All steps are idempotent (email claims, the "unpaid_alerted" flag), so an
  * overlapping run or a restart never sends an email twice.
@@ -117,6 +119,10 @@ export function startOrderSweep(): void {
             `[sweep] paid-email retries: ${r.emailRetries}, unpaid-order alerts: ${r.unpaidAlerts}, booking alerts: ${r.bookingAlerts}`,
           );
         }
+      })
+      .then(async () => {
+        const { syncWebsiteOrders } = await import("@/lib/admin/services/online");
+        await syncWebsiteOrders();
       })
       .catch((err: unknown) => console.error(`[sweep] failed: ${err instanceof Error ? err.message : err}`))
       .finally(() => {

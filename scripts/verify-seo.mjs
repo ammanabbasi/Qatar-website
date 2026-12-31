@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import { execFileSync } from "child_process";
 import { pathToFileURL } from "url";
 import { registerHooks } from "module";
 
@@ -35,19 +34,7 @@ function assert(cond, msg) {
   }
 }
 
-// ── 1. LLMs Manifest Drift Check ───────────────────────────────────────────
-try {
-  execFileSync(
-    process.execPath,
-    ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", path.join(repoRoot, "scripts/generate-llms.mjs"), "--check"],
-    { stdio: "pipe" },
-  );
-  console.log("1. LLMs manifest sync check (llms.txt & llms-full.txt): PASSED.");
-} catch (err) {
-  assert(false, err.stderr?.toString() || err.message);
-}
-
-// ── 2. Attribution Unit & Multi-Page SPA Simulation Tests ──────────────────
+// ── 1. Attribution Unit & Multi-Page SPA Simulation Tests ──────────────────
 function mockEnv({ search = "", pathname = "/en", referrer = "", cookie = "" }) {
   const store = new Map();
   globalThis.window = {
@@ -129,9 +116,9 @@ function mockEnv({ search = "", pathname = "/en", referrer = "", cookie = "" }) 
 
 delete globalThis.window;
 delete globalThis.document;
-console.log("2. Attribution multi-page unit tests: 6/6 scenarios PASSED.");
+console.log("1. Attribution multi-page unit tests: 6/6 scenarios PASSED.");
 
-// ── 3. Built Sitemap, Robots, Verification Files & LLMs Spec Conformance ───
+// ── 2. Built Sitemap, Robots, Verification Files & LLMs Spec Conformance ───
 assert(fs.existsSync(appOut), "Production build (.next/server/app) exists — run `npm run build` first");
 const smXml = fs.readFileSync(path.join(appOut, "sitemap.xml.body"), "utf8");
 const rbTxt = fs.readFileSync(path.join(appOut, "robots.txt.body"), "utf8");
@@ -148,17 +135,17 @@ assert(fs.existsSync(path.join(repoRoot, "public/abktrading8f255517ef109a16b63bc
 assert(!fs.existsSync(path.join(repoRoot, "public/catalogues/vertek-ppf-catalogue.pdf")), "Stale vertek PDF removed");
 assert(!fs.existsSync(path.join(repoRoot, "public/catalogues/autotriz-catalogue.pdf")), "Stale autotriz PDF removed");
 
-const llms = fs.readFileSync(path.join(repoRoot, "public/llms.txt"), "utf8");
-const llmsFull = fs.readFileSync(path.join(repoRoot, "public/llms-full.txt"), "utf8");
+const llms = fs.readFileSync(path.join(appOut, "llms.txt.body"), "utf8");
+const llmsFull = fs.readFileSync(path.join(appOut, "llms-full.txt.body"), "utf8");
 assert(/^# ABK Trading & Service/m.test(llms), "llms.txt H1");
 assert(/^> /m.test(llms), "llms.txt summary blockquote");
 assert([...llms.matchAll(/^- \[[^\]]+\]\(https?:\/\/[^)]+\)/gm)].length >= 40, "40+ Markdown links in llms.txt");
 assert(!/\?pack=trade/.test(llms) && !/\?pack=trade/.test(llmsFull), "Zero disallowed query URLs in llms*.txt");
 assert(!/Briller ceramic/i.test(llmsFull), "Zero 'Briller ceramic' claims in llms-full.txt");
 assert(!/same-day delivery|same-day dispatch/i.test(llms + llmsFull), "Zero unverified same-day delivery claims in llms*.txt");
-console.log(`3. Sitemap (${sitemapUrls.length} URLs), robots.txt (24 bots), verification files & llms*.txt: PASSED.`);
+console.log(`2. Sitemap (${sitemapUrls.length} URLs), robots.txt (24 bots), verification files & llms*.txt: PASSED.`);
 
-// ── 4. Full Built HTML Audit Across Every Sitemap Route + Special Routes ───
+// ── 3. Full Built HTML Audit Across Every Sitemap Route + Special Routes ───
 let verifiedPages = 0;
 let totalJsonLdNodes = 0;
 const titles = new Map();
@@ -261,7 +248,7 @@ for (const special of ["_not-found.html", "en/b2c/cart.html", "ar/b2c/cart.html"
 }
 
 console.log(
-  `4. Full Built HTML Audit: ${verifiedPages}/${sitemapUrls.length} indexable pages + 3 noindex routes verified (${totalJsonLdNodes} JSON-LD blocks parsed, 0 duplicate titles/descriptions, 0 heading skips, 0 unverified claims).`,
+  `3. Full Built HTML Audit: ${verifiedPages}/${sitemapUrls.length} indexable pages + 3 noindex routes verified (${totalJsonLdNodes} JSON-LD blocks parsed, 0 duplicate titles/descriptions, 0 heading skips, 0 unverified claims).`,
 );
 console.log(`\nFINAL SEO/GEO VERIFICATION: ${failures === 0 ? "PASS (0 FAILURES)" : `FAIL (${failures} failures)`}`);
 process.exit(failures > 0 ? 1 : 0);

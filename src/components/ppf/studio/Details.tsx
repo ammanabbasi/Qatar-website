@@ -20,10 +20,10 @@ const inTwoDays = () => {
 };
 
 /** The one form: who you are, how you pay, and anything else you want to add. */
-export function Details({ locale, quote, onQuote, contact: v, onContact, sending, problem, onSubmit, onInvalid, quoteHref, bookingHref, onWhatsApp, summary, price, priceText, canPayOnline, heading, onEdit, onSay }: {
+export function Details({ locale, ppfPrices, quote, onQuote, contact: v, onContact, sending, problem, onSubmit, onInvalid, quoteHref, bookingHref, onWhatsApp, summary, price, priceText, canPayOnline, heading, onEdit, onSay }: {
   summary: string; price: StudioPrice; priceText: string; canPayOnline: boolean;
   heading: RefObject<HTMLHeadingElement | null>; onEdit: () => void; onSay: (text: string) => void;
-} & Pick<StudioProps, "locale" | "quote" | "onQuote" | "contact" | "onContact" | "sending" | "problem" | "onSubmit" | "onInvalid" | "quoteHref" | "bookingHref" | "onWhatsApp">) {
+} & Pick<StudioProps, "locale" | "ppfPrices" | "quote" | "onQuote" | "contact" | "onContact" | "sending" | "problem" | "onSubmit" | "onInvalid" | "quoteHref" | "bookingHref" | "onWhatsApp">) {
   const t = COPY[locale];
   const uid = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -58,7 +58,7 @@ export function Details({ locale, quote, onQuote, contact: v, onContact, sending
     const { year: written, ...known } = readCar(v.car, locale);
     if (!askCar || !carName(known)) return { car, year: v.year, moved: false };
     const next = { ...known, shape: known.shape ?? car.shape };
-    const moved = !sameJob(quote, { ...quote, car: next });
+    const moved = !sameJob(ppfPrices, quote, { ...quote, car: next });
     const message = moved ? t.repriced(carName(next)) : typed.message;
     if (moved) onSay(message);
     setTyped({ text: v.car, message, movedAt: moved ? at : typed.movedAt });

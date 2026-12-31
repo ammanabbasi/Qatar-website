@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ReserveButton, reserveSubject } from "@/components/product/ReserveForm";
+import { availableEntry, isCartProductOut } from "@/components/product/stock";
 import { CheckIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCartUi } from "./CartProvider";
 
@@ -28,7 +30,8 @@ const ADDED = "bg-(--color-brand)/15 text-(--color-brand-deep)";
 /**
  * Quick "Add to cart" for retail cards and shelves — a small client island so
  * the card around it stays server-rendered. Adding shows the site-wide toast;
- * the button itself flips to "Added ✓" for a moment.
+ * the button itself flips to "Added ✓" for a moment. A product that is out of
+ * stock gets "Enquire & Reserve" in the same place.
  */
 export function AddToCartButton({
   slug,
@@ -42,6 +45,7 @@ export function AddToCartButton({
   className?: string;
 }) {
   const t = useTranslations("Cart");
+  const tp = useTranslations("Products");
   const { catalogue, locale, add } = useCartUi();
   const [added, setAdded] = useState(false);
 
@@ -54,11 +58,33 @@ export function AddToCartButton({
   const product = catalogue[slug];
   if (!product) return null;
 
+  if (isCartProductOut(product)) {
+    const base = { slug: product.parentSlug ?? product.slug, name: product.name, variants: product.variants };
+    return (
+      <ReserveButton
+        subject={reserveSubject(base, locale)}
+        className={`relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-pill font-semibold transition-colors duration-150 ease-soft ${SHAPE[variant]} ${IDLE[variant]} ${className}`}
+      >
+        {variant === "card" ? (
+          <>
+            {/* Phone cards are too narrow for the full label. */}
+            <span className="max-sm:hidden">{tp("enquireReserve")}</span>
+            <span className="sm:hidden">{tp("reserveShort")}</span>
+          </>
+        ) : (
+          <span>{tp("enquireReserve")}</span>
+        )}
+        <span className="sr-only"> — {product.name[locale]}</span>
+      </ReserveButton>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={() => {
-        if (add(slug, qty)) setAdded(true);
+        // Only the listed size is out: add the first one that can be bought.
+        if (add(availableEntry(catalogue, product).slug, qty)) setAdded(true);
       }}
       // `relative` anchors the sr-only name below. Without it the absolutely
       // positioned span escapes horizontal scroll rows (cart add-ons, popular

@@ -5,16 +5,16 @@ import { ArrowRightIcon } from "@/components/ui/Icons";
 import { Link } from "@/i18n/navigation";
 import { BRAND_LANDING_PAGES } from "@/data/categoriesAndBrands";
 import { GOOGLE_REVIEWS } from "@/data/ppfEvidence";
-import { PRODUCTS } from "@/data/products";
+import type { Product } from "@/data/products";
 import { DELIVERY, formatNumber, formatQar } from "@/lib/pricing";
 
-export function AboutSnippet() {
+export function AboutSnippet({ products }: { products: Product[] }) {
   const t = useTranslations("HomeAbout");
   const locale = useLocale() === "ar" ? "ar" : "en";
 
   const stats = [
     {
-      value: formatNumber(PRODUCTS.length, locale),
+      value: formatNumber(products.length, locale),
       label: t("statProductsLabel"),
       icon: (
         <svg

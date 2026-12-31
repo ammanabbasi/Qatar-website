@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { routing, type Locale } from "@/i18n/routing";
 import { Shell } from "@/components/layout/Shell";
+import { getCatalogue } from "@/lib/catalogue";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { ButtonLink } from "@/components/ui/Button";
@@ -44,7 +45,7 @@ export default async function ContactPage({
   // LocalBusiness JSON-LD lives here (NAP-rich page) so Google has a single
   // canonical source per-locale for address/phone/hours. Also on audience
   // homepages. Removed from every other page to reduce duplicate-schema noise.
-  const jsonLd = localBusinessJsonLd(l);
+  const jsonLd = localBusinessJsonLd(l, await getCatalogue());
   const bcLd = breadcrumbJsonLd([
     { name: l === "ar" ? "الرئيسية" : "Home", url: `${SITE.url}/${l}` },
     { name: t("Contact.title"), url: `${SITE.url}/${l}/contact` },

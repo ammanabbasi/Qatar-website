@@ -11,6 +11,8 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { PpfInstallStrip } from "@/components/ppf/PpfInstallStrip";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import { relatedGuides } from "@/data/articles";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
 import { Link } from "@/i18n/navigation";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
@@ -37,8 +39,9 @@ export async function generateMetadata({
 }) {
   const { locale, category } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const data = getCategoryLanding(category);
-  if (!data) return {};
+  const raw = getCategoryLanding(category);
+  if (!raw) return {};
+  const data = fillText(raw, await getCatalogue());
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
   return {
     title: fitTitle(data.title[l]),
@@ -56,12 +59,14 @@ export default async function CategoryLandingPage({
   const { locale, category } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const data = getCategoryLanding(category);
-  if (!data) notFound();
+  const raw = getCategoryLanding(category);
+  if (!raw) notFound();
+  const catalogue = await getCatalogue();
+  const data = fillText(raw, catalogue);
 
   const l = locale as "en" | "ar";
   const t = await getTranslations({ locale });
-  const products = getProductsByCategorySlug(data.slug);
+  const products = getProductsByCategorySlug(catalogue.products, data.slug);
   const pageUrl = `${SITE.url}/${l}/b2c/categories/${data.slug}`;
   const categoryLabel = t(`Categories.${data.slug}`);
 
@@ -175,7 +180,7 @@ export default async function CategoryLandingPage({
               })}
             </nav>
 
-            {data.slug === "film" ? <PpfInstallStrip locale={l} /> : null}
+            {data.slug === "film" ? <PpfInstallStrip locale={l} ppfPrices={catalogue.ppfPrices} /> : null}
 
             <div className="flex items-center justify-between text-footnote text-(--color-text-muted)">
               <span>{t("Products.count", { count: products.length })}</span>
@@ -224,9 +229,13 @@ export default async function CategoryLandingPage({
                   href="/b2c/ppf-installation"
                   className="inline-flex min-h-11 items-center rounded-pill py-2 sm:pointer-fine:min-h-10 bg-(--color-brand) px-5 text-footnote font-semibold text-(--color-ink) transition-colors hover:bg-(--color-brand-hover)"
                 >
-                  {l === "ar"
-                    ? "باقات وأسعار تركيب VTEK PPF (من 899 ر.ق)"
-                    : "VTEK PPF Installation Packages (From QAR 899)"}
+                  {fillText(
+                    l === "ar"
+                      ? "باقات وأسعار تركيب VTEK PPF (من {{ppf:pro.front-end|latn}})"
+                      : "VTEK PPF Installation Packages (From {{ppf:pro.front-end}})",
+                    catalogue,
+                    l,
+                  )}
                 </Link>
                 <Link
                   href="/b2b/become-a-dealer"

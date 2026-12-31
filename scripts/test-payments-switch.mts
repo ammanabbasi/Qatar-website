@@ -54,11 +54,15 @@ test("switched off: nothing is offered or started, but earlier payments can stil
   const { ARTICLES } = await import("../src/data/articles.ts");
   const { COPY } = await import("../src/components/ppf/studio/copy.ts");
   const { EMPTY_CONTACT } = await import("../src/components/ppf/studio/booking.ts");
+  const { buildLlms } = await import("../src/lib/llms.ts");
+  const { PRODUCTS } = await import("../src/data/products.ts");
+  const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
+  const llms = buildLlms({ products: PRODUCTS, ppfPrices: PPF_PRICE_SEED });
   assert.equal(EMPTY_CONTACT.payment, "handover");
   const texts: Record<string, unknown> = {
     faq: FAQ, ppfFaq: [PPF_BOOKING_FAQ, PPF_MORE_FAQ], guides: ARTICLES,
     ...Object.fromEntries(LOCALES.map((l) => [`booked ${l}`, [COPY[l].payFixed, COPY[l].fixedHint, COPY[l].done.savedBody, COPY[l].done.steps]])),
-    "llms.txt": readFileSync("public/llms.txt", "utf8"), "llms-full.txt": readFileSync("public/llms-full.txt", "utf8"),
+    "llms.txt": llms.llmsTxt, "llms-full.txt": llms.llmsFullTxt,
   };
-  for (const [what, text] of Object.entries(texts)) assert.doesNotMatch(JSON.stringify(text), OFFER, `${what}: run npm run llms:sync if it is an llms file`);
+  for (const [what, text] of Object.entries(texts)) assert.doesNotMatch(JSON.stringify(text), OFFER, what);
 });

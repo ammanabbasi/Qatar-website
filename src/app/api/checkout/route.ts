@@ -12,6 +12,7 @@
 
 import { after } from "next/server";
 import { AREA_OTHER, findArea } from "@/data/qatarAreas";
+import { getCatalogueNow } from "@/lib/catalogue";
 import { callbackOrigin, newPaymentConfig } from "@/lib/payments/config";
 import { sendOrderEmails } from "@/lib/payments/email";
 import { createOrder, findOtherPaidAttempt, newOrderId, type Order } from "@/lib/payments/orders";
@@ -72,7 +73,8 @@ export async function POST(request: Request) {
   }
   if (errors.length > 0) return json(422, { ok: false, error: "invalid_fields", fields: errors });
 
-  const priced = priceShopCart(f.lines, fulfilment);
+  const { products } = await getCatalogueNow();
+  const priced = priceShopCart(f.lines, fulfilment, products);
   if (!priced.ok) return json(409, { ok: false, error: priced.error });
 
   // The page priced the cart from the catalogue it was built with. If a

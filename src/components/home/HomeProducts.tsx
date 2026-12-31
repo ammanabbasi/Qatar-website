@@ -1,17 +1,17 @@
 import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon } from "@/components/ui/Icons";
-import { getStoreShelfProducts } from "@/data/products";
+import { getStoreShelfProducts, type Product } from "@/data/products";
 import { Link } from "@/i18n/navigation";
 import { HomeProductCard } from "./HomeProductCard";
 import styles from "./HomeProducts.module.css";
 
-export function HomeProducts({ locale }: { locale: "en" | "ar" }) {
+export function HomeProducts({ locale, products }: { locale: "en" | "ar"; products: Product[] }) {
   const ar = locale === "ar";
   // Preserve the catalogue's featured order, with one item per use so two
   // scents or two wash-and-wax sizes don't crowd out the rest of the range.
   const picks = [];
   const uses = new Set<string>();
-  for (const p of getStoreShelfProducts("b2c", 8)) {
+  for (const p of getStoreShelfProducts(products, "b2c", 8)) {
     const use = p.use ?? p.category;
     if (uses.has(use) || p.comingSoon || !p.price || p.priceQar === undefined) continue;
     uses.add(use);

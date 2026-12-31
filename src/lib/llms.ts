@@ -1,41 +1,24 @@
-import fs from "fs";
-import path from "path";
-import { pathToFileURL } from "url";
-import { registerHooks } from "module";
+/**
+ * The text of /llms.txt and /llms-full.txt, built from the live catalogue so
+ * answer engines read the same products and prices the pages show.
+ */
 
-const repoRoot = path.resolve(import.meta.dirname, "..");
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@/")) {
-      const full = path.join(repoRoot, "src", specifier.slice(2));
-      return nextResolve(
-        pathToFileURL(path.extname(full) ? full : `${full}.ts`).href,
-        context,
-      );
-    }
-    if (specifier.startsWith(".") && !path.extname(specifier)) {
-      return nextResolve(`${specifier}.ts`, context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { SITE, UAE_PPF_PATH } = await import(pathToFileURL(path.join(repoRoot, "src/lib/constants.ts")).href);
-const { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP } = await import(
-  pathToFileURL(path.join(repoRoot, "src/lib/pricing.ts")).href
-);
-const { PRODUCTS, isTradePack } = await import(
-  pathToFileURL(path.join(repoRoot, "src/data/products.ts")).href
-);
-const { ARTICLES } = await import(pathToFileURL(path.join(repoRoot, "src/data/articles.ts")).href);
-const { FAQ, PPF_INSTALL_FAQ } = await import(
-  pathToFileURL(path.join(repoRoot, "src/data/faq.ts")).href
-);
-const { CATEGORY_LANDING_PAGES, BRAND_LANDING_PAGES } = await import(
-  pathToFileURL(path.join(repoRoot, "src/data/categoriesAndBrands.ts")).href
-);
-const {
+import { ARTICLES as ARTICLE_TEXT } from "@/data/articles";
+import {
+  BRAND_LANDING_PAGES as BRAND_TEXT,
+  CATEGORY_LANDING_PAGES as CATEGORY_TEXT,
+} from "@/data/categoriesAndBrands";
+import { FAQ as FAQ_TEXT, PPF_INSTALL_FAQ as PPF_FAQ_TEXT } from "@/data/faq";
+import {
+  CLAIM_STEPS,
+  EVIDENCE_CHECKED_AT,
+  GOOGLE_REVIEWS,
+  INSTALLER_POINTS,
+  TRUST_PROOFS,
+  VERIFY_STEPS,
+  VTEK_URLS,
+} from "@/data/ppfEvidence";
+import {
   BODY_TYPES,
   CUSTOM_MINIMUM_QAR,
   FILMS,
@@ -44,24 +27,18 @@ const {
   ULTIMATE_WARRANTY_YEARS,
   fromPrice,
   quotePpf,
-} = await import(pathToFileURL(path.join(repoRoot, "src/data/ppfInstall.ts")).href);
-const {
-  CLAIM_STEPS,
-  EVIDENCE_CHECKED_AT,
-  GOOGLE_REVIEWS,
-  INSTALLER_POINTS,
-  TRUST_PROOFS,
-  VERIFY_STEPS,
-  VTEK_URLS,
-} = await import(pathToFileURL(path.join(repoRoot, "src/data/ppfEvidence.ts")).href);
-const { PPF_MARKET, PPF_MARKET_CHECKED_AT } = await import(
-  pathToFileURL(path.join(repoRoot, "src/data/ppfMarket.ts")).href
-);
-const { ONLINE_PAYMENTS_ON } = await import(
-  pathToFileURL(path.join(repoRoot, "src/lib/payments/switch.ts")).href
-);
+  type BodyType,
+  type FilmKey,
+  type PresetCoverage,
+} from "@/data/ppfInstall";
+import { PPF_MARKET, PPF_MARKET_CHECKED_AT } from "@/data/ppfMarket";
+import { isTradePack, type BrandKey, type CategoryKey, type Product } from "@/data/products";
+import { ON_REQUEST, fillText, type PriceSource } from "@/lib/catalogue/text";
+import { SITE, UAE_PPF_PATH } from "@/lib/constants";
+import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
+import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP } from "@/lib/pricing";
 
-const CATEGORY_LABELS = {
+const CATEGORY_LABELS: Record<CategoryKey, string> = {
   film: "Category 1: Paint Protection Films (PPF), Window Tint & Installation Aids",
   ceramic: "Category 2: Nano Ceramic Coatings & Surface Sealants",
   shampoo: "Category 3: Car Wash Shampoos & Snow Foams",
@@ -74,7 +51,7 @@ const CATEGORY_LABELS = {
   fragrance: "Category 10: Car & Home Fragrances",
 };
 
-const BRAND_LABELS = {
+const BRAND_LABELS: Record<BrandKey, string> = {
   VTEK: "VTEK (formerly Vertek)",
   Vertek: "VTEK (formerly Vertek)",
   Autotriz: "Autotriz (Germany)",
@@ -90,7 +67,7 @@ const BRAND_LABELS = {
   Other: "Workshop Consumables",
 };
 
-function formatPrice(p) {
+function formatPrice(p: Product): string {
   if (p.comingSoon) {
     return `Coming soon to ABK. Ask about availability on WhatsApp (${SITE.phone})`;
   }
@@ -109,14 +86,14 @@ function formatPrice(p) {
   return `Trade / wholesale quote via WhatsApp (${SITE.phone})`;
 }
 
-function minPriceOfProduct(p) {
+function minPriceOfProduct(p: Product): number | null {
   if (p.variants && p.variants.length > 0) {
     return Math.min(...p.variants.map((v) => v.priceQar));
   }
   return p.priceQar ?? null;
 }
 
-function maxPriceOfProduct(p) {
+function maxPriceOfProduct(p: Product): number | null {
   if (p.variants && p.variants.length > 0) {
     return Math.max(...p.variants.map((v) => v.priceQar));
   }
@@ -125,24 +102,24 @@ function maxPriceOfProduct(p) {
 
 // A product page can be published before launch. Keep forthcoming products
 // out of price ranges and distinguish supplies from film rolls sold by quote.
-function listingCount(items) {
+function listingCount(items: Product[]): string {
   const upcoming = items.filter((p) => p.comingSoon).length;
   const special = items.filter((p) => !p.comingSoon && p.specialOrder).length;
-  const notes = [];
+  const notes: string[] = [];
   if (upcoming) notes.push(`${upcoming} coming soon`);
   if (special) notes.push(`${special} by special order`);
   return `${items.length} listed ${items.length === 1 ? "product" : "products"}${notes.length ? `, including ${notes.join(" and ")}` : ""}`;
 }
 
-function summarizeListings(items) {
+function summarizeListings(items: Product[]): string {
   const current = items.filter((p) => !p.comingSoon && !p.specialOrder);
   if (!current.length && items.every((p) => p.comingSoon)) return `${items.length} product listings`;
   if (!current.length) return listingCount(items);
   const priced = current.filter((p) => minPriceOfProduct(p) !== null);
-  const details = [];
+  const details: string[] = [];
   if (priced.length) {
-    const lo = Math.min(...priced.map(minPriceOfProduct));
-    const hi = Math.max(...priced.map(maxPriceOfProduct));
+    const lo = Math.min(...priced.map((p) => minPriceOfProduct(p)!));
+    const hi = Math.max(...priced.map((p) => maxPriceOfProduct(p)!));
     const price = lo === hi ? `QAR ${lo}` : `QAR ${lo}–${hi}`;
     const kind = priced.every((p) => p.use === "install-care") ? "installation supplies" : "products";
     details.push(priced.length < current.length ? `${priced.length} ${kind} at ${price}` : price);
@@ -155,37 +132,45 @@ function summarizeListings(items) {
   return `${listingCount(items)} (${details.join(", ")})`;
 }
 
-const vorqn = PRODUCTS.filter((p) => p.brand === "VORQN");
-const upcomingFilmNote = vorqn.length && vorqn.every((p) => p.comingSoon)
-  ? " VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha."
-  : "";
+export function buildLlms(catalogue: PriceSource): { llmsTxt: string; llmsFullTxt: string } {
+  const { products, ppfPrices, ppfPricesUpdated = PRICES_UPDATED_AT } = catalogue;
+  const ARTICLES = fillText(ARTICLE_TEXT, catalogue);
+  const BRAND_LANDING_PAGES = fillText(BRAND_TEXT, catalogue);
+  const CATEGORY_LANDING_PAGES = fillText(CATEGORY_TEXT, catalogue);
+  const FAQ = fillText(FAQ_TEXT, catalogue);
+  const PPF_INSTALL_FAQ = fillText(PPF_FAQ_TEXT, catalogue);
 
-// Installed-PPF prices are READ from src/data/ppfInstall.ts, never typed here,
-// so the llms files cannot drift from the quote builder.
-const qar = (n) => `QAR ${n.toLocaleString("en-US")}`;
-const longDate = (iso) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-const quote = (filmKey, coverage, body) =>
-  quotePpf({ body, coverage, parts: [], film: filmKey }).priceQar;
-const sizeRow = (filmKey, coverage) => BODY_TYPES.map((b) => qar(quote(filmKey, coverage, b.key)));
-const FINISH = { pro: "Gloss", "pro-plus": "Step-up gloss", matte: "Satin matte" };
-const yrsOf = (k) => FILMS.find((f) => f.key === k).warrantyYears;
-const filmLong = (k) =>
-  `${FILMS.find((f) => f.key === k).name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr film warranty`;
-const COVER_ORDER = ["full-body", "full-front", "front-end"];
-const COVER_SHORT = {
-  "full-body": "Full body (all 12 exterior zones)",
-  "full-front": "Full front (5 zones)",
-  "front-end": "Partial front",
-};
-const FILM_ORDER = ["pro", "pro-plus", "matte"];
+  const vorqn = products.filter((p) => p.brand === "VORQN");
+  const upcomingFilmNote = vorqn.length && vorqn.every((p) => p.comingSoon)
+    ? " VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha."
+    : "";
 
-const ppfTable = `### Installed prices (QAR, updated ${longDate(PRICES_UPDATED_AT)})
+  // Installed-PPF prices are READ from src/data/ppfInstall.ts, never typed here,
+  // so the llms files cannot drift from the quote builder.
+  const qar = (n: number | null) => (n === null ? ON_REQUEST.en : `QAR ${n.toLocaleString("en-US")}`);
+  const longDate = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const quote = (filmKey: FilmKey, coverage: PresetCoverage, body: BodyType) =>
+    quotePpf(ppfPrices, { body, coverage, parts: [], film: filmKey }).priceQar;
+  const sizeRow = (filmKey: FilmKey, coverage: PresetCoverage) => BODY_TYPES.map((b) => qar(quote(filmKey, coverage, b.key)));
+  const FINISH: Partial<Record<FilmKey, string>> = { pro: "Gloss", "pro-plus": "Step-up gloss", matte: "Satin matte" };
+  const yrsOf = (k: FilmKey) => FILMS.find((f) => f.key === k)!.warrantyYears;
+  const filmLong = (k: FilmKey) =>
+    `${FILMS.find((f) => f.key === k)!.name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr film warranty`;
+  const COVER_ORDER: PresetCoverage[] = ["full-body", "full-front", "front-end"];
+  const COVER_SHORT: Record<PresetCoverage, string> = {
+    "full-body": "Full body (all 12 exterior zones)",
+    "full-front": "Full front (5 zones)",
+    "front-end": "Partial front",
+  };
+  const FILM_ORDER: FilmKey[] = ["pro", "pro-plus", "matte"];
+
+  const ppfTable = `### Installed prices (QAR, updated ${longDate(ppfPricesUpdated)})
 
 | Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup / Sports car |
 |---|---|---|---|---|
@@ -198,8 +183,8 @@ ${COVER_ORDER.flatMap((cov) =>
   ),
 ).join("\n")}`;
 
-const evidenceDate = longDate(EVIDENCE_CHECKED_AT);
-const ppfEvidence = `Checkable evidence (sources read ${evidenceDate}):
+  const evidenceDate = longDate(EVIDENCE_CHECKED_AT);
+  const ppfEvidence = `Checkable evidence (sources read ${evidenceDate}):
 ${TRUST_PROOFS.map((p) => `- **${p.title.en}.** ${p.body.en} ${p.proof.internal ? `${SITE.url}/en${p.proof.href}` : p.proof.href}`).join("\n")}
 - Rating basis: ${GOOGLE_REVIEWS.rating} stars from ${GOOGLE_REVIEWS.count} Google reviews of the Mesaimeer showroom (${evidenceDate}); it is the showroom's overall rating, not a PPF-only rating.
 
@@ -212,40 +197,40 @@ ${INSTALLER_POINTS.map((v) => `- ${v.en}`).join("\n")}
 If something goes wrong:
 ${CLAIM_STEPS.map((v, i) => `${i + 1}. ${v.en}`).join("\n")}`;
 
-const marketNote =
-  "Each figure is a provider's own published statement; ABK does not estimate competitors' prices. Providers price by vehicle, film brand, thickness and scope, so compare the film line, warranty terms and coverage as well as the headline price.";
-const marketTable = `### Doha PPF — published starting prices (read ${longDate(PPF_MARKET_CHECKED_AT)})
+  const marketNote =
+    "Each figure is a provider's own published statement; ABK does not estimate competitors' prices. Providers price by vehicle, film brand, thickness and scope, so compare the film line, warranty terms and coverage as well as the headline price.";
+  const marketTable = `### Doha PPF — published starting prices (read ${longDate(PPF_MARKET_CHECKED_AT)})
 
 ${marketNote}
 
 | Provider | Published price | Film, warranty and notes | Source |
 |---|---|---|---|
-| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${qar(fromPrice("front-end"))} front end and ${qar(fromPrice("full-body"))} full body (sedan, PRO film) | Film warranty: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; each job registered on VTEK's NFC e-Warranty; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
+| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${qar(fromPrice(ppfPrices, "front-end"))} front end and ${qar(fromPrice(ppfPrices, "full-body"))} full body (sedan, PRO film) | Film warranty: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; each job registered on VTEK's NFC e-Warranty; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
 ${PPF_MARKET.map((r) => `| ${r.provider} | ${r.published.en} | ${r.caveat.en} | ${r.sourceUrl} |`).join("\n")}`;
 
-// Deterministic "last synchronized": the newest date any input carries.
-const SYNC_DATE = [
-  PRICES_UPDATED_AT,
-  PPF_MARKET_CHECKED_AT,
-  ...ARTICLES.map((a) => a.updated ?? a.date),
-  ...PRODUCTS.map((p) => p.updatedAt).filter(Boolean),
-]
-  .sort()
-  .at(-1);
+  // Deterministic "last synchronized": the newest date any input carries.
+  const SYNC_DATE = [
+    ppfPricesUpdated,
+    PPF_MARKET_CHECKED_AT,
+    ...ARTICLES.map((a) => a.updated ?? a.date),
+    ...products.map((p) => p.updatedAt).filter(Boolean),
+  ]
+    .sort()
+    .at(-1);
 
-// Strictly conforms to llmstxt.org & Lighthouse Agentic Browsing (llms-txt):
-// 1. Single H1 title
-// 2. Concise `>` summary blockquote
-// 3. Factual entity overview paragraphs BEFORE the first H2
-// 4. Every `##` section consists solely of `- [Title](URL): description` Markdown links
-// 5. Zero robots.txt-disallowed query URLs (`?pack=trade` excluded)
-const llmsTxt = `# ${SITE.name}
+  // Strictly conforms to llmstxt.org & Lighthouse Agentic Browsing (llms-txt):
+  // 1. Single H1 title
+  // 2. Concise `>` summary blockquote
+  // 3. Factual entity overview paragraphs BEFORE the first H2
+  // 4. Every `##` section consists solely of `- [Title](URL): description` Markdown links
+  // 5. Zero robots.txt-disallowed query URLs (`?pack=trade` excluded)
+  const llmsTxt = `# ${SITE.name}
 
 > Authorized Qatar distributor, importer, and retailer of automotive paint protection film (VTEK PPF), solar window film, German nano-ceramic coatings (Autotriz), 20L commercial wash chemicals (Briller), German foam pads (GrünesAuto), and detailing supplies in Mesaimeer, Doha, Qatar — plus fixed-price installed VTEK PPF packages fitted at a VTEK-authorised partner centre in Doha.
 
 ${SITE.name} (Google Business Profile: "${SITE.gbpName}") operates a retail showroom and wholesale warehouse at ${SITE.address.full} (GPS ${SITE.geo.latitude}, ${SITE.geo.longitude}; phone & WhatsApp ${SITE.phone}; landline ${SITE.phoneLandline}; email ${SITE.email}). Opening hours: Saturday–Thursday ${SITE.hours.weekdaysMorning} & ${SITE.hours.weekdaysEvening}; Friday ${SITE.hours.friday}. Every page is published in English (\`/en\`) and Arabic (\`/ar\`).
 
-The ABK catalogue has ${listingCount(PRODUCTS)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
+The ABK catalogue has ${listingCount(products)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
 
 ABK supplies car care products and currently books VTEK Weather Armor paint protection film installation at a VTEK-authorised partner centre in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV or sports car; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
@@ -253,22 +238,22 @@ ABK supplies car care products and currently books VTEK Weather Armor paint prot
 
 - [ABK Storefront Home (English)](${SITE.url}/en): Retail & wholesale car care storefront, Doha showroom details, and featured products.
 - [ABK Storefront Home (Arabic)](${SITE.url}/ar): الصفحة الرئيسية لمعرض ومنتجات شركة ABK للتجارة والخدمات في مسيمير، الدوحة.
-- [All Detailing & Film Products (${PRODUCTS.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
-- [Installed VTEK PPF in Doha — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed VTEK PPF (from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-body"))} full-body sedan).
+- [All Detailing & Film Products (${products.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
+- [Installed VTEK PPF in Doha — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed VTEK PPF (from ${qar(fromPrice(ppfPrices, "front-end"))} front-end, ${qar(fromPrice(ppfPrices, "full-body"))} full-body sedan).
 - [PPF installation in the UAE](${SITE.url}/en${UAE_PPF_PATH}) ([العربية](${SITE.url}/ar${UAE_PPF_PATH})) — Request a VTEK installation quote in AED and check availability by emirate on WhatsApp.
 - [Become an Authorized Wholesale Partner (B2B)](${SITE.url}/en/b2b/become-a-dealer): Trade account application for detailing studios, car washes, tint shops, and GCC distributors.
 
 ## Product Categories
 
 ${CATEGORY_LANDING_PAGES.map((c) => {
-  const items = PRODUCTS.filter((p) => p.category === c.slug);
+  const items = products.filter((p) => p.category === c.slug);
   return `- [${c.h1.en}](${SITE.url}/en/b2c/categories/${c.slug}): ${summarizeListings(items)} — ${c.description.en}`;
 }).join("\n")}
 
 ## Official Brand Hubs
 
 ${BRAND_LANDING_PAGES.map((b) => {
-  const items = PRODUCTS.filter((p) => b.matchBrandKeys.includes(p.brand));
+  const items = products.filter((p) => b.matchBrandKeys.includes(p.brand));
   const countNote =
     items.length > 0
       ? summarizeListings(items)
@@ -291,30 +276,30 @@ ${ARTICLES.map((a) => `- [${a.title.en}](${SITE.url}/en/b2c/blog/${a.slug}): ${a
 - [XML Sitemap](${SITE.url}/sitemap.xml): Canonical bilingual EN/AR URL index with hreflang alternates.
 `;
 
-const categoriesOrder = [
-  "film",
-  "ceramic",
-  "shampoo",
-  "polish",
-  "dressing",
-  "tyre",
-  "interior",
-  "cleaners",
-  "tools",
-  "fragrance",
-];
+  const categoriesOrder: CategoryKey[] = [
+    "film",
+    "ceramic",
+    "shampoo",
+    "polish",
+    "dressing",
+    "tyre",
+    "interior",
+    "cleaners",
+    "tools",
+    "fragrance",
+  ];
 
-const productSections = categoriesOrder
-  .map((cat) => {
-    const items = PRODUCTS.filter((p) => p.category === cat);
-    const lines = items
-      .map((p, idx) => {
-        const specStr =
-          p.specs && p.specs.length > 0
-            ? p.specs.map((s) => `${s.label.en}: ${s.value.en}`).join(" | ")
-            : "";
-        const trade = isTradePack(p);
-        return `#### ${idx + 1}. ${p.name.en} (${p.name.ar})
+  const productSections = categoriesOrder
+    .map((cat) => {
+      const items = products.filter((p) => p.category === cat);
+      const lines = items
+        .map((p, idx) => {
+          const specStr =
+            p.specs && p.specs.length > 0
+              ? p.specs.map((s) => `${s.label.en}: ${s.value.en}`).join(" | ")
+              : "";
+          const trade = isTradePack(p);
+          return `#### ${idx + 1}. ${p.name.en} (${p.name.ar})
 - **SKU:** \`${p.slug}\`
 - **URL (EN):** ${SITE.url}/en/b2c/products/${p.slug}
 - **URL (AR):** ${SITE.url}/ar/b2c/products/${p.slug}
@@ -323,31 +308,31 @@ const productSections = categoriesOrder
 - **Price:** ${formatPrice(p)}
 - **Summary:** ${p.shortDesc.en}
 - **Description:** ${p.longDesc.en}${specStr ? `\n- **Technical Specs:** ${specStr}` : ""}`;
-      })
-      .join("\n\n");
+        })
+        .join("\n\n");
 
-    return `### ${CATEGORY_LABELS[cat]} (${items.length} SKUs)\n\n${lines}`;
-  })
-  .join("\n\n---\n\n");
+      return `### ${CATEGORY_LABELS[cat]} (${items.length} SKUs)\n\n${lines}`;
+    })
+    .join("\n\n---\n\n");
 
-const brandPortfolioSections = BRAND_LANDING_PAGES.map((b) => {
-  const items = PRODUCTS.filter((p) => b.matchBrandKeys.includes(p.brand));
-  const skuList =
-    items.length > 0
-      ? items.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")
-      : `Enquire at the Mesaimeer showroom or trade desk (${SITE.phone})`;
-  return `### ${b.h1.en}
+  const brandPortfolioSections = BRAND_LANDING_PAGES.map((b) => {
+    const items = products.filter((p) => b.matchBrandKeys.includes(p.brand));
+    const skuList =
+      items.length > 0
+        ? items.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")
+        : `Enquire at the Mesaimeer showroom or trade desk (${SITE.phone})`;
+    return `### ${b.h1.en}
 - ${b.origin ? `**Origin:** ${b.origin.en} | ` : ""}**Role:** ${b.roleBadge.en}${b.officialUrl ? `\n- **Official site:** ${b.officialUrl.en}` : ""}
 - **Hub URL:** ${SITE.url}/en/b2c/brands/${b.slug} (Arabic: ${SITE.url}/ar/b2c/brands/${b.slug})
 - **Summary:** ${b.subtitle.en}
 - **Listed products (${items.length}):** ${skuList}`;
-}).join("\n\n");
+  }).join("\n\n");
 
-const otherItems = PRODUCTS.filter((p) => p.brand === "Other" || p.brand === "SmartCar");
-const otherPortfolioSection = `### Smart Car & Workshop Consumables (${otherItems.length} SKUs)
+  const otherItems = products.filter((p) => p.brand === "Other" || p.brand === "SmartCar");
+  const otherPortfolioSection = `### Smart Car & Workshop Consumables (${otherItems.length} SKUs)
 - **Listed products:** ${otherItems.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")}`;
 
-const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base & Product Manifest
+  const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base & Product Manifest
 
 > **Entity:** ${SITE.name} (ABK Trading Service / ABK للتجارة والخدمات)  
 > **Google Business Profile:** "${SITE.gbpName}"  
@@ -356,9 +341,9 @@ const llmsFullTxt = `# ${SITE.name} — Complete Machine-Readable Knowledge Base
 > **Primary Communications:** WhatsApp / Sales: ${SITE.phone} | Mobile: ${SITE.phoneSecondary} | Landline: ${SITE.phoneLandline}  
 > **Email:** ${SITE.email}  
 > **Website:** ${SITE.url} (English: /en, Arabic: /ar)  
-> **Last Synchronized:** ${SYNC_DATE} (${PRODUCTS.length} products, ${ARTICLES.length} guides)
+> **Last Synchronized:** ${SYNC_DATE} (${products.length} products, ${ARTICLES.length} guides)
 >
-> **Products and services:** The ABK catalogue has ${listingCount(PRODUCTS)} for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice("front-end"))} front-end, ${qar(fromPrice("full-front"))} full front, ${qar(fromPrice("full-body"))} full body). Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+> **Products and services:** The ABK catalogue has ${listingCount(products)} for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice(ppfPrices, "front-end"))} front-end, ${qar(fromPrice(ppfPrices, "full-front"))} full front, ${qar(fromPrice(ppfPrices, "full-body"))} full body). Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ---
 
@@ -370,7 +355,7 @@ ${otherPortfolioSection}
 
 ---
 
-## 2. Exhaustive Product Catalog & Technical Specifications (${PRODUCTS.length} SKUs)
+## 2. Exhaustive Product Catalog & Technical Specifications (${products.length} SKUs)
 
 - **Main Catalogue (EN):** ${SITE.url}/en/b2c/products
 - **Main Catalogue (AR):** ${SITE.url}/ar/b2c/products
@@ -405,7 +390,7 @@ Every chemical and film distributed by ABK is selected to withstand the extreme 
 
 ---
 
-## 5. Installed PPF Service for Car Owners in Qatar (Full-Body From ${qar(fromPrice("full-body"))})
+## 5. Installed PPF Service for Car Owners in Qatar (Full-Body From ${qar(fromPrice(ppfPrices, "full-body"))})
 
 ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment and stands behind the job; a VTEK-authorised installer in Doha does the fitting. ABK supplies the film from its own stock as VTEK's authorised distributor in Qatar (Mesaimeer showroom).
 
@@ -471,22 +456,5 @@ ${FAQ.map((f, i) => `### Q${i + 1}: ${f.q.en}\n${f.a.en}`).join("\n\n")}
 ${PPF_INSTALL_FAQ.map((f, i) => `### PPF Q${i + 1}: ${f.q.en}\n${f.a.en}`).join("\n\n")}
 `;
 
-const norm = (s) => s.replace(/\r\n/g, "\n");
-const llmsPath = path.join(repoRoot, "public/llms.txt");
-const llmsFullPath = path.join(repoRoot, "public/llms-full.txt");
-
-if (process.argv.includes("--check")) {
-  const curLlms = fs.existsSync(llmsPath) ? norm(fs.readFileSync(llmsPath, "utf8")) : "";
-  const curFull = fs.existsSync(llmsFullPath) ? norm(fs.readFileSync(llmsFullPath, "utf8")) : "";
-  if (curLlms !== norm(llmsTxt) || curFull !== norm(llmsFullTxt)) {
-    console.error("public/llms.txt or public/llms-full.txt is out of sync. Run `npm run llms:sync`.");
-    process.exit(1);
-  }
-  console.log("llms.txt & llms-full.txt are in sync with live data.");
-} else {
-  fs.writeFileSync(llmsPath, llmsTxt, "utf8");
-  fs.writeFileSync(llmsFullPath, llmsFullTxt, "utf8");
-  console.log(
-    `Successfully wrote public/llms.txt (${llmsTxt.length} chars) and public/llms-full.txt (${llmsFullTxt.length} chars) with ${PRODUCTS.length} products and ${ARTICLES.length} articles.`,
-  );
+  return { llmsTxt, llmsFullTxt };
 }

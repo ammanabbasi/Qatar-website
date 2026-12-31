@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
+import { isProductOut } from "./stock";
 import { type Audience } from "@/lib/whatsapp";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
@@ -25,6 +26,7 @@ type Props = {
 export function ProductTile({ product, locale, eager = false }: Props) {
   const t = useTranslations();
   const name = product.name[locale];
+  const out = isProductOut(product);
 
   return (
     <div className="tile group relative block aspect-[4/5] w-[300px] overflow-hidden transition-shadow duration-300 ease-soft hover:shadow-tile-hover sm:w-[340px] lg:w-[405px]">
@@ -66,13 +68,14 @@ export function ProductTile({ product, locale, eager = false }: Props) {
               </span>
             ) : null}
           </div>
-        ) : (
+        ) : out ? null : (
           <p className="mt-1 text-footnote font-medium text-(--color-text-muted)">
             {product.comingSoon
               ? t("Products.comingSoon")
               : product.specialOrder ? t("Products.specialOrder") : t("Cart.priceOnRequest")}
           </p>
         )}
+        {out ? <p className="mt-1 text-footnote font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}
         <p className="mt-2 line-clamp-2 text-footnote text-(--color-text-muted)">
           {product.shortDesc[locale]}
         </p>
@@ -83,7 +86,7 @@ export function ProductTile({ product, locale, eager = false }: Props) {
         className="absolute inset-0 z-[1] rounded-[inherit] focus-visible:-outline-offset-4"
       />
       <div className="absolute bottom-5 start-6 end-6 z-[2] flex flex-wrap items-center gap-2 lg:bottom-6 lg:start-7 lg:end-7">
-        {product.price ? (
+        {product.price || out ? (
           <AddToCartButton slug={product.slug} variant="compact" className="shadow-tile" />
         ) : null}
         {/* Opens the wholesale form (company, address, quantity) first. */}
@@ -94,7 +97,7 @@ export function ProductTile({ product, locale, eager = false }: Props) {
             slug: product.slug,
           }}
           defaultUnit={defaultWholesaleUnit(product.category)}
-          retail={product.price ? { href: `/b2c/products/${product.slug}` } : undefined}
+          retail={product.price && !out ? { href: `/b2c/products/${product.slug}` } : undefined}
           placement="wholesale_tile"
           className="inline-flex h-11 items-center sm:pointer-fine:h-10 justify-center gap-1.5 rounded-pill border border-black/10 bg-white/95 px-3.5 text-footnote font-semibold text-black transition-colors hover:border-(--color-brand) hover:bg-(--color-brand)/15 shadow-tile backdrop-blur-xs"
         >

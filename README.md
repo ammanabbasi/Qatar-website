@@ -28,9 +28,9 @@ The UI is modeled on the Apple Store: light ground, one typeface, one accent col
 cp .env.example .env.local   # first-time — leave Plausible unset for dev
 npm install
 npm run dev         # http://localhost:3000
-npm run llms:sync   # regenerate public/llms.txt & public/llms-full.txt from src/data/*
+npm run test:text   # prices inside guides, landing pages, FAQs and /llms*.txt still read right
 npm run build       # production build; pre-renders 340 static segments (190 bilingual sitemap URLs)
-npm run seo:verify  # audit built HTML, JSON-LD, hreflang, attribution & llms.txt sync
+npm run seo:verify  # audit built HTML, JSON-LD, hreflang, attribution & llms.txt
 npm run start       # serve production build
 ```
 
@@ -45,15 +45,28 @@ See `.env.example` for the full set. Two variables matter at build time:
 
 For owner-action launch steps, read `PREFLIGHT.md`. Online payments add their own variables — see the next section.
 
+## Shop admin (`/admin`)
+
+The private side of the site: products, stock, sales, customers, orders, warranties and money. It lives in the same app and the same Postgres as the orders, in its own schema (`abk_admin` in production, `abk_admin_dev` locally).
+
+- **Who sees it:** nobody without the private link (`/admin/enter/<key>`), which remembers the device; everyone else gets the normal "not found" page. Then a user name and password. It is not linked, not in the sitemap and marked noindex.
+- **Set up:** `ADMIN_FIRST_PASSWORD` in Railway creates the owner's account at the next start. The private link is emailed to the shop once; Settings shows it again. Forgotten password: set `ADMIN_RESET_PASSWORD`, restart, sign in, remove it. See `.env.example`.
+- **Code:** screens in `src/app/admin` and `src/components/admin`; every rule and permission in `src/lib/admin/services`; the list of actions a screen can call in `src/lib/admin/ops.ts`; database steps in `src/lib/admin/schema.ts` (add a step, never change one that has run). Money is whole dirhams (1 QAR = 100), never a decimal number.
+- **Live catalogue:** website pages read products, prices and "in or out of stock" through `getCatalogue()` (`src/lib/catalogue`) and refresh when something is saved. If the database is down, each page keeps its last good copy and WhatsApp ordering carries on. Prices inside guides and FAQs are tokens such as `{{price:slug}}` (`src/lib/catalogue/text.ts`).
+- **Tests:** `ADMIN_TEST_DATABASE_URL=postgres://…/abk_test npm run test:admin` needs an empty **local** Postgres database, which it wipes. It refuses any other host.
+- **Backup:** Railway backs up the database volume every day. Settings also has "Download a backup"; `npm run restore` puts that file into an empty database (`scripts/restore-backup.mts`).
+
+Never commit costs, margins, customer details or passwords: this repository is public.
+
 ## UAE installation enquiries
 
 The English and Arabic pages at `/{locale}/b2c/ppf-installation/uae` use the shared vehicle illustrations and VTEK film list. `UaePpfQuote.tsx` hands the selected emirate, car, coverage and film to `buildUaePpfWhatsAppUrl` on ABK’s existing WhatsApp line for an AED quote. This flow does not submit to the Doha booking API or take payments. UAE prices, locations and warranty terms are confirmed individually.
 
 ## Online payments (SADAD)
 
-**Switched off since 2026-12-31** (owner: SADAD isn't used for now). `ONLINE_PAYMENTS_ON` in `src/lib/payments/switch.ts` is `false`, which hides both payment screens, the 5% online discount and every mention of paying online: pages, FAQ, guides, terms, privacy, search data and `public/llms*.txt`. It wins over `PAYMENTS_PUBLIC` and `?pay=preview`, and a page left open from before can't start a payment either. What the texts say meanwhile is in `src/i18n/without-online-payment.ts` and beside each use of the constant.
+**Switched off since 2026-12-31** (owner: SADAD isn't used for now). `ONLINE_PAYMENTS_ON` in `src/lib/payments/switch.ts` is `false`, which hides both payment screens, the 5% online discount and every mention of paying online: pages, FAQ, guides, terms, privacy, search data and `/llms*.txt`. It wins over `PAYMENTS_PUBLIC` and `?pay=preview`, and a page left open from before can't start a payment either. What the texts say meanwhile is in `src/i18n/without-online-payment.ts` and beside each use of the constant.
 
-- **To bring it back:** set the constant to `true`, run `npm run llms:sync`, bump the page dates in `src/app/sitemap.ts`, test and release. The PPF form then preselects paying at handover (owner, 2026-12-31); online is one tap away.
+- **To bring it back:** set the constant to `true`, bump the page dates in `src/app/sitemap.ts`, test and release. The PPF form then preselects paying at handover (owner, 2026-12-31); online is one tap away.
 - **Until then, leave the SADAD variables on Railway.** `SADAD_SECRET_KEY` still checks late payment results and signs the order-page links already emailed to customers.
 
 The rest of this section describes the site with online payment on.
@@ -61,7 +74,7 @@ The rest of this section describes the site with online payment on.
 Customers can pay online through **SADAD Web Checkout** (Qatar; card, Apple Pay, Google Pay, NAPS debit) in two places:
 
 - **Retail cart** (`/b2c/cart`): "Pay online now" or the existing "Order on WhatsApp, pay later". Online payment is offered only when every item in the cart has a price — a price-on-request film keeps the WhatsApp route.
-- **PPF installation booking** (`/b2c/ppf-installation`): "Pay now online" (fixed-price packages only, **5% off** the package price) or "Pay at handover" (full price). Custom-panel jobs and custom-vehicle offers are estimates, so they are always paid at handover. The discount is `PPF_ONLINE_DISCOUNT_PERCENT` / `ppfOnlinePriceQar()` in `src/data/ppfInstall.ts`, rounded down to whole riyals (899 → 854, 1,599 → 1,519, 3,999 → 3,799); the server charges it, and the form, staff emails, receipt and order page show the package price, the discount and the amount paid. A page from before a change may send the full price as `expectedPriceQar`; that is accepted and charged the discounted price. The page copy (`summaryPayment`, `how3Body`, `payBody` in `messages/*.json`, two answers in `src/data/faq.ts`, then `npm run llms:sync`) says "5%": change it together with the constant (a unit test fails until you do).
+- **PPF installation booking** (`/b2c/ppf-installation`): "Pay now online" (fixed-price packages only, **5% off** the package price) or "Pay at handover" (full price). Custom-panel jobs and custom-vehicle offers are estimates, so they are always paid at handover. The discount is `PPF_ONLINE_DISCOUNT_PERCENT` / `ppfOnlinePriceQar()` in `src/data/ppfInstall.ts`, rounded down to whole riyals (899 → 854, 1,599 → 1,519, 3,999 → 3,799); the server charges it, and the form, staff emails, receipt and order page show the package price, the discount and the amount paid. A page from before a change may send the full price as `expectedPriceQar`; that is accepted and charged the discounted price. The page copy (`summaryPayment`, `how3Body`, `payBody` in `messages/*.json`, two answers in `src/data/faq.ts`) says "5%": change it together with the constant (a unit test fails until you do).
 
 How it works:
 
@@ -160,7 +173,6 @@ messages/
 
 public/
 ├── logo.svg, logo-mark.svg, logo.webp
-├── llms.txt, llms-full.txt   # generated by `npm run llms:sync`
 ├── googlee3ff2df0d5447778.html, abktrading8f255517ef109a16b63bca.txt
 ├── og/                       # 1200×630 brand & per-SKU social cards
 └── products/
@@ -169,20 +181,15 @@ public/
 
 ## Editing products
 
-All product data lives in `src/data/products.ts`. The schema mirrors a CMS document shape so you can migrate to Sanity (or similar) later with a simple copy of the data. To add a product:
+Add and change products, prices, photos and stock in the admin; they reach the website within a minute.
 
-1. Drop the image(s) into the matching `public/products/<brand>/` folder.
-2. Append a new entry to `PRODUCTS` in `src/data/products.ts` following the existing shape.
-3. `npm run og:products` — renders its social card (`public/og/products/<slug>.jpg`, the image WhatsApp/Facebook show when the product link is shared). Commit it.
-4. `npm run build` — the sitemap picks it up automatically.
-
-Mark a product as a "star" (shown on homepage) by setting `featured: true`.
+`src/data/products.ts` filled the database once, on the first start. It is still what a build without a database uses, and the text tests compare against it, but changing it no longer changes the live website.
 
 ## Editing copy
 
 - **UI strings:** `messages/en.json` + `messages/ar.json`
 - **Business info (address, hours, phone, socials):** `src/lib/constants.ts`
-- **Product names/descriptions:** `src/data/products.ts` (each field is `{ en, ar }`)
+- **Product names/descriptions:** the admin, in English and Arabic
 
 ## Business details (baked into site + JSON-LD)
 
@@ -210,7 +217,7 @@ Mark a product as a "star" (shown on homepage) by setting `featured: true`.
 - **Structured data** (`src/lib/jsonld.ts`, rendered by `components/seo/JsonLd.tsx`): localized Organization (with `ShippingService`) + WebSite on every page; `AutoPartsStore` (NAP, hours, `geo` from the Google Business Profile pin, `hasMap`, area served, stocked brands under `knowsAbout` — never `brand`, which would claim ABK owns them) on the locale homes and Contact; Product + `Offer`/`AggregateOffer` (linked to `#shipping` for priced SKUs; omitted on quote-only SKUs) + BreadcrumbList on product pages; `Service` + `OfferCatalog` + `FAQPage` on `/b2c/ppf-installation`; `FAQPage` on About and category/brand hubs; `CollectionPage` + `ItemList` on non-empty listings; `Article` (with `citation` sources) on blog posts.
 - **Google Business Profile** — "ABK Trading and Service — Vertek & Autotriz" (CID `9860894303806767987`, pin 25.2040478, 51.5029268). Listing name, CID and coordinates live in `src/lib/constants.ts` (`gbpName`, `mapsUrl`, `geo`) and feed the JSON-LD, the `geo.*` meta tags and every "Open in Maps" link — change them there if the shop moves.
 - **Sitemap** auto-generated at `/sitemap.xml`: static pages + canonical product URLs + blog posts × 2 locales, each with `en`/`ar`/`x-default` alternates, plus image entries for product photos. `lastmod` dates are pinned (`STATIC_PAGES_UPDATED_AT`, `Product.updatedAt`) — bump them only when content really changes.
-- **Robots.txt** at `/robots.txt` — allow-all plus an explicit allow-list for search and AI crawlers (Googlebot, Bingbot, GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, meta-externalagent, …) so ABK is citable in AI answers. `public/llms.txt` gives those engines a plain-text summary of the business.
+- **Robots.txt** at `/robots.txt` — allow-all plus an explicit allow-list for search and AI crawlers (Googlebot, Bingbot, GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, meta-externalagent, …) so ABK is citable in AI answers. `/llms.txt` gives those engines a plain-text summary of the business.
 - **Social cards** — `public/og/abk-og-{en,ar}.jpg` (site-wide; 1200×630 screenshots of `scripts/og/brand-card.html`, `?lang=ar` for Arabic), `public/og/abk-hero-1x1.jpg` (the square product render the card is built from; doubles as the 1:1 image in LocalBusiness/Article JSON-LD) and `public/og/products/<slug>.jpg` from `npm run og:products` (`scripts/generate-og.mjs`, sharp, Node 22.18+). Keep every card under 300 KB — WhatsApp's limit for showing the large preview. A file-convention `opengraph-image.jpg` is deliberately NOT used: it only binds to the segment it sits in.
 
 ### Target Qatar keywords (populated throughout copy)
@@ -224,7 +231,7 @@ To self-host Plausible and avoid the $9/mo fee, point the script `src` at your o
 
 ## Deployment (Railway)
 
-Since 2026-11-20 the site runs on Railway: workspace **dealersgpt**, project **abk-website**, services **website** and **Postgres**, region EU West (Amsterdam). Pushing to `main` deploys it: Railway builds the `Dockerfile` (standalone Next.js on Node 24) and `railway.json` sets the health check (`/api/health`).
+Since 2026-11-20 the site runs on Railway: workspace **dealersgpt**, project **abk-website**, services **website** and **Postgres**, region EU West (Amsterdam). Pushing to `main` deploys it: Railway builds the `Dockerfile` (standalone Next.js on Node 24). The health check (`/api/health`, 180 s) is set in the service's own settings: Railway stopped reading `railway.json` on 2026-12-01. A release takes over only once it answers, with the pages already showing today's prices and stock.
 
 - DNS stays at Hostinger: `@` is a CNAME (Hostinger stores it as an ALIAS) and `www` a CNAME, both to the targets Railway shows under website → Settings → Networking; the `_railway-verify` TXT records prove ownership. Email records (MX, SPF, DKIM, DMARC, autodiscover) are Hostinger's and must stay. Railway issues the HTTPS certificates (about 20 minutes after a DNS change).
 - `www` redirects permanently to the bare domain (`next.config.ts`).

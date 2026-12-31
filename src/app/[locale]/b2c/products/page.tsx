@@ -9,8 +9,10 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductGridView } from "@/components/product/ProductGridView";
+import type { CardProduct } from "@/components/product/ProductCard";
 import { WhyQatar } from "@/components/home/WhyQatar";
 import { Link } from "@/i18n/navigation";
+import { getCatalogue } from "@/lib/catalogue";
 import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/jsonld";
@@ -24,7 +26,15 @@ import {
   getCategoriesFor,
   getProductsFor,
   isTradePack,
+  type Product,
 } from "@/data/products";
+
+function toCardProduct(product: Product): CardProduct {
+  const card: Partial<Product> = { ...product };
+  delete card.longDesc;
+  delete card.specs;
+  return card as CardProduct;
+}
 
 export async function generateMetadata({
   params,
@@ -58,7 +68,10 @@ export default async function B2cProductsPage({
   // generic content page. `audience: "both"` and `audience: "b2c"` both
   // surface here — same items as the visible grid, but without the JS-only
   // filter state (which is irrelevant to crawlers).
-  const audienceProducts = getProductsFor("b2c");
+  const { products, ppfPrices } = await getCatalogue();
+  const audienceProducts = getProductsFor(products, "b2c");
+  // The grid runs in the browser: no long descriptions or spec tables (neither is searched).
+  const gridProducts = audienceProducts.map(toCardProduct);
   const itemListLd = itemListJsonLd({
     name: meta("b2cProductsTitle"),
     url: `${SITE.url}/${l}/b2c/products`,
@@ -95,10 +108,11 @@ export default async function B2cProductsPage({
                 <ProductGridView
                   audience="b2c"
                   locale={l}
-                  products={audienceProducts}
-                  categories={getCategoriesFor("b2c").map((key) => ({ key }))}
+                  products={gridProducts}
+                  ppfPrices={ppfPrices}
+                  categories={getCategoriesFor(products, "b2c").map((key) => ({ key }))}
                   uses={[]}
-                  brands={getBrandsFor("b2c").map((key) => ({
+                  brands={getBrandsFor(products, "b2c").map((key) => ({
                     key,
                     count: audienceProducts.filter((p) => p.brand === key).length,
                   }))}
@@ -112,7 +126,7 @@ export default async function B2cProductsPage({
                 />
               }
             >
-              <ProductGrid audience="b2c" locale={l} />
+              <ProductGrid audience="b2c" locale={l} products={gridProducts} ppfPrices={ppfPrices} />
             </Suspense>
           </div>
         </Container>

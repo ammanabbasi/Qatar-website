@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The private admin has its own stylesheet (src/app/admin/admin.css). */
+@source not "./admin";
+@source not "../components/admin";
 
 /* ============================================================
    ABK design system — modeled on the Apple Store.

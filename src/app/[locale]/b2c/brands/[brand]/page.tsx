@@ -13,6 +13,8 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { PpfInstallStrip } from "@/components/ppf/PpfInstallStrip";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import { relatedGuides } from "@/data/articles";
+import { getCatalogue } from "@/lib/catalogue";
+import { fillText } from "@/lib/catalogue/text";
 import { Link } from "@/i18n/navigation";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
@@ -40,8 +42,9 @@ export async function generateMetadata({
 }) {
   const { locale, brand } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const data = getBrandLanding(brand);
-  if (!data) return {};
+  const raw = getBrandLanding(brand);
+  if (!raw) return {};
+  const data = fillText(raw, await getCatalogue());
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
   return {
     title: fitTitle(data.title[l]),
@@ -59,12 +62,14 @@ export default async function BrandLandingPage({
   const { locale, brand } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const data = getBrandLanding(brand);
-  if (!data) notFound();
+  const raw = getBrandLanding(brand);
+  if (!raw) notFound();
+  const catalogue = await getCatalogue();
+  const data = fillText(raw, catalogue);
 
   const l = locale as "en" | "ar";
   const t = await getTranslations({ locale });
-  const products = getProductsByBrandLanding(data);
+  const products = getProductsByBrandLanding(catalogue.products, data);
   const pageUrl = `${SITE.url}/${l}/b2c/brands/${data.slug}`;
   const brandLabel = t(`Brands.${data.brandKey}`);
 
@@ -186,7 +191,7 @@ export default async function BrandLandingPage({
             </nav>
 
             {data.slug === "vtek" ? (
-              <PpfInstallStrip locale={l} />
+              <PpfInstallStrip locale={l} ppfPrices={catalogue.ppfPrices} />
             ) : null}
 
             {products.length > 0 ? (
@@ -267,7 +272,7 @@ export default async function BrandLandingPage({
                       href="/b2c/categories/film"
                       className="inline-flex h-11 items-center justify-center rounded-pill border border-(--color-border) bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) transition-colors hover:bg-(--color-fill)"
                     >
-                      {l === "ar" ? "تصفح أفلام الحماية المتوفرة" : "Browse In-Stock PPF & Window Films"}
+                      {l === "ar" ? "تصفح أفلام الحماية" : "Browse PPF & Window Films"}
                     </Link>
                   </div>
                 </div>

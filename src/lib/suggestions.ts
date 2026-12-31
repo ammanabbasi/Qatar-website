@@ -1,4 +1,5 @@
 import { ADD_ONS_BY_CATEGORY, ADD_ONS_BY_SLUG } from "@/data/addOns";
+import { availableEntry } from "@/components/product/stock";
 import type { CartCatalogue, CartProduct } from "@/data/cartCatalogue";
 import { DELIVERY, findProduct, type ResolvedLine } from "./pricing";
 
@@ -40,11 +41,12 @@ export function suggestAddOns(
 
   const candidates = ordered
     .map((slug) => findProduct(catalogue, slug))
-    .filter((p): p is CartProduct => p !== undefined && p.audience !== "b2b");
+    .filter((p): p is CartProduct => p !== undefined && p.audience !== "b2b")
+    .map((p) => availableEntry(catalogue, p));
 
   const gap = DELIVERY.freeThresholdQar - pricedSubtotal;
   const unlocks = (p: CartProduct) =>
-    gap > 0 && p.priceQar !== undefined && p.priceQar >= gap;
+    gap > 0 && p.stock !== "out" && p.priceQar !== undefined && p.priceQar >= gap;
 
   const ranked =
     gap > 0
@@ -57,7 +59,8 @@ export function suggestAddOns(
         ]
       : candidates;
 
-  return ranked
+  // What can't be bought now goes last.
+  return [...ranked.filter((p) => p.stock !== "out"), ...ranked.filter((p) => p.stock === "out")]
     .slice(0, limit)
     .map((product) => ({ product, unlocksFreeDelivery: unlocks(product) }));
 }

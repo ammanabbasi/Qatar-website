@@ -4,20 +4,22 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Shelf } from "@/components/ui/Shelf";
 import { ChevronIcon } from "@/components/ui/Icons";
 import { ProductTile } from "@/components/product/ProductTile";
-import { getStoreShelfProducts } from "@/data/products";
+import { getStoreShelfProducts, type Product } from "@/data/products";
 import { Link } from "@/i18n/navigation";
 import type { Audience } from "@/lib/whatsapp";
 
 /** "The latest." — a shelf of dark product tiles, best-sellers first. */
 export function StarProducts({
+  products: catalogue,
   audience,
   locale,
 }: {
+  products: Product[];
   audience: Audience;
   locale: "en" | "ar";
 }) {
   const t = useTranslations();
-  const products = getStoreShelfProducts(audience, 8);
+  const products = getStoreShelfProducts(catalogue, audience, 8);
 
   return (
     <section className="py-6 lg:py-8">

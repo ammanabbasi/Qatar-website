@@ -3,12 +3,13 @@ import { Chip } from "@/components/ui/Chip";
 import { ChipRow } from "@/components/ui/ChipRow";
 import { Button } from "@/components/ui/Button";
 import { ChevronIcon, CloseIcon, SearchIcon, SortIcon } from "@/components/ui/Icons";
-import { ProductCard } from "./ProductCard";
+import { ProductCard, type CardProduct } from "./ProductCard";
 import { FilterSheet } from "./FilterSheet";
 import { PpfInstallStrip } from "@/components/ppf/PpfInstallStrip";
 import { formatNumber } from "@/lib/pricing";
-import type { BrandKey, CategoryKey, PackKey, Product, UseKey } from "@/data/products";
+import type { BrandKey, CategoryKey, PackKey, UseKey } from "@/data/products";
 import type { Audience } from "@/lib/whatsapp";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 
 export type GridFilters = {
   brand: BrandKey | "all";
@@ -45,7 +46,8 @@ type Props = {
   audience: Audience;
   locale: "en" | "ar";
   /** Already filtered. */
-  products: Product[];
+  products: CardProduct[];
+  ppfPrices: PpfPriceRow[];
   categories: FacetOption<CategoryKey>[];
   /** Empty hides the row: no category chosen, or fewer than two uses to pick from. */
   uses: FacetOption<UseKey>[];
@@ -81,6 +83,7 @@ export function ProductGridView({
   audience,
   locale,
   products,
+  ppfPrices,
   categories,
   uses,
   brands,
@@ -329,7 +332,7 @@ export function ProductGridView({
           stays clean. */}
       {showStrip ? (
         <div className="max-sm:mt-1">
-          <PpfInstallStrip locale={locale} />
+          <PpfInstallStrip locale={locale} ppfPrices={ppfPrices} />
         </div>
       ) : null}
 

@@ -5,7 +5,7 @@
  * visitor can open — VTEK's own pages and ABK's Google listing, each with the
  * URL and the date it was read — or (b) a commitment ABK makes in its own
  * booking terms (src/app/[locale]/terms, messages Terms.section4Body). The
- * page, the FAQ and public/llms*.txt all read this file, so a claim cannot say
+ * page, the FAQ and /llms*.txt all read this file, so a claim cannot say
  * one thing on the page and another to an AI crawler.
  *
  * Do NOT add a claim that has no source: no film thickness or "aliphatic"

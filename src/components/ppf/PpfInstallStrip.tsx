@@ -5,15 +5,16 @@ import { PpfCarLine } from "./PpfCarLine";
 import { WORKMANSHIP_COVER_MONTHS, installHref, installedFromQar } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import { UAE_PPF_PATH } from "@/lib/constants";
+import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 
 /**
  * Catalogue banner for the installed-PPF service: a slim carbon strip above
  * the product grid. Server-renderable (the catalogue's Suspense fallback
  * shows it too), so it carries no client state.
  */
-export function PpfInstallStrip({ locale }: { locale: "en" | "ar" }) {
+export function PpfInstallStrip({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
   const t = useTranslations("PpfPromo");
-  const from = installedFromQar("pro") ?? 0;
+  const from = installedFromQar(ppfPrices, "pro");
 
   return (
     <aside
@@ -46,10 +47,10 @@ export function PpfInstallStrip({ locale }: { locale: "en" | "ar" }) {
           <p className="col-start-1 row-start-2 mt-1 flex flex-wrap items-baseline gap-x-1.5 leading-tight sm:mt-0 sm:block sm:shrink-0">
             {/* Tighter tracking on phones so label + price stay on one line at 360px. */}
             <span className="text-caption font-semibold uppercase tracking-[0.06em] text-white/55 sm:block sm:tracking-[0.12em]">
-              {t("fromLabel")}
+              {from === null ? t("installedLabel") : t("fromLabel")}
             </span>
             <span className="whitespace-nowrap text-footnote font-bold tabular-nums sm:block sm:text-title-sm">
-              {formatQar(from, locale)}
+              {from === null ? t("perCar") : formatQar(from, locale)}
             </span>
           </p>
           <Link

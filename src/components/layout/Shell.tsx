@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { PromoBar } from "./PromoBar";
@@ -7,6 +7,8 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartToast } from "@/components/cart/CartToast";
 import { getCartCatalogue } from "@/data/cartCatalogue";
+import { getCatalogue, type Catalogue } from "@/lib/catalogue";
+import { installedFromQar } from "@/lib/ppfOffer";
 import type { Audience, WALocale } from "@/lib/whatsapp";
 
 type Props = {
@@ -23,10 +25,12 @@ type Props = {
   flushFooter?: boolean;
   compactFooter?: boolean;
   footerTagline?: string;
+  /** Pass them on a page that must render while the database is down (getCatalogueNow). */
+  catalogue?: Catalogue;
   children: React.ReactNode;
 };
 
-export function Shell({
+export async function Shell({
   audience,
   locale,
   headerTone = "dark",
@@ -35,15 +39,17 @@ export function Shell({
   flushFooter = false,
   compactFooter = false,
   footerTagline,
+  catalogue,
   children,
 }: Props) {
-  const t = useTranslations("Cta");
+  const t = await getTranslations({ locale, namespace: "Cta" });
+  const { products, ppfPrices, source } = catalogue ?? (await getCatalogue());
   return (
     // The slim catalogue projection is built here, on the server, so the cart
     // never pulls the full products.ts into the browser bundle.
-    <CartProvider audience={audience} locale={locale} catalogue={getCartCatalogue()}>
+    <CartProvider audience={audience} locale={locale} catalogue={getCartCatalogue(products)} complete={source === "database"}>
       {retailPromo && audience === "b2c" ? <PromoBar locale={locale} /> : null}
-      <Header audience={audience} tone={headerTone} />
+      <Header audience={audience} tone={headerTone} ppfFrom={installedFromQar(ppfPrices, "pro")} />
       <main id="main" className="flex-1">
         {children}
         {/* Inside <main> so every piece of page content sits in a landmark;
