@@ -3,6 +3,8 @@ import { Link } from "@/i18n/navigation";
 import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { FILMS, ULTIMATE_WARRANTY_YEARS, filmName, type FilmKey } from "@/data/ppfInstall";
 import { VORQN_URLS, VTEK_URLS, yearsPhrase } from "@/data/ppfEvidence";
+import { LaunchTag } from "./LaunchTag";
+import { WhileOffer } from "./launchOffer";
 import { Recommended } from "./Recommended";
 import styles from "./PpfFilmChoice.module.css";
 
@@ -40,7 +42,7 @@ const FINISH: Record<FilmKey, { swatch: string; en: string; ar: string }> = {
   },
 };
 
-export async function PpfFilmChoice({ locale }: { locale: "en" | "ar" }) {
+export async function PpfFilmChoice({ locale, launchOffer }: { locale: "en" | "ar"; launchOffer: boolean }) {
   const t = await getTranslations({ locale, namespace: "PpfInstall" });
   const ar = locale === "ar";
   return (
@@ -58,7 +60,12 @@ export async function PpfFilmChoice({ locale }: { locale: "en" | "ar" }) {
                     <bdi>{name}</bdi>
                     <ArrowUpRightIcon className="size-3 shrink-0 rtl:-scale-x-100" />
                   </Link>
-                  {film.brand === "VORQN" && <Recommended locale={locale} />}
+                  {film.brand === "VORQN" && (
+                    <>
+                      <Recommended locale={locale} />
+                      <WhileOffer on={launchOffer}><LaunchTag locale={locale} /></WhileOffer>
+                    </>
+                  )}
                 </h3>
                 <p className="mt-1 text-(--color-text-muted)">{finish[locale]}</p>
                 <p className="mt-1">

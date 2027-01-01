@@ -5,6 +5,7 @@ import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/ui/Icons";
 import { PpfVehicleSearch } from "@/components/ppf/PpfVehicleSearch";
 import { FILMS, PARTS, PRESET_PARTS, filmName, filmOf, panelsFromQar, ppfOnlinePriceQar, shortFilmName, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
 import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { LaunchTag } from "../LaunchTag";
 import { formatQar } from "@/lib/pricing";
 import { COPY } from "./copy";
 import { Details } from "./Details";
@@ -372,7 +373,7 @@ export function PpfStudio(props: StudioProps) {
                     <p id={`${uid}-${brand}`}>
                       <bdi>{brand}</bdi>
                       {brand === "VORQN" && <em>{t.recommended}</em>}
-                      {brand === "VORQN" && ppfPrices.launchOffer && <small>{offerText.badge}{locale === "ar" ? comma : ". "}{offerText.until}</small>}
+                      {brand === "VORQN" && ppfPrices.launchOffer && <><LaunchTag locale={locale} /> <small>{offerText.until}</small></>}
                     </p>
                     <div className={styles.cards} data-films={brand}>
                       {FILMS.filter((f) => f.brand === brand).map((f) => {
@@ -384,7 +385,7 @@ export function PpfStudio(props: StudioProps) {
                             <span className={styles.name}><bdi>{shortFilmName(f)}</bdi></span>
                             <span className={styles.finish}>{t.finish[key]}</span>
                             <span className={styles.years}>{t.years[f.warrantyYears]}</span>
-                            <span className={styles.price}>{cardPrice(cost)}</span>
+                            <span className={styles.price} data-launch={regular(cost) !== null}>{cardPrice(cost)}</span>
                             {regular(cost) && <span className={styles.regular}>{regular(cost)}</span>}
                           </label>
                         );
@@ -418,7 +419,7 @@ export function PpfStudio(props: StudioProps) {
         {building && (
           <div className={styles.bar}>
             <p aria-live="polite" aria-atomic="true">
-              <strong>{wording(price)}</strong>
+              <strong>{wording(price)}{regular(price) && <> <LaunchTag locale={locale} /></>}</strong>
               <span>{priceHint}</span>
             </p>
             <WhatsApp href={quoteHref} placement="ppf_quote_build" label={t.whatsapp} onOpen={onWhatsApp} className={styles.chat} />

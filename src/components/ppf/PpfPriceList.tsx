@@ -7,6 +7,7 @@ import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import { useTodaysPrices } from "./launchOffer";
 import { coveragePackages, coverageSizes } from "./PpfCoverage";
+import { LaunchBanner } from "./LaunchTag";
 import { Recommended } from "./Recommended";
 
 /** PRISM is left out: it is priced per car. */
@@ -37,9 +38,10 @@ export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | 
               {brand === "VORQN" && <Recommended locale={locale} />}
             </span>
             {brand === "VORQN" && prices.launchOffer && (
-              <span className="text-(--color-text-muted)">
-                {offer.badge}{ar ? "، " : ". "}{offer.until}. {ar ? "السعر المعتاد مذكور أسفل كل سعر." : "The regular price is under each launch price."}
-              </span>
+              <>
+                <LaunchBanner locale={locale} className="my-2.5" />
+                <span className="text-(--color-text-muted)">{ar ? "السعر المعتاد مذكور أسفل كل سعر." : "The regular price is under each launch price."}</span>
+              </>
             )}
           </caption>
           <thead>
@@ -82,7 +84,7 @@ export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | 
                               aria-label={[name[locale], label, `${brand} ${shortFilmName(film)}`, formatQar(price.priceQar, locale), ...(regular ? [offer.regular(formatQar(regular, locale))] : [])].join(" · ")}
                               className="flex min-h-11 scroll-my-24 flex-col items-center justify-center rounded-lg py-1.5 leading-snug transition-colors hover:bg-(--color-brand)/15 hover:text-(--color-link) focus-visible:outline-offset-[-2px]"
                             >
-                              <span className="font-semibold underline decoration-(--color-border) underline-offset-4">{formatNumber(price.priceQar, locale)}</span>
+                              <span className={`font-semibold underline decoration-(--color-border) underline-offset-4 ${regular ? "text-(--color-offer)" : ""}`}>{formatNumber(price.priceQar, locale)}</span>
                               {regular && <span className="mt-0.5 text-caption text-(--color-text-muted)">{ar ? "المعتاد" : "Regular"} {formatNumber(regular, locale)}</span>}
                             </a>
                           ) : "—"}

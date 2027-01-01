@@ -13,7 +13,10 @@ import { buildPpfEnquiryWhatsAppUrl, buildUaePpfWhatsAppUrl, buildWhatsAppUrl, t
 import { UAE_PPF_PATH } from "@/lib/constants";
 import { useCart } from "@/lib/cart";
 import { findProduct, formatNumber } from "@/lib/pricing";
-import { TodaysPrice } from "@/components/ppf/launchOffer";
+import { LaunchTag } from "@/components/ppf/LaunchTag";
+import { TodaysPrice, WhileOffer } from "@/components/ppf/launchOffer";
+import { isLaunchPrice } from "@/data/ppfInstall";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 
 /** The one standout retail item: professionally installed PPF. */
 const PPF_HREF = "/b2c/ppf-installation";
@@ -309,6 +312,11 @@ export function Header({
                     <span className="mt-0.5 block text-footnote text-white/65">
                       {tp("menuSub")} <TodaysPrice price={ppfFrom} locale={locale} />.
                     </span>
+                  )}
+                  {ppfFrom !== null && isLaunchPrice(ppfFrom) && (
+                    <WhileOffer on>
+                      <span className="mt-2 flex items-center gap-2 text-footnote font-semibold"><LaunchTag locale={locale} /> {OFFER_TEXT[locale].name}</span>
+                    </WhileOffer>
                   )}
                 </span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0 text-(--color-brand) transition-transform duration-200 ease-soft group-hover/ppf:translate-x-0.5 rtl:rotate-180 rtl:group-hover/ppf:-translate-x-0.5" />

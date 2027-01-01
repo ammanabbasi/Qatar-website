@@ -3,6 +3,7 @@ import { AlertIcon, CheckIcon, ChevronIcon } from "@/components/ui/Icons";
 import { ppfOnlinePriceQar } from "@/data/ppfInstall";
 import { TERMS_PPF_PATH } from "@/data/ppfEvidence";
 import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { LaunchTag } from "../LaunchTag";
 import { isEmail, normaliseQatarMobile, toLatinDigits } from "@/lib/payments/validate";
 import { formatQar } from "@/lib/pricing";
 import { COPY } from "./copy";
@@ -157,7 +158,7 @@ export function Details({ locale, ppfPrices, quote, onQuote, contact: v, onConta
           ))}
         </fieldset>
       ) : <p className={styles.line}>{price.kind === "ask" ? t.payAsk : price.kind === "fixed" ? t.payFixed : t.payEstimate}</p>}
-      {"regular" in price && price.regular && <p className={styles.line}>{OFFER_TEXT[locale].full(formatQar(price.regular, locale))}</p>}
+      {"regular" in price && price.regular && <p className={styles.line}><LaunchTag locale={locale} className="me-1" /> {OFFER_TEXT[locale].full(formatQar(price.regular, locale))}</p>}
       {online && email(t.email)}
 
       <details className={styles.more} open={more} onToggle={(e) => setMore(e.currentTarget.open)}>

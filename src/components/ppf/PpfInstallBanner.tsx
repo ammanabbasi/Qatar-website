@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
+import { LaunchBanner, LaunchSaving } from "./LaunchTag";
 import { TodaysPrice, WhileOffer } from "./launchOffer";
 import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, filmForSlug, fromPrice, installHref } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
@@ -34,6 +35,7 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
         <h2 id="ppf-pdp-title" className="mt-2 text-title-sm font-bold">
           {t("pdpTitle")}
         </h2>
+        {from && isLaunchPrice(from) && <WhileOffer on><LaunchBanner locale={locale} className="mt-4" /></WhileOffer>}
 
         <div className="mt-4 grid items-end gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
           <p className="leading-tight">
@@ -45,8 +47,8 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
             </span>
             {from && isLaunchPrice(from) && (
               <WhileOffer on>
-                <span className="mt-1 block text-footnote text-white/75">{OFFER_TEXT[locale].regular(formatQar(from.regularQar, locale))}</span>
-                <span className="block text-footnote font-semibold text-(--color-brand)">{OFFER_TEXT[locale].badge}{locale === "ar" ? "، " : ". "}{OFFER_TEXT[locale].until}</span>
+                <span className="mt-1 mb-2 block text-footnote font-medium">{OFFER_TEXT[locale].regular(formatQar(from.regularQar, locale))}</span>
+                <LaunchSaving dark locale={locale} price={from} />
               </WhileOffer>
             )}
           </p>

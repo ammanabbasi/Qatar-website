@@ -45,6 +45,8 @@ const T = {
   en: { book: "Book", back: "Back", close: "Close", panel: "Front bumper", again: "Start a new quote" },
   ar: { book: "احجز", back: "رجوع", close: "إغلاق", panel: "الصدام الأمامي" },
 };
+/** The tag beside a launch price. */
+const TAG = /20% off|خصم ٢٠٪/;
 const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""));
 
 /** `clock`: the time on the customer's device when the page opens. */
@@ -80,7 +82,8 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
   });
   await p.goto(`${base}/${l}${PAGE}${at}`, { waitUntil: "load" });
   p.w = p.locator("dialog.ppf-sheet[open]");
-  p.bar = () => p.w.locator('[class*="_bar"] strong').innerText();
+  p.bar = async () => (await p.w.locator('[class*="_bar"] strong').innerText()).replace(TAG, "").trim();
+  p.tagged = async () => TAG.test(await p.w.locator('[class*="_bar"] strong').innerText());
   p.go = () => p.w.locator('[class*="_bar"] button').click();
   // A forced tap doesn't wait for the card to stand still, so this does; a tap that misses says what it hit.
   p.tick = async (choice) => {
@@ -442,6 +445,7 @@ const groups = {
         if (priceQar === null ? /\d|[٠-٩]/.test(bar) : digits(bar) !== priceQar) wrong.push(`${what}: ${bar}, not ${priceQar}`);
         const under = await p.w.locator('[class*="_bar"] p > span').innerText(), card = await p.w.locator(`[data-film="${sel.film}"] [class*="_regular"]`).allInnerTexts();
         if ([under, ...card].some((s) => (/Regular price|السعر المعتاد/.test(s) ? digits(s) !== regularQar || priceQar === regularQar : priceQar !== regularQar)) || card.length !== Number(priceQar !== regularQar)) wrong.push(`${what}: regular price "${under}" / "${card}", not ${regularQar}`);
+        if ((await p.tagged()) !== (priceQar !== regularQar)) wrong.push(`${what}: ${priceQar === regularQar ? "marked as discounted" : "the discount isn't marked"}`);
       };
       for (const coverage of ["front-end", "full-front", "full-body"]) { await p.pick(coverage); for (const film of films) { await p.film(film); await price({ coverage, parts: [], film }, `${coverage} ${film}`); } }
       // Panels: the front of the car, picked one by one, is the package; one more is a job of its own.
@@ -462,14 +466,14 @@ const groups = {
 
   // The VORQN launch offer: the page during it and after it, and the moment it ends while a customer is booking.
   async offer(b) {
-    const words = /launch (price|offer)|الإطلاق|February 2027|فبراير/i, during = OFFER === "on";
+    const words = /launch (price|offer)|الإطلاق|February 2027|فبراير|20% off|خصم ٢٠٪|Save QAR|(?<![\u0600-\u06FF])وفّر/i, during = OFFER === "on";
     for (const l of ["en", "ar"]) for (const phone of [true, false]) {
       const name = `${l} ${phone ? "phone" : "desktop"}`, p = await visit(b, { l, phone, reducedMotion: "reduce" });
       // A page made during the offer ends it once its script runs: that must be quick.
       if (!during) await p.waitForFunction((w) => !new RegExp(w, "i").test(document.querySelector("main").innerText), words.source, { timeout: 5000 }).catch(() => {});
       const hero = await p.locator("main #quote").innerText(), { priceQar, regularQar } = quoteOf("sedan", "full-body");
       const amounts = hero.split("\n").filter((x) => /QAR|ر\.ق/.test(x)).map(digits);
-      check(/VORQN ARMOR/.test(hero) && amounts[0] === priceQar && (during ? amounts[1] === regularQar && /28 February 2027|٢٨ فبراير ٢٠٢٧/.test(hero) : amounts.length === 1 && !words.test(hero)), `${name}: the page opens with VORQN's price`, hero);
+      check(/VORQN ARMOR/.test(hero) && amounts[0] === priceQar && (during ? amounts.join() === [priceQar, regularQar - priceQar, regularQar].join() && TAG.test(hero) && /28 February 2027|٢٨ فبراير ٢٠٢٧/.test(hero) : amounts.length === 1 && !words.test(hero)), `${name}: the page opens with VORQN's price`, hero);
       const tables = p.locator("#prices table[data-brand]"); await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
       const shown = await tables.evaluateAll((all) => all.map((t) => ({ brand: t.dataset.brand, caption: t.caption.innerText, cells: [...t.querySelectorAll("a[data-ppf-film]")].map((a) => ({ ...a.dataset, lines: a.innerText.split("\n").filter(Boolean), label: a.getAttribute("aria-label") })) })));
       const cells = shown.flatMap((t) => t.cells), wrong = cells.filter(({ ppfBody, ppfCoverage, ppfFilm, lines, label }) => {

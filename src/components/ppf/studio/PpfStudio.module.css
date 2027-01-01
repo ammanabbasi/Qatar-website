@@ -151,6 +151,7 @@
 .cards[data-films] .finish, .cards[data-films="VTEK"] .years { display: none; }
 .name { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .price { color: var(--color-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price[data-launch="true"] { font-weight: 600; color: var(--color-offer); }
 .finish, .years { color: var(--color-text-muted); }
 .years { font-size: 0.8125rem; }
 .line { margin: 0.6rem 0 0; font-size: 0.875rem; color: var(--color-text-muted); text-wrap: pretty; }
@@ -182,7 +183,7 @@
 .facts div { display: flex; flex-direction: column; justify-content: space-between; }
 
 .bar {
-  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem;
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
   padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border-soft); background: var(--color-surface);
 }
 /* The button drops to its own full-width row when price and button can't share one. */
@@ -193,10 +194,10 @@
   border: 1px solid var(--color-border); background: var(--color-surface);
 }
 .chat:hover { border-color: var(--color-ink); }
-.bar strong { display: block; font-size: 1.3125rem; font-weight: 600; letter-spacing: -0.017em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bar span { display: block; width: 0; min-width: 100%; font-size: 0.8125rem; color: var(--color-text-muted); }
+.bar strong { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.375rem; font-size: 1.3125rem; font-weight: 600; letter-spacing: -0.017em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar p > span { display: block; width: 0; min-width: 100%; font-size: 0.8125rem; color: var(--color-text-muted); }
 .go {
-  flex: none; min-height: 3rem; min-width: 7.5rem; padding-inline: 1.25rem; border-radius: 980px;
+  flex: none; min-height: 3rem; min-width: 6.25rem; padding-inline: 1.25rem; border-radius: 980px;
   background: var(--color-brand); color: var(--color-ink); font-size: 1rem; font-weight: 600;
 }
 .go:hover:not(:disabled) { background: var(--color-brand-hover); }

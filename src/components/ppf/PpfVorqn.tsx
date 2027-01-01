@@ -10,6 +10,7 @@ import { VORQN_FILMS, yearsPhrase } from "@/data/ppfEvidence";
 import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import { useTodaysPrices } from "./launchOffer";
+import { LaunchBanner, LaunchSaving, LaunchTag } from "./LaunchTag";
 import { Recommended } from "./Recommended";
 
 const CARDS = [
@@ -39,8 +40,8 @@ export function PpfVorqn({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices
         </h2>
         <p className="mt-1.5 max-w-prose text-[15px] text-(--color-text)/75 lg:text-base">
           {ar ? "فيلمان شفافان يحافظان على مظهر طلائك." : "Two clear films that keep your paint’s own look."}
-          {prices.launchOffer && <> {offer.badge}{ar ? "، " : ". "}{offer.until}.</>}
         </p>
+        {prices.launchOffer && <LaunchBanner locale={locale} className="mt-4" />}
 
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:gap-6">
           {CARDS.map(({ key, photo }) => {
@@ -52,16 +53,18 @@ export function PpfVorqn({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices
                 <div className="relative h-52 bg-[#fcfcfc] sm:h-64">
                   <Image src={photo} alt="" fill sizes="256px" className="object-contain" />
                   <Recommended locale={locale} className="absolute start-4 top-4" />
+                  {isLaunchPrice(price) && <LaunchTag large locale={locale} className="absolute end-4 top-4" />}
                 </div>
                 <div className="flex flex-1 flex-col p-5 lg:p-6">
                   <h3 className="text-title-sm font-semibold"><bdi>{name}</bdi></h3>
                   <p className="mt-1 text-[15px] text-(--color-text)/75">{VORQN_FILMS[key].line[locale]}</p>
                   {price.priceQar !== null && (
                     <p className="mt-4">
-                      <span className="flex flex-wrap items-baseline gap-x-3">
+                      <span className="flex flex-wrap items-center gap-x-3">
                         <strong className="text-title font-semibold tracking-tight tabular-nums">{money(price.priceQar)}</strong>
-                        {isLaunchPrice(price) && <span className="text-footnote text-(--color-text)/75">{offer.regular(money(price.regularQar!))}</span>}
+                        {isLaunchPrice(price) && <LaunchSaving locale={locale} price={price} />}
                       </span>
+                      {isLaunchPrice(price) && <span className="mt-0.5 block text-[15px] font-medium">{offer.regular(money(price.regularQar!))}</span>}
                       <span className="block text-footnote text-(--color-text)/75">
                         {ar ? "الهيكل بالكامل، سيدان، شامل التركيب" : "Full body, sedan, fitting included"}
                       </span>
@@ -103,7 +106,9 @@ export function PpfVorqn({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices
             <thead>
               <tr className="border-t border-(--color-border)">
                 <td className="w-[27%] sm:w-[23%]" />
-                <th scope="colgroup" colSpan={2} className="rounded-t-lg bg-(--color-brand)/12 pt-3 font-semibold"><bdi>VORQN</bdi></th>
+                <th scope="colgroup" colSpan={2} className="rounded-t-lg bg-(--color-brand)/12 pt-3 font-semibold">
+                  <bdi>VORQN</bdi>{prices.launchOffer && <> <LaunchTag locale={locale} className="ms-1" /></>}
+                </th>
                 <th scope="colgroup" colSpan={2} className="pt-3 font-semibold"><bdi>VTEK</bdi></th>
               </tr>
               <tr>
@@ -128,7 +133,7 @@ export function PpfVorqn({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices
                   const price = fullBody(film.key);
                   return (
                     <td key={film.key} className={film.brand === "VORQN" ? "bg-(--color-brand)/12" : ""}>
-                      <strong className="block font-semibold">{price.priceQar === null ? "—" : formatNumber(price.priceQar, locale)}</strong>
+                      <strong className={`block font-semibold ${isLaunchPrice(price) ? "text-(--color-offer)" : ""}`}>{price.priceQar === null ? "—" : formatNumber(price.priceQar, locale)}</strong>
                       {isLaunchPrice(price) && (
                         <span className="block text-caption text-(--color-text)/75"><span className="max-sm:block">{ar ? "المعتاد" : "Regular"}</span> {formatNumber(price.regularQar!, locale)}</span>
                       )}

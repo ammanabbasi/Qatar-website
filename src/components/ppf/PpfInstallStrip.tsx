@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
+import { LaunchTag } from "./LaunchTag";
 import { TodaysPrice, WhileOffer } from "./launchOffer";
 import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, fromPrice, installHref } from "@/lib/ppfOffer";
 import { formatNumber } from "@/lib/pricing";
@@ -44,7 +45,10 @@ export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale
           </p>
           {brand === "VORQN" && (
             <WhileOffer on={ppfPrices.launchOffer}>
-              <p className="mt-1 hidden text-footnote font-semibold text-(--color-brand) sm:block">{OFFER_TEXT[locale].badge}{locale === "ar" ? "، " : ". "}{OFFER_TEXT[locale].until}</p>
+              <p className="mt-3 hidden flex-wrap items-center gap-x-3 gap-y-1 text-footnote font-semibold sm:flex">
+                <LaunchTag large locale={locale} />
+                {OFFER_TEXT[locale].name}{locale === "ar" ? "، " : ". "}{OFFER_TEXT[locale].until}
+              </p>
             </WhileOffer>
           )}
         </div>
@@ -59,6 +63,7 @@ export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale
             <span className="whitespace-nowrap text-footnote font-bold tabular-nums sm:block sm:text-title-sm">
               {from === null ? t("perCar") : <TodaysPrice price={from} locale={locale} />}
             </span>
+            {brand === "VORQN" && <WhileOffer on={ppfPrices.launchOffer}><LaunchTag locale={locale} className="sm:hidden" /></WhileOffer>}
           </p>
           <Link
             href={installHref(film)}

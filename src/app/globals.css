@@ -41,6 +41,10 @@
   --color-brand-deep: #a85d00;
   --color-link: #a85d00;
 
+  /* Only for the VORQN launch discount (LaunchTag.tsx): buttons and tags are
+     all gold, so the offer needs a colour nothing else uses to be noticed. */
+  --color-offer: #d70015;
+
   /* Homepage hero ground — matches the showroom photography's blacks. */
   --color-hero-dark: #0a0a0d;
 

@@ -7,6 +7,7 @@ import { UAE_PPF_PATH } from "@/lib/constants";
 import { DEFAULT_FILM, filmName, isLaunchPrice, quotePpf, type PpfPrices, type VehicleBodySelection } from "@/data/ppfInstall";
 import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatQar } from "@/lib/pricing";
+import { LaunchBanner, LaunchSaving } from "./LaunchTag";
 import { coverageSizes } from "./PpfCoverage";
 import styles from "./PpfHero.module.css";
 
@@ -56,6 +57,7 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
             <h1 id="ppf-title" className={styles.title}>
               {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>
+            {ppfPrices.launchOffer && <LaunchBanner large locale={locale} className="mb-4 sm:mb-5" />}
             {size === "custom" || price.priceQar === null ? (
               <p className={styles.sub}>{ar ? "نؤكد سعر سيارتك عبر واتساب." : "We’ll confirm your car’s price on WhatsApp."} {included}</p>
             ) : (
@@ -66,9 +68,9 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
                 </p>
                 <p className={styles.price}>
                   <strong>{formatQar(price.priceQar, locale)}</strong>
-                  {onOffer && <span>{offer.regular(formatQar(price.regularQar!, locale))}</span>}
+                  {onOffer && <LaunchSaving dark locale={locale} price={price} />}
                 </p>
-                <p>{onOffer && <><b>{offer.badge}</b>{ar ? "، " : ". "}{offer.until}. </>}{included}</p>
+                <p>{onOffer && <><b>{offer.regular(formatQar(price.regularQar!, locale))}</b>. </>}{included}</p>
               </div>
             )}
             {children}

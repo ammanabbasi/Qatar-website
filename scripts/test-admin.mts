@@ -134,6 +134,27 @@ test("the VORQN step puts ARMOR and ARMOR X on sale, and leaves words changed in
   assert.deepEqual(await website(slug), inCode(slug));
 });
 
+test("the price step takes the live shop's installed prices up 20%, to the ones in the code", async () => {
+  const before: Record<string, number[][]> = {
+    pro: [[899, 1049, 1199], [1599, 1899, 2199], [3999, 4799, 5499]],
+    "pro-plus": [[1099, 1249, 1399], [1899, 2299, 2599], [4799, 5699, 6499]],
+  };
+  before.matte = before["pro-plus"];
+  const coverages = ["front-end", "full-front", "full-body"], bodies = ["sedan", "suv", "large-suv"];
+  for (const [film, table] of Object.entries(before)) for (const [i, coverage] of coverages.entries()) for (const [j, body] of bodies.entries()) {
+    const { rowCount } = await db.query("UPDATE ppf_prices SET price_dh = $4 WHERE film = $1 AND coverage = $2 AND body = $3", [film, coverage, body, table[i][j] * 100]);
+    assert.equal(rowCount, 1, `${film} ${coverage} ${body}`);
+  }
+  await db.query(MIGRATIONS.find((m) => m.id === 4)!.sql);
+  const now = (await readCatalogueFromDb()).ppfPrices;
+  assert.equal(now.length, PPF_PRICE_SEED.length);
+  for (const row of PPF_PRICE_SEED) {
+    const live = now.find((r) => r.film === row.film && r.coverage === row.coverage && r.body === row.body)!;
+    const was = before[row.film][coverages.indexOf(row.coverage)][bodies.indexOf(row.body)];
+    assert.deepEqual([live.priceQar, Math.round(was * 1.2)], [row.priceQar, row.priceQar], `${row.film} ${row.coverage} ${row.body}`);
+  }
+});
+
 test("the job form has every film we fit at today's price, VORQN first and at 20% off until the offer ends", async () => {
   const at = (iso: string) => S.products.listJobPrices(makeCtx({ id: ownerId, role: "owner", name: "Owner" }, new Date(iso)));
   const lastSecond = await at("2027-02-28T20:59:59Z"), after = await at("2027-02-28T21:00:00Z"); // midnight in Doha
@@ -144,12 +165,12 @@ test("the job form has every film we fit at today's price, VORQN first and at 20
   for (const list of [lastSecond, after]) {
     assert.equal(list.length, 5 * 3 * 3);
     assert.deepEqual([...new Set(list.map((p) => p.film))], ["armor", "armor-x", "pro", "pro-plus", "matte"]);
-    assert.deepEqual(price(list, "pro", "full-body", "sedan"), [399900, 399900], "VTEK gets no discount");
+    assert.deepEqual(price(list, "pro", "full-body", "sedan"), [479900, 479900], "VTEK gets no discount");
   }
-  assert.deepEqual(price(lastSecond, "armor", "full-body", "sedan"), [319900, 399900]);
-  assert.deepEqual(price(lastSecond, "armor-x", "front-end", "large-suv"), [111900, 139900]);
-  assert.deepEqual(price(after, "armor", "full-body", "sedan"), [399900, 399900]);
-  assert.deepEqual(price(after, "armor-x", "front-end", "large-suv"), [139900, 139900]);
+  assert.deepEqual(price(lastSecond, "armor", "full-body", "sedan"), [383900, 479900]);
+  assert.deepEqual(price(lastSecond, "armor-x", "front-end", "large-suv"), [134300, 167900]);
+  assert.deepEqual(price(after, "armor", "full-body", "sedan"), [479900, 479900]);
+  assert.deepEqual(price(after, "armor-x", "front-end", "large-suv"), [167900, 167900]);
 });
 
 test("sign-in: hashed password, slow-down, sign out everywhere, change and reset", async () => {

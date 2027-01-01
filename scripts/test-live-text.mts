@@ -100,11 +100,11 @@ test("the launch offer is named, with its date, while it is on and nowhere once 
   const llms = { during: buildLlms(CODE), after: buildLlms(AFTER) };
   for (const file of ["llmsTxt", "llmsFullTxt"] as const) {
     assert.ok(llms.during[file].includes(LAUNCH_OFFER.lastDayPlain.en), file);
-    assert.ok(llms.during[file].includes("3,199") && llms.after[file].includes("3,999"), file);
-    assert.doesNotMatch(llms.after[file], /launch (offer|price)|February 2027|3,199|3,839/i, file);
+    assert.ok(llms.during[file].includes("3,839") && llms.after[file].includes("4,799"), file);
+    assert.doesNotMatch(llms.after[file], /launch (offer|price)|February 2027|3,839|4,607/i, file);
   }
   // A launch price never stands in a text that is read after the offer: only the ones ARMOR and ARMOR X have during it.
-  const launchOnly = /(?<![\d,.])(719|839|959|1,279|1,519|1,759|3,199|3,839|4,399|879|1,119|1,839|2,079|4,559|5,199)(?![\d,])/;
+  const launchOnly = /(?<![\d,.])(863|1,007|1,151|1,535|1,823|2,111|3,839|4,607|5,279|1,055|1,199|1,343|2,207|2,495|5,471|6,239)(?![\d,])/;
   for (const [path, v] of filled(AFTER)) assert.doesNotMatch(v, launchOnly, path);
 });
 
@@ -134,11 +134,11 @@ test("a changed price changes the text in both languages", () => {
   assert.equal(fillText("{{price:insta-finish-spray-wax}}", source), "QAR 52");
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax}}" }, source).ar, "٥٢ ر.ق");
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax|latn}}" }, source).ar, "52 ر.ق");
-  assert.equal(fillText("{{ppf:pro.front-end}} / {{ppfnum:pro.full-body.suv}}", source), "QAR 906 / 4,806");
-  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}", source), "QAR 724 / QAR 906 / QAR 400");
-  assert.equal(fillText({ ar: "{{ppf:armor-x.full-body.sedan}}{{launch}} حتى {{/launch}}{{after}} بعد {{/after}}" }, source).ar, "٣٬٨٤٤ ر.ق حتى ");
+  assert.equal(fillText("{{ppf:pro.front-end}} / {{ppfnum:pro.full-body.suv}}", source), "QAR 1,086 / 5,766");
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}", source), "QAR 868 / QAR 1,086 / QAR 480");
+  assert.equal(fillText({ ar: "{{ppf:armor-x.full-body.sedan}}{{launch}} حتى {{/launch}}{{after}} بعد {{/after}}" }, source).ar, "٤٬٦١٢ ر.ق حتى ");
   const ended: PriceSource = { ...source, ppfPrices: { ...source.ppfPrices, launchOffer: false } };
-  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}{{launch}} now{{/launch}}{{after}} later{{/after}}", ended), "QAR 906 / QAR 906 / QAR 500 later");
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}{{launch}} now{{/launch}}{{after}} later{{/after}}", ended), "QAR 1,086 / QAR 1,086 / QAR 600 later");
   assert.equal(fillText("{{ppfdate:month}}", source), "March 2027");
   assert.equal(fillText({ ar: "{{range:autotriz-revo-ceramic-coating,autotriz-3d-matrix-ultra|latn|sep= إلى |unit=ريالاً}}" }, source).ar, "257 إلى 287 ريالاً");
   assert.equal(fillText("{{min:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{max:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{num:getsun-tire-shine}}", source), "QAR 137 QAR 287 22");

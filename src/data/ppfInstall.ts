@@ -59,7 +59,7 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
 ];
 
 /** A single-part job still carries a booking, film delivery and a centre slot. */
-export const CUSTOM_MINIMUM_QAR = 500;
+export const CUSTOM_MINIMUM_QAR = 600;
 
 export const COVERAGES: Array<{
   key: CoverageKey;
@@ -249,7 +249,7 @@ export function launchOfferOn(now: number = Date.now()): boolean {
 /** Today's installed prices: the list from the admin (VTEK's own rows), and whether the launch offer is on. */
 export type PpfPrices = { rows: readonly PpfPriceRow[]; launchOffer: boolean };
 
-/** Rounded down to whole riyals, in the customer's favour (899 → 719). */
+/** Rounded down to whole riyals, in the customer's favour (1,079 → 863). */
 const launchPriceQar = (regularQar: number) => Math.floor((regularQar * (100 - LAUNCH_OFFER.percent)) / 100);
 
 /** ABK's own cover on the fitting (lifting, bubbles, edges) — separate from the film warranty. */
@@ -316,7 +316,7 @@ function proPartsPrice(rows: readonly PpfPriceRow[], body: BodyType, parts: Part
 
 /**
  * Owner, 2026-11-20: a fixed-price package paid online when booking gets 5%
- * off. Rounded down to whole riyals, in the customer's favour (899 → 854).
+ * off. Rounded down to whole riyals, in the customer's favour (1,079 → 1,025).
  */
 export const PPF_ONLINE_DISCOUNT_PERCENT = 5;
 

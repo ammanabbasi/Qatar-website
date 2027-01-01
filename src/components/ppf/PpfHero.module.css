@@ -76,8 +76,8 @@
 }
 
 .sub b { font-weight: 600; color: white; }
-.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin-block: .15rem .1rem; }
-.price strong { font-size: clamp(1.75rem, 7.6vw, 2.35rem); font-weight: 600; line-height: 1.25; letter-spacing: -.03em; color: white; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .75rem; margin-block: .15rem .1rem; }
+.price strong { font-size: clamp(2rem, 8.8vw, 2.7rem); font-weight: 600; line-height: 1.25; letter-spacing: -.03em; color: white; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .proofs { background: #191b1f; color: #fafafa; border-top: 1px solid #ffffff18; }
 .proofs ul {
   display: flex;

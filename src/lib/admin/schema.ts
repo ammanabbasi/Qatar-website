@@ -696,4 +696,12 @@ UPDATE products SET coming_soon = false, content_updated_on = DATE '2027-01-01',
 WHERE slug = 'vorqn-armor-x-ppf';
 `,
   },
+  {
+    id: 4,
+    // Owner, 2027-01-01: to the nearest riyal. A new database has no prices yet: it is filled from ppfPriceSeed.ts, which has the new ones.
+    name: "installed PPF prices up 20%",
+    sql: `
+UPDATE ppf_prices SET price_dh = round(price_dh * 1.2 / 100) * 100, updated_at = now();
+`,
+  },
 ];

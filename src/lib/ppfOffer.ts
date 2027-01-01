@@ -25,7 +25,9 @@ const { percent, lastDayText } = LAUNCH_OFFER;
  */
 export const OFFER_TEXT = {
   en: {
-    badge: `Launch offer: ${formatPercent(percent, "en")} off`,
+    name: "VORQN launch offer",
+    off: `${formatPercent(percent, "en")} off`,
+    save: (amount: string) => `Save ${amount}`,
     launch: "Launch price",
     regular: (price: string) => `Regular price ${price}`,
     until: `Book by ${lastDayText.en}`,
@@ -33,7 +35,9 @@ export const OFFER_TEXT = {
     then: (regular: string) => `launch price until ${lastDayText.en}, then ${regular}`,
   },
   ar: {
-    badge: `عرض الإطلاق: خصم ${formatPercent(percent, "ar")}`,
+    name: "عرض إطلاق VORQN",
+    off: `خصم ${formatPercent(percent, "ar")}`,
+    save: (amount: string) => `وفّر ${amount}`,
     launch: "سعر الإطلاق",
     regular: (price: string) => `السعر المعتاد ${price}`,
     until: `احجز حتى ${lastDayText.ar}`,

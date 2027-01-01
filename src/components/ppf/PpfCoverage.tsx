@@ -15,6 +15,7 @@ import {
 } from "@/data/ppfInstall";
 import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
+import { LaunchTag } from "./LaunchTag";
 import type { Model } from "./studio/models";
 import styles from "./PpfCoverage.module.css";
 
@@ -145,7 +146,10 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
                 <span className={styles.summary}>{summary[locale]}</span>
                 <span className={styles.price}>
                   <span>
-                    <strong>{price ? amount(price.minQar, price.maxQar) : ar ? "حسب الطلب" : "On request"}</strong>
+                    <span className={styles.now}>
+                      <strong>{price ? amount(price.minQar, price.maxQar) : ar ? "حسب الطلب" : "On request"}</strong>
+                      {price && onOffer && <LaunchTag locale={locale} />}
+                    </span>
                     {price && onOffer && <small>{ar ? "السعر المعتاد " : "Regular price "}{amount(price.regularMinQar, price.regularMaxQar)}</small>}
                   </span>
                   <ArrowRightIcon className="rtl:-scale-x-100" />
