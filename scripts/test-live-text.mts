@@ -100,12 +100,14 @@ test("the launch offer is named, with its date, while it is on and nowhere once 
   const llms = { during: buildLlms(CODE), after: buildLlms(AFTER) };
   for (const file of ["llmsTxt", "llmsFullTxt"] as const) {
     assert.ok(llms.during[file].includes(LAUNCH_OFFER.lastDayPlain.en), file);
-    assert.ok(llms.during[file].includes("3,839") && llms.after[file].includes("4,799"), file);
-    assert.doesNotMatch(llms.after[file], /launch (offer|price)|February 2027|3,839|4,607/i, file);
+    assert.ok(llms.during[file].includes("3,600") && llms.after[file].includes("4,500"), file);
+    assert.doesNotMatch(llms.after[file], /launch (offer|price)|February 2027|3,600|4,320/i, file);
   }
-  // A launch price never stands in a text that is read after the offer: only the ones ARMOR and ARMOR X have during it.
-  const launchOnly = /(?<![\d,.])(863|1,007|1,151|1,535|1,823|2,111|3,839|4,607|5,279|1,055|1,199|1,343|2,207|2,495|5,471|6,239)(?![\d,])/;
+  // A launch price never stands in a text that is read after the offer: only the ones ARMOR and ARMOR X have during it
+  // (not 1,200, also a regular price). 800 and 2,000 are also in texts on coating and tint, so they count where a VORQN film is named.
+  const launchOnly = /(?<![\d,.])(880|1,040|1,440|1,680|3,600|4,320|4,960|960|1,120|2,080|2,320|5,120|5,920)(?![\d,])/;
   for (const [path, v] of filled(AFTER)) assert.doesNotMatch(v, launchOnly, path);
+  for (const [path, v] of filled(AFTER)) if (/ARMOR/.test(v)) assert.doesNotMatch(v, /(?<![\d,.])(800|2,000)(?![\d,–]| و)/, path);
 });
 
 /** Every price and former price moved up by 7. */
@@ -134,11 +136,11 @@ test("a changed price changes the text in both languages", () => {
   assert.equal(fillText("{{price:insta-finish-spray-wax}}", source), "QAR 52");
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax}}" }, source).ar, "٥٢ ر.ق");
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax|latn}}" }, source).ar, "52 ر.ق");
-  assert.equal(fillText("{{ppf:pro.front-end}} / {{ppfnum:pro.full-body.suv}}", source), "QAR 1,086 / 5,766");
-  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}", source), "QAR 868 / QAR 1,086 / QAR 480");
-  assert.equal(fillText({ ar: "{{ppf:armor-x.full-body.sedan}}{{launch}} حتى {{/launch}}{{after}} بعد {{/after}}" }, source).ar, "٤٬٦١٢ ر.ق حتى ");
+  assert.equal(fillText("{{ppf:pro.front-end}} / {{ppfnum:pro.full-body.suv}}", source), "QAR 1,007 / 5,407");
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}", source), "QAR 805 / QAR 1,007 / QAR 400");
+  assert.equal(fillText({ ar: "{{ppf:armor-x.full-body.sedan}}{{launch}} حتى {{/launch}}{{after}} بعد {{/after}}" }, source).ar, "٤٬٣٢٥ ر.ق حتى ");
   const ended: PriceSource = { ...source, ppfPrices: { ...source.ppfPrices, launchOffer: false } };
-  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}{{launch}} now{{/launch}}{{after}} later{{/after}}", ended), "QAR 1,086 / QAR 1,086 / QAR 600 later");
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}{{launch}} now{{/launch}}{{after}} later{{/after}}", ended), "QAR 1,007 / QAR 1,007 / QAR 500 later");
   assert.equal(fillText("{{ppfdate:month}}", source), "March 2027");
   assert.equal(fillText({ ar: "{{range:autotriz-revo-ceramic-coating,autotriz-3d-matrix-ultra|latn|sep= إلى |unit=ريالاً}}" }, source).ar, "257 إلى 287 ريالاً");
   assert.equal(fillText("{{min:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{max:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{num:getsun-tire-shine}}", source), "QAR 137 QAR 287 22");

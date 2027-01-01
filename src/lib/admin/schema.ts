@@ -704,4 +704,12 @@ WHERE slug = 'vorqn-armor-x-ppf';
 UPDATE ppf_prices SET price_dh = round(price_dh * 1.2 / 100) * 100, updated_at = now();
 `,
   },
+  {
+    id: 5,
+    // Owner, 2027-01-01: 5% off every price, rounded down to whole hundreds of riyals (a hundred riyals is 10,000 dirhams).
+    name: "installed PPF prices down 5%, in whole hundreds",
+    sql: `
+UPDATE ppf_prices SET price_dh = greatest(1, floor(price_dh * 0.95 / 10000)) * 10000, updated_at = now();
+`,
+  },
 ];

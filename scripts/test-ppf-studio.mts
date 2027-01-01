@@ -172,21 +172,21 @@ test("the booking terms take every film's years from the film list, in both lang
 });
 
 // ── VORQN and its launch offer ─────────────────────────────────────────
-/** The owner's list of 2027-01-01, 20% above the one of 2026-12-31: sedan, mid SUV, large SUV or sports car. */
+/** The owner's list of 2027-01-01, in whole hundreds: sedan, mid SUV, large SUV or sports car. */
 const PRICE_TABLE: Record<"during" | "after", Record<Exclude<FilmKey, "prism">, Record<PresetCoverage, number[]>>> = {
   during: {
-    armor: { "front-end": [863, 1007, 1151], "full-front": [1535, 1823, 2111], "full-body": [3839, 4607, 5279] },
-    "armor-x": { "front-end": [1055, 1199, 1343], "full-front": [1823, 2207, 2495], "full-body": [4607, 5471, 6239] },
-    pro: { "front-end": [1079, 1259, 1439], "full-front": [1919, 2279, 2639], "full-body": [4799, 5759, 6599] },
-    "pro-plus": { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
-    matte: { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
+    armor: { "front-end": [800, 880, 1040], "full-front": [1440, 1680, 2000], "full-body": [3600, 4320, 4960] },
+    "armor-x": { "front-end": [960, 1120, 1200], "full-front": [1680, 2080, 2320], "full-body": [4320, 5120, 5920] },
+    pro: { "front-end": [1000, 1100, 1300], "full-front": [1800, 2100, 2500], "full-body": [4500, 5400, 6200] },
+    "pro-plus": { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
+    matte: { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
   },
   after: {
-    armor: { "front-end": [1079, 1259, 1439], "full-front": [1919, 2279, 2639], "full-body": [4799, 5759, 6599] },
-    "armor-x": { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
-    pro: { "front-end": [1079, 1259, 1439], "full-front": [1919, 2279, 2639], "full-body": [4799, 5759, 6599] },
-    "pro-plus": { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
-    matte: { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
+    armor: { "front-end": [1000, 1100, 1300], "full-front": [1800, 2100, 2500], "full-body": [4500, 5400, 6200] },
+    "armor-x": { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
+    pro: { "front-end": [1000, 1100, 1300], "full-front": [1800, 2100, 2500], "full-body": [4500, 5400, 6200] },
+    "pro-plus": { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
+    matte: { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
   },
 };
 const BODIES: BodyType[] = ["sedan", "suv", "large-suv"];
@@ -219,8 +219,8 @@ test("single panels and any mix of them: VORQN costs what its VTEK film does, le
     assert.deepEqual(at(DURING, film), { priceQar: Math.floor(vtekQar * 0.8 + 1e-9), regularQar: vtekQar, isEstimate: true }, label);
     assert.ok(Number.isInteger(at(DURING, film).priceQar), label);
   }
-  assert.deepEqual((["armor", "armor-x", "pro", "pro-plus"] as const).map((f) => panelsFromQar(DURING, f)), [480, 600, 600, 750]);
-  assert.deepEqual((["armor", "armor-x"] as const).map((f) => panelsFromQar(P, f)), [600, 750]);
+  assert.deepEqual((["armor", "armor-x", "pro", "pro-plus"] as const).map((f) => panelsFromQar(DURING, f)), [400, 480, 500, 600]);
+  assert.deepEqual((["armor", "armor-x"] as const).map((f) => panelsFromQar(P, f)), [500, 600]);
 });
 
 test("the offer ends by itself at midnight in Doha after its last day", () => {
@@ -267,13 +267,18 @@ test("the price list gives every fixed price once, VORQN first", () => {
     assert.deepEqual(presetPriceList(TIMES[when]).map((p) => [p.film, p.priceQar]), rows, when);
   }
   const from = (prices: PpfPrices, film?: FilmKey) => PRESET_COVERAGES.map((c) => fromPrice(prices, c, film)!.priceQar);
-  assert.deepEqual(from(DURING), [863, 1535, 3839]);
-  assert.deepEqual(PRESET_COVERAGES.map((c) => fromPrice(DURING, c)!.regularQar), [1079, 1919, 4799]);
-  assert.deepEqual(from(P), [1079, 1919, 4799]);
-  for (const prices of Object.values(TIMES)) assert.deepEqual(from(prices, "pro"), [1079, 1919, 4799]);
+  assert.deepEqual(from(DURING), [800, 1440, 3600]);
+  assert.deepEqual(PRESET_COVERAGES.map((c) => fromPrice(DURING, c)!.regularQar), [1000, 1800, 4500]);
+  assert.deepEqual(from(P), [1000, 1800, 4500]);
+  for (const prices of Object.values(TIMES)) assert.deepEqual(from(prices, "pro"), [1000, 1800, 4500]);
   // Panels are a share of the PRO full body, with the minimum job and the film uplift on top.
   const panels = (film: "pro" | "matte", parts: PartKey[]) => quotePpf(P, { body: "sedan", coverage: "custom", parts, film }).priceQar;
-  assert.deepEqual([panels("pro", ["roof"]), panels("pro", ["mirrors"]), panels("matte", ["roof"])], [600, 600, 750]);
+  assert.deepEqual([panels("pro", ["roof"]), panels("pro", ["mirrors"]), panels("matte", ["roof"])], [500, 500, 600]);
+  // Every choice of panels is a whole hundred before the offer.
+  for (const { key: body } of BODY_TYPES) for (const film of ["armor", "armor-x", "pro", "pro-plus", "matte"] as const) for (let m = 1; m < 2 ** PART_KEYS.length; m++) {
+    const { priceQar, regularQar } = quotePpf(DURING, { body, coverage: "custom", parts: PART_KEYS.filter((_, i) => m & (1 << i)), film });
+    if (regularQar! % 100 || regularQar! < CUSTOM_MINIMUM_QAR || priceQar !== (film.startsWith("armor") ? (regularQar! * 8) / 10 : regularQar)) assert.fail(`${body} ${film} ${m}: ${priceQar} of ${regularQar}`);
+  }
 });
 
 test("changing a row changes the quote, the from-price and the price list", () => {
@@ -294,7 +299,7 @@ test("a missing row has no price anywhere, never NaN", () => {
   const list = drop("pro", "front-end", "sedan");
   assert.equal(quotePpf(list, fixed).priceQar, null);
   assert.deepEqual(quotePpf({ ...list, launchOffer: true }, { ...fixed, film: "armor" }), { priceQar: null, regularQar: null, isEstimate: false });
-  assert.equal(fromPrice(list, "front-end")!.priceQar, 1259);
+  assert.equal(fromPrice(list, "front-end")!.priceQar, 1100);
   assert.equal(fromPrice(drop("pro", "front-end"), "front-end"), null);
   assert.equal(presetPriceList(list).length, presetPriceList(P).length - 2, "PRO's row and ARMOR's");
   assert.deepEqual(settle(list, quote({ coverage: "front-end" })).price, { kind: "ask" });
@@ -322,7 +327,7 @@ test("a saved booking shows the server's price", () => {
 
 test("Google's title and description show today's prices, during the offer and after it", () => {
   const n = (v: number) => new Intl.NumberFormat("en-US").format(v);
-  for (const locale of ["en", "ar"] as const) for (const [when, [front, fullFront, fullBody]] of [["during", ["863", "1,535", "3,839"]], ["after", ["1,079", "1,919", "4,799"]]] as const) {
+  for (const locale of ["en", "ar"] as const) for (const [when, [front, fullFront, fullBody]] of [["during", ["800", "1,440", "3,600"]], ["after", ["1,000", "1,800", "4,500"]]] as const) {
     const { Meta } = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
     const from = (c: PresetCoverage) => n(fromPrice(TIMES[when], c)!.priceQar);
     const fill = (text: string) => text.replace("{lastDay}", LAUNCH_OFFER.lastDayPlain[locale])

@@ -13,9 +13,9 @@ export type PpfPriceRow = {
 };
 
 const TABLE: Record<PpfPriceRow["film"], Record<PpfPriceRow["coverage"], [sedan: number, suv: number, largeSuv: number]>> = {
-  pro: { "front-end": [1079, 1259, 1439], "full-front": [1919, 2279, 2639], "full-body": [4799, 5759, 6599] },
-  "pro-plus": { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
-  matte: { "front-end": [1319, 1499, 1679], "full-front": [2279, 2759, 3119], "full-body": [5759, 6839, 7799] },
+  pro: { "front-end": [1000, 1100, 1300], "full-front": [1800, 2100, 2500], "full-body": [4500, 5400, 6200] },
+  "pro-plus": { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
+  matte: { "front-end": [1200, 1400, 1500], "full-front": [2100, 2600, 2900], "full-body": [5400, 6400, 7400] },
 };
 
 const BODIES = ["sedan", "suv", "large-suv"] as const;

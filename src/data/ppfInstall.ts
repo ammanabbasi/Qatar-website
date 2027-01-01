@@ -59,7 +59,7 @@ export const BODY_TYPES: Array<{ key: BodyType; name: LocalizedText; examples: L
 ];
 
 /** A single-part job still carries a booking, film delivery and a centre slot. */
-export const CUSTOM_MINIMUM_QAR = 600;
+export const CUSTOM_MINIMUM_QAR = 500;
 
 export const COVERAGES: Array<{
   key: CoverageKey;
@@ -102,7 +102,7 @@ export const COVERAGES: Array<{
 
 /**
  * Each part's share of the full-body price. The full-front parts add up to
- * exactly 0.40, so choosing them one by one costs the same as the preset;
+ * exactly 0.40, so choosing them one by one costs about the same as the preset;
  * the whole list slightly exceeds 1 and is capped at the full-body price.
  */
 export const PARTS: Array<{ key: PartKey; name: LocalizedText; share: number }> = [
@@ -249,7 +249,7 @@ export function launchOfferOn(now: number = Date.now()): boolean {
 /** Today's installed prices: the list from the admin (VTEK's own rows), and whether the launch offer is on. */
 export type PpfPrices = { rows: readonly PpfPriceRow[]; launchOffer: boolean };
 
-/** Rounded down to whole riyals, in the customer's favour (1,079 → 863). */
+/** Rounded down to whole riyals, in the customer's favour (4,500 → 3,600). */
 const launchPriceQar = (regularQar: number) => Math.floor((regularQar * (100 - LAUNCH_OFFER.percent)) / 100);
 
 /** ABK's own cover on the fitting (lifting, bubbles, edges) — separate from the film warranty. */
@@ -277,7 +277,8 @@ export type PpfQuote = {
   isEstimate: boolean;
 };
 
-const roundUp50 = (n: number) => Math.ceil(n / 50) * 50;
+/** Owner, 2027-01-01: PPF prices are whole hundreds. */
+const nearest100 = (n: number) => Math.round(n / 100) * 100;
 
 export function isBodyType(v: unknown): v is BodyType {
   return BODY_TYPES.some((b) => b.key === v);
@@ -311,12 +312,12 @@ function proPartsPrice(rows: readonly PpfPriceRow[], body: BodyType, parts: Part
   const fullBody = listPriceQar(rows, "pro", "full-body", body);
   if (fullBody === null) return null;
   const share = PARTS.filter((p) => parts.includes(p.key)).reduce((s, p) => s + p.share, 0);
-  return Math.min(fullBody, Math.max(CUSTOM_MINIMUM_QAR, roundUp50(fullBody * share)));
+  return Math.min(fullBody, Math.max(CUSTOM_MINIMUM_QAR, nearest100(fullBody * share)));
 }
 
 /**
  * Owner, 2026-11-20: a fixed-price package paid online when booking gets 5%
- * off. Rounded down to whole riyals, in the customer's favour (1,079 → 1,025).
+ * off. Rounded down to whole riyals, in the customer's favour (4,500 → 4,275).
  */
 export const PPF_ONLINE_DISCOUNT_PERCENT = 5;
 
@@ -333,7 +334,7 @@ function regularPrice({ rows }: PpfPrices, film: Film, { body, coverage, parts }
   // Packages are priced film by film in the list (PRISM has left by now).
   if (coverage !== "custom") return listPriceQar(rows, key as PpfPriceRow["film"], coverage, body);
   const base = proPartsPrice(rows, body, parts);
-  return base === null || uplift === 0 ? base : roundUp50(base * (1 + uplift));
+  return base === null || uplift === 0 ? base : nearest100(base * (1 + uplift));
 }
 
 export function quotePpf(prices: PpfPrices, sel: PpfSelection): PpfQuote {
