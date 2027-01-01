@@ -576,7 +576,7 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor",
     },
-    updatedAt: "2026-12-31",
+    updatedAt: "2027-01-01",
   },
   {
     slug: "vorqn-armor-x-ppf",
@@ -612,7 +612,7 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor-x",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor-x",
     },
-    updatedAt: "2026-12-31",
+    updatedAt: "2027-01-01",
   },
   {
     slug: "vorqn-matte-ppf",

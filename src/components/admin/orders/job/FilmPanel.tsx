@@ -7,18 +7,15 @@ import { useCallback, useState } from "react";
 import { formatDh, itemLabel, latinDigits } from "@/components/admin/format";
 import { ItemPicker } from "@/components/admin/ItemPicker";
 import { ActionError, Button, Panel, Row, Rows, Sheet, TextField, toast, useAction, useSaveKey } from "@/components/admin/ui";
-import { foldItem } from "@/lib/admin/fold";
 import type { ItemRow } from "@/lib/admin/services/products";
 import { parseMetres } from "./metres";
 
 export type UsedFilm = { id: number; name: string; length: string; roll_no: string | null; cost_dh: number | null };
 
 const isFilm = (i: ItemRow) => i.unit === "film";
-/** Without the words in brackets. Compared by its end, so that PRO is not PRO PLUS. */
-const bare = (name: string) => foldItem(name).replace(/\s*\(.*$/, "");
 
-/** `filmName` is the film of the job's package: it comes first in the list. */
-export function FilmPanel({ jobId, film, filmName, mayChange }: { jobId: number; film: UsedFilm[]; filmName: string | null; mayChange: boolean }) {
+/** `productId` is the film of the job's package: it comes first in the list. */
+export function FilmPanel({ jobId, film, productId, mayChange }: { jobId: number; film: UsedFilm[]; productId: number | null; mayChange: boolean }) {
   const router = useRouter();
   const [picking, setPicking] = useState(false);
   const [item, setItem] = useState<ItemRow | null>(null);
@@ -28,7 +25,7 @@ export function FilmPanel({ jobId, film, filmName, mayChange }: { jobId: number;
   const undo = useAction("job.filmback");
   const [key, renew] = useSaveKey();
   const lengthCm = parseMetres(typed);
-  const ofThisJob = useCallback((i: ItemRow) => filmName !== null && bare(i.name).endsWith(bare(filmName)), [filmName]);
+  const ofThisJob = useCallback((i: ItemRow) => i.product_id === productId, [productId]);
 
   const close = () => {
     use.clear();

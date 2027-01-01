@@ -142,7 +142,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
-            <FilmPanel jobId={job.id} film={job.film} filmName={job.filmName} mayChange={open && can(ctx, "stock.change")} />
+            <FilmPanel jobId={job.id} film={job.film} productId={job.filmProductId} mayChange={open && can(ctx, "stock.change")} />
 
             {(open || job.paid.length > 0 || costDh !== null) && <Panel title="Money" pad={false}>
               {job.paid.length > 0 && (

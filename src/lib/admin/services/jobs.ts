@@ -44,7 +44,7 @@ function arabicTitle(job: Pick<JobSql, "title" | "package">): string {
   const film = FILMS.find((f) => f.key === job.package.film);
   const coverage = COVERAGES.find((c) => c.key === job.package.coverage)?.name;
   if (!film || !coverage) return job.title;
-  // Jobs from before 2026-12-31 name the film without its brand.
+  // Jobs from before 2027 name the film without its brand.
   const names = [film.name, filmName(film.key)];
   const known = names.find((n) => [`${coverage.en} · ${n.en}`, `${coverage.en}, ${n.en}`].includes(job.title));
   return known ? `${coverage.ar}، ${known.ar}` : job.title;
@@ -301,7 +301,8 @@ export async function jobPage(ctx: Ctx, id: number) {
   );
   const job = rows[0];
   if (!job) return null;
-  const [from, film, paid, balance, warranties] = await Promise.all([
+  const filmKey = typeof job.package.film === "string" ? job.package.film : null;
+  const [from, film, paid, balance, warranties, shelf] = await Promise.all([
     getPrivate<string>(db, "ordersFrom"),
     db.query<{ id: number; variant_id: number; name: string; unit: "piece" | "film"; pack_base: number; base_qty: number; roll_no: string | null; cost_dh: number | null }>(
       `SELECT f.id, f.variant_id, p.name_en AS name, v.unit, v.pack_base, f.base_qty, f.roll_no, f.cost_dh FROM job_film f JOIN variants v ON v.id = f.variant_id JOIN products p ON p.id = v.product_id
@@ -310,12 +311,12 @@ export async function jobPage(ctx: Ctx, id: number) {
     db.query<{ holds_dh: number }>(
       "SELECT (coalesce(sum(CASE WHEN method = 'account' THEN -amount_dh WHEN kind = 'account_payment' THEN amount_dh ELSE 0 END),0))::bigint AS holds_dh FROM payments WHERE customer_id = $1", [job.customer_id]),
     db.query<{ id: number; no: string; product: string; ends_on: string }>("SELECT id, no, product, ends_on FROM warranties WHERE job_id = $1 AND void_at IS NULL ORDER BY id", [id]),
+    db.query<{ id: number }>("SELECT id FROM products WHERE slug = $1", [FILMS.find((f) => f.key === filmKey)?.productSlug ?? ""]),
   ]);
   const costs = can(ctx, "costs");
   const known = film.rows.every((f) => f.cost_dh !== null);
   const filmCost = film.rows.reduce((a, f) => a + (f.cost_dh ?? 0), 0);
   const { fitter_fee_dh, ...rest } = job;
-  const filmKey = typeof job.package.film === "string" ? job.package.film : null;
   return {
     ...rest,
     titleAr: arabicTitle(job),
@@ -332,6 +333,8 @@ export async function jobPage(ctx: Ctx, id: number) {
     profitDh: costs && known && job.price_dh !== null ? job.price_dh - filmCost - (fitter_fee_dh ?? 0) : null,
     warrantyYears: FILMS.find((f) => f.key === filmKey)?.warrantyYears ?? null,
     filmName: FILMS.some((f) => f.key === filmKey) ? filmName(filmKey!).en : null,
+    /** The same film among the shop's products. */
+    filmProductId: shelf.rows[0]?.id ?? null,
     warranties: warranties.rows,
   };
 }

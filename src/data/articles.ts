@@ -162,21 +162,21 @@ export const ARTICLES: Article[] = [
   {
     slug: "ppf-cost-qatar",
     title: {
-      en: "How Much Does PPF Cost in Qatar? (2026 Price Guide)",
-      ar: "كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2026)",
+      en: "How Much Does PPF Cost in Qatar? (2027 Price Guide)",
+      ar: "كم تكلفة فيلم حماية الطلاء PPF في قطر؟ (دليل الأسعار 2027)",
     },
     // Arabic searches ask for "سعر" (price); this page had 137 impressions and
     // no click in the three months to 25 Dec 2026. English stays as it was.
     seoTitle: {
-      en: "How Much Does PPF Cost in Qatar? (2026 Price Guide)",
-      ar: "سعر حماية PPF للسيارات في قطر 2026: الأمامية والهيكل الكامل",
+      en: "How Much Does PPF Cost in Qatar? (2027 Price Guide)",
+      ar: "سعر حماية PPF للسيارات في قطر 2027: الأمامية والهيكل الكامل",
     },
     description: {
-      en: `PPF prices in Qatar (2026): VORQN ARMOR from {{ppf:armor.front-end}} (partial front), {{ppf:armor.full-front}} (full front) & {{ppf:armor.full-body}} (full body), plus VTEK prices.`,
-      ar: `أسعار فيلم حماية الطلاء في قطر 2026: تركيب VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-front}} للكاملة و{{ppf:armor.full-body}} للهيكل كاملاً، مع أسعار VTEK.`,
+      en: `PPF prices in Qatar (2027): VORQN ARMOR from {{ppf:armor.front-end}} (partial front), {{ppf:armor.full-front}} (full front) & {{ppf:armor.full-body}} (full body), plus VTEK prices.`,
+      ar: `أسعار فيلم حماية الطلاء في قطر 2027: تركيب VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-front}} للكاملة و{{ppf:armor.full-body}} للهيكل كاملاً، مع أسعار VTEK.`,
     },
     date: "2026-10-02",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -352,8 +352,8 @@ export const ARTICLES: Article[] = [
     faqs: [
       {
         q: {
-          en: "How much does full body PPF cost in Qatar in 2026?",
-          ar: "كم سعر تركيب PPF للهيكل الكامل في قطر لعام 2026؟",
+          en: "How much does full body PPF cost in Qatar in 2027?",
+          ar: "كم سعر تركيب PPF للهيكل الكامل في قطر لعام 2027؟",
         },
         a: {
           en: `At ABK Trading & Service in Doha, installed full-body VORQN ARMOR PPF (${armor.warrantyYears}-year film warranty) costs {{ppf:armor.full-body.sedan}} for a sedan/coupe, {{ppf:armor.full-body.suv}} for a medium SUV, and {{ppf:armor.full-body.large-suv}} for a large SUV, pickup or sports car. Partial front packages start from {{ppf:armor.front-end}} and full-front packages start from {{ppf:armor.full-front}}.{{launch}} These are launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}.{{/launch}} VTEK Weather Armor PRO (${pro.warrantyYears}-year warranty) costs {{ppf:pro.full-body.sedan}} for a full-body sedan.`,
@@ -1191,7 +1191,7 @@ export const ARTICLES: Article[] = [
       "vtek-window-tints",
       "briller-wash-and-wax",
     ],
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     cta: PPF_INSTALL_CTA,
     inlineCta: {
       badge: { en: "Gulf Summer Protection Bundle", ar: "باقة الحماية الكاملة لصيف قطر" },
@@ -1352,7 +1352,7 @@ export const ARTICLES: Article[] = [
       "autotriz-3d-matrix-hybrid",
       "autotriz-ppf-refresh-1l",
     ],
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     cta: PPF_INSTALL_CTA,
     inlineCta: {
       badge: { en: "Compare Installed PPF & German Ceramic", ar: "قارن بين تركيب PPF وأطقم السيراميك الألماني" },
@@ -1427,7 +1427,7 @@ export const ARTICLES: Article[] = [
       ar: "كل ما تحتاج معرفته عن منتجات ومواد العناية وتلميع السيارات في قطر — من شامبوهات الغسيل وبراميل 20 لتر للمغاسل إلى أفلام VTEK PPF وسيراميك Autotriz في الدوحة.",
     },
     date: "2026-05-05",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     readingTime: 7,
     category: "buying-guide",
     topics: ["shampoo", "polish", "tyre", "tools", "cleaners", "dressing"],
@@ -1559,7 +1559,7 @@ export const ARTICLES: Article[] = [
       ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف أم القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز في 2026.",
     },
     date: "2026-10-04",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     readingTime: 6,
     category: "buying-guide",
     topics: ["film"],
@@ -1709,7 +1709,7 @@ export const ARTICLES: Article[] = [
       ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من {{ppf:matte.front-end.sedan}} للواجهة الجزئية إلى {{ppf:matte.full-body.sedan}} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
     },
     date: "2026-10-20",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -1916,7 +1916,7 @@ export const ARTICLES: Article[] = [
       ar: "مقارنة علامات فيلم حماية الطلاء لمشتري قطر: شروط الضمان واشتراطات المُركّب وما تسأل عنه، لـ XPEL و3M وSTEK وSunTek وLLumar وVTEK من مصادر الشركات المصنِّعة.",
     },
     date: "2026-10-20",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     readingTime: 6,
     category: "buying-guide",
     topics: ["film"],

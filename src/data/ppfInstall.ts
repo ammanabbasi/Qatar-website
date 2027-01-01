@@ -382,7 +382,7 @@ export function fromPrice(prices: PpfPrices, coverage: Exclude<CoverageKey, "cus
  * The day of the prices in src/data/ppfPriceSeed.ts and of the launch offer. Once a price is changed
  * in the admin, the website shows that day instead (catalogue.ppfPricesUpdated).
  */
-export const PRICES_UPDATED_AT = "2026-12-31";
+export const PRICES_UPDATED_AT = "2027-01-01";
 
 export type PresetCoverage = Exclude<CoverageKey, "custom">;
 export const PRESET_COVERAGES: PresetCoverage[] = ["front-end", "full-front", "full-body"];

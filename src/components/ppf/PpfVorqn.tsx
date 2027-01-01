@@ -130,7 +130,7 @@ export function PpfVorqn({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices
                     <td key={film.key} className={film.brand === "VORQN" ? "bg-(--color-brand)/12" : ""}>
                       <strong className="block font-semibold">{price.priceQar === null ? "—" : formatNumber(price.priceQar, locale)}</strong>
                       {isLaunchPrice(price) && (
-                        <span className="block text-caption text-(--color-text)/75">{ar ? "المعتاد" : "Regular"} {formatNumber(price.regularQar!, locale)}</span>
+                        <span className="block text-caption text-(--color-text)/75"><span className="max-sm:block">{ar ? "المعتاد" : "Regular"}</span> {formatNumber(price.regularQar!, locale)}</span>
                       )}
                     </td>
                   );

@@ -680,14 +680,14 @@ CREATE TABLE saves (
     // Owner, 2026-12-31. A sentence someone has already reworded in the admin is left alone. VORQN publishes "TPU" alone.
     name: "VORQN ARMOR and ARMOR X on sale",
     sql: `
-UPDATE products SET coming_soon = false, content_updated_on = DATE '2026-12-31', updated_at = now(),
+UPDATE products SET coming_soon = false, content_updated_on = DATE '2027-01-01', updated_at = now(),
   long_en = replace(long_en, 'ARMOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.',
     'ABK is an appointed VORQN distributor in Qatar. We supply ARMOR by the roll, or fitted to your car at a VORQN-approved partner centre in Doha for a fixed price.'),
   long_ar = replace(long_ar, 'ويتوفر فيلم ARMOR قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.',
     'وABK موزّع معتمد لـ VORQN في قطر. نوفر فيلم ARMOR بالرول، أو مع التركيب على سيارتك في مركز شريك معتمد من VORQN في الدوحة بسعر ثابت.'),
   extra = replace(extra::text, '"Covestro TPU"', '"TPU"')::jsonb
 WHERE slug = 'vorqn-armor-ppf';
-UPDATE products SET coming_soon = false, content_updated_on = DATE '2026-12-31', updated_at = now(),
+UPDATE products SET coming_soon = false, content_updated_on = DATE '2027-01-01', updated_at = now(),
   long_en = replace(long_en, 'ARMOR\u00A0X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.',
     'ABK is an appointed VORQN distributor in Qatar. We supply ARMOR\u00A0X by the roll, or fitted to your car at a VORQN-approved partner centre in Doha for a fixed price.'),
   long_ar = replace(long_ar, 'ويتوفر فيلم ARMOR\u00A0X قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.',
