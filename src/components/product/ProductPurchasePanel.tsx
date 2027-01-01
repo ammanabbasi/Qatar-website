@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
+import { buildAskWhatsAppUrl, buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/cta/WhatsAppIcon";
 import { WholesaleInquiryButton } from "@/components/wholesale/WholesaleInquiry";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
@@ -101,7 +101,7 @@ export function ProductPurchasePanel({
 
   const isB2b = audience === "b2b";
   // Announced but not stocked yet: no stock line, no quantity, "Coming soon"
-  // in place of the price. The WhatsApp inquiry stays, to ask about it.
+  // in place of the price, and "Ask on WhatsApp" as for any item without one.
   const comingSoon = Boolean(product.comingSoon);
   const showroomStock = !comingSoon && !product.specialOrder;
   const name = product.name[locale];
@@ -173,6 +173,13 @@ export function ProductPurchasePanel({
     productPrice: currentPriceDisplay,
     productUrl: `${productUrl}${selectedVariant ? `?size=${selectedVariant.id}` : ""}`,
     quantity,
+  });
+  const askWaUrl = buildAskWhatsAppUrl({
+    locale,
+    about: comingSoon ? "comingSoon" : product.specialOrder ? "specialOrder" : "price",
+    productName: currentName,
+    qty: comingSoon ? undefined : quantity,
+    productUrl,
   });
   const retailWaTag = `plausible-event-name=whatsapp_click plausible-event-audience=b2c plausible-event-product=${currentSlug}`;
 
@@ -443,7 +450,17 @@ export function ProductPurchasePanel({
               onAdd={handleAdd}
             />
           </>
-        ) : null}
+        ) : (
+          <a
+            href={askWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${retailWaTag} ${buttonClasses("primary", "lg")} w-full font-semibold active:bg-(--color-brand-deep) active:text-white max-[374px]:px-3`}
+          >
+            <WhatsAppIcon className="h-5 w-5 shrink-0" />
+            <span>{t("askWhatsApp")}</span>
+          </a>
+        )}
 
         {/* ── WHOLESALE INQUIRY SECTION ── */}
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5">

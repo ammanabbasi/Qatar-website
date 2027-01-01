@@ -361,6 +361,47 @@ export function buildReserveWhatsAppUrl(ctx: ReserveMessageContext): string {
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildReserveWhatsAppMessage(ctx))}`;
 }
 
+/** "Ask on WhatsApp" for a product without a price. */
+export type AskMessageContext = {
+  locale: WALocale;
+  /** What the page says instead of a price: on request, by special order, or coming soon. */
+  about: "price" | "specialOrder" | "comingSoon";
+  productName: string;
+  /** Absent for a product that is not sold yet. */
+  qty?: number;
+  productUrl: string;
+};
+
+const ASK = {
+  en: {
+    price: "What is the price, and do you have it now? Thank you!",
+    specialOrder: "What is the price, and how long does it take to arrive? Thank you!",
+    comingSoon: "When will it be available, and what will it cost? Thank you!",
+  },
+  ar: {
+    price: "كم السعر، وهل هو متوفر الآن؟ شكراً لكم!",
+    specialOrder: "كم السعر، وكم يستغرق توريده؟ شكراً لكم!",
+    comingSoon: "متى سيتوفر، وكم سيكون سعره؟ شكراً لكم!",
+  },
+};
+
+export function buildAskWhatsAppMessage({ locale, about, productName, qty, productUrl }: AskMessageContext): string {
+  const ar = locale === "ar";
+  return [
+    ar ? "السلام عليكم ABK، أود الاستفسار عن هذا المنتج." : "Hi ABK, I'd like to ask about this product.",
+    ar ? `المنتج: ${productName}` : `Product: ${productName}`,
+    qty === undefined ? null : ar ? `الكمية: ${formatNumber(qty, locale)}` : `Quantity: ${qty}`,
+    ar ? `الرابط: ${productUrl}` : `Link: ${productUrl}`,
+    ASK[locale][about],
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+}
+
+export function buildAskWhatsAppUrl(ctx: AskMessageContext): string {
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildAskWhatsAppMessage(ctx))}`;
+}
+
 /** Wholesale quote tray — the original tray message plus the full business address. */
 export function buildQuoteTrayWhatsAppMessage({
   items,

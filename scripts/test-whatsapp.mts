@@ -169,6 +169,24 @@ test("reserve: the message carries the product, size, quantity, customer and ref
   assert.equal(new URL(buildReserveWhatsAppUrl({ ...request, locale: "en" })).searchParams.get("text"), en);
 });
 
+test("ask: an item without a price asks the right question, in both languages", async () => {
+  const { buildAskWhatsAppMessage, buildAskWhatsAppUrl } = await import("../src/lib/whatsapp.ts");
+  const ask = { productName: "VTEK Solar Armor & VUE", productUrl: "https://abktradingservice.com/en/b2c/products/vtek-vue" };
+  const en = (["price", "specialOrder", "comingSoon"] as const).map((about) => buildAskWhatsAppMessage({ ...ask, locale: "en", about, qty: about === "comingSoon" ? undefined : 2 }));
+  const ar = (["price", "specialOrder", "comingSoon"] as const).map((about) => buildAskWhatsAppMessage({ ...ask, locale: "ar", about, qty: about === "comingSoon" ? undefined : 2 }));
+  for (const text of [...en, ...ar]) {
+    assert.ok(text.includes(ask.productName) && text.includes(ask.productUrl), text);
+    assert.doesNotMatch(text, /undefined|order the following|أود طلب/);
+  }
+  assert.ok(en[0].includes("Quantity: 2") && en[0].includes("do you have it now?"));
+  assert.ok(en[1].includes("how long does it take"));
+  assert.ok(en[2].includes("When will it be available") && !en[2].includes("Quantity"));
+  assert.ok(ar[0].includes("الكمية: ٢") && ar[1].includes("توريده") && ar[2].includes("متى سيتوفر") && !ar[2].includes("الكمية"));
+  const url = new URL(buildAskWhatsAppUrl({ ...ask, locale: "en", about: "price", qty: 2 }));
+  assert.equal(url.origin + url.pathname, `https://wa.me/${WHATSAPP_PHONE}`);
+  assert.equal(url.searchParams.get("text"), en[0]);
+});
+
 test("cart: an out-of-stock line is marked in words and left out of the totals", () => {
   const lines = [...cart.lines, { name: "Sold Out Wax", qty: 1, unitPriceQar: 500, outOfStock: true }];
   const en = buildCartWhatsAppMessage({ ...cart, lines });
