@@ -15,6 +15,7 @@ import { discountRuleValues } from "@/components/cart/DiscountProgress";
 import { StickyAddToCart } from "./StickyAddToCart";
 import { ReserveForm, reserveSubject } from "./ReserveForm";
 import { isSizeOut } from "./stock";
+import { filmForSlug } from "@/lib/ppfOffer";
 import type { CategoryKey, Product, UseKey } from "@/data/products";
 
 type Props = {
@@ -232,7 +233,8 @@ export function ProductPurchasePanel({
       ) : (
         <div className="flex flex-col gap-1 border-b border-(--color-border-soft) pb-4">
           <span className="text-title-sm font-bold text-(--color-text)">
-            {tc("priceOnRequest")}
+            {/* We fit this film at a fixed price, shown below: only the roll is quoted. */}
+            {tc(filmForSlug(product.slug) ? "rollPriceOnRequest" : "priceOnRequest")}
           </span>
           <span className="text-footnote text-(--color-text-muted)">
             {product.specialOrder ? t("specialOrderHint") : tc("priceOnRequestHint")}

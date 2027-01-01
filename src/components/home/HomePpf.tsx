@@ -8,7 +8,7 @@ import { ArrowRightIcon, SlidersIcon } from "@/components/ui/Icons";
 import { coveragePackages } from "@/components/ppf/PpfCoverage";
 import { LaunchBanner, LaunchTag } from "@/components/ppf/LaunchTag";
 import { useTodaysPrices } from "@/components/ppf/launchOffer";
-import { DEFAULT_FILM, PRESET_COVERAGES, filmName, isLaunchPrice, quotePpf, type PpfPrices, type PresetCoverage } from "@/data/ppfInstall";
+import { DEFAULT_FILM, PRESET_COVERAGES, filmName, filmOf, isLaunchPrice, quotePpf, type PpfPrices, type PresetCoverage } from "@/data/ppfInstall";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import { UAE_PPF_PATH } from "@/lib/constants";
 import styles from "./HomePpf.module.css";
@@ -40,7 +40,9 @@ export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices:
       </div>
       <Container className={styles.layout}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}><bdi dir="ltr">{filmName(DEFAULT_FILM).en}</bdi></p>
+          <p className={styles.eyebrow}>
+            <Link href={`/b2c/products/${filmOf(DEFAULT_FILM)!.productSlug}`} className="tap-area hover:underline"><bdi dir="ltr">{filmName(DEFAULT_FILM).en}</bdi></Link>
+          </p>
           <h2 id="home-ppf-title" className={styles.title}>
             {ar ? "تركيب أفلام حماية الطلاء" : "Paint protection film"}
           </h2>

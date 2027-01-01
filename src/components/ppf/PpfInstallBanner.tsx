@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
 import { LaunchBanner, LaunchSaving } from "./LaunchTag";
+import { PpfFilmPrices } from "./PpfFilmPrices";
 import { TodaysPrice, WhileOffer } from "./launchOffer";
 import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, filmForSlug, fromPrice, installHref } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
@@ -58,6 +59,8 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
             className="max-h-[84px] max-w-[260px] sm:justify-self-end"
           />
         </div>
+
+        {from !== null && <PpfFilmPrices film={film.key} locale={locale} ppfPrices={ppfPrices} />}
 
         <ul className="mt-4 flex flex-wrap gap-2 text-caption font-medium text-white/80">
           <li className="rounded-pill border border-white/15 px-3 py-1">

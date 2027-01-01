@@ -18,7 +18,7 @@
 import type { LocalizedText } from "./products";
 
 /** Date every row below was last read from the provider's own page. */
-export const PPF_MARKET_CHECKED_AT = "2026-12-21";
+export const PPF_MARKET_CHECKED_AT = "2027-01-01";
 
 export type MarketRow = {
   provider: string;
@@ -53,6 +53,18 @@ export const PPF_MARKET: MarketRow[] = [
     caveat: {
       en: "Final price is confirmed after a free inspection; warranty is 5 to 10 years by film (8-mil film with a 10-year agent-backed warranty on Elite and Ultimate packages), and packages bundle PPF, nano ceramic coating and heat-rejection window tint.",
       ar: "يُؤكَّد السعر النهائي بعد الفحص المجاني؛ والضمان من 5 إلى 10 سنوات حسب الفيلم (فيلم بسماكة 8 ميل وضمان 10 سنوات من الوكيل في باقتي Elite وUltimate)، وتجمع الباقات بين PPF والنانو سيراميك وتظليل العزل الحراري.",
+    },
+  },
+  {
+    provider: "Wolf Car",
+    sourceUrl: "https://wolfcar.qa/en/services/ppf",
+    published: {
+      en: "Full front from QAR 1,699 (sedan) or QAR 1,999 (SUV). Full body from QAR 4,999 (sedan) or QAR 5,999 (SUV).",
+      ar: "الواجهة الكاملة من 1,699 ر.ق للسيدان أو 1,999 ر.ق للدفع الرباعي. والهيكل الكامل من 4,999 ر.ق للسيدان أو 5,999 ر.ق للدفع الرباعي.",
+    },
+    caveat: {
+      en: "American or German film by package; no film brand or warranty term is published. Fitted at the Bin Omran branch.",
+      ar: "فيلم أمريكي أو ألماني حسب الباقة؛ ولا تُنشر علامة الفيلم ولا مدة الضمان. ويتم التركيب في فرع بن عمران.",
     },
   },
   {

@@ -42,6 +42,7 @@ import { isTradePack, type BrandKey, type CategoryKey, type Product } from "@/da
 import { ON_REQUEST, fillText, type PriceSource } from "@/lib/catalogue/text";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
+import { filmForSlug } from "@/lib/ppfOffer";
 import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP } from "@/lib/pricing";
 
 const CATEGORY_LABELS: Record<CategoryKey, string> = {
@@ -171,6 +172,13 @@ export function buildLlms(catalogue: PriceSource): { llmsTxt: string; llmsFullTx
   const from = (coverage: PresetCoverage) => {
     const price = fromPrice(ppfPrices, coverage);
     return qar(price && price.priceQar);
+  };
+  /** A film we fit has a fixed installed price; only the roll is quoted. */
+  const priceLine = (p: Product) => {
+    const film = filmForSlug(p.slug);
+    if (!film || p.comingSoon || p.specialOrder || !fromPrice(ppfPrices, "front-end", film.key)) return formatPrice(p);
+    const sedan = (coverage: PresetCoverage) => qar(quote(film.key, coverage, "sedan").priceQar);
+    return `Installed in Doha, film and fitting included, sedan: ${sedan("front-end")} partial front, ${sedan("full-front")} full front, ${sedan("full-body")} full body${isLaunchPrice(quote(film.key, "full-body", "sedan")) ? `, launch price until ${LAUNCH_OFFER.lastDayText.en}` : ""}. Rolls: ${formatPrice(p)}`;
   };
   /** The same figures in AED, for fitting in Sharjah. */
   const uaeRow = (coverage: PresetCoverage) => sizeRow(UAE_DEFAULT_FILM, coverage).map((p) => p.replace("QAR", "AED")).join(" / ");
@@ -328,7 +336,7 @@ ${ARTICLES.map((a) => `- [${a.title.en}](${SITE.url}/en/b2c/blog/${a.slug}): ${a
 - **URL (AR):** ${SITE.url}/ar/b2c/products/${p.slug}
 - **Brand:** ${BRAND_LABELS[p.brand] || p.brand}${p.officialUrl ? `\n- **Official product page:** ${p.officialUrl.en}` : ""}
 - **Pack Tier:** ${trade ? "Trade / Workshop Bulk" : "Retail & Professional"}
-- **Price:** ${formatPrice(p)}
+- **Price:** ${priceLine(p)}
 - **Summary:** ${p.shortDesc.en}
 - **Description:** ${p.longDesc.en}${specStr ? `\n- **Technical Specs:** ${specStr}` : ""}`;
         })
@@ -342,7 +350,7 @@ ${ARTICLES.map((a) => `- [${a.title.en}](${SITE.url}/en/b2c/blog/${a.slug}): ${a
     const items = products.filter((p) => b.matchBrandKeys.includes(p.brand));
     const skuList =
       items.length > 0
-        ? items.map((p) => `\`${p.name.en}\` (${formatPrice(p)})`).join("; ")
+        ? items.map((p) => `\`${p.name.en}\` (${priceLine(p)})`).join("; ")
         : `Enquire at the Mesaimeer showroom or trade desk (${SITE.phone})`;
     return `### ${b.h1.en}
 - ${b.origin ? `**Origin:** ${b.origin.en} | ` : ""}**Role:** ${b.roleBadge.en}${b.officialUrl ? `\n- **Official site:** ${b.officialUrl.en}` : ""}

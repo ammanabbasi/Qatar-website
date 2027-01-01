@@ -6,8 +6,23 @@ import { Shell } from "@/components/layout/Shell";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { isProductOut } from "@/components/product/stock";
 import { getProductBySlug, getRelatedProducts } from "@/data/products";
+import { LAUNCH_OFFER, fromPrice, type Film } from "@/data/ppfInstall";
 import { getCatalogue } from "@/lib/catalogue";
-import { metaDescription, pageMeta, productMetaTitle, productSocialImage } from "@/lib/seo";
+import { fillText } from "@/lib/catalogue/text";
+import { filmForSlug } from "@/lib/ppfOffer";
+import { fitTitle, metaDescription, pageMeta, productMetaTitle, productSocialImage } from "@/lib/seo";
+
+/** The films we recommend lead with their installed price; the launch wording ends with the offer. */
+const installedMeta = ({ key, name, warrantyYears }: Film, locale: "en" | "ar") =>
+  locale === "ar"
+    ? {
+        title: `فيلم VORQN ${name.en} في الدوحة: التركيب من {{ppf:${key}.front-end|latn}}`,
+        description: `تركيب فيلم VORQN ${name.en} في الدوحة شاملاً الفيلم: الهيكل الكامل من {{ppf:${key}.full-body|latn}}{{launch}} (سعر الإطلاق حتى ${LAUNCH_OFFER.lastDayPlain.ar}){{/launch}} والواجهة الجزئية من {{ppf:${key}.front-end|latn}}. ضمان الفيلم ${warrantyYears} سنوات.`,
+      }
+    : {
+        title: `VORQN ${name.en} PPF in Doha: Installed From {{ppf:${key}.front-end}}`,
+        description: `VORQN ${name.en} PPF fitted in Doha, film included: full body from {{ppf:${key}.full-body}}{{launch}} (launch price until ${LAUNCH_OFFER.lastDayPlain.en}){{/launch}}, front from {{ppf:${key}.front-end}}. ${warrantyYears}-year film warranty.`,
+      };
 
 // Slugs not listed here are rendered on first visit, so a product added in the
 // admin gets a page without a deploy. Unknown and b2b-only slugs call notFound().
@@ -27,7 +42,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const product = getProductBySlug((await getCatalogue()).products, slug);
+  const catalogue = await getCatalogue();
+  const product = getProductBySlug(catalogue.products, slug);
   if (!product || product.audience === "b2b") return {};
   const out = isProductOut(product);
   const l = (locale === "ar" ? "ar" : "en") as "en" | "ar";
@@ -48,9 +64,13 @@ export async function generateMetadata({
               ? "متوفر لدى ABK في الدوحة، قطر. اطلب عبر واتساب."
               : "In stock at ABK, Doha, Qatar. WhatsApp to order.",
         );
+  const film = product.brand === "VORQN" && !product.comingSoon ? filmForSlug(product.slug) : undefined;
+  const installed = film && fromPrice(catalogue.ppfPrices, "front-end", film.key)
+    ? fillText(installedMeta(film, l), catalogue, l)
+    : undefined;
   return {
-    title: productMetaTitle(product.name[l], categoryLabel, l, out),
-    description: desc,
+    title: installed ? fitTitle(installed.title) : productMetaTitle(product.name[l], categoryLabel, l, out),
+    description: installed?.description ?? desc,
     keywords: [
       product.name[l],
       product.brand,

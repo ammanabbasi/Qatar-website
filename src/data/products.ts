@@ -2613,7 +2613,7 @@ export function getProductBySlug(products: readonly Product[], slug: string): Pr
   );
 }
 
-/** The two films we recommend lead to each other first. */
+/** The two films we recommend lead to each other first, and every other film leads to them. */
 const RECOMMENDED_PAIR = ["vorqn-armor-ppf", "vorqn-armor-x-ppf"];
 
 export function getRelatedProducts(
@@ -2625,8 +2625,9 @@ export function getRelatedProducts(
   // Same category and use first, then same category, then same brand; never
   // recommend a product the current audience can't browse — clicking the
   // related card would 404 once the product detail page filters its own static
-  // params by audience. Array.prototype.sort is stable, so catalogue order
-  // holds inside each tier.
+  // params by audience. Inside a tier the list starts after this product and
+  // wraps round, so later products get links too; what can't be bought today
+  // comes last.
   const tier = (p: Product) =>
     p.category === product.category
       ? p.use === product.use
@@ -2635,14 +2636,19 @@ export function getRelatedProducts(
       : p.brand === product.brand
         ? 2
         : 3;
-  const paired = (p: Product) => Number([p.slug, product.slug].every((slug) => RECOMMENDED_PAIR.includes(slug)));
+  const recommended = (p: Product) =>
+    Number(RECOMMENDED_PAIR.includes(p.slug) && product.category === "film" && tier(p) === 0);
+  const waiting = (p: Product) => Number(Boolean(p.comingSoon || p.specialOrder || p.stock === "out"));
+  const own = products.findIndex((p) => p.slug === product.slug);
+  const place = new Map(products.map((p, i) => [p.slug, (i - own + products.length) % products.length]));
   return products.filter(
     (p) =>
       p.slug !== product.slug &&
       (p.audience === "both" || p.audience === audience) &&
       tier(p) < 3,
   )
-    .sort((a, b) => paired(b) - paired(a) || tier(a) - tier(b))
+    .sort((a, b) =>
+      recommended(b) - recommended(a) || tier(a) - tier(b) || waiting(a) - waiting(b) || place.get(a.slug)! - place.get(b.slug)!)
     .slice(0, limit);
 }
 

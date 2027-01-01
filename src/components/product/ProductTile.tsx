@@ -8,6 +8,7 @@ import { isProductOut } from "./stock";
 import { type Audience } from "@/lib/whatsapp";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
+import { filmForSlug } from "@/lib/ppfOffer";
 import type { Product } from "@/data/products";
 
 type Props = {
@@ -72,7 +73,7 @@ export function ProductTile({ product, locale, eager = false }: Props) {
           <p className="mt-1 text-footnote font-medium text-(--color-text-muted)">
             {product.comingSoon
               ? t("Products.comingSoon")
-              : product.specialOrder ? t("Products.specialOrder") : t("Cart.priceOnRequest")}
+              : product.specialOrder ? t("Products.specialOrder") : t(filmForSlug(product.slug) ? "Cart.rollPriceOnRequest" : "Cart.priceOnRequest")}
           </p>
         )}
         {out ? <p className="mt-1 text-footnote font-semibold text-(--color-danger)">{t("Products.outOfStock")}</p> : null}

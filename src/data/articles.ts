@@ -1118,12 +1118,12 @@ export const ARTICLES: Article[] = [
   {
     slug: "how-to-protect-car-from-qatar-heat",
     title: {
-      en: "How to Protect Your Car from Qatar's Extreme Heat",
-      ar: "كيف تحمي سيارتك من حرارة قطر الشديدة",
+      en: "How to Protect Your Car and Its Paint from the Heat in Qatar",
+      ar: "كيف تحمي سيارتك وطلاءها من الحرارة في قطر",
     },
     description: {
-      en: "Protect your car's paint, interior and tyres from Doha's 50°C summers: PPF, ceramic coating, window tinting and a daily care routine that works in Qatar.",
-      ar: "نصائح عملية لحماية طلاء سيارتك والمقصورة الداخلية والإطارات من صيف الدوحة بدرجات حرارة تصل إلى 50 درجة مئوية.",
+      en: "How to protect car paint from the heat in Qatar: shade, paint protection film, ceramic coating and the right washing, plus care for the cabin and tyres.",
+      ar: "كيف تحمي طلاء سيارتك من الحرارة في قطر: الظل وفيلم حماية الطلاء والسيراميك والغسيل الصحيح، مع العناية بالمقصورة والإطارات.",
     },
     date: "2026-05-10",
     readingTime: 6,
@@ -1136,12 +1136,22 @@ export const ARTICLES: Article[] = [
     sections: [
       {
         heading: {
-          en: "Why Qatar's Climate is Uniquely Harsh on Cars",
-          ar: "لماذا مناخ قطر قاسٍ بشكل فريد على السيارات",
+          en: "The Short Answer: Four Things That Protect Paint",
+          ar: "الإجابة المختصرة: أربعة أمور تحمي الطلاء",
         },
         body: {
-          en: "Qatar's summer temperatures regularly exceed 50°C, with intense UV radiation that breaks down automotive paint, rubber seals, and dashboard plastics. The combination of extreme heat, sand-laden winds, high humidity, and salt-laden coastal air near areas like Lusail and the Corniche creates one of the harshest environments for vehicles anywhere in the world. Without proper protection, a new car in Doha can show visible paint degradation — fading, oxidation, and swirl marks — within 12 to 18 months of daily driving.",
-          ar: "تتجاوز درجات الحرارة في قطر صيفاً 50 درجة مئوية بانتظام، مع إشعاع فوق بنفسجي شديد يُتلف طلاء السيارات والأختام المطاطية والبلاستيك الداخلي. مزيج الحرارة الشديدة والرياح المحملة بالرمال والرطوبة العالية والهواء الساحلي المالح بالقرب من مناطق مثل لوسيل والكورنيش يخلق واحدة من أقسى البيئات للسيارات في العالم. بدون حماية مناسبة، يمكن أن تظهر على سيارة جديدة في الدوحة علامات تدهور واضحة في الطلاء — بهتان وأكسدة وعلامات دوائر — خلال 12 إلى 18 شهراً من القيادة اليومية.",
+          en: "To protect car paint from the heat in Qatar: park in the shade, wash off dust, salt and bird droppings before they bake on, dry the car before water spots form, and add a protective layer. Paint protection film (PPF) is the strongest layer because it also takes stone chips and scratches. A ceramic coating costs less and makes washing easier, but it does not stop stone chips. Wax or sealant is the cheapest and needs topping up most often. On a new car, film on the front and a coating on the rest is a common middle way.",
+          ar: "لحماية طلاء السيارة من الحرارة في قطر: اركن في الظل، واغسل الغبار والأملاح وفضلات الطيور قبل أن تجف على الطلاء، وجفّف السيارة قبل أن تتكوّن بقع الماء، وأضف طبقة حماية. فيلم حماية الطلاء (PPF) هو الطبقة الأقوى لأنه يتلقى أيضاً ضربات الحصى والخدوش. أما السيراميك فأقل تكلفة ويسهّل الغسيل لكنه لا يمنع ضربات الحصى. والشمع أو السيلانت هو الأرخص ويحتاج إلى تجديد أكثر. وللسيارة الجديدة، يُعد الجمع بين فيلم على المقدمة وسيراميك على بقية الطلاء حلاً وسطاً شائعاً.",
+        },
+      },
+      {
+        heading: {
+          en: "What Qatar's Climate Does to a Car",
+          ar: "ماذا يفعل مناخ قطر بالسيارة",
+        },
+        body: {
+          en: "The average daily high in Doha is about 41°C in June, July and August, according to the World Meteorological Organization, and a car standing in the sun gets far hotter than the air. In an Arizona State University test on days above 38°C, dashboards averaged 69°C after one hour in the sun and 48°C in the shade. Strong sunlight slowly fades paint, rubber seals and dashboard plastics. Sand-laden wind, humidity and salty coastal air near places like Lusail and the Corniche add to the wear.",
+          ar: "يبلغ متوسط الحرارة العظمى اليومية في الدوحة نحو 41 درجة مئوية في يونيو ويوليو وأغسطس وفق المنظمة العالمية للأرصاد الجوية، وتسخن السيارة الواقفة في الشمس أكثر من الهواء بكثير. ففي اختبار لجامعة ولاية أريزونا في أيام تجاوزت 38 درجة، بلغ متوسط حرارة لوحة القيادة 69 درجة بعد ساعة في الشمس و48 درجة في الظل. وتُبهت الشمس القوية الطلاء والأختام المطاطية وبلاستيك المقصورة مع الوقت، ويزيد من ذلك الهواء المحمّل بالرمل والرطوبة وملوحة البحر قرب مناطق مثل لوسيل والكورنيش.",
         },
       },
       {
@@ -1150,8 +1160,8 @@ export const ARTICLES: Article[] = [
           ar: "فيلم حماية الطلاء (PPF): خط الدفاع الأول",
         },
         body: {
-          en: "Paint protection film is a transparent urethane layer applied over your car's factory paint. Films such as VORQN ARMOR and VTEK Weather Armor have a self-healing top layer: light scratches from sand and dust fade with heat from the sun. Unlike wax or sealant, PPF physically blocks rock chips, key scratches, and abrasion from desert sand. A full-body PPF installation protects the entire vehicle, while partial front and full-front packages cover the bumper, bonnet, fenders and mirrors — the areas most exposed to road debris on Qatar's highways. The installed VORQN and VTEK films ABK sells carry film warranties of 8 to 12 years by grade (VTEK ULTIMATE carries 15 years by special roll order), making PPF one of the most cost-effective long-term investments for car owners in Doha.",
-          ar: "فيلم حماية الطلاء هو طبقة يوريثان شفافة تُطبق فوق طلاء المصنع. تتميز أفلام مثل VORQN ARMOR وVTEK Weather Armor بطبقة علوية ذاتية المعالجة: تتلاشى الخدوش الخفيفة من الرمل والغبار بحرارة الشمس. على عكس الشمع أو مانع التسرب، يحجب PPF فعلياً رقائق الحصى وخدوش المفاتيح وتآكل الرمل الصحراوي. تركيب PPF للهيكل الكامل يحمي السيارة بالكامل، بينما تغطي باقات الواجهة الجزئية والواجهة الكاملة الصدام والكبوت والرفارف والمرايا — وهي المناطق الأكثر تعرضاً لحطام الطريق على طرق قطر السريعة. وتأتي أفلام VORQN وVTEK التي ترتّب ABK تركيبها بضمان للفيلم من 8 إلى 12 سنة حسب الفئة (ويحمل VTEK ULTIMATE ضمان 15 سنة بالطلب الخاص للرول)، مما يجعل PPF من أكثر الاستثمارات فعالية لأصحاب السيارات في الدوحة.",
+          en: "Paint protection film is a transparent urethane layer applied over your car's factory paint. Films such as VORQN ARMOR and VTEK Weather Armor have a self-healing top layer: light scratches from sand and dust fade with heat from the sun. Unlike wax or sealant, PPF physically blocks rock chips, key scratches, and abrasion from desert sand. A full-body PPF installation protects the entire vehicle, while partial front and full-front packages cover the bumper, bonnet, fenders and mirrors — the areas most exposed to road debris on Qatar's highways. The installed VORQN and VTEK films ABK sells carry film warranties of 8 to 12 years by grade (VTEK ULTIMATE carries 15 years by special roll order).",
+          ar: "فيلم حماية الطلاء هو طبقة يوريثان شفافة تُطبق فوق طلاء المصنع. تتميز أفلام مثل VORQN ARMOR وVTEK Weather Armor بطبقة علوية ذاتية المعالجة: تتلاشى الخدوش الخفيفة من الرمل والغبار بحرارة الشمس. على عكس الشمع أو مانع التسرب، يحجب PPF فعلياً رقائق الحصى وخدوش المفاتيح وتآكل الرمل الصحراوي. تركيب PPF للهيكل الكامل يحمي السيارة بالكامل، بينما تغطي باقات الواجهة الجزئية والواجهة الكاملة الصدام والكبوت والرفارف والمرايا — وهي المناطق الأكثر تعرضاً لحطام الطريق على طرق قطر السريعة. وتأتي أفلام VORQN وVTEK التي ترتّب ABK تركيبها بضمان للفيلم من 8 إلى 12 سنة حسب الفئة (ويحمل VTEK ULTIMATE ضمان 15 سنة بالطلب الخاص للرول).",
         },
       },
       {
@@ -1160,8 +1170,8 @@ export const ARTICLES: Article[] = [
           ar: "الطلاء السيراميكي: حماية طاردة للماء ضد الغبار وبقع الماء",
         },
         body: {
-          en: "Ceramic coatings create a chemical bond with your car's factory clearcoat, forming a hard, hydrophobic layer. In Qatar, the primary benefit is water-spot prevention — Doha's hard tap water leaves white mineral deposits when it evaporates on paint. A ceramic-coated car sheds water droplets before they can etch, reducing wash frequency significantly. Products like Autotriz 3D Matrix Ultra and Autotriz ION+ +15 Ceramic Coating are formulated for Gulf climates and resist UV-driven oxidation (ABK supplies Autotriz ceramic coatings as products only and does not apply them). Many car owners in Qatar combine partial front VTEK PPF (to block stone chips on high-impact zones) with Autotriz ceramic coating on the remaining unfilmed paintwork, while maintaining PPF panels with PPF-specific care such as Autotriz PPF Refresh.",
-          ar: "تُنشئ الطلاءات السيراميكية رابطاً كيميائياً مع طبقة الكلير الأصلية لطلاء سيارتك، مكوّنةً طبقة صلبة طاردة للماء. في قطر، الفائدة الأساسية هي منع بقع الماء — ماء الصنبور العسر في الدوحة يترك رواسب معدنية بيضاء عند تبخره على الطلاء. السيارة المطلية بالسيراميك تطرد قطرات الماء قبل أن تتمكن من الحفر، مما يقلل من تكرار الغسيل بشكل كبير. منتجات مثل Autotriz 3D Matrix Ultra وAutotriz ION+ +15 مصممة لمناخ الخليج وتقاوم الأكسدة الناتجة عن الأشعة فوق البنفسجية (تورّد ABK أطقم سيراميك Autotriz كمنتجات فقط ولا تقدّم خدمة تطبيقها). كثير من ملاك السيارات في قطر يجمعون بين تركيب VTEK PPF على الواجهة الجزئية وتطبيق النانو سيراميك Autotriz على باقي الطلاء غير المغلف، مع صيانة أسطح الفيلم بمنتج مخصص مثل Autotriz PPF Refresh.",
+          en: "Ceramic coatings create a chemical bond with your car's factory clearcoat, forming a hard, hydrophobic layer. In Qatar, the primary benefit is water-spot prevention — tap water leaves white mineral deposits when it dries on hot paint. Water runs off a coated car more easily, so less of it dries in place and washing takes less effort. Autotriz 3D Matrix Ultra and Autotriz ION+ +15 Ceramic Coating are two kits stocked in Doha (ABK supplies Autotriz ceramic coatings as products only and does not apply them). Many car owners in Qatar combine partial front VTEK PPF (to block stone chips on high-impact zones) with Autotriz ceramic coating on the remaining unfilmed paintwork, while maintaining PPF panels with PPF-specific care such as Autotriz PPF Refresh.",
+          ar: "تُنشئ الطلاءات السيراميكية رابطاً كيميائياً مع طبقة الكلير الأصلية لطلاء سيارتك، مكوّنةً طبقة صلبة طاردة للماء. في قطر، الفائدة الأساسية هي منع بقع الماء — ماء الصنبور يترك رواسب معدنية بيضاء عند جفافه على الطلاء الساخن. وينزلق الماء بسهولة أكبر عن السيارة المطلية بالسيراميك، فيجف قدر أقل منه عليها ويصبح الغسيل أسهل. ومن الأطقم المتوفرة في الدوحة Autotriz 3D Matrix Ultra وAutotriz ION+ +15 (تورّد ABK أطقم سيراميك Autotriz كمنتجات فقط ولا تقدّم خدمة تطبيقها). كثير من ملاك السيارات في قطر يجمعون بين تركيب VTEK PPF على الواجهة الجزئية وتطبيق النانو سيراميك Autotriz على باقي الطلاء غير المغلف، مع صيانة أسطح الفيلم بمنتج مخصص مثل Autotriz PPF Refresh.",
         },
       },
       {
@@ -1180,8 +1190,8 @@ export const ARTICLES: Article[] = [
           ar: "نصائح يومية للعناية بالسيارة لسائقي الدوحة",
         },
         body: {
-          en: "Park in shade whenever possible — covered parking reduces interior temperatures by up to 15°C. Use a pH-balanced car shampoo like Autotriz Rich Foam Shampoo or Briller Wash and Wax to avoid stripping protective coatings. Wash every 7 to 10 days to prevent sand accumulation from scratching paint. Apply tyre dressing like Briller Quick Tyre Shine to prevent UV cracking of sidewalls. Use a quality glass cleaner to keep windshield clarity in dusty conditions. Consider a car fragrance like ABK Mashmom to keep the interior fresh despite the heat.",
-          ar: "اركن في الظل كلما أمكن — الوقوف المظلل يقلل حرارة المقصورة الداخلية حتى 15 درجة مئوية. استخدم شامبو سيارات متوازن الحموضة مثل Autotriz Rich Foam أو Briller Wash and Wax لتجنب إزالة الطلاءات الحماية. اغسل كل 7 إلى 10 أيام لمنع تراكم الرمل من خدش الطلاء. ضع ملمع إطارات مثل Briller Quick Tyre Shine لمنع تشقق الجوانب بالأشعة فوق البنفسجية. استخدم منظف زجاج عالي الجودة للحفاظ على وضوح الزجاج الأمامي في ظروف الغبار. فكر في معطر سيارة مثل ABK مشموم للحفاظ على انتعاش المقصورة رغم الحرارة.",
+          en: "Park in the shade whenever you can: in the Arizona State University test, the cabin reached about 47°C after an hour in the sun and about 38°C in the shade. Use a pH-balanced car shampoo like Autotriz Rich Foam Shampoo or Briller Wash and Wax to avoid stripping protective coatings. Wash every 7 to 10 days to prevent sand accumulation from scratching paint. Apply tyre dressing like Briller Quick Tyre Shine to prevent UV cracking of sidewalls. Use a quality glass cleaner to keep windshield clarity in dusty conditions. Consider a car fragrance like ABK Mashmom to keep the interior fresh despite the heat.",
+          ar: "اركن في الظل كلما أمكن: ففي اختبار جامعة ولاية أريزونا بلغت حرارة المقصورة نحو 47 درجة بعد ساعة في الشمس ونحو 38 درجة في الظل. استخدم شامبو سيارات متوازن الحموضة مثل Autotriz Rich Foam أو Briller Wash and Wax لتجنب إزالة الطلاءات الحماية. اغسل كل 7 إلى 10 أيام لمنع تراكم الرمل من خدش الطلاء. ضع ملمع إطارات مثل Briller Quick Tyre Shine لمنع تشقق الجوانب بالأشعة فوق البنفسجية. استخدم منظف زجاج عالي الجودة للحفاظ على وضوح الزجاج الأمامي في ظروف الغبار. فكر في معطر سيارة مثل ABK مشموم للحفاظ على انتعاش المقصورة رغم الحرارة.",
         },
       },
     ],
@@ -1196,8 +1206,8 @@ export const ARTICLES: Article[] = [
     inlineCta: {
       badge: { en: "Gulf Summer Protection Bundle", ar: "باقة الحماية الكاملة لصيف قطر" },
       title: {
-        en: "Shield Your Car Against 50°C Heat, UV & Desert Sand in Doha",
-        ar: "احمِ سيارتك من حرارة 50°م والأشعة فوق البنفسجية ورمل الطرق في الدوحة",
+        en: "Shield Your Car Against Heat, UV & Desert Sand in Doha",
+        ar: "احمِ سيارتك من الحرارة والأشعة فوق البنفسجية ورمل الطرق في الدوحة",
       },
       body: {
         en: "Combine installed self-healing VORQN ARMOR film (from {{ppf:armor.front-end}}, fitted at a partner centre in Doha), VTEK Solar Armor window film rolls, and Autotriz nano-ceramic coating kits (from {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}; films and coatings sold as products only).",
@@ -1211,8 +1221,8 @@ export const ARTICLES: Article[] = [
     faqs: [
       {
         q: {
-          en: "What is the best way to protect a new car from Qatar's 50°C summer heat?",
-          ar: "ما أفضل طريقة لحماية سيارة جديدة من حرارة صيف قطر التي تتجاوز 50°م؟",
+          en: "What is the best way to protect a new car from Qatar's summer heat?",
+          ar: "ما أفضل طريقة لحماية سيارة جديدة من حرارة صيف قطر؟",
         },
         a: {
           en: "Protect it in three layers: (1) paint protection film on the partial front or the full body (installed VORQN ARMOR from {{ppf:armor.front-end}} and {{ppf:armor.full-body}}) to stop highway stone chips and sand abrasion; (2) Autotriz German nano-ceramic coating (kits from {{min:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) to prevent hard-water spots and UV oxidation; and (3) VTEK Solar Armor nano-ceramic window film on the rear side doors, with the QR 20 Traffic Department permit, to cut infrared cabin heat without signal interference.",
@@ -1238,6 +1248,16 @@ export const ARTICLES: Article[] = [
           en: "Apply a UV-blocking dressing like Briller Quick Tyre Shine after washing to keep rubber sidewalls supple, and use ABK Rejuvenate Plastic Restorer (Made in France, from {{min:abk-rejuvenate-plastic-restorer,abk-rejuvenate-plastic-restorer-250ml,abk-rejuvenate-plastic-restorer-350ml,abk-rejuvenate-plastic-restorer-500ml}}) to restore and seal faded exterior bumpers and trims.",
           ar: "استخدم ملمع الإطارات الواقي من الأشعة فوق البنفسجية Briller Quick Tyre Shine بعد الغسيل لحماية المطاط من التشقق، واستخدم مجدد البلاستيك الفرنسي ABK Rejuvenate (ابتداءً من {{min:abk-rejuvenate-plastic-restorer,abk-rejuvenate-plastic-restorer-250ml,abk-rejuvenate-plastic-restorer-350ml,abk-rejuvenate-plastic-restorer-500ml|latn}}) لاستعادة وحماية الصدامات والأجزاء البلاستيكية.",
         },
+      },
+    ],
+    sources: [
+      {
+        label: { en: "World Meteorological Organization: climate averages for Doha", ar: "المنظمة العالمية للأرصاد الجوية: المعدلات المناخية للدوحة" },
+        url: "https://worldweather.wmo.int/en/city.html?cityId=221",
+      },
+      {
+        label: { en: "Arizona State University: how hot parked cars get in sun and shade (2018)", ar: "جامعة ولاية أريزونا: حرارة السيارات المتوقفة في الشمس والظل (2018)" },
+        url: "https://news.asu.edu/20180516-discoveries-asu-study-hot-cars-can-hit-deadly-temperatures-within-one-hour",
       },
     ],
   },
@@ -1547,16 +1567,16 @@ export const ARTICLES: Article[] = [
   {
     slug: "best-ppf-installers-doha-qatar-guide",
     title: {
-      en: "Choosing the Best PPF Installer in Doha, Qatar: 2026 Standards & Price Guide",
-      ar: "دليل اختيار أفضل مركز تركيب أفلام حماية PPF في الدوحة، قطر: المعايير والأسعار 2026",
+      en: "Where to Get PPF Installed in Doha: Published Prices and How to Choose (2027)",
+      ar: "أين تركّب فيلم حماية الطلاء PPF في الدوحة؟ الأسعار المنشورة وكيف تختار (2027)",
     },
     seoTitle: {
-      en: "How to Choose the Best PPF Installer in Doha (2026)",
-      ar: "كيف تختار أفضل مركز تركيب PPF في الدوحة (دليل 2026)",
+      en: "Best PPF Installer in Doha? Published Prices Compared (2027)",
+      ar: "أفضل مركز تركيب PPF في الدوحة؟ مقارنة الأسعار المنشورة 2027",
     },
     description: {
-      en: "How to judge PPF installers in Doha: the fitting bay, edge wrapping vs pre-cut, film and warranty proof, and the prices Doha installers publish in 2026.",
-      ar: "كيف تقيّم مراكز تركيب أفلام الحماية في الدوحة: مكان التركيب، لف الحواف أم القوالب الجاهزة، إثبات الفيلم والضمان، والأسعار التي تنشرها المراكز في 2026.",
+      en: "PPF prices that five Doha businesses publish, side by side: front end, full body, film and warranty. Plus what to check before you book. Read 1 January 2027.",
+      ar: "أسعار PPF التي تنشرها خمس جهات في الدوحة جنباً إلى جنب: الواجهة والهيكل الكامل والفيلم والضمان، وما يجب التحقق منه قبل الحجز. قُرئت في 1 يناير 2027.",
     },
     date: "2026-10-04",
     updated: "2027-01-01",
@@ -1568,6 +1588,70 @@ export const ARTICLES: Article[] = [
       ar: ["أفضل تركيب حماية سيارات الدوحة", "مركز حماية سيارات قطر", "سعر تركيب PPF قطر", "أفلام حماية الطلاء الدوحة"],
     },
     sections: [
+      {
+        heading: {
+          en: "Where to Get PPF Installed in Doha: Five Published Price Lists",
+          ar: "أين تركّب PPF في الدوحة: خمس قوائم أسعار منشورة",
+        },
+        body: {
+          en: "Wolf Car, Trust Car Care, White Crown Car Care, ProDip and ABK all publish a starting price for paint protection film in Doha. For a full-body sedan, the lowest published prices run from {{ppf:armor.full-body}} to QAR 6,999. The table shows what each one states on its own website, read on 1 January 2027. There is no single best installer: a low price means little until you know the film, the warranty and the coverage behind it. ABK publishes this guide and sells installed PPF too, so check every price at its source. Other shops quote on request. XPEL's own directory lists eight in Doha, including Concours Automotive, Dip Master and White Crown.",
+          ar: "تنشر كل من Wolf Car وTrust Car Care وWhite Crown Car Care وProDip وABK سعراً ابتدائياً لتركيب فيلم حماية الطلاء في الدوحة. وتتراوح أقل الأسعار المنشورة للهيكل الكامل لسيارة سيدان بين {{ppf:armor.full-body|latn}} و6,999 ر.ق. يعرض الجدول ما تذكره كل جهة على موقعها، وقد قُرئ في 1 يناير 2027. لا يوجد مركز واحد هو الأفضل للجميع: فالسعر المنخفض لا يعني الكثير قبل أن تعرف الفيلم والضمان والتغطية. وABK هي ناشرة هذا الدليل وتبيع تركيب PPF أيضاً، لذا تحقق من كل سعر في مصدره. وتسعّر مراكز أخرى عند الطلب، ويضم دليل XPEL الرسمي ثمانية مراكز في الدوحة منها Concours Automotive وDip Master وWhite Crown.",
+        },
+        table: {
+          caption: {
+            en: "PPF prices published by five Doha businesses, read on 1 January 2027.",
+            ar: "أسعار PPF التي تنشرها خمس جهات في الدوحة، قُرئت في 1 يناير 2027.",
+          },
+          head: [
+            { en: "Installer", ar: "الجهة" },
+            { en: "Front of the car, from", ar: "مقدمة السيارة، من" },
+            { en: "Full body, from", ar: "الهيكل الكامل، من" },
+            { en: "Film and warranty as stated", ar: "الفيلم والضمان كما ذُكرا" },
+            { en: "Where it is fitted", ar: "مكان التركيب" },
+          ],
+          rows: [
+            [
+              { en: "ABK (publisher of this guide)", ar: "ABK (ناشرة هذا الدليل)" },
+              { en: "Partial front {{ppf:armor.front-end}}, full front {{ppf:armor.full-front}}", ar: "الواجهة الجزئية {{ppf:armor.front-end|latn}} والواجهة الكاملة {{ppf:armor.full-front|latn}}" },
+              { en: `{{ppf:armor.full-body}} sedan{{launch}} (launch price until ${LAUNCH_OFFER.lastDayText.en}, then {{ppfregular:armor.full-body}}){{/launch}}`, ar: `{{ppf:armor.full-body|latn}} للسيدان{{launch}} (سعر الإطلاق حتى ${LAUNCH_OFFER.lastDayPlain.ar}، ثم {{ppfregular:armor.full-body|latn}}){{/launch}}` },
+              { en: `VORQN ARMOR, ${armor.warrantyYears} years. VTEK PRO, ${pro.warrantyYears} years, is {{ppf:pro.full-body}} for the same full body`, ar: `VORQN ARMOR بضمان ${armor.warrantyYears} سنوات. وسعر VTEK PRO بضمان ${pro.warrantyYears} سنوات {{ppf:pro.full-body|latn}} للتغطية نفسها` },
+              { en: "Approved partner centre in Doha", ar: "مركز شريك معتمد في الدوحة" },
+            ],
+            [
+              { en: "Wolf Car", ar: "Wolf Car" },
+              { en: "Full front QAR 1,699 sedan, QAR 1,999 SUV", ar: "الواجهة الكاملة 1,699 ر.ق للسيدان و1,999 ر.ق للدفع الرباعي" },
+              { en: "QAR 4,999 sedan, QAR 5,999 SUV", ar: "4,999 ر.ق للسيدان و5,999 ر.ق للدفع الرباعي" },
+              { en: "American or German film by package. No brand or warranty stated", ar: "فيلم أمريكي أو ألماني حسب الباقة. لا تُذكر العلامة ولا الضمان" },
+              { en: "Bin Omran", ar: "بن عمران" },
+            ],
+            [
+              { en: "Trust Car Care", ar: "Trust Car Care" },
+              { en: "QAR 1,500 sedan, QAR 1,600 SUV", ar: "1,500 ر.ق للسيدان و1,600 ر.ق للدفع الرباعي" },
+              { en: "QAR 5,500", ar: "5,500 ر.ق" },
+              { en: "Brand not stated. 5 to 10 years by film", ar: "لا تُذكر العلامة. من 5 إلى 10 سنوات حسب الفيلم" },
+              { en: "Salwa Road and Mawater City", ar: "طريق سلوى ومدينة مواتر" },
+            ],
+            [
+              { en: "White Crown Car Care", ar: "White Crown Car Care" },
+              { en: "QAR 2,500, with other services", ar: "2,500 ر.ق مع خدمات أخرى" },
+              { en: "QAR 6,999, with other services. XPEL package QAR 8,999", ar: "6,999 ر.ق مع خدمات أخرى. باقة XPEL بسعر 8,999 ر.ق" },
+              { en: "Its own CROWN ULTRA film, 10 years. XPEL, lifetime", ar: "فيلمها CROWN ULTRA بضمان 10 سنوات. XPEL بضمان مدى الحياة" },
+              { en: "Al Luqta and the Industrial Area", ar: "اللقطة والمنطقة الصناعية" },
+            ],
+            [
+              { en: "ProDip", ar: "ProDip" },
+              { en: "No separate price", ar: "لا يوجد سعر منفصل" },
+              { en: "Prices start at QAR 5,500, by coverage and car size", ar: "تبدأ الأسعار من 5,500 ر.ق حسب التغطية وحجم السيارة" },
+              { en: "Neither stated", ar: "لم يُذكر أي منهما" },
+              { en: "Doha", ar: "الدوحة" },
+            ],
+          ],
+          source: {
+            en: "Each business's own price page, linked under Sources.",
+            ar: "صفحة الأسعار لدى كل جهة، وروابطها ضمن المصادر.",
+          },
+        },
+      },
       {
         heading: {
           en: "Fitting Environment: Why the Bay Matters in Qatar",
@@ -1600,12 +1684,12 @@ export const ARTICLES: Article[] = [
       },
       {
         heading: {
-          en: "Pricing: What Doha Installers Publish",
-          ar: "الأسعار: ما تنشره مراكز التركيب في الدوحة",
+          en: "Comparing Two Quotes Fairly",
+          ar: "كيف تقارن بين عرضين بإنصاف",
         },
         body: {
-          en: `Few Doha installers publish PPF prices. White Crown Care lists PPF from QAR 2,500 for the front end and QAR 6,999 for the full car (CROWN ULTRA bundled with other services). Trust Car Care lists front-end protection from QAR 1,500 and full body from QAR 5,500 after a free inspection at Salwa Road and Mawater City. ProDip starts from QAR 5,500 depending on coverage and body size (all read 21 December 2026). ABK publishes fixed installed prices for VORQN and VTEK film. VORQN ARMOR costs {{ppf:armor.front-end}} for a partial front kit, {{ppf:armor.full-front}} for a full front and {{ppf:armor.full-body}} for a full-body sedan{{launch}} (launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}){{/launch}}, supplied from ABK's stock and fitted by an approved partner centre in Doha. Compare what is included (film brand, warranty term, coverage, extras) rather than the headline figure.`,
-          ar: `قليل من مراكز التركيب في الدوحة ينشر أسعار PPF. تذكر White Crown Care أسعاراً تبدأ من 2,500 ر.ق للواجهة الأمامية ومن 6,999 ر.ق للسيارة كاملة (فيلم CROWN ULTRA ضمن باقات تشمل خدمات أخرى). وتذكر Trust Car Care أسعاراً تبدأ من 1,500 ر.ق للواجهة الأمامية ومن 5,500 ر.ق للهيكل الكامل بعد فحص مجاني في فرعي طريق سلوى ومدينة مواتر. وتبدأ أسعار ProDip من 5,500 ر.ق بحسب التغطية وحجم السيارة (قُرئت جميعها في 21 ديسمبر 2026). وتنشر ABK أسعاراً ثابتة للتركيب بأفلام VORQN وVTEK. ويبلغ سعر VORQN ARMOR {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-front}} للواجهة الكاملة و{{ppf:armor.full-body}} للهيكل الكامل لسيارة السيدان{{launch}} (أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}){{/launch}}، من مخزون ABK وبتركيب في مركز شريك معتمد في الدوحة. قارن ما تتضمنه الباقة (علامة الفيلم ومدة الضمان والتغطية والإضافات) لا الرقم الأول فقط.`,
+          en: "Ask both installers for the same four things in writing: the exact film and its thickness, the panels covered, the warranty term and who stands behind it, and every extra in the price. White Crown's packages include services such as ceramic coating and window tint, and Trust Car Care confirms the price after a free inspection, so their figures do not compare directly with a film-only price. ABK's prices are fixed by car size and film, and include the film and the fitting.",
+          ar: "اطلب من المركزين الأمور الأربعة نفسها كتابةً: اسم الفيلم بدقة وسماكته، والألواح المغطاة، ومدة الضمان ومن يقف خلفه، وكل إضافة يشملها السعر. فباقات White Crown تشمل خدمات مثل الطلاء السيراميكي وتظليل الزجاج، وتؤكد Trust Car Care السعر بعد فحص مجاني، لذا لا تُقارَن أرقامهما مباشرة بسعر يشمل الفيلم وحده. أما أسعار ABK فثابتة حسب حجم السيارة والفيلم، وتشمل الفيلم والتركيب.",
         },
       },
       {
@@ -1691,6 +1775,14 @@ export const ARTICLES: Article[] = [
       {
         label: { en: "ProDip: PPF service and pricing", ar: "ProDip: خدمة PPF وأسعارها" },
         url: "https://prodip.qa/en/services/ppf",
+      },
+      {
+        label: { en: "Wolf Car: PPF price list", ar: "Wolf Car: قائمة أسعار PPF" },
+        url: "https://wolfcar.qa/en/services/ppf",
+      },
+      {
+        label: { en: "XPEL: installers in Qatar", ar: "XPEL: مراكز التركيب في قطر" },
+        url: "https://www.xpel.com/installers/Qatar/All/All",
       },
     ],
   },
@@ -1946,8 +2038,8 @@ export const ARTICLES: Article[] = [
         },
         table: {
           caption: {
-            en: "Manufacturer-published PPF warranty terms, read 20 October 2026.",
-            ar: "شروط ضمان PPF كما نشرتها الشركات المصنِّعة، قُرئت بتاريخ 20 أكتوبر 2026.",
+            en: "Manufacturer-published PPF warranty terms, read 20 October 2026. XPEL, STEK, SunTek Ultra, LLumar and VTEK read again 1 January 2027.",
+            ar: "شروط ضمان PPF كما نشرتها الشركات المصنِّعة، قُرئت بتاريخ 20 أكتوبر 2026، وأُعيدت قراءة XPEL وSTEK وSunTek Ultra وLLumar وVTEK في 1 يناير 2027.",
           },
           head: [
             { en: "Brand and film", ar: "العلامة والفيلم" },
@@ -1970,7 +2062,7 @@ export const ARTICLES: Article[] = [
             ],
             [
               { en: "STEK DYNOshield, DYNOmatte", ar: "STEK DYNOshield وDYNOmatte" },
-              { en: "10 years on the US site; 12 years, with conditions, on the global site", ar: "10 سنوات على الموقع الأمريكي؛ و12 سنة بشروط على الموقع العالمي" },
+              { en: "10 years on the US site, or 12 with its Final Coat ceramic coating; 12 years, with conditions, on the global site", ar: "10 سنوات على الموقع الأمريكي، أو 12 سنة مع طلائها السيراميكي Final Coat؛ و12 سنة بشروط على الموقع العالمي" },
               { en: "Not stated; the global page says terms may vary by region", ar: "غير مذكور؛ وتذكر الصفحة العالمية أن الشروط قد تختلف حسب المنطقة" },
               { en: "stek-usa.com; stekautomotive.com", ar: "stek-usa.com؛ stekautomotive.com" },
             ],
@@ -2011,8 +2103,8 @@ export const ARTICLES: Article[] = [
           ar: "أين تجد مُركّبين معتمدين في قطر",
         },
         body: {
-          en: "XPEL publishes an installer locator that lists nine Doha shops (xpel.com/installers/Qatar/All/All, read 20 October 2026). 3M, STEK, SunTek and LLumar each run their own locator or distributor map on their websites. For VTEK, ABK is the Qatar distributor — VTEK's contact page lists ABK's Mesaimeer showroom (vtekfilms.com/contact-us) — and ABK arranges the fitting at a VTEK-authorised centre in Doha; any roll's e-Warranty can be checked on nfc.vtekfilms.com/verify. ABK also distributes VORQN LABS films in Qatar and arranges the fitting at a VORQN-approved centre in Doha.",
-          ar: "تنشر XPEL دليلاً للمُركّبين يضم تسعة مراكز في الدوحة (xpel.com/installers/Qatar/All/All، قُرئ بتاريخ 20 أكتوبر 2026). وتوفّر 3M وSTEK وSunTek وLLumar دليلاً أو خريطة موزعين على مواقعها. وبالنسبة إلى VTEK فإن ABK هي الموزع في قطر — وتُدرج صفحة التواصل لدى VTEK معرض ABK في مسيمير (vtekfilms.com/contact-us) — وترتّب ABK التركيب لدى مركز معتمد من VTEK في الدوحة؛ ويمكن التحقق من الضمان الإلكتروني لأي رول عبر nfc.vtekfilms.com/verify. كما توزّع ABK أفلام VORQN LABS في قطر وترتّب التركيب لدى مركز معتمد من VORQN في الدوحة.",
+          en: "XPEL publishes an installer locator that lists eight Doha shops (xpel.com/installers/Qatar/All/All, read 1 January 2027). 3M, STEK, SunTek and LLumar each run their own locator or distributor map on their websites. For VTEK, ABK is the Qatar distributor — VTEK's contact page lists ABK's Mesaimeer showroom (vtekfilms.com/contact-us) — and ABK arranges the fitting at a VTEK-authorised centre in Doha; any roll's e-Warranty can be checked on nfc.vtekfilms.com/verify. ABK also distributes VORQN LABS films in Qatar and arranges the fitting at a VORQN-approved centre in Doha.",
+          ar: "تنشر XPEL دليلاً للمُركّبين يضم ثمانية مراكز في الدوحة (xpel.com/installers/Qatar/All/All، قُرئ في 1 يناير 2027). وتوفّر 3M وSTEK وSunTek وLLumar دليلاً أو خريطة موزعين على مواقعها. وبالنسبة إلى VTEK فإن ABK هي الموزع في قطر — وتُدرج صفحة التواصل لدى VTEK معرض ABK في مسيمير (vtekfilms.com/contact-us) — وترتّب ABK التركيب لدى مركز معتمد من VTEK في الدوحة؛ ويمكن التحقق من الضمان الإلكتروني لأي رول عبر nfc.vtekfilms.com/verify. كما توزّع ABK أفلام VORQN LABS في قطر وترتّب التركيب لدى مركز معتمد من VORQN في الدوحة.",
         },
       },
       {

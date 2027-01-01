@@ -570,6 +570,7 @@
     "emptyCta": "تسوّق المنتجات",
     "popularTitle": "الأكثر طلباً الآن",
     "priceOnRequest": "السعر عند الطلب",
+    "rollPriceOnRequest": "سعر الرول عند الطلب",
     "priceOnRequestHint": "سنؤكد لك السعر عبر واتساب.",
     "each": "{price} للقطعة",
     "size": "الحجم",

@@ -8,6 +8,7 @@ import { isProductOut } from "./stock";
 import { type Audience } from "@/lib/whatsapp";
 import { defaultWholesaleUnit } from "@/lib/wholesale";
 import { SITE } from "@/lib/constants";
+import { filmForSlug } from "@/lib/ppfOffer";
 import type { Product } from "@/data/products";
 
 /** What a card draws: the catalogue page sends the browser no more than this. */
@@ -86,7 +87,7 @@ export function ProductCard({
             <span className="shrink-0 whitespace-nowrap rounded-md bg-amber-500/10 px-2 py-0.5 text-caption font-semibold text-amber-800 dark:text-amber-300">
               {product.comingSoon
                 ? t("Products.comingSoon")
-                : product.specialOrder ? t("Products.specialOrder") : t("Cart.priceOnRequest")}
+                : product.specialOrder ? t("Products.specialOrder") : t(filmForSlug(product.slug) ? "Cart.rollPriceOnRequest" : "Cart.priceOnRequest")}
             </span>
           )}
         </div>

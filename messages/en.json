@@ -570,6 +570,7 @@
     "emptyCta": "Shop products",
     "popularTitle": "Popular right now",
     "priceOnRequest": "Price on request",
+    "rollPriceOnRequest": "Roll price on request",
     "priceOnRequestHint": "We’ll confirm the price on WhatsApp.",
     "each": "{price} each",
     "size": "Size",
