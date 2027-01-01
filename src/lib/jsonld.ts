@@ -1,6 +1,7 @@
 import { SITE } from "./constants";
 import { defaultSocialImage } from "./seo";
 import { BODY_TYPES, COVERAGES, LAUNCH_OFFER, filmName, fromPrice, isLaunchPrice, type PpfPrices, type PresetPrice } from "@/data/ppfInstall";
+import { UAE_PPF_CITY } from "@/data/ppfUae";
 import type { CategoryKey, StockState, UseKey } from "@/data/products";
 import { ONLINE_PAYMENTS_ON } from "./payments/switch";
 import { DELIVERY, formatNumber } from "./pricing";
@@ -129,8 +130,8 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
     // alone is ambiguous (Google's AI Mode raises a Qatari produce trader).
     description:
       locale === "ar"
-        ? "تبيع ABK منتجات العناية بالسيارات وأفلام حماية الطلاء بالتجزئة والجملة في مسيمير، الدوحة، قطر. تتوفر باقات تركيب أفلام VORQN وVTEK بأسعار ثابتة في الدوحة. لأصحاب السيارات في الإمارات، تتحقق ABK من توفّر التركيب حسب الإمارة وتقدّم عرض سعر بالدرهم عبر واتساب. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
-        : "ABK supplies car care products and paint protection film at retail and wholesale in Mesaimeer, Doha, Qatar. VORQN and VTEK PPF fitting in Doha has fixed package prices. For car owners in the UAE, ABK checks installation availability by emirate and quotes in AED on WhatsApp. Window tint and ceramic coatings are sold as products only.",
+        ? "تبيع ABK منتجات العناية بالسيارات وأفلام حماية الطلاء بالتجزئة والجملة في مسيمير، الدوحة، قطر. تتوفر باقات تركيب أفلام VORQN وVTEK بأسعار ثابتة في الدوحة. ولأصحاب السيارات في الإمارات، توفّر ABK تركيب أفلام VTEK في الشارقة بباقات ثابتة السعر بالدرهم، والحجز عبر واتساب. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
+        : "ABK supplies car care products and paint protection film at retail and wholesale in Mesaimeer, Doha, Qatar. VORQN and VTEK PPF fitting in Doha has fixed package prices. For car owners in the UAE, ABK offers VTEK PPF fitted in Sharjah at fixed package prices in AED, booked on WhatsApp. Window tint and ceramic coatings are sold as products only.",
     email: SITE.email,
     telephone: SITE.phoneE164,
     address: postalAddress(),
@@ -515,6 +516,14 @@ export function breadcrumbJsonLd(
   };
 }
 
+/** "Full Front · Sedan / Coupe · VTEK Weather Armor PRO" */
+const presetLabel = (p: PresetPrice, locale: "en" | "ar") =>
+  [
+    COVERAGES.find((c) => c.key === p.coverage)?.name[locale],
+    BODY_TYPES.find((b) => b.key === p.body)?.name[locale],
+    filmName(p.film)[locale],
+  ].join(" · ");
+
 /**
  * Service node for the installed-PPF page. ABK is the provider: it sells the
  * job and stands behind it, even though a partner centre does the fitting.
@@ -532,15 +541,9 @@ export function serviceJsonLd(opts: {
   locale: "en" | "ar";
   termsUrl: string;
 }) {
-  const label = (p: PresetPrice) =>
-    [
-      COVERAGES.find((c) => c.key === p.coverage)?.name[opts.locale],
-      BODY_TYPES.find((b) => b.key === p.body)?.name[opts.locale],
-      filmName(p.film)[opts.locale],
-    ].join(" · ");
   const mappedOffers = opts.prices.map((p) => ({
     "@type": "Offer" as const,
-    name: label(p),
+    name: presetLabel(p, opts.locale),
     price: p.priceQar,
     priceCurrency: "QAR",
     ...(isLaunchPrice(p) && { priceValidUntil: LAUNCH_OFFER.lastDay }),
@@ -597,13 +600,17 @@ export function serviceJsonLd(opts: {
   };
 }
 
-/** Quote requests only. The provider is ABK, with no UAE storefront or published offers. */
+/** Fitted in Sharjah for customers from anywhere in the UAE. The provider is ABK, which has no storefront there. */
 export function uaePpfServiceJsonLd(opts: {
   name: string;
   description: string;
   url: string;
   imageUrl: string;
+  locale: "en" | "ar";
+  /** AED figures: uaePriceList(), the rows of the price table on the page. */
+  prices: PresetPrice[];
 }) {
+  const amounts = opts.prices.map((p) => p.priceQar);
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -620,7 +627,28 @@ export function uaePpfServiceJsonLd(opts: {
       "@type": "ServiceChannel",
       serviceUrl: `${opts.url}#quote`,
       availableLanguage: ["en", "ar"],
+      serviceLocation: {
+        "@type": "Place",
+        address: { "@type": "PostalAddress", addressLocality: UAE_PPF_CITY[opts.locale], addressCountry: "AE" },
+      },
     },
+    ...(amounts.length > 0 && {
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "AED",
+        lowPrice: Math.min(...amounts),
+        highPrice: Math.max(...amounts),
+        offerCount: amounts.length,
+        offers: opts.prices.map((p) => ({
+          "@type": "Offer",
+          name: presetLabel(p, opts.locale),
+          price: p.priceQar,
+          priceCurrency: "AED",
+          url: `${opts.url}#prices`,
+          seller: { "@id": IDS.organization },
+        })),
+      },
+    }),
   };
 }
 

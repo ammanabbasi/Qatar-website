@@ -50,7 +50,7 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
                 aria-label={ar ? "تركيب أفلام حماية الطلاء في الإمارات" : "PPF installation in the UAE"}
                 className="inline-flex items-center gap-1 py-3 -my-3 font-medium tracking-normal text-white normal-case whitespace-nowrap before:me-2 before:h-4 before:border-s before:border-white/30 hover:underline"
               >
-                {ar ? "سعر التركيب في الإمارات" : "UAE PPF quotes"}
+                {ar ? "أسعار التركيب في الإمارات" : "UAE PPF prices"}
                 <ChevronIcon className="size-3 rtl:-scale-x-100" />
               </Link>
             </p>

@@ -58,9 +58,9 @@ The private side of the site: products, stock, sales, customers, orders, warrant
 
 Never commit costs, margins, customer details or passwords: this repository is public.
 
-## UAE installation enquiries
+## PPF installation in the UAE
 
-The English and Arabic pages at `/{locale}/b2c/ppf-installation/uae` use the shared vehicle illustrations and VTEK film list. `UaePpfQuote.tsx` hands the selected emirate, car, coverage and film to `buildUaePpfWhatsAppUrl` on ABK’s existing WhatsApp line for an AED quote. This flow does not submit to the Doha booking API or take payments. UAE prices, locations and warranty terms are confirmed individually.
+The English and Arabic pages at `/{locale}/b2c/ppf-installation/uae` sell VTEK film fitted in Sharjah (owner, 2027-01-01): PRO PLUS with a 10-year film warranty, MATTE and PRISM, without PRO or VORQN. `src/data/ppfUae.ts` holds that offer. The prices are the live Qatar ones with AED in place of QAR, so changing them in the admin changes both countries. `UaePpfQuote.tsx` hands the car, coverage, film and price to `buildUaePpfWhatsAppUrl` on ABK’s existing WhatsApp line. This flow does not submit to the Doha booking API or take payments; the address and date are confirmed on WhatsApp.
 
 ## Online payments (SADAD)
 

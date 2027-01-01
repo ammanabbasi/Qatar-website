@@ -197,8 +197,8 @@ export const ARTICLES: Article[] = [
         link: {
           href: UAE_PPF_PATH,
           label: {
-            en: "Fitting in the UAE? Request a separate PPF quote in AED and check availability in your emirate.",
-            ar: "هل تريد التركيب في الإمارات؟ اطلب عرض سعر منفصلاً بالدرهم وتحقّق من التوفّر في إمارتك.",
+            en: "Fitting in the UAE? See the separate prices in AED for installation in Sharjah.",
+            ar: "هل تريد التركيب في الإمارات؟ اطّلع على الأسعار الخاصة بالتركيب في الشارقة بالدرهم.",
           },
         },
         table: {

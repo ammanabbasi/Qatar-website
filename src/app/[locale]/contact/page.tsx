@@ -210,7 +210,7 @@ export default async function ContactPage({
               </li>
               <li>
                 <TextLink href={UAE_PPF_PATH}>
-                  {locale === "ar" ? "استفسر عن تركيب VTEK PPF في الإمارات وسعره بالدرهم" : "Check UAE availability and request a VTEK PPF quote in AED"}
+                  {locale === "ar" ? "تركيب VTEK PPF في الشارقة، الإمارات: الأسعار بالدرهم" : "VTEK PPF installation in Sharjah, UAE: prices in AED"}
                 </TextLink>
               </li>
               <li>

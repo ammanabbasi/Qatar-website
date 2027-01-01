@@ -90,10 +90,10 @@ export default async function AboutPage({
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph2")}</p>
               <p className="text-body-lg text-(--color-text-muted)">
                 {l === "ar"
-                  ? "يستقبل فريقنا في الدوحة أيضاً طلبات أصحاب السيارات في الإمارات. أرسل إمارتك وطراز سيارتك عبر واتساب لنتحقق من توفّر التركيب وموقعه ونحدّد السعر بالدرهم. "
-                  : "Our Doha team also handles enquiries from individual car owners in the UAE. Send us your emirate and car model on WhatsApp so we can check fitting availability and location and quote in AED. "}
+                  ? "يستقبل فريقنا في الدوحة أيضاً طلبات أصحاب السيارات في الإمارات. نوفّر تركيب أفلام VTEK في الشارقة بأسعار ثابتة بالدرهم، والحجز عبر واتساب. "
+                  : "Our Doha team also looks after individual car owners in the UAE. We offer VTEK film fitted in Sharjah at set prices in AED, booked on WhatsApp. "}
                 <TextLink href={UAE_PPF_PATH} icon="none" size="body-lg">
-                  {l === "ar" ? "اطلب سعر تركيب أفلام VTEK PPF في الإمارات" : "Request a VTEK PPF installation quote in the UAE"}
+                  {l === "ar" ? "أسعار تركيب أفلام VTEK PPF في الإمارات" : "See VTEK PPF installation prices in the UAE"}
                 </TextLink>
               </p>
               <p className="text-body-lg text-(--color-text-muted)">{t("paragraph3")}</p>

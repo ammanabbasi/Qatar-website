@@ -6,6 +6,7 @@ import {
   CATEGORY_LANDING_PAGES,
 } from "@/data/categoriesAndBrands";
 import { getCatalogue } from "@/lib/catalogue";
+import { UAE_OFFER_UPDATED_AT } from "@/data/ppfUae";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
 import { pageLanguages as languages } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
@@ -44,7 +45,7 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   "": "2027-01-01",
   "/about": "2027-01-01",
   "/b2c/ppf-installation": "2027-01-01",
-  [UAE_PPF_PATH]: "2026-12-28",
+  [UAE_PPF_PATH]: UAE_OFFER_UPDATED_AT,
   "/b2c/products": "2026-12-28",
   "/contact": "2027-01-01",
   "/terms": "2027-01-01",

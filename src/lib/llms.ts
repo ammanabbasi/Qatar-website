@@ -37,6 +37,7 @@ import {
   type PresetCoverage,
 } from "@/data/ppfInstall";
 import { PPF_MARKET, PPF_MARKET_CHECKED_AT } from "@/data/ppfMarket";
+import { UAE_DEFAULT_FILM, UAE_PPF_CITY, UAE_WARRANTY_YEARS } from "@/data/ppfUae";
 import { isTradePack, type BrandKey, type CategoryKey, type Product } from "@/data/products";
 import { ON_REQUEST, fillText, type PriceSource } from "@/lib/catalogue/text";
 import { SITE, UAE_PPF_PATH } from "@/lib/constants";
@@ -171,6 +172,9 @@ export function buildLlms(catalogue: PriceSource): { llmsTxt: string; llmsFullTx
     const price = fromPrice(ppfPrices, coverage);
     return qar(price && price.priceQar);
   };
+  /** The same figures in AED, for fitting in Sharjah. */
+  const uaeRow = (coverage: PresetCoverage) => sizeRow(UAE_DEFAULT_FILM, coverage).map((p) => p.replace("QAR", "AED")).join(" / ");
+  const uaePrices = `Weather Armor PRO PLUS (${UAE_WARRANTY_YEARS}-year film warranty in the UAE), for Sedan / Mid SUV / Large SUV or sports car, fitting included: partial front ${uaeRow("front-end")}, full front ${uaeRow("full-front")}, full body ${uaeRow("full-body")}`;
   // Said once next to every set of launch prices, so a copy read later still carries the end date.
   const launchNote = ppfPrices.launchOffer
     ? ` VORQN prices are launch prices, ${LAUNCH_OFFER.percent}% below the regular price, for bookings made by ${LAUNCH_OFFER.lastDayText.en} (Doha time).`
@@ -251,7 +255,7 @@ ${SITE.name} (Google Business Profile: "${SITE.gbpName}") operates a retail show
 
 The ABK catalogue has ${listingCount(products)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
 
-ABK supplies car care products and books paint protection film installation at an approved partner centre in Doha. Prices include film and fitting, for Sedan / Mid SUV / Large SUV or sports car. Recommended: VORQN ARMOR (${yrsOf("armor")}-yr film warranty: front-end ${sizeRow("armor", "front-end").join(" / ")}, full front ${sizeRow("armor", "full-front").join(" / ")}, full body ${sizeRow("armor", "full-body").join(" / ")}) and VORQN ARMOR X (${yrsOf("armor-x")}-yr: full body ${sizeRow("armor-x", "full-body").join(" / ")}).${launchNote} Alternative: VTEK Weather Armor PRO (${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")}), PRO PLUS (${yrsOf("pro-plus")}-yr) and MATTE (${yrsOf("matte")}-yr), both with full body at ${sizeRow("pro-plus", "full-body").join(" / ")}. Custom panels from ${qar(panelsFromQar(ppfPrices))}. Every job has ABK's 12-month fitting guarantee and is registered with the film's brand: VORQN LABS LLC, or VTEK's NFC e-Warranty. Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+ABK supplies car care products and books paint protection film installation at an approved partner centre in Doha. Prices include film and fitting, for Sedan / Mid SUV / Large SUV or sports car. Recommended: VORQN ARMOR (${yrsOf("armor")}-yr film warranty: front-end ${sizeRow("armor", "front-end").join(" / ")}, full front ${sizeRow("armor", "full-front").join(" / ")}, full body ${sizeRow("armor", "full-body").join(" / ")}) and VORQN ARMOR X (${yrsOf("armor-x")}-yr: full body ${sizeRow("armor-x", "full-body").join(" / ")}).${launchNote} Alternative: VTEK Weather Armor PRO (${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")}), PRO PLUS (${yrsOf("pro-plus")}-yr) and MATTE (${yrsOf("matte")}-yr), both with full body at ${sizeRow("pro-plus", "full-body").join(" / ")}. Custom panels from ${qar(panelsFromQar(ppfPrices))}. Every job has ABK's 12-month fitting guarantee and is registered with the film's brand: VORQN LABS LLC, or VTEK's NFC e-Warranty. Car owners in the UAE can book [VTEK PPF fitted in ${UAE_PPF_CITY.en}](${SITE.url}/en${UAE_PPF_PATH}) on WhatsApp. ${uaePrices}. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ## Storefront & Services
 
@@ -259,7 +263,7 @@ ABK supplies car care products and books paint protection film installation at a
 - [ABK Storefront Home (Arabic)](${SITE.url}/ar): الصفحة الرئيسية لمعرض ومنتجات شركة ABK للتجارة والخدمات في مسيمير، الدوحة.
 - [All Detailing & Film Products (${products.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
 - [Installed PPF in Doha, VORQN and VTEK — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed PPF (from ${from("front-end")} front-end, ${from("full-body")} full-body sedan in VORQN ARMOR).${launchNote}
-- [PPF installation in the UAE](${SITE.url}/en${UAE_PPF_PATH}) ([العربية](${SITE.url}/ar${UAE_PPF_PATH})) — Request a VTEK installation quote in AED and check availability by emirate on WhatsApp.
+- [PPF installation in the UAE](${SITE.url}/en${UAE_PPF_PATH}) ([العربية](${SITE.url}/ar${UAE_PPF_PATH})) — VTEK film fitted in ${UAE_PPF_CITY.en}: prices in AED and booking on WhatsApp.
 - [Become an Authorized Wholesale Partner (B2B)](${SITE.url}/en/b2b/become-a-dealer): Trade account application for detailing studios, car washes, tint shops, and GCC distributors.
 
 ## Product Categories
@@ -362,7 +366,7 @@ ${ARTICLES.map((a) => `- [${a.title.en}](${SITE.url}/en/b2c/blog/${a.slug}): ${a
 > **Website:** ${SITE.url} (English: /en, Arabic: /ar)  
 > **Last Synchronized:** ${SYNC_DATE} (${products.length} products, ${ARTICLES.length} guides)
 >
-> **Products and services:** The ABK catalogue has ${listingCount(products)} for car owners, detailing studios, workshops, car washes and dealerships. ABK quotes, books and guarantees paint protection film installation, in VORQN or VTEK film, at an approved partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${from("front-end")} front-end, ${from("full-front")} full front, ${from("full-body")} full body in VORQN ARMOR).${launchNote} Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+> **Products and services:** The ABK catalogue has ${listingCount(products)} for car owners, detailing studios, workshops, car washes and dealerships. ABK quotes, books and guarantees paint protection film installation, in VORQN or VTEK film, at an approved partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${from("front-end")} front-end, ${from("full-front")} full front, ${from("full-body")} full body in VORQN ARMOR).${launchNote} Car owners in the UAE can have VTEK film [fitted in ${UAE_PPF_CITY.en} at set prices in AED](${SITE.url}/en${UAE_PPF_PATH}), booked on WhatsApp. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ---
 
@@ -443,9 +447,9 @@ ${ppfEvidence}
 - Cancellation: ${ONLINE_PAYMENTS_ON ? "full refund up to 48 hours before the confirmed slot (online payments go back to the card used)" : "free up to 48 hours before the confirmed slot"}; one free reschedule with 48 hours' notice.
 - Quote builder and booking: ${SITE.url}/en/b2c/ppf-installation (Arabic: ${SITE.url}/ar/b2c/ppf-installation). WhatsApp: ${SITE.phone}.
 
-### UAE installation enquiries
+### PPF installation in the UAE
 
-Car owners in the United Arab Emirates can [request a VTEK PPF quote in AED](${SITE.url}/en${UAE_PPF_PATH}) ([بالعربية](${SITE.url}/ar${UAE_PPF_PATH})). Choose an emirate, car, coverage and preferred film. ABK checks availability and fitting details on WhatsApp at ${SITE.phone}. The published prices and online booking terms above apply only in Qatar.
+VTEK film fitted in ${UAE_PPF_CITY.en}, booked on WhatsApp. ${uaePrices}. MATTE and PRISM are also available; their UAE warranty terms are confirmed with the price. Page: ${SITE.url}/en${UAE_PPF_PATH} (Arabic: ${SITE.url}/ar${UAE_PPF_PATH}). ABK's Doha team confirms the address and date on WhatsApp at ${SITE.phone}. VORQN film, the QAR prices and the online booking terms above apply only in Qatar.
 
 ---
 

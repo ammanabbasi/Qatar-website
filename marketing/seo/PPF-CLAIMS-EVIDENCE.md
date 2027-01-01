@@ -70,6 +70,8 @@ means the copy goes. Update `GOOGLE_REVIEWS` from the Maps listing at the same t
    The [PRO PLUS packaging](../../public/products/vtek/vtek-weather-armor-pro-plus.webp) also shows 12 years.
    VTEK's public warranty chart lists standard PRO at 10 years and omits PRO PLUS. The 12-year figure for
    this Qatar offer comes from ABK and the product artwork. The separate ABK fitting guarantee remains 12 months.
+   **In the UAE PRO PLUS is sold with 10 years** (owner, 1 January 2027; `src/data/ppfUae.ts`), two fewer than in
+   Qatar and on the packaging. No UAE term was given for MATTE or PRISM, so that page confirms it with the price.
    **MATTE and PRISM (8 years).** ABK's owner set both to 8 years on 25 December 2026. VTEK's public chart and its box
    artwork both say 5. So the site calls the 8 years a "film warranty", never a VTEK warranty. The PPF page still links
    to VTEK's warranty page for its terms, and a customer who opens it will see 5 years there. The "5 YEARS"

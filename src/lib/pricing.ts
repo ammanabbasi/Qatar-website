@@ -47,6 +47,11 @@ export function formatQar(amount: number, locale: PriceLocale): string {
     : `QAR ${formatNumber(amount, "en")}`;
 }
 
+/** PPF installation in the UAE: `AED 1,319` / `١٬٣١٩ د.إ`. */
+export function formatAed(amount: number, locale: PriceLocale): string {
+  return locale === "ar" ? `${formatNumber(amount, "ar")} د.إ` : `AED ${formatNumber(amount, "en")}`;
+}
+
 /** "10%" / "١٠٪" — Intl's Arabic percent style appends an ALM mark, so build it. */
 export function formatPercent(percent: number, locale: PriceLocale): string {
   return `${formatNumber(percent, locale)}${locale === "ar" ? "٪" : "%"}`;

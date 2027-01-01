@@ -9,6 +9,7 @@ import {
 } from "../src/data/ppfInstall.ts";
 import { PPF_PRICE_SEED, type PpfPriceRow } from "../src/data/ppfPriceSeed.ts";
 import { VTEK_MATTE_PRISM_YEARS } from "../src/data/ppfEvidence.ts";
+import { UAE_DEFAULT_FILM, UAE_FILMS, UAE_FILM_KEYS, UAE_WARRANTY_YEARS, uaePriceList } from "../src/data/ppfUae.ts";
 import { QATAR_CARS } from "../src/data/qatarCars.ts";
 import { COPY } from "../src/components/ppf/studio/copy.ts";
 import { MODELS, modelFor, modelsOf, ownModel, type Model } from "../src/components/ppf/studio/models.ts";
@@ -33,6 +34,24 @@ test("every package price shown is the price list's own, for every body and film
     assert.equal(booked, coverage);
     assert.deepEqual(parts, panelsOf(shape).filter((p) => PRESET_PARTS[coverage].includes(p)));
     assert.deepEqual(price, list.priceQar === null ? { kind: "ask" } : { kind: list.isEstimate ? "estimate" : "fixed", qar: list.priceQar, ...regular(list) });
+  }
+});
+
+test("the UAE sells VTEK without PRO: PRO PLUS with 10 years, at the Qatar figures, with no launch offer", () => {
+  assert.deepEqual(UAE_FILM_KEYS, ["pro-plus", "matte", "prism"]);
+  assert.ok(UAE_FILM_KEYS.every((key) => filmOf(key)!.brand === "VTEK"));
+  assert.equal(UAE_DEFAULT_FILM, "pro-plus");
+  assert.equal(UAE_WARRANTY_YEARS, 10);
+  assert.equal(filmOf("pro-plus")!.warrantyYears, 12, "Qatar keeps its own term");
+  assert.ok(UAE_FILMS.matte.warrantyYears === null && UAE_FILMS.prism.warrantyYears === null, "no UAE term given yet");
+  for (const prices of Object.values(TIMES)) {
+    const list = uaePriceList(prices);
+    assert.equal(list.length, BODY_TYPES.length * PRESET_COVERAGES.length);
+    for (const row of list) {
+      assert.equal(row.film, "pro-plus");
+      assert.equal(row.priceQar, PPF_PRICE_SEED.find((p) => p.film === "pro-plus" && p.coverage === row.coverage && p.body === row.body)!.priceQar);
+      assert.equal(row.priceQar, row.regularQar);
+    }
   }
 });
 

@@ -79,7 +79,7 @@ export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale
         href={UAE_PPF_PATH}
         className="flex min-h-11 items-center justify-center gap-2 border-t border-white/15 px-3 py-2 text-center text-footnote font-semibold text-(--color-brand) hover:underline"
       >
-        {locale === "ar" ? "تركيب PPF في الإمارات؟ اطلب سعراً بالدرهم" : "PPF installation in the UAE? Get an AED quote"}
+        {locale === "ar" ? "تركيب PPF في الإمارات؟ شاهد الأسعار بالدرهم" : "PPF installation in the UAE? See prices in AED"}
         <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
       </Link>
     </aside>

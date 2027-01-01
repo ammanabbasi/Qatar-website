@@ -49,7 +49,7 @@ export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices:
             {ar ? "تركيب لدى مركز معتمد في الدوحة." : "Fitted by an approved centre in Doha."}
           </p>
           <Link href={UAE_PPF_PATH} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-footnote font-semibold text-(--color-brand) hover:underline">
-            {ar ? "اطلب سعر تركيب PPF في الإمارات بالدرهم" : "Get a UAE PPF installation quote in AED"}
+            {ar ? "أسعار تركيب PPF في الشارقة، الإمارات" : "PPF installation prices in Sharjah, UAE"}
             <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
           </Link>
         </div>

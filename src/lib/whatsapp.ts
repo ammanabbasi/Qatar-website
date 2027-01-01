@@ -637,28 +637,29 @@ export function buildPpfCustomOfferWhatsAppUrl(ctx: PpfCustomOfferMessageContext
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(buildPpfCustomOfferWhatsAppMessage(ctx))}`;
 }
 
-/** UAE customers ask for a local quote. No Doha price, booking reference or payment. */
+/** UAE customers book the fitting in Sharjah at the AED price the page showed. No Doha price, booking reference or payment. */
 export function buildUaePpfWhatsAppUrl(locale: WALocale, details: {
-  emirate?: string;
   vehicle?: string;
   coverage?: string;
   panels?: string[];
   film?: string;
+  /** As shown on the page: "AED 3,119", or a range for a car we don't list. Left out when the job is priced per car. */
+  price?: string;
 } = {}) {
   const ar = locale === "ar";
   const lines = [
     ar
-      ? "السلام عليكم، أود الحصول على عرض سعر لتركيب فيلم حماية الطلاء VTEK في الإمارات."
-      : "Hi ABK, I’d like a quote for VTEK PPF installation in the UAE.",
+      ? "السلام عليكم، أود حجز تركيب فيلم حماية الطلاء VTEK في الشارقة، الإمارات."
+      : "Hi ABK, I’d like to book VTEK PPF installation in Sharjah, UAE.",
   ];
-  if (details.emirate) lines.push(`${ar ? "الإمارة" : "Emirate"}: ${details.emirate}`);
   if (details.vehicle?.trim()) lines.push(`${ar ? "السيارة" : "Car"}: ${details.vehicle.trim()}`);
   if (details.coverage) lines.push(`${ar ? "التغطية" : "Coverage"}: ${details.coverage}`);
   if (details.panels?.length) lines.push(`${ar ? "الأجزاء" : "Panels"}: ${details.panels.join(ar ? "، " : ", ")}`);
   if (details.film) lines.push(`${ar ? "الفيلم" : "Film"}: ${details.film}`);
+  if (details.price) lines.push(`${ar ? "السعر على الموقع شاملاً التركيب" : "Website price including fitting"}: ${details.price}`);
   lines.push(ar
-    ? "هل يمكن تأكيد السعر بالدرهم شاملاً التركيب، والموقع والمواعيد المتاحة؟"
-    : "Could you confirm the price in AED including fitting, the location and available dates?");
+    ? "هل يمكن تأكيد السعر بالدرهم وعنوان المركز والمواعيد المتاحة؟"
+    : "Could you confirm the price in AED, the address and available dates?");
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encode(lines.join("\n"))}`;
 }
 

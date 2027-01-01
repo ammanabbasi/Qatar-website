@@ -26,10 +26,10 @@ export async function DealerLogistics() {
             </p>
             <p className="mt-4 text-body leading-relaxed text-white/85">
               {locale === "ar"
-                ? "هل تريد حماية سيارتك في الإمارات؟ يمكنك طلب عرض سعر لسيارة واحدة دون فتح حساب تاجر. "
-                : "Looking after your own car in the UAE? You can request a quote for one vehicle without a trade account. "}
+                ? "هل تريد حماية سيارتك في الإمارات؟ يمكنك حجز التركيب لسيارة واحدة في الشارقة دون فتح حساب تاجر. "
+                : "Looking after your own car in the UAE? You can book one vehicle in Sharjah without a trade account. "}
               <Link href={UAE_PPF_PATH} className="font-medium text-(--color-brand) underline underline-offset-4">
-                {locale === "ar" ? "استفسر عن توفّر تركيب PPF وسعره بالدرهم" : "Check UAE PPF installation availability and pricing in AED"}
+                {locale === "ar" ? "أسعار تركيب PPF في الإمارات بالدرهم" : "See UAE PPF installation prices in AED"}
               </Link>
             </p>
 

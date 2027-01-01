@@ -21,6 +21,7 @@ import {
   ULTIMATE_WARRANTY_YEARS,
 } from "./ppfInstall";
 import { EVIDENCE_CHECKED_AT, GOOGLE_REVIEWS, VTEK_MATTE_PRISM_YEARS, yearsPhrase } from "./ppfEvidence";
+import { UAE_WARRANTY_YEARS } from "./ppfUae";
 import { SITE } from "@/lib/constants";
 import { ONLINE_PAYMENTS_ON } from "@/lib/payments/switch";
 import {
@@ -500,12 +501,12 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
   },
   {
     q: {
-      en: "Can I get a UAE PPF quote for my own car?",
-      ar: "هل يمكنني طلب سعر تركيب PPF لسيارتي في الإمارات؟",
+      en: "Can I have PPF fitted to my own car in the UAE?",
+      ar: "هل يمكنني تركيب PPF لسيارتي في الإمارات؟",
     },
     a: {
-      en: `Yes. WhatsApp ABK at ${SITE.phone} with your emirate, car model, year and coverage. Our Doha team checks UAE fitting availability and location and quotes in AED. Prices, warranties and online booking on this page apply to Qatar.`,
-      ar: `نعم. تستقبل ABK طلبات الأفراد لتركيب أفلام الحماية في الإمارات عبر واتساب على الرقم \u200e${SITE.phone}\u200e. أرسل لنا إمارتك وطراز سيارتك وسنة الصنع والأجزاء التي تريد حمايتها. يتحقق فريقنا في الدوحة من التوفر ويؤكد موقع التركيب والسعر بالدرهم. الأسعار والضمانات والحجز الإلكتروني في هذه الصفحة تخص قطر.`,
+      en: `Yes. ABK offers VTEK film fitted in Sharjah. In PRO PLUS, with a ${UAE_WARRANTY_YEARS}-year film warranty there, Partial Front starts at AED {{ppfnum:pro-plus.front-end}} and Full Body at AED {{ppfnum:pro-plus.full-body}}, fitting included. Our Doha team takes UAE bookings on WhatsApp at ${SITE.phone}. Prices, warranties and online booking on this page apply to Qatar.`,
+      ar: `نعم. توفّر ABK تركيب أفلام VTEK في الشارقة. يبدأ سعر فيلم PRO PLUS، مع ضمان للفيلم هناك ${yearsPhrase(UAE_WARRANTY_YEARS, "ar")}، من {{ppfnum:pro-plus.front-end}} د.إ للواجهة الجزئية و{{ppfnum:pro-plus.full-body}} د.إ للهيكل بالكامل شاملاً التركيب. يستقبل فريقنا في الدوحة حجوزات الإمارات عبر واتساب على الرقم \u200e${SITE.phone}\u200e. الأسعار والضمانات والحجز الإلكتروني في هذه الصفحة تخص قطر.`,
     },
   },
 ];
