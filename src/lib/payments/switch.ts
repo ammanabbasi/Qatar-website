@@ -7,6 +7,9 @@
  * wording is still here, next to what is shown meanwhile
  * (src/i18n/without-online-payment.ts and wherever this constant is read).
  *
+ * Before 1 March 2027 its 5% off would come on top of the VORQN launch price
+ * (LAUNCH_OFFER in src/data/ppfInstall.ts): ask the owner first.
+ *
  * It only stops NEW payments. One already started or made keeps working:
  * SADAD's return and webhook routes, order pages, emails and the order sweep
  * don't read it, so SADAD_SECRET_KEY has to stay set.

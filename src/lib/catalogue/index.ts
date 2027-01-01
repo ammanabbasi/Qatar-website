@@ -21,15 +21,15 @@
  */
 
 import { unstable_cache } from "next/cache";
-import { PRICES_UPDATED_AT } from "@/data/ppfInstall";
-import { PPF_PRICE_SEED, type PpfPriceRow } from "@/data/ppfPriceSeed";
+import { LAUNCH_OFFER_ENDED_ON, PRICES_UPDATED_AT, launchOfferOn, type PpfPrices } from "@/data/ppfInstall";
+import { PPF_PRICE_SEED } from "@/data/ppfPriceSeed";
 import { PRODUCTS, type Product } from "@/data/products";
 import { readCatalogueFromDb } from "./from-db";
 
 export type Catalogue = {
   products: Product[];
-  /** Installed PPF prices, one row per film, coverage and body. */
-  ppfPrices: PpfPriceRow[];
+  /** Installed PPF prices: VTEK's rows, which VORQN follows, and whether the VORQN launch offer is on right now. */
+  ppfPrices: PpfPrices;
   /** The day one of them last changed, YYYY-MM-DD: "Prices updated …" on the website. */
   ppfPricesUpdated: string;
   /** "database" once the admin is the source; "code" at build time and without a database. */
@@ -41,10 +41,21 @@ const REFRESH_SECONDS = 60;
 /** One database read serves every page rendered in this window. */
 const MEMO_MS = 2_000;
 
-const FROM_CODE: Catalogue = { products: PRODUCTS, ppfPrices: PPF_PRICE_SEED, ppfPricesUpdated: PRICES_UPDATED_AT, source: "code" };
+/** What is read; the launch offer is asked again each time it is handed out, so no copy can outlive the offer. */
+export type Stored = Omit<Catalogue, "ppfPrices"> & { ppfPrices: PpfPrices["rows"] };
+const today = (c: Stored): Catalogue => {
+  const launchOffer = launchOfferOn();
+  return {
+    ...c,
+    ppfPrices: { rows: c.ppfPrices, launchOffer },
+    ppfPricesUpdated: launchOffer || c.ppfPricesUpdated > LAUNCH_OFFER_ENDED_ON ? c.ppfPricesUpdated : LAUNCH_OFFER_ENDED_ON,
+  };
+};
 
-type Memo = { at: number; value: Promise<Catalogue> } | null;
-type Shared = { memo: Memo; last: Catalogue | null };
+const FROM_CODE: Stored = { products: PRODUCTS, ppfPrices: PPF_PRICE_SEED, ppfPricesUpdated: PRICES_UPDATED_AT, source: "code" };
+
+type Memo = { at: number; value: Promise<Stored> } | null;
+type Shared = { memo: Memo; last: Stored | null };
 const shared: Shared = ((globalThis as { __abkCatalogue?: Shared }).__abkCatalogue ??= { memo: null, last: null });
 
 /** The database is the source at runtime; the build and a fresh clone without one use the code. */
@@ -59,7 +70,7 @@ function usesDatabase(): boolean {
  */
 const tagThisPage = unstable_cache(async () => true, ["catalogue-tag"], { tags: [CATALOGUE_TAG], revalidate: REFRESH_SECONDS });
 
-function read(): Promise<Catalogue> {
+function read(): Promise<Stored> {
   const now = Date.now();
   if (shared.memo && now - shared.memo.at < MEMO_MS) return shared.memo.value;
   const value = readCatalogueFromDb().then((c) => {
@@ -76,7 +87,7 @@ function read(): Promise<Catalogue> {
 /** For pages and layouts. Throws when the database is down, which keeps the last good page up. */
 export async function getCatalogue(): Promise<Catalogue> {
   await tagThisPage().catch(() => undefined); // outside a page (tests, scripts) there is nothing to tag
-  return usesDatabase() ? read() : FROM_CODE;
+  return today(usesDatabase() ? await read() : FROM_CODE);
 }
 
 /**
@@ -85,12 +96,12 @@ export async function getCatalogue(): Promise<Catalogue> {
  * to the one in the code.
  */
 export async function getCatalogueNow(): Promise<Catalogue> {
-  if (!usesDatabase()) return FROM_CODE;
+  if (!usesDatabase()) return today(FROM_CODE);
   try {
-    return await read();
+    return today(await read());
   } catch (err) {
     console.error(`[catalogue] database not reachable, using the last copy: ${err instanceof Error ? err.message : err}`);
-    return shared.last ?? FROM_CODE;
+    return today(shared.last ?? FROM_CODE);
   }
 }
 

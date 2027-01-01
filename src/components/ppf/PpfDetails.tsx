@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 import { PlusIcon } from "@/components/ui/Icons";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
 import { PpfFilmChoice } from "./PpfFilmChoice";
 import { PpfPriceList } from "./PpfPriceList";
 import { PpfTrustStrip } from "./PpfTrustStrip";
@@ -23,7 +23,7 @@ function Detail({ id, title, children }: { id: string; title: string; children: 
   );
 }
 
-export function PpfDetails({ locale, ppfPrices, updatedOn }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[]; updatedOn: string }) {
+export function PpfDetails({ locale, ppfPrices, updatedOn }: { locale: "en" | "ar"; ppfPrices: PpfPrices; updatedOn: string }) {
   const ar = locale === "ar";
   return (
     <section
@@ -39,7 +39,7 @@ export function PpfDetails({ locale, ppfPrices, updatedOn }: { locale: "en" | "a
           <Detail id="prices" title={ar ? "جميع أسعار التركيب حسب حجم السيارة" : "All installed prices by car size"}>
             <PpfPriceList locale={locale} ppfPrices={ppfPrices} updatedOn={updatedOn} />
           </Detail>
-          <Detail id="films" title={ar ? "مقارنة تشطيبات أفلام VTEK" : "Compare VTEK film finishes"}>
+          <Detail id="films" title={ar ? "مقارنة أفلام VORQN وVTEK" : "Compare VORQN and VTEK films"}>
             <PpfFilmChoice locale={locale} />
           </Detail>
           <Detail id="warranty" title={ar ? "ضمان الفيلم والتركيب وكيفية التحقق منه" : "Film warranty and fitting guarantee"}>

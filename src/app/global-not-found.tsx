@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Page Not Found | ABK Trading & Service",
   description:
-    "We couldn't find that page. Browse car care products, VTEK PPF installation, and detailing supplies at ABK Trading & Service in Doha, Qatar.",
+    "We couldn't find that page. Browse car care products, PPF installation, and detailing supplies at ABK Trading & Service in Doha, Qatar.",
 };
 
 export default function GlobalNotFound() {
@@ -21,7 +21,7 @@ export default function GlobalNotFound() {
         </span>
         <h1 className="text-headline font-bold tracking-tight">Page not found</h1>
         <p className="max-w-md text-body text-white/70">
-          We couldn&apos;t find that page. Continue to our Qatar car care storefront or installed VTEK PPF calculator:
+          We couldn&apos;t find that page. Continue to our Qatar car care storefront or PPF installation calculator:
         </p>
         <p
           lang="ar"

@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/ui/Icons";
 import { PpfVehicleSearch } from "@/components/ppf/PpfVehicleSearch";
-import { CUSTOM_MINIMUM_QAR, FILMS, PARTS, PRESET_PARTS, ppfOnlinePriceQar, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
+import { FILMS, PARTS, PRESET_PARTS, filmName, filmOf, panelsFromQar, ppfOnlinePriceQar, shortFilmName, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatQar } from "@/lib/pricing";
 import { COPY } from "./copy";
 import { Details } from "./Details";
@@ -22,7 +23,7 @@ type Paint = keyof typeof PAINTS;
 const PRISM_EXAMPLES = ["#1d4b52", "#5b2a6e", "#8a3b1c", "#3c4a2c"];
 const COVERAGE_ORDER: CoverageKey[] = ["front-end", "full-front", "full-body", "custom"];
 const VIEW_ORDER: ViewKey[] = ["front", "side", "rear", "top"];
-const shortFilm = (name: string) => name.replace("Weather Armor ", "").replace(" (colour)", "");
+const BRANDS = ["VORQN", "VTEK"] as const;
 
 /** Desktop shows the car beside the choices; phones stack them. */
 function useWide() {
@@ -41,6 +42,7 @@ export function PpfStudio(props: StudioProps) {
   const { locale, ppfPrices, active, quote, onQuote, step, onStep, onlinePayment, result, onClose, quoteHref, onWhatsApp } = props;
   const { car, coverage, picked, film } = quote;
   const t = COPY[locale];
+  const offerText = OFFER_TEXT[locale];
   const comma = locale === "ar" ? "، " : ", ";
   const money = (n: number) => formatQar(n, locale);
   const wide = useWide();
@@ -90,7 +92,7 @@ export function PpfStudio(props: StudioProps) {
   const pickedHere = panels.filter((p) => picked.has(p));
   const becomes = coverage === "custom" ? packageFor(pickedHere, car?.shape) : null;
   const canPayOnline = onlinePayment && price.kind === "fixed";
-  const saved = confirmedPrice(price, result?.priceQar);
+  const saved = confirmedPrice(price, result?.priceQar, result?.regularQar);
   // Their own model when we have drawn it; otherwise they can compare three of the same kind.
   const own = ownModel(car);
   const choices = car?.shape && !own ? modelsOf(car.shape) : [];
@@ -162,26 +164,28 @@ export function PpfStudio(props: StudioProps) {
   }
 
   // ── wording ─────────────────────────────────────────────────────────
+  const panelsFrom = panelsFromQar(ppfPrices, film);
   const wording = (p: StudioPrice): string =>
     p.kind === "fixed" ? money(p.qar)
       : p.kind === "estimate" ? t.estimate.replace("{price}", money(p.qar))
         : p.kind === "range" ? t.from.replace("{price}", money(p.min))
-          : p.kind === "ask" ? t.ask : t.from.replace("{price}", money(CUSTOM_MINIMUM_QAR));
-  const priceHint = price.kind === "fixed"
+          : p.kind === "ask" || panelsFrom === null ? t.ask : t.from.replace("{price}", money(panelsFrom));
+  /** What it costs without the launch offer, for a film that is on offer. */
+  const regular = (p: StudioPrice) =>
+    "regular" in p && p.regular ? offerText.regular(p.kind === "range" ? t.from.replace("{price}", money(p.regular)) : money(p.regular)) : null;
+  const priceHint = regular(price) ?? (price.kind === "fixed"
     ? canPayOnline ? t.onlinePrice(money(ppfOnlinePriceQar(price.qar))) : t.fixedHint
     : price.kind === "estimate" ? t.estimateHint
       : price.kind === "range" ? t.rangeHint
-        : price.kind === "empty" ? t.emptyHint : t.askHint;
-  const cardPrice = (cov: CoverageKey, f: FilmKey) => {
-    const p = settle(ppfPrices, { ...quote, coverage: cov, film: f }).price;
-    return p.kind === "empty" ? "" : p.kind === "estimate" ? money(p.qar) : wording(p);
-  };
-  const filmInfo = FILMS.find((f) => f.key === film)!;
+        : price.kind === "empty" ? t.emptyHint : t.askHint);
+  const priceOf = (cov: CoverageKey, f: FilmKey) => settle(ppfPrices, { ...quote, coverage: cov, film: f }).price;
+  const cardPrice = (p: StudioPrice) => (p.kind === "empty" ? "" : p.kind === "estimate" ? money(p.qar) : wording(p));
+  const filmInfo = filmOf(film)!;
   const years = t.years[filmInfo.warrantyYears];
   const note = t.noteCar(MODELS[model][locale]);
-  const describe = `${t.coverage[booked].name}${comma}${filmInfo.name[locale]}: ${t.finish[film]}. ${partList.map(partName).join(comma)}. ${note}`;
+  const describe = `${t.coverage[booked].name}${comma}${filmName(film)[locale]}: ${t.finish[film]}. ${partList.map(partName).join(comma)}. ${note}`;
   const insets = wide ? { top: 40, bottom: 118 } : typing ? { top: 6, bottom: 18 } : building ? { top: 40, bottom: 62 } : { top: 14, bottom: 26 };
-  const summary = `${t.coverage[booked].name}${comma}${shortFilm(filmInfo.name.en)}`;
+  const summary = `${t.coverage[booked].name}${comma}${filmInfo.brand} ${shortFilmName(filmInfo)}`;
 
   return (
     <div className={styles.studio} data-step={building ? "build" : "details"} data-typing={typing}>
@@ -265,7 +269,7 @@ export function PpfStudio(props: StudioProps) {
             <Result
               {...props} result={result} heading={heading} summary={summary} car={carName(car) || t.shapes[car?.shape ?? "large-suv"]}
               covered={booked === "front-end" ? t.coverage["front-end"].line : partList.map(partName).join(comma)}
-              price={wording(saved)} priceQar={"qar" in saved ? saved.qar : undefined}
+              price={wording(saved)} offer={regular(saved) ? `${offerText.launch}. ${regular(saved)}` : undefined} priceQar={"qar" in saved ? saved.qar : undefined}
             />
           ) : step === "details" && car ? (
             <Details
@@ -329,7 +333,7 @@ export function PpfStudio(props: StudioProps) {
                       />
                       <span className={styles.name}>{t.coverage[key].name}</span>
                       <span className={styles.price}>
-                        {key === "custom" ? (coverage === "custom" && pickedHere.length > 0 ? cardPrice("custom", film) : t.coverage.custom.line) : cardPrice(key, film)}
+                        {key === "custom" && !(coverage === "custom" && pickedHere.length > 0) ? t.coverage.custom.line : cardPrice(priceOf(key, film))}
                       </span>
                     </label>
                   ))}
@@ -363,19 +367,33 @@ export function PpfStudio(props: StudioProps) {
 
               <fieldset className={styles.block}>
                 <legend>{t.filmTitle}</legend>
-                <div className={styles.cards} data-films="true">
-                  {FILMS.map(({ key, name, warrantyYears }) => (
-                    <label key={key} className={styles.card} data-film={key}>
-                      <input type="radio" name={`${uid}-film`} checked={film === key} onChange={() => { onQuote({ film: key }); setShowCover(false); }} />
-                      <span className={styles.name}><bdi>{shortFilm(name.en)}</bdi></span>
-                      <span className={styles.finish}>{key === "pro-plus" ? t.finish.pro : t.finish[key]}</span>
-                      <span className={styles.years}>{t.years[warrantyYears]}</span>
-                      <span className={styles.price}>{cardPrice(coverage, key)}</span>
-                    </label>
-                  ))}
-                </div>
+                {BRANDS.map((brand) => (
+                  <div key={brand} role="group" aria-labelledby={`${uid}-${brand}`} className={styles.brand}>
+                    <p id={`${uid}-${brand}`}>
+                      <bdi>{brand}</bdi>
+                      {brand === "VORQN" && <em>{t.recommended}</em>}
+                      {brand === "VORQN" && ppfPrices.launchOffer && <small>{offerText.badge}{locale === "ar" ? comma : ". "}{offerText.until}</small>}
+                    </p>
+                    <div className={styles.cards} data-films={brand}>
+                      {FILMS.filter((f) => f.brand === brand).map((f) => {
+                        const { key } = f;
+                        const cost = priceOf(coverage, key);
+                        return (
+                          <label key={key} className={styles.card} data-film={key}>
+                            <input type="radio" name={`${uid}-film`} checked={film === key} onChange={() => { onQuote({ film: key }); setShowCover(false); }} />
+                            <span className={styles.name}><bdi>{shortFilmName(f)}</bdi></span>
+                            <span className={styles.finish}>{t.finish[key]}</span>
+                            <span className={styles.years}>{t.years[f.warrantyYears]}</span>
+                            <span className={styles.price}>{cardPrice(cost)}</span>
+                            {regular(cost) && <span className={styles.regular}>{regular(cost)}</span>}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
                 <p className={styles.line}>
-                  <strong className={styles.brief}>{film === "pro-plus" ? t.finish.pro : t.finish[film]}{comma}{years}.</strong> {t.about[film]}{" "}
+                  <strong className={styles.brief}>{t.finish[film]}{comma}{years}.</strong> {t.about[film]}{" "}
                   <a href={`/${locale}/b2c/products/${filmInfo.productSlug}`} target="_blank" rel="noopener">{t.filmDetails}</a>
                 </p>
                 {film === "prism" && mode === "3d" && (

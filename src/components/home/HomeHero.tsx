@@ -5,12 +5,13 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronIcon, PinIcon, SparkleIcon, TruckIcon } from "@/components/ui/Icons";
 import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP, formatPercent, formatQar } from "@/lib/pricing";
 import { fromPrice } from "@/lib/ppfOffer";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
+import { TodaysPrice } from "@/components/ppf/launchOffer";
 import styles from "./HomeHero.module.css";
 
 type Props = { locale: "en" | "ar" };
 
-export function HomeHero({ locale, ppfPrices }: Props & { ppfPrices: PpfPriceRow[] }) {
+export function HomeHero({ locale, ppfPrices }: Props & { ppfPrices: PpfPrices }) {
   const t = useTranslations("Home");
   const frontFrom = fromPrice(ppfPrices, "front-end");
   return (
@@ -36,7 +37,7 @@ export function HomeHero({ locale, ppfPrices }: Props & { ppfPrices: PpfPriceRow
               {frontFrom !== null && (
                 <>
                   <br />
-                  {t("heroPrice", { price: formatQar(frontFrom, locale).replace(" ", "\u00a0") })}
+                  {t("heroPrice")} <span className="whitespace-nowrap"><TodaysPrice price={frontFrom} locale={locale} />.</span>
                 </>
               )}
             </p>

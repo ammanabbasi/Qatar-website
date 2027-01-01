@@ -57,7 +57,7 @@ test("switched off: nothing is offered or started, but earlier payments can stil
   const { buildLlms } = await import("../src/lib/llms.ts");
   const { PRODUCTS } = await import("../src/data/products.ts");
   const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
-  const llms = buildLlms({ products: PRODUCTS, ppfPrices: PPF_PRICE_SEED });
+  const llms = buildLlms({ products: PRODUCTS, ppfPrices: { rows: PPF_PRICE_SEED, launchOffer: true } });
   assert.equal(EMPTY_CONTACT.payment, "handover");
   const texts: Record<string, unknown> = {
     faq: FAQ, ppfFaq: [PPF_BOOKING_FAQ, PPF_MORE_FAQ], guides: ARTICLES,

@@ -2,22 +2,23 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
-import { WORKMANSHIP_COVER_MONTHS, filmForSlug, installHref, installedFromQar } from "@/lib/ppfOffer";
+import { TodaysPrice, WhileOffer } from "./launchOffer";
+import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, filmForSlug, fromPrice, installHref } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { isLaunchPrice, type PpfPrices } from "@/data/ppfInstall";
 
 /**
- * The premium upsell on the retail page of each VTEK PPF film: the same film,
+ * The premium upsell on the retail page of each PPF film we install: the same film,
  * professionally installed, with that film's own from-price and warranty. The
  * link carries the film so the installation page opens with it preselected,
  * and it tells crawlers the film and the installed service belong together.
  * Renders nothing for products that aren't an installable film.
  */
-export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
+export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; locale: "en" | "ar"; ppfPrices: PpfPrices }) {
   const t = useTranslations("PpfPromo");
   const film = filmForSlug(slug);
   if (!film) return null;
-  const priceQar = installedFromQar(ppfPrices, film.key);
+  const from = fromPrice(ppfPrices, "front-end", film.key);
 
   return (
     <aside
@@ -37,11 +38,17 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
         <div className="mt-4 grid items-end gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
           <p className="leading-tight">
             <span className="block text-caption font-semibold uppercase tracking-[0.12em] text-white/55">
-              {priceQar === null ? t("installedLabel") : t("fromLabel")}
+              {from === null ? t("installedLabel") : t("fromLabel")}
             </span>
             <span className="mt-1 block text-title font-bold tabular-nums">
-              {priceQar === null ? t("perCar") : formatQar(priceQar, locale)}
+              {from === null ? t("perCar") : <TodaysPrice price={from} locale={locale} />}
             </span>
+            {from && isLaunchPrice(from) && (
+              <WhileOffer on>
+                <span className="mt-1 block text-footnote text-white/75">{OFFER_TEXT[locale].regular(formatQar(from.regularQar, locale))}</span>
+                <span className="block text-footnote font-semibold text-(--color-brand)">{OFFER_TEXT[locale].badge}{locale === "ar" ? "، " : ". "}{OFFER_TEXT[locale].until}</span>
+              </WhileOffer>
+            )}
           </p>
           <PpfCarLine
             id="ppf-pdp-car"
@@ -70,7 +77,7 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
           <ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />
         </Link>
         <p className="mt-3 text-caption text-white/50">
-          {priceQar === null ? t("pdpNoteQuote") : t("pdpNote")}
+          {t(from === null ? "pdpNoteQuote" : "pdpNote", { brand: film.brand })}
         </p>
       </div>
     </aside>

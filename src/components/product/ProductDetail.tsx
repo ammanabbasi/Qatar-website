@@ -15,7 +15,7 @@ import { getBrandLanding, getBrandSlugForKey } from "@/data/categoriesAndBrands"
 import { relatedGuides } from "@/data/articles";
 import { RelatedGuides } from "@/components/blog/RelatedGuides";
 import type { Product } from "@/data/products";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
 import type { Audience, WALocale } from "@/lib/whatsapp";
 import { SITE } from "@/lib/constants";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
@@ -23,7 +23,7 @@ import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 type Props = {
   product: Product;
   related: Product[];
-  ppfPrices: PpfPriceRow[];
+  ppfPrices: PpfPrices;
   audience: Audience;
   locale: WALocale;
 };

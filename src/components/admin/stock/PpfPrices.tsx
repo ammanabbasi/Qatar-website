@@ -9,7 +9,7 @@ import { ActionError, Body, Button, Choice, MoneyField, Notice, Panel, TillBar, 
 import { useLeaveWarning } from "./useLeaveWarning";
 
 type Price = { film: string; coverage: string; body: string; price_dh: number };
-type Named = { key: string; name: string };
+type Named = { key: string; name: string; note?: string };
 
 const keyOf = (p: { film: string; coverage: string; body: string }) => `${p.film}/${p.coverage}/${p.body}`;
 
@@ -41,11 +41,13 @@ export function PpfPrices({ prices: loaded, films, coverages, bodies }: { prices
     router.refresh();
   };
 
-  const filmName = films.find((f) => f.key === film)?.name ?? "";
+  const chosen = films.find((f) => f.key === film);
+  const filmName = chosen?.name ?? "";
   return (
     <Body>
       <p className="text-soft">The price of film and fitting together. The website shows a new price within a minute.</p>
       <Choice label="Film" value={film} onChange={setFilm} columns={3} options={films.map((f) => ({ value: f.key, label: f.name.replace("Weather Armor ", "") }))} />
+      {chosen?.note && <p className="text-soft">{chosen.note}</p>}
       {coverages.map((c) => (
         <Panel key={c.key} title={`${c.name}, ${filmName.replace("Weather Armor ", "")}`}>
           <div className="grid gap-3 sm:grid-cols-3">

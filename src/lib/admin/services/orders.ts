@@ -137,6 +137,7 @@ export async function getOnlineOrder(ctx: Ctx, id: string) {
           deliveryDh: qarToDh(data.shop.deliveryFeeQar), lines: data.shop.lines.map((l) => ({ name: l.name.en, size: l.size?.en ?? "", qty: l.qty, unitDh: qarToDh(l.unitQar), lineDh: qarToDh(l.lineQar) })),
         }
       : null,
+    launchOffer: data.ppf?.regularPriceQar ? { percent: data.ppf.launchOfferPercent, regularDh: qarToDh(data.ppf.regularPriceQar) } : null,
     transaction: data.payment?.transactionNumber ?? data.events.at(-1)?.transactionNumber ?? null,
     flags: data.flags, events: data.events.map((e) => ({ outcome: e.outcome, amountDh: e.amountQar === null ? null : qarToDh(e.amountQar), transaction: e.transactionNumber, at: e.at })),
     step: o.note_status ?? "new", note: o.note, checked: o.checked_at !== null, saleId: o.sale_id, saleNo: o.sale_no, short: o.short, ...onlineState(o),

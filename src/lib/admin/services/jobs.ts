@@ -4,7 +4,7 @@
  * and the fitting partner's fee as its cost, and its warranty.
  */
 
-import { COVERAGES, FILMS } from "@/data/ppfInstall";
+import { COVERAGES, FILMS, filmName } from "@/data/ppfInstall";
 import { can, logActivity, need, nextNo, saveKey, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, int, list, oneOf, optDate, optInt, optText, text } from "../input";
@@ -41,10 +41,13 @@ function needsFitter(fitterId: number | null, feeDh: number | null): void {
 
 /** The receipt's Arabic words, when the job is still called what its package calls it. */
 function arabicTitle(job: Pick<JobSql, "title" | "package">): string {
-  const film = FILMS.find((f) => f.key === job.package.film)?.name;
+  const film = FILMS.find((f) => f.key === job.package.film);
   const coverage = COVERAGES.find((c) => c.key === job.package.coverage)?.name;
-  const known = film && coverage && [`${coverage.en} · ${film.en}`, `${coverage.en}, ${film.en}`].includes(job.title);
-  return known ? `${coverage.ar}، ${film.ar}` : job.title;
+  if (!film || !coverage) return job.title;
+  // Jobs from before 2026-12-31 name the film without its brand.
+  const names = [film.name, filmName(film.key)];
+  const known = names.find((n) => [`${coverage.en} · ${n.en}`, `${coverage.en}, ${n.en}`].includes(job.title));
+  return known ? `${coverage.ar}، ${known.ar}` : job.title;
 }
 
 export async function saveJob(ctx: Ctx, raw: unknown) {
@@ -328,7 +331,7 @@ export async function jobPage(ctx: Ctx, id: number) {
     costDh: costs && known ? filmCost + (fitter_fee_dh ?? 0) : null,
     profitDh: costs && known && job.price_dh !== null ? job.price_dh - filmCost - (fitter_fee_dh ?? 0) : null,
     warrantyYears: FILMS.find((f) => f.key === filmKey)?.warrantyYears ?? null,
-    filmName: FILMS.find((f) => f.key === filmKey)?.name.en ?? null,
+    filmName: FILMS.some((f) => f.key === filmKey) ? filmName(filmKey!).en : null,
     warranties: warranties.rows,
   };
 }

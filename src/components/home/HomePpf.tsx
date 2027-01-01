@@ -6,19 +6,27 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, SlidersIcon } from "@/components/ui/Icons";
 import { coveragePackages } from "@/components/ppf/PpfCoverage";
-import { PRESET_COVERAGES, listPriceQar, type PresetCoverage } from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
-import { formatQar } from "@/lib/pricing";
+import { useTodaysPrices } from "@/components/ppf/launchOffer";
+import { DEFAULT_FILM, PRESET_COVERAGES, filmName, isLaunchPrice, quotePpf, type PpfPrices, type PresetCoverage } from "@/data/ppfInstall";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { formatNumber, formatQar } from "@/lib/pricing";
 import { UAE_PPF_PATH } from "@/lib/constants";
 import styles from "./HomePpf.module.css";
 
-export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices: PpfPriceRow[] }) {
+export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices: PpfPrices }) {
   const ar = locale === "ar";
+  const prices = useTodaysPrices(ppfPrices);
+  const offer = OFFER_TEXT[locale];
   const [selected, setSelected] = useState<PresetCoverage>("full-front");
   const current = coveragePackages[selected];
   const sedanPrice = (key: PresetCoverage) => {
-    const amount = listPriceQar(ppfPrices, "pro", key, "sedan");
-    return amount === null ? (ar ? "حسب الطلب" : "On request") : formatQar(amount, locale);
+    const price = quotePpf(prices, { body: "sedan", coverage: key, film: DEFAULT_FILM, parts: [] });
+    return (
+      <>
+        <strong>{price.priceQar === null ? (ar ? "حسب الطلب" : "On request") : formatQar(price.priceQar, locale)}</strong>
+        {isLaunchPrice(price) && <small>{ar ? "المعتاد" : "Regular"} {formatNumber(price.regularQar!, locale)}</small>}
+      </>
+    );
   };
 
   return (
@@ -28,11 +36,14 @@ export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices:
       </div>
       <Container className={styles.layout}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}><bdi dir="ltr">VTEK Weather Armor PRO</bdi></p>
+          <p className={styles.eyebrow}><bdi dir="ltr">{filmName(DEFAULT_FILM).en}</bdi></p>
           <h2 id="home-ppf-title" className={styles.title}>
             {ar ? "تركيب أفلام حماية الطلاء" : "Paint protection film"}
           </h2>
-          <p>{ar ? "تركيب لدى مركز معتمد من VTEK في الدوحة." : "Fitted at a VTEK-authorised centre in Doha."}</p>
+          <p>
+            {prices.launchOffer && <>{offer.badge}{ar ? "، " : ". "}{offer.until}. </>}
+            {ar ? "تركيب لدى مركز معتمد في الدوحة." : "Fitted by an approved centre in Doha."}
+          </p>
           <Link href={UAE_PPF_PATH} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-footnote font-semibold text-(--color-brand) hover:underline">
             {ar ? "اطلب سعر تركيب PPF في الإمارات بالدرهم" : "Get a UAE PPF installation quote in AED"}
             <ArrowRightIcon className="size-4 shrink-0 rtl:-scale-x-100" />
@@ -67,7 +78,7 @@ export function HomePpf({ locale, ppfPrices }: { locale: "en" | "ar"; ppfPrices:
                     onChange={() => setSelected(key)}
                   />
                   <span>{coveragePackages[key].title[locale]}</span>
-                  <strong>{sedanPrice(key)}</strong>
+                  {sedanPrice(key)}
                 </label>
               ))}
             </div>

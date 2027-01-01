@@ -1,3 +1,4 @@
+import { LAUNCH_OFFER } from "./ppfInstall";
 import type { BrandKey, CategoryKey, Product } from "./products";
 import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP, formatNumber } from "@/lib/pricing";
 
@@ -74,8 +75,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "أفلام حماية الطلاء PPF وتظليل النوافذ في الدوحة، قطر | ABK",
     },
     description: {
-      en: "Genuine VTEK TPU Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls, upcoming VORQN LABS films and Autotriz PPF gel in Doha, Qatar.",
-      ar: "اشترِ أفلام حماية الطلاء VTEK وتظليل النوافذ النانو سيراميك Solar Armor وجل التركيب Autotriz، مع أفلام VORQN LABS القادمة قريبًا في الدوحة، قطر.",
+      en: "VORQN ARMOR and VTEK Weather Armor Paint Protection Film (PPF), Solar Armor nano-ceramic window tint rolls and Autotriz PPF gel in Doha, Qatar.",
+      ar: "اشترِ أفلام حماية الطلاء VORQN ARMOR وVTEK Weather Armor وتظليل النوافذ النانو سيراميك Solar Armor وجل التركيب Autotriz في الدوحة، قطر.",
     },
     keywords: {
       en: [
@@ -104,8 +105,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
       ar: "أفلام حماية الطلاء (PPF) وتظليل النوافذ النانو سيراميك في قطر",
     },
     subtitle: {
-      en: "Genuine VTEK Weather Armor TPU rolls, Solar Armor heat-rejection window films, and Autotriz installation & aftercare solutions — sold in Mesaimeer, Doha.",
-      ar: "رولات أفلام حماية الطلاء VTEK Weather Armor، وأفلام العزل الحراري Solar Armor، ومحلول التركيب والعناية Autotriz — تُباع في معرضنا بمسيمير، الدوحة.",
+      en: "VORQN ARMOR and VTEK Weather Armor TPU rolls, Solar Armor heat-rejection window films, and Autotriz installation & aftercare solutions — sold in Mesaimeer, Doha.",
+      ar: "رولات أفلام حماية الطلاء VORQN ARMOR وVTEK Weather Armor، وأفلام العزل الحراري Solar Armor، ومحلول التركيب والعناية Autotriz — تُباع في معرضنا بمسيمير، الدوحة.",
     },
     guideTitle: {
       en: "Choosing PPF & Window Tint Films for Qatar's 50°C Climate",
@@ -113,12 +114,12 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
     },
     guideParagraphs: {
       en: [
-        "In Doha's extreme summer heat (45°C–50°C+) and intense UV sun, low-grade PVC or TPH films can yellow, crack and lose adhesion. ABK Trading & Service supplies Thermoplastic Polyurethane (TPU) films from VTEK (Weather Armor PRO, PRO PLUS, MATTE, PRISM, plus ULTIMATE by special roll order) and supplies Grizzly films on trade enquiry, with VORQN LABS PPF and nano ceramic window tint coming soon. Installed VTEK Weather Armor films have a self-healing top layer and a written film warranty of 8 to 12 years by grade (15 years on special-order ULTIMATE rolls), registered on VTEK's NFC e-Warranty.",
-        "For cabin heat, VTEK Solar Armor window film rolls (VUE, APEX, and ICONIC) use metal-free nano-ceramic layers that reject infrared heat and block UV without signal interference (sold as film rolls only — ABK does not install window tint). Qatar's published regulation limits tint film to the rear side doors with a Traffic Department permit, so read our window tinting rules guide before fitting. Looking for turn-key PPF installation? Car owners can book fixed-price VTEK PPF installation in Doha (starting from {{ppf:pro.front-end}} partial front and {{ppf:pro.full-body}} full body) directly through our online quote builder.",
+        "In Doha's extreme summer heat (45°C–50°C+) and intense UV sun, low-grade PVC or TPH films can yellow, crack and lose adhesion. ABK Trading & Service supplies Thermoplastic Polyurethane (TPU) films from VORQN LABS (ARMOR and ARMOR\u00A0X) and VTEK (Weather Armor PRO, PRO PLUS, MATTE, PRISM, plus ULTIMATE by special roll order), and Grizzly films on trade enquiry. VORQN MATTE, COLOR and nano ceramic window tint are coming soon. ARMOR and ARMOR\u00A0X have a self-healing top layer and a written film warranty of 8 and 10 years. Installed VTEK Weather Armor films have a self-healing top layer and a written film warranty of 8 to 12 years by grade (15 years on special-order ULTIMATE rolls), registered on VTEK's NFC e-Warranty.",
+        "For cabin heat, VTEK Solar Armor window film rolls (VUE, APEX, and ICONIC) use metal-free nano-ceramic layers that reject infrared heat and block UV without signal interference (sold as film rolls only — ABK does not install window tint). Qatar's published regulation limits tint film to the rear side doors with a Traffic Department permit, so read our window tinting rules guide before fitting. Looking for turn-key PPF installation? Car owners can book fixed-price PPF installation in Doha (VORQN ARMOR from {{ppf:armor.front-end}} partial front and {{ppf:armor.full-body}} full body{{launch}}, launch prices until " + LAUNCH_OFFER.lastDayPlain.en + "{{/launch}}) directly through our online quote builder.",
       ],
       ar: [
-        "في ظل حرارة صيف الدوحة التي تتجاوز 45–50 درجة مئوية وأشعة الشمس القوية، قد تتعرض الأفلام التجارية الرخيصة (PVC أو TPH) للاصفرار والتشقق وتلف اللاصق. لذلك توفر ABK للتجارة والخدمات أفلام البولي يوريثان الحراري (TPU) من علامة VTEK (Weather Armor PRO وPRO PLUS والمطفي MATTE والملون PRISM، إضافةً إلى ULTIMATE بالطلب الخاص للرول) وتورّد أفلام Grizzly للمراكز عند الطلب، مع أفلام VORQN LABS لحماية الطلاء والتظليل القادمة قريبًا. وتتميز أفلام VTEK Weather Armor المركَّبة بطبقة علوية ذاتية الإصلاح وضمان مكتوب للفيلم من 8 إلى 12 سنة حسب الفئة (و15 سنة لرولات ULTIMATE بالطلب الخاص)، يُسجَّل في ضمان VTEK الإلكتروني NFC.",
-        "وللعزل الحراري، تعتمد أفلام تظليل النوافذ VTEK Solar Armor (فئات VUE وAPEX وICONIC) على طبقات نانو سيراميك خالية من المعادن تعزل الأشعة تحت الحمراء وتحجب الأشعة فوق البنفسجية دون التأثير على إشارات الجوال أو الملاحة (تُباع كرولات فقط دون خدمة تركيب). وتقصر اللائحة المنشورة في قطر فيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور، فاقرأ دليل قوانين التظليل قبل التركيب. كما يمكن لملاك السيارات في قطر حجز باقات تركيب أفلام VTEK PPF بأسعار ثابتة ومعلنة (تبدأ من {{ppf:pro.front-end|latn}} للواجهة الجزئية و{{ppf:pro.full-body|latn}} لكامل السيارة) عبر حاسبة الأسعار الفورية.",
+        "في ظل حرارة صيف الدوحة التي تتجاوز 45–50 درجة مئوية وأشعة الشمس القوية، قد تتعرض الأفلام التجارية الرخيصة (PVC أو TPH) للاصفرار والتشقق وتلف اللاصق. لذلك توفر ABK للتجارة والخدمات أفلام البولي يوريثان الحراري (TPU) من VORQN LABS (ARMOR وARMOR\u00A0X) ومن علامة VTEK (Weather Armor PRO وPRO PLUS والمطفي MATTE والملون PRISM، إضافةً إلى ULTIMATE بالطلب الخاص للرول)، وتورّد أفلام Grizzly للمراكز عند الطلب. وتتوفر قريبًا أفلام VORQN MATTE وCOLOR وتظليل النوافذ من VORQN. ويتميز ARMOR وARMOR\u00A0X بطبقة علوية ذاتية الإصلاح وضمان مكتوب للفيلم مدته 8 و10 سنوات. وتتميز أفلام VTEK Weather Armor المركَّبة بطبقة علوية ذاتية الإصلاح وضمان مكتوب للفيلم من 8 إلى 12 سنة حسب الفئة (و15 سنة لرولات ULTIMATE بالطلب الخاص)، يُسجَّل في ضمان VTEK الإلكتروني NFC.",
+        "وللعزل الحراري، تعتمد أفلام تظليل النوافذ VTEK Solar Armor (فئات VUE وAPEX وICONIC) على طبقات نانو سيراميك خالية من المعادن تعزل الأشعة تحت الحمراء وتحجب الأشعة فوق البنفسجية دون التأثير على إشارات الجوال أو الملاحة (تُباع كرولات فقط دون خدمة تركيب). وتقصر اللائحة المنشورة في قطر فيلم التظليل على الأبواب الخلفية الجانبية بتصريح من إدارة المرور، فاقرأ دليل قوانين التظليل قبل التركيب. كما يمكن لملاك السيارات في قطر حجز باقات تركيب أفلام الحماية بأسعار ثابتة ومعلنة (فيلم VORQN ARMOR من {{ppf:armor.front-end|latn}} للواجهة الجزئية و{{ppf:armor.full-body|latn}} لكامل السيارة{{launch}}، بأسعار الإطلاق حتى " + LAUNCH_OFFER.lastDayPlain.ar + "{{/launch}}) عبر حاسبة الأسعار الفورية.",
       ],
     },
     faqs: [
@@ -128,8 +129,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
           ar: "هل يمكنني شراء رولات الأفلام وحجز تركيب حماية الطلاء في الدوحة؟",
         },
         a: {
-          en: "Yes. Buy PPF and window tint rolls from ABK in Mesaimeer, or ask about trade pricing on WhatsApp at +974 3083 8355. We also arrange VTEK PPF fitting at an authorised partner centre in Doha from {{ppf:pro.front-end}}. We supply window tint as a product only.",
-          ar: "نعم. تُباع رولات حماية الطلاء وتظليل النوافذ في معرض ABK بمسيمير، ويمكنك الاستفسار عن أسعار الجملة عبر واتساب على ‎+974 3083 8355. نرتّب تركيب أفلام حماية الطلاء VTEK لدى مركز شريك معتمد في الدوحة من {{ppf:pro.front-end|latn}}. نبيع أفلام التظليل دون خدمة التركيب.",
+          en: "Yes. Buy PPF and window tint rolls from ABK in Mesaimeer, or ask about trade pricing on WhatsApp at +974 3083 8355. We also arrange PPF fitting at an approved partner centre in Doha, in VORQN or VTEK film, from {{ppf:armor.front-end}}. We supply window tint as a product only.",
+          ar: "نعم. تُباع رولات حماية الطلاء وتظليل النوافذ في معرض ABK بمسيمير، ويمكنك الاستفسار عن أسعار الجملة عبر واتساب على ‎+974 3083 8355. كما نرتّب تركيب أفلام حماية الطلاء VORQN أو VTEK لدى مركز شريك معتمد في الدوحة من {{ppf:armor.front-end|latn}}. نبيع أفلام التظليل دون خدمة التركيب.",
         },
       },
       {
@@ -138,8 +139,8 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingData[] = [
           ar: "كيف تُسعَّر رولات حماية الطلاء PPF وتظليل النوافذ الكاملة في قطر؟",
         },
         a: {
-          en: "VTEK Weather Armor TPU master rolls (PRO, PRO PLUS, MATTE, PRISM, and special-order ULTIMATE), Solar Armor window tint rolls (VUE, APEX, ICONIC), Grizzly film rolls, and upcoming VORQN LABS films are quoted directly on WhatsApp (+974 3083 8355) with tiered trade pricing for detailing studios and tint shops.",
-          ar: "تُسعَّر رولات VTEK Weather Armor (بما فيها ULTIMATE بالطلب الخاص) وأفلام التظليل Solar Armor ورولات Grizzly وأفلام VORQN LABS القادمة قريبًا مباشرة عبر واتساب (+974 3083 8355) مع خصومات تجارية مخصصة لمراكز التلميع ومحلات التظليل حسب الكمية.",
+          en: "VORQN ARMOR and ARMOR\u00A0X rolls, VTEK Weather Armor TPU master rolls (PRO, PRO PLUS, MATTE, PRISM, and special-order ULTIMATE), Solar Armor window tint rolls (VUE, APEX, ICONIC) and Grizzly film rolls are quoted directly on WhatsApp (+974 3083 8355) with tiered trade pricing for detailing studios and tint shops.",
+          ar: "تُسعَّر رولات VORQN ARMOR وARMOR\u00A0X ورولات VTEK Weather Armor (بما فيها ULTIMATE بالطلب الخاص) وأفلام التظليل Solar Armor ورولات Grizzly مباشرة عبر واتساب (+974 3083 8355) مع خصومات تجارية مخصصة لمراكز التلميع ومحلات التظليل حسب الكمية.",
         },
       },
       {
@@ -1283,8 +1284,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
           ar: "ما البدائل التي تبيعها ABK في الدوحة؟",
         },
         a: {
-          en: "For TPU paint protection and nano-ceramic window films, we supply VTEK Weather Armor and Solar Armor rolls (plus fixed-price installed VTEK PPF from {{ppf:pro.front-end}}). For compounds, waxes, and 20L wash chemicals, we supply Autotriz Germany, Briller Canada, and Insta Finish USA.",
-          ar: "لأفلام الحماية والتظليل نوفر رولات VTEK Weather Armor وSolar Armor (مع خدمة تركيب VTEK PPF بسعر ثابت يبدأ من {{ppf:pro.front-end|latn}}). وللملمعات والشموع وبراميل الغسيل 20 لتر نوفر منتجات Autotriz الألمانية وBriller الكندية وInsta Finish الأمريكية.",
+          en: "For TPU paint protection and nano-ceramic window films, we supply VTEK Weather Armor and Solar Armor rolls (plus installed VORQN and VTEK PPF at fixed prices, from {{ppf:armor.front-end}}). For compounds, waxes, and 20L wash chemicals, we supply Autotriz Germany, Briller Canada, and Insta Finish USA.",
+          ar: "لأفلام الحماية والتظليل نوفر رولات VTEK Weather Armor وSolar Armor (مع تركيب أفلام VORQN وVTEK بأسعار ثابتة تبدأ من {{ppf:armor.front-end|latn}}). وللملمعات والشموع وبراميل الغسيل 20 لتر نوفر منتجات Autotriz الألمانية وBriller الكندية وInsta Finish الأمريكية.",
         },
       },
       {
@@ -1668,8 +1669,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
   // "manufacturer"), ABK is "an appointed distributor" / "موزّع معتمد", never
   // exclusive and never "وكيل", and no price, figure or "best" it does not
   // publish. COLOR has no published warranty term, so none is given.
-  // Owner, 2026-12-11: ABK will stock and fit VORQN films, fitted at a partner
-  // centre in Doha; for now everything VORQN is shown as coming soon.
+  // Owner, 2026-12-31: ARMOR and ARMOR X are in stock and fitted at an approved
+  // partner centre in Doha; the other four films are still coming soon.
   {
     slug: "vorqn",
     brandKey: "VORQN",
@@ -1684,8 +1685,8 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ar: "أفلام حماية الطلاء وتظليل النانو سيراميك VORQN LABS في قطر",
     },
     description: {
-      en: "Coming soon to ABK, an appointed Qatar distributor of VORQN LABS: ARMOR, ARMOR\u00A0X, MATTE and COLOR PPF, and NANO and NANO\u00A0X nano ceramic tint.",
-      ar: "قريبًا لدى ABK، وهي موزّع معتمد في قطر لأفلام VORQN LABS: أفلام حماية الطلاء ARMOR وARMOR\u00A0X وMATTE وCOLOR، وتظليل النانو سيراميك NANO وNANO\u00A0X.",
+      en: "VORQN ARMOR and ARMOR\u00A0X PPF in Doha, fitted at an approved centre: full body from {{ppf:armor.full-body}}. MATTE, COLOR and NANO tint are coming soon.",
+      ar: "أفلام حماية الطلاء VORQN ARMOR وARMOR\u00A0X في الدوحة، مع التركيب في مركز معتمد: الهيكل بالكامل من {{ppf:armor.full-body|latn}}. وتتوفر قريبًا أفلام MATTE وCOLOR وتظليل NANO.",
     },
     keywords: {
       en: [
@@ -1703,29 +1704,29 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       ],
     },
     eyebrow: {
-      en: "Appointed Qatar Distributor · Coming Soon",
-      ar: "موزّع معتمد في قطر · قريبًا",
+      en: "Appointed Qatar Distributor",
+      ar: "موزّع معتمد في قطر",
     },
     h1: {
       en: "VORQN LABS Paint Protection Film & Nano Ceramic Window Tint in Qatar",
       ar: "أفلام حماية الطلاء وتظليل النوافذ النانو سيراميك من VORQN LABS في قطر",
     },
     subtitle: {
-      en: "Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. Coming soon to ABK in Qatar, with fitting at a partner centre in Doha.",
-      ar: "أفلام حماية الطلاء الشفافة والمطفية وأفلام تغيير اللون، وتظليل النوافذ النانو سيراميك، بضمان مكتوب تلتزم به VORQN LABS LLC بنفسها. تتوفر قريبًا لدى ABK في قطر، مع التركيب في مركز شريك في الدوحة.",
+      en: "Clear, matte and colour-change paint protection film and nano ceramic window tint, with a written warranty VORQN LABS LLC backs itself. ARMOR and ARMOR\u00A0X are in stock at ABK and fitted at an approved partner centre in Doha. The other films are coming soon.",
+      ar: "أفلام حماية الطلاء الشفافة والمطفية وأفلام تغيير اللون، وتظليل النوافذ النانو سيراميك، بضمان مكتوب تلتزم به VORQN LABS LLC بنفسها. يتوفر ARMOR وARMOR\u00A0X لدى ABK مع التركيب في مركز شريك معتمد في الدوحة، وتصل بقية الأفلام قريبًا.",
     },
     guideTitle: {
-      en: "The VORQN LABS Range, Coming Soon to ABK",
-      ar: "تشكيلة VORQN LABS، قريبًا لدى ABK",
+      en: "The VORQN LABS Range at ABK",
+      ar: "تشكيلة VORQN LABS لدى ABK",
     },
     guideParagraphs: {
       en: [
-        "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film (Covestro TPU) for everyday driving; ARMOR\u00A0X, its flagship clear film (Lubrizol TPU); MATTE, a matte-finish film for factory matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
-        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the non-transferable limited warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar. The films are coming soon to ABK: we will stock them and have them fitted at a partner centre in Doha. Until then, ask about them on WhatsApp. Full specifications are on the brand's official site, vorqnlabs.com.",
+        "VORQN LABS offers paint protection film in four grades: ARMOR, a clear self-healing film for everyday driving; ARMOR\u00A0X, its flagship clear film; MATTE, a matte-finish film for factory matte paint or a matte look; and COLOR, a colour-change film that protects the original paint underneath. ARMOR and ARMOR\u00A0X are 7.5 mil TPU with a self-healing top layer, on 1.52 m × 15 m rolls. Its window tint is nano ceramic: NANO in six shades and the flagship NANO\u00A0X in seven. Both block 99% of UV and are designed not to interfere with phones, GPS or toll tags.",
+        "ARMOR, MATTE and NANO carry an 8-year written warranty, and ARMOR\u00A0X and NANO\u00A0X a 10-year one. VORQN LABS LLC issues and backs the non-transferable limited warranty itself, with no insurer in between, for film fitted by an approved installer who registers the installation. ABK Trading & Service is an appointed VORQN distributor in Qatar. ARMOR and ARMOR\u00A0X are in stock, by the roll or fitted at an approved partner centre in Doha for a fixed price. A full body on a sedan is {{ppf:armor.full-body.sedan}} in ARMOR and {{ppf:armor-x.full-body.sedan}} in ARMOR\u00A0X{{launch}} for bookings made by " + LAUNCH_OFFER.lastDayPlain.en + ", then {{ppfregular:armor.full-body.sedan}} and {{ppfregular:armor-x.full-body.sedan}}{{/launch}}. MATTE, COLOR, NANO and NANO\u00A0X are coming soon; ask about them on WhatsApp. Full specifications are on the brand's official site, vorqnlabs.com.",
       ],
       ar: [
-        "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح (Covestro TPU) للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة (Lubrizol TPU)، وMATTE فيلم بتشطيب مطفي للطلاء المطفي الأصلي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الطلاء الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
-        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المحدود غير القابل للتحويل وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر. والأفلام قادمة قريبًا إلى ABK: سنوفّرها من مخزوننا ونتولى تركيبها في مركز شريك في الدوحة، وحتى ذلك الحين اسألنا عنها عبر واتساب. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
+        "تقدّم VORQN LABS أفلام حماية الطلاء بأربع فئات: ARMOR فيلم شفاف ذاتي الإصلاح للقيادة اليومية، وARMOR\u00A0X أرقى أفلامها الشفافة، وMATTE فيلم بتشطيب مطفي للطلاء المطفي الأصلي أو لمظهر مطفي، وCOLOR فيلم لتغيير اللون يحمي الطلاء الأصلي تحته. ويأتي ARMOR وARMOR\u00A0X من مادة TPU بسماكة 7.5 ميل وبطبقة علوية ذاتية الإصلاح، في لفات مقاسها 1.52 م × 15 م. أما تظليل النوافذ فمن النانو سيراميك: NANO بست درجات، وNANO\u00A0X الأرقى بسبع درجات، وكلاهما يحجب 99% من الأشعة فوق البنفسجية وصُمِّم بحيث لا يؤثر في الهاتف أو نظام تحديد المواقع أو أجهزة رسوم الطرق.",
+        "يحمل ARMOR وMATTE وNANO ضمانًا مكتوبًا مدته 8 سنوات، ويحمل ARMOR\u00A0X وNANO\u00A0X ضمانًا مدته 10 سنوات. وتصدر VORQN LABS LLC الضمان المحدود غير القابل للتحويل وتلتزم به بنفسها، دون شركة تأمين في الوسط، للفيلم الذي يركّبه مُركّب معتمد يسجّل التركيب. وشركة ABK للتجارة والخدمات موزّع معتمد لأفلام VORQN في قطر. ويتوفر ARMOR وARMOR\u00A0X من مخزوننا، بالرول أو مع التركيب في مركز شريك معتمد في الدوحة بسعر ثابت. ويبلغ سعر الهيكل بالكامل للسيدان {{ppf:armor.full-body.sedan|latn}} بفيلم ARMOR و{{ppf:armor-x.full-body.sedan|latn}} بفيلم ARMOR\u00A0X{{launch}} للحجوزات حتى " + LAUNCH_OFFER.lastDayPlain.ar + "، ثم {{ppfregular:armor.full-body.sedan|latn}} و{{ppfregular:armor-x.full-body.sedan|latn}}{{/launch}}. أما MATTE وCOLOR وNANO وNANO\u00A0X فتتوفر قريبًا، فاسألنا عنها عبر واتساب. والمواصفات الكاملة على الموقع الرسمي للعلامة vorqnlabs.com.",
       ],
     },
     faqs: [
@@ -1741,12 +1742,12 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       },
       {
         q: {
-          en: "When can I buy VORQN film or have it fitted at ABK?",
-          ar: "متى يمكنني شراء أفلام VORQN أو تركيبها لدى ABK؟",
+          en: "Which VORQN films can I buy or have fitted now?",
+          ar: "ما أفلام VORQN التي يمكنني شراؤها أو تركيبها الآن؟",
         },
         a: {
-          en: "Coming soon. ABK will stock VORQN films and have them fitted at a partner centre in Doha. Until then, message us on WhatsApp (+974 3083 8355) to ask about a film.",
-          ar: "قريبًا. ستوفّر ABK أفلام VORQN من مخزونها وتتولى تركيبها في مركز شريك في الدوحة. وحتى ذلك الحين، راسلنا عبر واتساب (+974 3083 8355) للسؤال عن أي فيلم.",
+          en: "ARMOR and ARMOR\u00A0X. ABK has both in stock, by the roll or fitted at an approved partner centre in Doha. MATTE, COLOR, NANO and NANO\u00A0X are coming soon: message us on WhatsApp (+974 3083 8355) to ask about them.",
+          ar: "ARMOR وARMOR\u00A0X. كلاهما متوفر لدى ABK، بالرول أو مع التركيب في مركز شريك معتمد في الدوحة. أما MATTE وCOLOR وNANO وNANO\u00A0X فتتوفر قريبًا: راسلنا عبر واتساب (+974 3083 8355) للسؤال عنها.",
         },
       },
       {
@@ -1761,12 +1762,12 @@ export const BRAND_LANDING_PAGES: BrandLandingData[] = [
       },
       {
         q: {
-          en: "How are VORQN film rolls priced in Qatar?",
-          ar: "كيف تُسعَّر رولات أفلام VORQN في قطر؟",
+          en: "How much does VORQN film cost in Qatar?",
+          ar: "كم سعر أفلام VORQN في قطر؟",
         },
         a: {
-          en: "VORQN films are coming soon to ABK, and VORQN LABS publishes no price list. Message ABK on WhatsApp (+974 3083 8355) to ask about prices; they are given in writing before you order.",
-          ar: "أفلام VORQN قادمة قريبًا إلى ABK، ولا تنشر VORQN LABS قائمة أسعار. راسل ABK عبر واتساب (+974 3083 8355) للسؤال عن الأسعار، وتصلك مكتوبة قبل الطلب.",
+          en: "Fitted by ABK in Doha, ARMOR costs from {{ppf:armor.front-end}} for a partial front and {{ppf:armor.full-body}} for a full body, and ARMOR\u00A0X from {{ppf:armor-x.front-end}} and {{ppf:armor-x.full-body}}{{launch}}. These are launch prices for bookings made by " + LAUNCH_OFFER.lastDayPlain.en + "{{/launch}}. For a roll, message us on WhatsApp (+974 3083 8355); you get the price in writing before you order.",
+          ar: "مع التركيب لدى ABK في الدوحة، يبدأ ARMOR من {{ppf:armor.front-end|latn}} للواجهة الجزئية و{{ppf:armor.full-body|latn}} للهيكل بالكامل، ويبدأ ARMOR\u00A0X من {{ppf:armor-x.front-end|latn}} و{{ppf:armor-x.full-body|latn}}{{launch}}. وهذه أسعار الإطلاق للحجوزات حتى " + LAUNCH_OFFER.lastDayPlain.ar + "{{/launch}}. أما الرول فراسلنا بشأنه عبر واتساب (+974 3083 8355)، ويصلك السعر مكتوبًا قبل الطلب.",
         },
       },
       {

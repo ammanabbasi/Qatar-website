@@ -231,8 +231,8 @@ export default async function CategoryLandingPage({
                 >
                   {fillText(
                     l === "ar"
-                      ? "باقات وأسعار تركيب VTEK PPF (من {{ppf:pro.front-end|latn}})"
-                      : "VTEK PPF Installation Packages (From {{ppf:pro.front-end}})",
+                      ? "باقات وأسعار تركيب أفلام الحماية PPF (من {{ppf:armor.front-end|latn}})"
+                      : "PPF Installation Packages (From {{ppf:armor.front-end}})",
                     catalogue,
                     l,
                   )}

@@ -2,18 +2,19 @@
  * Evidence behind the trust claims on /[locale]/b2c/ppf-installation.
  *
  * Every statement here is either (a) something a third party publishes and the
- * visitor can open — VTEK's own pages and ABK's Google listing, each with the
- * URL and the date it was read — or (b) a commitment ABK makes in its own
+ * visitor can open — VORQN's and VTEK's own pages and ABK's Google listing,
+ * each with the URL and the date it was read — or (b) a commitment ABK makes in its own
  * booking terms (src/app/[locale]/terms, messages Terms.section4Body). The
  * page, the FAQ and /llms*.txt all read this file, so a claim cannot say
  * one thing on the page and another to an AI crawler.
  *
- * Do NOT add a claim that has no source: no film thickness or "aliphatic"
- * wording (VTEK publishes neither for its current films), no description of
+ * Do NOT add a claim that has no source: no thickness or "aliphatic"
+ * wording for VTEK film (VTEK publishes neither for its current films), no
+ * claim that VORQN is better than VTEK (owner, 2026-12-31), no description of
  * the partner centre's premises or tooling, no "exclusive" or "official"
  * wording that VTEK's pages do not use. The partner centres stay unnamed
- * (owner decision 2026-10-02); the installer is shown to the customer on
- * their VTEK e-warranty record instead.
+ * (owner decision 2026-10-02); on a VTEK film the customer sees the installer
+ * on the e-warranty record instead.
  *
  * To refresh: open each URL below, compare it with the copy, bump
  * EVIDENCE_CHECKED_AT. A page that no longer says it means the copy must go.
@@ -38,6 +39,46 @@ export const VTEK_URLS = {
   /** NFC e-Warranty check: asks for the vehicle plate number and a phone number. */
   eWarrantyCheck: "https://nfc.vtekfilms.com/verify",
 } as const;
+
+/** VORQN LABS' own pages, read 2026-12-31: every VORQN statement below comes from them. */
+export const VORQN_URLS = {
+  films: { en: "https://vorqnlabs.com/en/products/paint-protection-film", ar: "https://vorqnlabs.com/ar/products/paint-protection-film" },
+  warranty: { en: "https://vorqnlabs.com/en/warranty", ar: "https://vorqnlabs.com/ar/warranty" },
+} as const;
+
+/** What VORQN says about its two clear films: the reasons on the installation page and in /llms*.txt. */
+export const VORQN_FILMS: Record<"armor" | "armor-x", { line: LocalizedText; reasons: LocalizedText[] }> = {
+  armor: {
+    line: { en: "Clear, self-healing protection for everyday driving.", ar: "حماية شفافة ذاتية الإصلاح للقيادة اليومية." },
+    reasons: [
+      { en: "Clear gloss that keeps your paint's own look", ar: "لمعان شفاف يحافظ على مظهر طلائك الأصلي" },
+      { en: "Light swirl marks fade with warmth", ar: "تتلاشى الخدوش السطحية الخفيفة مع الدفء" },
+      { en: "Shields against stone chips, scratches and stains", ar: "يقي من ضربات الحصى والخدوش والبقع" },
+      { en: "Repels water and resists yellowing", ar: "يطرد المياه ويقاوم الاصفرار" },
+    ],
+  },
+  "armor-x": {
+    line: { en: "VORQN's flagship clear film, with a longer warranty.", ar: "أرقى أفلام VORQN الشفافة، بضمان أطول." },
+    reasons: [
+      { en: "VORQN's highest grade of clear film", ar: "أعلى درجة في أفلام VORQN الشفافة" },
+      { en: "Two more years of film warranty than ARMOR", ar: "ضمان للفيلم أطول بسنتين من ضمان ARMOR" },
+      { en: "Stretches further before it tears: at least 340%, against 295% for ARMOR", ar: "يتمدّد أكثر قبل أن يتمزّق: لا يقل عن ٣٤٠٪ مقابل ٢٩٥٪ لفيلم ARMOR" },
+      { en: "Self-healing, water-repelling and resistant to yellowing, like ARMOR", ar: "ذاتي الإصلاح ويطرد المياه ويقاوم الاصفرار، مثل ARMOR" },
+    ],
+  },
+};
+
+/** VORQN's warranty in short, from its published terms. The years are in FILMS (src/data/ppfInstall.ts). */
+export const VORQN_WARRANTY: LocalizedText[] = [
+  {
+    en: "VORQN LABS LLC backs it directly. It covers yellowing, cracking, peeling, bubbling and edges lifting because of the adhesive. If a claim is accepted, the affected film is replaced and refitted.",
+    ar: "تلتزم به VORQN LABS LLC مباشرةً. ويغطي الاصفرار والتشقق والتقشّر والفقاعات وارتفاع الحواف بسبب اللاصق. وعند قبول المطالبة يُستبدل الفيلم المتضرر ويُعاد تركيبه.",
+  },
+  {
+    en: "It does not cover stone impacts, accidents, chemicals or scratches that cut through the film, and it does not pass to the car's next owner.",
+    ar: "لا يغطي ضربات الحصى ولا الحوادث ولا المواد الكيميائية ولا الخدوش التي تخترق الفيلم، ولا ينتقل إلى مالك السيارة التالي.",
+  },
+];
 
 /**
  * Rating on ABK's Google Business Profile, read from the Maps listing on
@@ -75,7 +116,7 @@ export type Proof = {
 };
 
 export type TrustProof = {
-  key: "listed" | "registered" | "manufacturer" | "fitting" | "reviews";
+  key: "vorqn" | "listed" | "registered" | "manufacturer" | "fitting" | "reviews";
   title: LocalizedText;
   body: LocalizedText;
   proof: Proof;
@@ -84,8 +125,20 @@ export type TrustProof = {
 const rating = (l: "en" | "ar") => (l === "ar" ? formatNumber(GOOGLE_REVIEWS.rating, "ar") : String(GOOGLE_REVIEWS.rating));
 const count = (l: "en" | "ar") => formatNumber(GOOGLE_REVIEWS.count, l);
 
-/** The five checkable proofs shown directly under the hero. */
+/** Checkable proofs, for /llms*.txt. */
 export const TRUST_PROOFS: TrustProof[] = [
+  {
+    key: "vorqn",
+    title: { en: "VORQN film warranty, 8 or 10 years", ar: "ضمان أفلام VORQN: 8 أو 10 سنوات" },
+    body: {
+      en: "VORQN LABS LLC backs a written warranty of 8 years on ARMOR and 10 years on ARMOR X. It covers yellowing, cracking, peeling, bubbling and edges lifting because of the adhesive. It stays with the first owner. The job is registered with VORQN LABS and you get a record of it.",
+      ar: "تلتزم VORQN LABS LLC بضمان مكتوب مدته 8 سنوات لفيلم ARMOR و10 سنوات لفيلم ARMOR X. ويغطي الاصفرار والتشقق والتقشّر والفقاعات وارتفاع الحواف بسبب اللاصق، ويبقى للمالك الأول. ويُسجَّل التركيب لدى VORQN LABS وتحصل على سجل به.",
+    },
+    proof: {
+      label: { en: "Read VORQN's warranty", ar: "اقرأ ضمان VORQN" },
+      href: VORQN_URLS.warranty.en,
+    },
+  },
   {
     key: "listed",
     title: { en: "Listed by VTEK in Qatar", ar: "مُدرَجون لدى VTEK في قطر" },
@@ -102,8 +155,8 @@ export const TRUST_PROOFS: TrustProof[] = [
     key: "registered",
     title: { en: "Registered in VTEK's system", ar: "مسجَّل في نظام VTEK" },
     body: {
-      en: "Every job is registered on VTEK's NFC e-Warranty, which shows the film, the date and the installer. Check it with your plate and phone number.",
-      ar: "يُسجَّل كل عمل في الضمان الإلكتروني NFC لدى VTEK، ويعرض الفيلم والتاريخ والمُركّب. تحقق منه برقم لوحة سيارتك ورقم هاتفك.",
+      en: "Every VTEK job is registered on VTEK's NFC e-Warranty, which shows the film, the date and the installer. Check it with your plate and phone number.",
+      ar: "يُسجَّل كل تركيب بفيلم VTEK في الضمان الإلكتروني NFC لدى VTEK، ويعرض الفيلم والتاريخ والمُركّب. تحقق منه برقم لوحة سيارتك ورقم هاتفك.",
     },
     proof: {
       label: { en: "Check an e-warranty", ar: "تحقق من الضمان الإلكتروني" },
@@ -112,7 +165,7 @@ export const TRUST_PROOFS: TrustProof[] = [
   },
   {
     key: "manufacturer",
-    title: { en: "Film warranty, 8–12 years", ar: "ضمان الفيلم من 8 إلى 12 سنة" },
+    title: { en: "VTEK films, 8–12 years", ar: "أفلام VTEK من 8 إلى 12 سنة" },
     body: {
       en: "Installed VTEK Weather Armor films from ABK are covered for 8 to 12 years by grade (15 years on special-order ULTIMATE rolls) against manufacturing defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer.",
       ar: "تأتي أفلام VTEK Weather Armor المركَّبة لدى ABK بضمان من 8 إلى 12 سنة حسب الفئة (و15 سنة لرولات ULTIMATE بالطلب الخاص) ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند التركيب لدى مُركّب معتمد.",
@@ -165,7 +218,7 @@ export const VERIFY_STEPS: LocalizedText[] = [
   },
 ];
 
-/** What happens if something goes wrong, in the order VTEK's own claim process runs. */
+/** What happens if something goes wrong. ABK first; then each brand decides film claims under its own terms. */
 export const CLAIM_STEPS: LocalizedText[] = [
   {
     en: "Message ABK on WhatsApp with photos of the problem.",
@@ -176,20 +229,24 @@ export const CLAIM_STEPS: LocalizedText[] = [
     ar: "نفحصها ونرتّب الإصلاح مع المُركّب. مشكلات التركيب المشمولة خلال أول 12 شهراً تُعالج دون أي تكلفة.",
   },
   {
-    en: "For a film defect we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends.",
-    ar: "في حال عيب في الفيلم نرفع المطالبة إلى VTEK. تبدأ شروط VTEK كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. وبعد انتهاء مدة VTEK لفيلمي MATTE وPRISM، تتولى ABK المطالبة بنفسها حتى نهاية مدة ضمان الفيلم.",
+    en: "For a defect in a VORQN film we send the claim to VORQN LABS LLC, which confirms it within 2 business days and decides within 10.",
+    ar: "في حال عيب في فيلم VORQN نرسل المطالبة إلى VORQN LABS LLC، وهي تؤكد استلامها خلال يومي عمل وتقرر خلال 10 أيام عمل.",
+  },
+  {
+    en: "For a defect in a VTEK film we take the claim to VTEK. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM, once VTEK's own period has ended, ABK handles the claim itself until the film warranty ends.",
+    ar: "وفي حال عيب في فيلم VTEK نرفع المطالبة إلى VTEK. تبدأ شروط VTEK كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. وبعد انتهاء مدة VTEK لفيلمي MATTE وPRISM، تتولى ABK المطالبة بنفسها حتى نهاية مدة ضمان الفيلم.",
   },
 ];
 
 /** Who fits the car — the claims ABK can stand behind without naming the centre. */
 export const INSTALLER_POINTS: LocalizedText[] = [
   {
-    en: "A VTEK-authorised installer in Doha, booked and managed by ABK. VTEK's warranty only covers film professionally installed by authorised installers, so that is the only kind of fitting we sell.",
-    ar: "مُركّب معتمد من VTEK في الدوحة تحجزه وتديره ABK. لا يشمل ضمان VTEK إلا الفيلم المركّب باحتراف لدى مُركّبين معتمدين، ولذلك هذا هو النوع الوحيد من التركيب الذي نبيعه.",
+    en: "A partner centre in Doha, booked and managed by ABK: approved by VORQN LABS for VORQN films and authorised by VTEK for VTEK films. Both brands' warranties need an approved installer, so that is the only kind of fitting we sell.",
+    ar: "مركز شريك في الدوحة تحجزه وتديره ABK، معتمد من VORQN LABS لأفلام VORQN ومن VTEK لأفلام VTEK. ويشترط ضمان العلامتين التركيب لدى مُركّب معتمد، ولذلك هذا هو النوع الوحيد من التركيب الذي نبيعه.",
   },
   {
-    en: "The installer's details are recorded on your VTEK e-warranty, so you can see who fitted the film.",
-    ar: "تُسجَّل بيانات المُركّب في ضمان VTEK الإلكتروني الخاص بك، فتعرف من ركّب الفيلم.",
+    en: "VORQN film: the job is registered with VORQN LABS and you get a record of it. VTEK film: the installer's details are recorded on your VTEK e-warranty, so you can see who fitted it.",
+    ar: "فيلم VORQN: يُسجَّل التركيب لدى VORQN LABS وتحصل على سجل به. فيلم VTEK: تُسجَّل بيانات المُركّب في ضمان VTEK الإلكتروني الخاص بك، فتعرف من ركّب الفيلم.",
   },
   {
     en: "Photos of the car at drop-off, an ABK inspection of the finish at handover, and your warranty registered before the car leaves.",

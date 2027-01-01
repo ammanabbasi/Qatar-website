@@ -136,15 +136,15 @@ function Showroom({ locale }: Props) {
           </h2>
           <p className={styles.brands}>
             {ar ? "نحن موزّع معتمد في قطر لعلامات " : "ABK is an authorised distributor in Qatar for "}
+            <Link href="/b2c/brands/vorqn">VORQN LABS</Link>
+            {ar ? " و" : ", "}
             <Link href="/b2c/brands/vtek">VTEK</Link>
             {ar ? " و" : ", "}
             <Link href="/b2c/brands/autotriz">Autotriz</Link>
             {ar ? " و" : " and "}
             <Link href="/b2c/brands/briller">Briller</Link>
             {ar ? "، ومورّد معتمد لمنتجات " : ", and an authorised supplier of "}
-            <Link href="/b2c/brands/grizzly">Grizzly</Link>.{" "}
-            <Link href="/b2c/brands/vorqn">VORQN LABS</Link>
-            {ar ? " قريباً." : " films are coming soon."}
+            <Link href="/b2c/brands/grizzly">Grizzly</Link>.
           </p>
           <div className="mt-4 grid gap-2 text-footnote text-white/85">
             <p className="flex items-start gap-2.5">

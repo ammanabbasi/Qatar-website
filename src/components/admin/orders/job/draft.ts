@@ -5,7 +5,8 @@ import { parseAmount } from "@/components/admin/format";
 import { parseCount } from "@/components/admin/ui";
 
 export type SavedCar = { id: number; plate: string | null; make: string | null; model: string | null; year: number | null; colour: string | null };
-export type PpfPrice = { film: string; coverage: string; body: string; price_dh: number };
+/** Today's price, and the one without the launch offer. */
+export type PpfPrice = { film: string; coverage: string; body: string; price_dh: number; regular_dh: number };
 
 export type CarDraft = { carId: number | null; plate: string; make: string; model: string; year: string; colour: string };
 export type Draft = CarDraft & {

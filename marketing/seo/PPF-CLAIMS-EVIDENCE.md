@@ -27,6 +27,24 @@ commitment ABK makes in its own booking terms. Everything else was removed (sect
 | Installed prices | `src/data/ppfInstall.ts` (owner-confirmed, updated 2026-10-04) | Owner data |
 | Published competitor prices | `src/data/ppfMarket.ts` (provider-published statements only, read 2026-10-20) | Sourced |
 
+### VORQN ARMOR and ARMOR X, the films recommended since 31 December 2026
+
+Read on vorqnlabs.com on 31 December 2026 (product pages and `/warranty`, English and Arabic).
+
+| Claim on the page | Evidence | Status |
+|---|---|---|
+| Clear gloss that keeps the paint's own look; light swirl marks fade with warmth; repels water, resists yellowing; shields against stone chips, scratches and stains | ARMOR product page | Verified (paraphrased) |
+| ARMOR X is VORQN's flagship and highest grade of clear film | ARMOR X product page | Verified. Said of VORQN's own range only, never against VTEK. |
+| Elongation at least 295% (ARMOR) and 340% (ARMOR X); 7.5 mil; QUV 2,000 hours, delta under 1.5; roll 1.52 × 15 m | Product pages, "product data supplied to VORQN LABS" | Verified |
+| TPU | Product pages | Verified. ABK's pages used to name the resin makers ("Covestro", "Lubrizol"); VORQN's pages do not, so the names were removed. |
+| Written film warranty of 8 (ARMOR) and 10 years (ARMOR X), backed by VORQN LABS LLC; what it covers and excludes; not transferable; claims confirmed in 2 business days and decided in 10 | vorqnlabs.com/warranty | Verified |
+| Launch offer: 20% off the regular price for bookings made by 28 February 2027, Doha time | `LAUNCH_OFFER` in `src/data/ppfInstall.ts` (owner, 31 December 2026). It ends by itself everywhere. | ABK's own offer |
+| In stock, and fitted at a VORQN-approved partner centre in Doha | Owner, 31 December 2026 | ABK's own statement |
+
+No claim that VORQN is better than VTEK or the best in Qatar (owner, 31 December 2026). The page shows the
+warranty years of both brands side by side, and says that VORQN's warranty stays with the first owner while
+VTEK's can pass on. "Authorised installer" and the e-warranty check are said of VTEK films only.
+
 ## 2. How to refresh
 
 Open each URL, compare it with the copy, then bump `EVIDENCE_CHECKED_AT` in `src/data/ppfEvidence.ts` (the page, the

@@ -1,12 +1,13 @@
 /** Products, sizes, prices and photos: what the website shows and what the Sell screen finds. */
 
-import { PPF_PRICE_SEED } from "@/data/ppfPriceSeed";
+import { launchOfferOn, presetPriceList } from "@/data/ppfInstall";
+import { PPF_PRICE_SEED, type PpfPriceRow } from "@/data/ppfPriceSeed";
 import { BRANDS, CATEGORIES, CATEGORY_USES, PRODUCTS, type CategoryKey, type Product } from "@/data/products";
 import type { ProductExtra } from "@/lib/catalogue/from-db";
 import { can, logActivity, need, shopDay, type Ctx } from "../context";
 import { db, tx, type Db } from "../db";
 import { AppError, asObject, bool, int, list, oneOf, optInt, optText, text } from "../input";
-import { formatDh, latinDigits, qarToDh } from "../money";
+import { dhToQar, formatDh, latinDigits, qarToDh } from "../money";
 import { formatStock } from "./ledger";
 import { getPrivate, getSetting, setPrivate } from "./settings";
 
@@ -363,6 +364,13 @@ export async function listPpfPrices(ctx: Ctx) {
   need(ctx, "products");
   const { rows } = await db.query<{ film: string; coverage: string; body: string; price_dh: number }>("SELECT film, coverage, body, price_dh FROM ppf_prices ORDER BY film, coverage, body");
   return rows;
+}
+
+/** What each package costs today in every film we fit, for the job form: VORQN shares VTEK's rows, less its launch offer. */
+export async function listJobPrices(ctx: Ctx) {
+  const rows = (await listPpfPrices(ctx)).map((r) => ({ ...r, priceQar: dhToQar(r.price_dh) }) as PpfPriceRow);
+  return presetPriceList({ rows, launchOffer: launchOfferOn(ctx.now.getTime()) })
+    .map(({ film, coverage, body, priceQar, regularQar }) => ({ film, coverage, body, price_dh: qarToDh(priceQar), regular_dh: qarToDh(regularQar) }));
 }
 
 export async function savePpfPrices(ctx: Ctx, raw: unknown) {

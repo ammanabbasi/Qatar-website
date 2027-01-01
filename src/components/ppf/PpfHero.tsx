@@ -4,15 +4,15 @@ import { Container } from "@/components/ui/Container";
 import { CheckIcon, ChevronIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { Link } from "@/i18n/navigation";
 import { UAE_PPF_PATH } from "@/lib/constants";
-import { listPriceQar, type VehicleBodySelection } from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { DEFAULT_FILM, filmName, isLaunchPrice, quotePpf, type PpfPrices, type VehicleBodySelection } from "@/data/ppfInstall";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatQar } from "@/lib/pricing";
 import { coverageSizes } from "./PpfCoverage";
 import styles from "./PpfHero.module.css";
 
 type Props = {
   locale: "en" | "ar";
-  ppfPrices: PpfPriceRow[];
+  ppfPrices: PpfPrices;
   body: VehicleBodySelection | null;
   vehicle: string;
   children: ReactNode;
@@ -22,8 +22,10 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
   // Null for an unlisted car, or a size the price list has no row for: WhatsApp quotes it.
-  const amount = size === "custom" ? null : listPriceQar(ppfPrices, "pro", "full-body", size);
-  const price = amount === null ? null : formatQar(amount, locale);
+  const price = quotePpf(ppfPrices, { body: size, coverage: "full-body", film: DEFAULT_FILM, parts: [] });
+  const onOffer = isLaunchPrice(price);
+  const offer = OFFER_TEXT[locale];
+  const included = ar ? "يشمل السعر الفيلم والتركيب." : "Film and fitting included.";
 
   return (
     <>
@@ -41,7 +43,7 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
         <Container>
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <bdi dir="ltr">VTEK Weather Armor</bdi>
+              <bdi dir="ltr">VORQN ARMOR<span className="max-sm:hidden"> · ARMOR&nbsp;X</span></bdi>
               <Link
                 href={UAE_PPF_PATH}
                 aria-label={ar ? "تركيب أفلام حماية الطلاء في الإمارات" : "PPF installation in the UAE"}
@@ -54,19 +56,21 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
             <h1 id="ppf-title" className={styles.title}>
               {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>
-            <p className={styles.sub}>
-              {size === "custom" || price === null ? (
-                ar ? "نؤكد سعر سيارتك عبر واتساب." : "We’ll confirm your car’s price on WhatsApp."
-              ) : body ? (
-                <><bdi>{vehicle || coverageSizes[size][locale]}</bdi> · {ar ? "الهيكل بالكامل بفيلم PRO" : "Full body PRO"} <strong>{price}</strong></>
-              ) : ar ? (
-                <>حماية كاملة لسيارات السيدان من <strong>{price}</strong></>
-              ) : (
-                <>Full body from <strong>{price}</strong> for sedans.</>
-              )}
-              <br />
-              {ar ? "يشمل السعر فيلم VTEK الأصلي والتركيب." : "Genuine VTEK film and fitting included."}
-            </p>
+            {size === "custom" || price.priceQar === null ? (
+              <p className={styles.sub}>{ar ? "نؤكد سعر سيارتك عبر واتساب." : "We’ll confirm your car’s price on WhatsApp."} {included}</p>
+            ) : (
+              <div className={styles.sub}>
+                <p>
+                  {ar ? "الهيكل بالكامل بفيلم" : "Full body in"} <bdi>{filmName(DEFAULT_FILM)[locale]}</bdi>{ar ? "، " : ", "}
+                  <bdi>{vehicle || coverageSizes[size][locale]}</bdi>
+                </p>
+                <p className={styles.price}>
+                  <strong>{formatQar(price.priceQar, locale)}</strong>
+                  {onOffer && <span>{offer.regular(formatQar(price.regularQar!, locale))}</span>}
+                </p>
+                <p>{onOffer && <><b>{offer.badge}</b>{ar ? "، " : ". "}{offer.until}. </>}{included}</p>
+              </div>
+            )}
             {children}
           </div>
         </Container>
@@ -74,8 +78,8 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
       <div className={styles.proofs}>
         <Container>
           <ul>
-            <li><ShieldCheckIcon />{ar ? "تركيب لدى مركز معتمد من VTEK" : "VTEK-authorised installer"}</li>
-            <li><CheckIcon />{ar ? "ضمان إلكتروني مسجّل" : "Registered e-warranty"}</li>
+            <li><ShieldCheckIcon />{ar ? "ضمان مكتوب للفيلم ٨ أو ١٠ سنوات" : "Written film warranty, 8 or 10 years"}</li>
+            <li><CheckIcon />{ar ? "تركيب لدى مركز معتمد في الدوحة" : "Fitted by an approved centre in Doha"}</li>
             <li><CheckIcon />{ar ? "ضمان تركيب من ABK لمدة ١٢ شهراً" : "12-month ABK fitting guarantee"}</li>
           </ul>
         </Container>

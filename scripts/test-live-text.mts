@@ -6,6 +6,9 @@
  *
  *   npm run test:text
  *
+ * Texts that name the VORQN launch offer are filled twice: as they read while it
+ * is on, and as they read from the moment it ends.
+ *
  * After editing a text on purpose: UPDATE_FIXTURE=1 npm run test:text
  */
 import { createHash } from "node:crypto";
@@ -15,12 +18,15 @@ import assert from "node:assert/strict";
 import * as articles from "../src/data/articles.ts";
 import * as landing from "../src/data/categoriesAndBrands.ts";
 import * as faq from "../src/data/faq.ts";
+import { LAUNCH_OFFER, LAUNCH_OFFER_ENDED_ON, filmOf } from "../src/data/ppfInstall.ts";
 import { PPF_PRICE_SEED } from "../src/data/ppfPriceSeed.ts";
 import { PRODUCTS, type Product } from "../src/data/products.ts";
 import { ON_REQUEST, fillText, type PriceSource } from "../src/lib/catalogue/text.ts";
 import { buildLlms } from "../src/lib/llms.ts";
 
-const CODE: PriceSource = { products: PRODUCTS, ppfPrices: PPF_PRICE_SEED };
+/** While the launch offer is on, and once it has ended. */
+const CODE: PriceSource = { products: PRODUCTS, ppfPrices: { rows: PPF_PRICE_SEED, launchOffer: true } };
+const AFTER: PriceSource = { products: PRODUCTS, ppfPrices: { rows: PPF_PRICE_SEED, launchOffer: false }, ppfPricesUpdated: LAUNCH_OFFER_ENDED_ON };
 const TEXTS = {
   ARTICLES: articles.ARTICLES,
   CATEGORY_LANDING_PAGES: landing.CATEGORY_LANDING_PAGES,
@@ -48,19 +54,24 @@ const priced = [...raw].filter(([, v]) => v.includes("{{"));
 
 const hash = (s: string) => createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
 const FIXTURE = new URL("./fixtures/live-text.json", import.meta.url);
-function hashes() {
-  const llms = buildLlms(CODE);
+function hashesOf(source: PriceSource): Record<string, string> {
+  const llms = buildLlms(source);
   return {
     "llms.txt": hash(llms.llmsTxt),
     "llms-full.txt": hash(llms.llmsFullTxt),
-    ...Object.fromEntries([...filled(CODE)].map(([path, v]) => [path, hash(v)])),
+    ...Object.fromEntries([...filled(source)].map(([path, v]) => [path, hash(v)])),
   };
+}
+/** Every text during the offer, then the ones that read differently after it. */
+function hashes(): Record<string, string> {
+  const during = hashesOf(CODE);
+  return { ...during, ...Object.fromEntries(Object.entries(hashesOf(AFTER)).filter(([path, h]) => during[path] !== h).map(([path, h]) => [`after:${path}`, h])) };
 }
 
 test("with the catalogue in the code, every text reads as it did when typed", () => {
   if (process.env.UPDATE_FIXTURE) writeFileSync(FIXTURE, `${JSON.stringify(hashes(), null, 0).replace(/","/g, '",\n"')}\n`);
   const expected: Record<string, string> = JSON.parse(readFileSync(FIXTURE, "utf8"));
-  const actual: Record<string, string> = hashes();
+  const actual = hashes();
   const changed = [...new Set([...Object.keys(expected), ...Object.keys(actual)])].filter((k) => expected[k] !== actual[k]);
   assert.deepEqual(changed, []);
 });
@@ -71,12 +82,30 @@ test("every slug and PPF row a text asks for exists", () => {
   for (const [path, text] of priced) {
     for (const [, kind, ref] of text.matchAll(/\{\{(\w+):([\w.,-]+)/g)) {
       if (kind === "ppfdate") continue;
-      if (kind === "ppf" || kind === "ppfnum") {
-        const [film, coverage, body] = ref.split(".");
-        assert.ok(PPF_PRICE_SEED.some((r) => r.film === film && r.coverage === coverage && (!body || r.body === body)), `${path}: ${ref}`);
+      if (kind.startsWith("ppf")) {
+        const [name, coverage, body] = ref.split(".");
+        const film = filmOf(name);
+        assert.ok(film, `${path}: ${ref}`);
+        if (kind !== "ppfpanels") assert.ok(PPF_PRICE_SEED.some((r) => r.film === (film.pricedAs ?? film.key) && r.coverage === coverage && (!body || r.body === body)), `${path}: ${ref}`);
       } else for (const slug of ref.split(",")) assert.ok(slugs.has(slug), `${path}: ${slug}`);
     }
   }
+});
+
+test("the launch offer is named, with its date, while it is on and nowhere once it has ended", () => {
+  const OFFER = /launch (price|offer)|الإطلاق|February 2027|فبراير/i;
+  const during = [...filled(CODE)].filter(([, v]) => OFFER.test(v));
+  assert.ok(during.some(([path]) => path.endsWith("/en")) && during.some(([path]) => path.endsWith("/ar")));
+  for (const [path, v] of filled(AFTER)) assert.doesNotMatch(v, OFFER, path);
+  const llms = { during: buildLlms(CODE), after: buildLlms(AFTER) };
+  for (const file of ["llmsTxt", "llmsFullTxt"] as const) {
+    assert.ok(llms.during[file].includes(LAUNCH_OFFER.lastDayPlain.en), file);
+    assert.ok(llms.during[file].includes("3,199") && llms.after[file].includes("3,999"), file);
+    assert.doesNotMatch(llms.after[file], /launch (offer|price)|February 2027|3,199|3,839/i, file);
+  }
+  // A launch price never stands in a text that is read after the offer: only the ones ARMOR and ARMOR X have during it.
+  const launchOnly = /(?<![\d,.])(719|839|959|1,279|1,519|1,759|3,199|3,839|4,399|879|1,119|1,839|2,079|4,559|5,199)(?![\d,])/;
+  for (const [path, v] of filled(AFTER)) assert.doesNotMatch(v, launchOnly, path);
 });
 
 /** Every price and former price moved up by 7. */
@@ -88,7 +117,7 @@ function raised(): PriceSource {
   });
   return {
     products: PRODUCTS.map((p): Product => ({ ...up(p), ...(p.variants ? { variants: p.variants.map(up) } : {}) })),
-    ppfPrices: PPF_PRICE_SEED.map((r) => ({ ...r, priceQar: r.priceQar + 7 })),
+    ppfPrices: { rows: PPF_PRICE_SEED.map((r) => ({ ...r, priceQar: r.priceQar + 7 })), launchOffer: true },
     ppfPricesUpdated: "2027-03-05",
   };
 }
@@ -96,7 +125,9 @@ function raised(): PriceSource {
 test("a changed price changes the text in both languages", () => {
   const before = filled(CODE);
   const after = filled(raised());
-  for (const [path] of priced) assert.notEqual(after.get(path), before.get(path), path);
+  // The smallest panel job has its own minimum, which a small change in the list doesn't move.
+  const moves = (text: string) => /\{\{(?!ppfpanels|launch|after|\/)/.test(text);
+  for (const [path, text] of priced) if (moves(text)) assert.notEqual(after.get(path), before.get(path), path);
   assert.ok(priced.some(([path]) => path.endsWith("/en")) && priced.some(([path]) => path.endsWith("/ar")));
 
   const source = raised();
@@ -104,14 +135,18 @@ test("a changed price changes the text in both languages", () => {
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax}}" }, source).ar, "٥٢ ر.ق");
   assert.equal(fillText({ ar: "{{price:insta-finish-spray-wax|latn}}" }, source).ar, "52 ر.ق");
   assert.equal(fillText("{{ppf:pro.front-end}} / {{ppfnum:pro.full-body.suv}}", source), "QAR 906 / 4,806");
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}", source), "QAR 724 / QAR 906 / QAR 400");
+  assert.equal(fillText({ ar: "{{ppf:armor-x.full-body.sedan}}{{launch}} حتى {{/launch}}{{after}} بعد {{/after}}" }, source).ar, "٣٬٨٤٤ ر.ق حتى ");
+  const ended: PriceSource = { ...source, ppfPrices: { ...source.ppfPrices, launchOffer: false } };
+  assert.equal(fillText("{{ppf:armor.front-end}} / {{ppfregular:armor.front-end}} / {{ppfpanels:armor}}{{launch}} now{{/launch}}{{after}} later{{/after}}", ended), "QAR 906 / QAR 906 / QAR 500 later");
   assert.equal(fillText("{{ppfdate:month}}", source), "March 2027");
   assert.equal(fillText({ ar: "{{range:autotriz-revo-ceramic-coating,autotriz-3d-matrix-ultra|latn|sep= إلى |unit=ريالاً}}" }, source).ar, "257 إلى 287 ريالاً");
   assert.equal(fillText("{{min:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{max:autotriz-heavy-cut-901,autotriz-power-cut-701}} {{num:getsun-tire-shine}}", source), "QAR 137 QAR 287 22");
 });
 
 test("no token is left, and a missing price reads as price on request", () => {
-  const nothing: PriceSource = { products: [], ppfPrices: [] };
-  for (const source of [CODE, raised(), nothing]) {
+  const nothing: PriceSource = { products: [], ppfPrices: { rows: [], launchOffer: true } };
+  for (const source of [CODE, AFTER, raised(), nothing]) {
     for (const [path, text] of filled(source)) assert.doesNotMatch(text, /\{\{|\}\}|Infinity|NaN|undefined|\bnull\b/, path);
   }
   assert.equal(fillText("{{price:gone}}", CODE), ON_REQUEST.en);

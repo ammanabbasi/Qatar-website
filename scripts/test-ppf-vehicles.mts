@@ -69,7 +69,8 @@ test("booking edits only reprice a complete make and model", () => {
   assert.equal(matchFullQatarCar("", "Land Cruiser"), null);
 });
 
-const LARGE_SUV_FULL_BODY = quotePpf(PPF_PRICE_SEED, { body: "large-suv", coverage: "full-body", parts: [], film: "pro" }).priceQar;
+const PRICES = { rows: PPF_PRICE_SEED, launchOffer: true };
+const LARGE_SUV_FULL_BODY = quotePpf(PRICES, { body: "large-suv", coverage: "full-body", parts: [], film: "pro" }).priceQar;
 
 test("sports cars cost the same as a large SUV, however the car is entered", () => {
   for (const [make, model] of [
@@ -80,7 +81,7 @@ test("sports cars cost the same as a large SUV, however the car is entered", () 
   ]) {
     const typed = matchFullQatarCar(make, model);
     assert.equal(typed?.sports, true, make + " " + model);
-    assert.equal(quotePpf(PPF_PRICE_SEED, { body: typed!.body, coverage: "full-body", parts: [], film: "pro" }).priceQar, LARGE_SUV_FULL_BODY);
+    assert.equal(quotePpf(PRICES, { body: typed!.body, coverage: "full-body", parts: [], film: "pro" }).priceQar, LARGE_SUV_FULL_BODY);
   }
   for (const query of ["911", "porsche 911", "cayman", "corvette", "c8", "كورفيت", "mustang", "GTR", "R8", "supra"]) {
     assert.equal(matchQatarCar(query)?.sports, true, query);

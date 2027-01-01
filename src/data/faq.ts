@@ -15,8 +15,8 @@
  */
 
 import {
-  CUSTOM_MINIMUM_QAR,
   FILMS,
+  LAUNCH_OFFER,
   PPF_ONLINE_DISCOUNT_PERCENT,
   ULTIMATE_WARRANTY_YEARS,
 } from "./ppfInstall";
@@ -57,8 +57,8 @@ export const FAQ: FaqEntry[] = [
       ar: "ما مدة عمر فيلم حماية الطلاء PPF؟",
     },
     a: {
-      en: "Installed VTEK Weather Armor films carry 8–12 year warranties depending on the film grade (with ULTIMATE carrying 15 years by special roll order), under normal use and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.",
-      ar: "تأتي أفلام VTEK Weather Armor المركَّبة بضمان من 8 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول) في الاستخدام الطبيعي مع العناية المناسبة. وتعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.",
+      en: `VORQN ARMOR carries an ${film("armor").warrantyYears}-year written film warranty and ARMOR X a ${film("armor-x").warrantyYears}-year one. Installed VTEK Weather Armor films carry 8–12 year warranties depending on the film grade (with ULTIMATE carrying 15 years by special roll order), under normal use and care. The self-healing top-coat regenerates light scratches with heat from the sun or warm water.`,
+      ar: `يأتي فيلم VORQN ARMOR بضمان مكتوب مدته ${film("armor").warrantyYears} سنوات، وفيلم ARMOR X بضمان مدته ${film("armor-x").warrantyYears} سنوات. وتأتي أفلام VTEK Weather Armor المركَّبة بضمان من 8 إلى 12 سنة حسب فئة الفيلم (ويحمل ULTIMATE ضمان 15 سنة بالطلب الخاص للرول) في الاستخدام الطبيعي مع العناية المناسبة. وتعيد طبقة الإصلاح الذاتي ترميم الخدوش الخفيفة بحرارة الشمس أو الماء الدافئ.`,
     },
   },
   {
@@ -119,8 +119,8 @@ export const FAQ: FaqEntry[] = [
       ar: "كم تبلغ تكلفة فيلم حماية الطلاء في قطر؟",
     },
     a: {
-      en: `Installed VTEK PPF from ABK starts at {{ppf:pro.front-end}} for a partial front kit, {{ppf:pro.full-front}} for a full front and {{ppf:pro.full-body}} for a full body, depending on car size and film. Film by the roll is quoted on WhatsApp.`,
-      ar: `يبدأ تركيب فيلم VTEK من ABK من {{ppf:pro.front-end}} للواجهة الجزئية، و{{ppf:pro.full-front}} للواجهة الكاملة، و{{ppf:pro.full-body}} للهيكل بالكامل، حسب حجم السيارة ونوع الفيلم. أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
+      en: `Installed VORQN ARMOR from ABK starts at {{ppf:armor.front-end}} for a partial front kit, {{ppf:armor.full-front}} for a full front and {{ppf:armor.full-body}} for a full body, depending on car size.{{launch}} These are launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}. VTEK Weather Armor PRO starts at {{ppf:pro.front-end}}, {{ppf:pro.full-front}} and {{ppf:pro.full-body}}.{{/launch}}{{after}} VTEK Weather Armor PRO costs the same.{{/after}} Film by the roll is quoted on WhatsApp.`,
+      ar: `يبدأ تركيب فيلم VORQN ARMOR من ABK من {{ppf:armor.front-end}} للواجهة الجزئية، و{{ppf:armor.full-front}} للواجهة الكاملة، و{{ppf:armor.full-body}} للهيكل بالكامل، حسب حجم السيارة.{{launch}} وهذه أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}. ويبدأ فيلم VTEK Weather Armor PRO من {{ppf:pro.front-end}} و{{ppf:pro.full-front}} و{{ppf:pro.full-body}}.{{/launch}}{{after}} وفيلم VTEK Weather Armor PRO بالسعر نفسه.{{/after}} أما الفيلم بالرول فيُسعَّر عبر واتساب.`,
     },
   },
   {
@@ -286,9 +286,10 @@ export const FAQ: FaqEntry[] = [
  * appears on two pages.
  *
  * Every factual statement here is either ABK's own policy (src/app/[locale]/terms)
- * or something VTEK publishes (vtekfilms.com/warranty, /faq, the NFC e-warranty
- * portal) — see src/data/ppfEvidence.ts. No thickness, polymer, heat-rating or
- * "official/exclusive" claims: VTEK's pages do not support them.
+ * or something VORQN publishes (vorqnlabs.com/en/warranty and its film pages) or
+ * VTEK does (vtekfilms.com/warranty, /faq, the NFC e-warranty portal) — see
+ * src/data/ppfEvidence.ts. No thickness, polymer, heat-rating or
+ * "official/exclusive" claims about VTEK: its pages do not support them.
  */
 export const PPF_BOOKING_FAQ: FaqEntry[] = [
   {
@@ -340,8 +341,8 @@ export const PPF_BOOKING_FAQ: FaqEntry[] = [
       ar: "متى يمكنني غسيل سيارتي بعد تركيب فيلم الحماية في الدوحة؟",
     },
     a: {
-      en: "VTEK says to wait about 7 days before an automatic car wash or pressure washing so the film dries completely, and to keep the pressure jet away from the film edges. Use ordinary car shampoo or detail spray, and avoid wax and sealants on the film. VTEK recommends a PPF-specific coating, such as Autotriz PPF & Vinyl Wrap Coating, once a year.",
-      ar: "تنصح VTEK بالانتظار نحو 7 أيام قبل الغسيل الآلي أو الغسيل بالضغط العالي ليجف الفيلم تماماً، مع إبعاد فوهة الضغط عن حواف الفيلم. استخدم شامبو السيارات العادي أو بخاخ التنظيف، وتجنّب الشمع والسيلانت على الفيلم. وتوصي VTEK بطبقة مخصصة لأفلام PPF مثل Autotriz PPF & Vinyl Wrap Coating مرة في السنة.",
+      en: "Wait seven days. After that, VORQN says to hand wash with a mild car shampoo and a clean microfibre mitt, and never to aim a pressure washer at the film's edges. VTEK says to wait about 7 days before an automatic car wash or pressure washing so the film dries completely, and to keep the jet away from the film edges. On VTEK film use ordinary car shampoo or detail spray and avoid wax and sealants. VTEK recommends a PPF-specific coating, such as Autotriz PPF & Vinyl Wrap Coating, once a year.",
+      ar: "انتظر سبعة أيام. بعدها توصي VORQN بالغسيل اليدوي بشامبو سيارات خفيف وقفاز مايكروفايبر نظيف، مع عدم توجيه جهاز الضغط العالي إلى حواف الفيلم. وتنصح VTEK بالانتظار نحو 7 أيام قبل الغسيل الآلي أو الغسيل بالضغط العالي ليجف الفيلم تماماً، مع إبعاد فوهة الضغط عن حواف الفيلم. ومع أفلام VTEK استخدم شامبو السيارات العادي أو بخاخ التنظيف، وتجنّب الشمع والسيلانت. وتوصي VTEK بطبقة مخصصة لأفلام PPF مثل Autotriz PPF & Vinyl Wrap Coating مرة في السنة.",
     },
   },
 ];
@@ -353,8 +354,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "كم تكلفة تركيب PPF في قطر، وهل يمكن تركيب الهيكل بالكامل بأقل من 5,000 ريال؟",
     },
     a: {
-      en: `At ABK in Doha, installed VTEK Weather Armor PRO costs {{ppf:pro.full-body.sedan}} for a full body on a sedan or coupe, {{ppf:pro.full-body.suv}} on a mid-size SUV or crossover and {{ppf:pro.full-body.large-suv}} on a large SUV or sports car (Land Cruiser, Patrol, Porsche 911, Corvette). A full front starts at {{ppf:pro.full-front.sedan}} and a partial front at {{ppf:pro.front-end.sedan}}. Prices include the film, the fitting, the ${film("pro").warrantyYears}-year VTEK film warranty and ABK's 12-month fitting guarantee. PRO PLUS and MATTE cost more and PRISM colour change is priced per car; every price is in the table on this page.`,
-      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VTEK Weather Armor PRO للهيكل بالكامل {{ppf:pro.full-body.sedan}} للسيدان والكوبيه و{{ppf:pro.full-body.suv}} لسيارات SUV المتوسطة والكروس أوفر و{{ppf:pro.full-body.large-suv}} لسيارات SUV الكبيرة والسيارات الرياضية (لاندكروزر، باترول، بورش 911، كورفيت). تبدأ الواجهة الكاملة من {{ppf:pro.full-front.sedan}} والواجهة الجزئية من {{ppf:pro.front-end.sedan}}. تشمل الأسعار الفيلم والتركيب وضمان VTEK للفيلم لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. يُسعَّر PRO PLUS وMATTE بسعر أعلى، ويُسعَّر PRISM لتغيير اللون لكل سيارة؛ وكل الأسعار في الجدول بهذه الصفحة.`,
+      en: `At ABK in Doha, installed VORQN ARMOR costs {{ppf:armor.full-body.sedan}} for a full body on a sedan or coupe, {{ppf:armor.full-body.suv}} on a mid-size SUV or crossover and {{ppf:armor.full-body.large-suv}} on a large SUV or sports car (Land Cruiser, Patrol, Porsche 911, Corvette). A full front starts at {{ppf:armor.full-front.sedan}} and a partial front at {{ppf:armor.front-end.sedan}}. {{launch}}These are launch prices, ${LAUNCH_OFFER.percent}% below the regular price, for bookings made by ${LAUNCH_OFFER.lastDayText.en}. {{/launch}}Prices include the film, the fitting, the ${film("armor").warrantyYears}-year VORQN film warranty and ABK's 12-month fitting guarantee. ARMOR X and the VTEK films are in the price tables on this page, and PRISM colour change is priced per car.`,
+      ar: `في ABK بالدوحة، يبلغ سعر تركيب فيلم VORQN ARMOR للهيكل بالكامل {{ppf:armor.full-body.sedan}} للسيدان والكوبيه و{{ppf:armor.full-body.suv}} لسيارات SUV المتوسطة والكروس أوفر و{{ppf:armor.full-body.large-suv}} لسيارات SUV الكبيرة والسيارات الرياضية (لاندكروزر، باترول، بورش 911، كورفيت). تبدأ الواجهة الكاملة من {{ppf:armor.full-front.sedan}} والواجهة الجزئية من {{ppf:armor.front-end.sedan}}. {{launch}}وهذه أسعار الإطلاق، أقل من السعر المعتاد بنسبة ${pct(LAUNCH_OFFER.percent, "ar")}، للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}. {{/launch}}تشمل الأسعار الفيلم والتركيب وضمان VORQN للفيلم لمدة ${yearsPhrase(film("armor").warrantyYears, "ar")} وضمان تركيب من ABK لمدة 12 شهراً. وأسعار ARMOR X وأفلام VTEK في جداول الأسعار بهذه الصفحة، ويُسعَّر PRISM لتغيير اللون لكل سيارة.`,
     },
   },
   {
@@ -363,8 +364,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "من يقوم بتركيب الفيلم؟",
     },
     a: {
-      en: "A VTEK-authorised installer in Doha, booked and managed by ABK. VTEK's warranty only covers film professionally installed by authorised installers. ABK supplies the genuine film, confirms your slot, photographs the car at drop-off, inspects the finish at handover and stays your single point of contact. The installer's details are recorded on your VTEK e-warranty.",
-      ar: "مُركّب معتمد من VTEK في الدوحة، تحجزه وتديره ABK. لا يشمل ضمان VTEK إلا الفيلم المركّب باحتراف لدى مُركّبين معتمدين. توفّر ABK الفيلم الأصلي وتؤكد موعدك وتصوّر السيارة عند التسليم وتفحص النتيجة عند الاستلام النهائي وتبقى جهة التواصل الوحيدة معك. وتُسجَّل بيانات المُركّب في ضمان VTEK الإلكتروني الخاص بك.",
+      en: "An approved installer in Doha, booked and managed by ABK: VORQN-approved for VORQN films, VTEK-authorised for VTEK films. Each brand's warranty only covers film fitted by its approved installers. ABK supplies the genuine film, confirms your slot, photographs the car at drop-off, inspects the finish at handover and stays your single point of contact. On VORQN film the installer registers the job and gives you a record. On VTEK film the installer's details are recorded on your e-warranty.",
+      ar: "مُركّب معتمد في الدوحة تحجزه وتديره ABK: معتمد من VORQN لأفلام VORQN، ومعتمد من VTEK لأفلام VTEK. ولا يشمل ضمان كل علامة إلا الفيلم المركّب لدى مُركّبيها المعتمدين. توفّر ABK الفيلم الأصلي وتؤكد موعدك وتصوّر السيارة عند التسليم وتفحص النتيجة عند الاستلام النهائي وتبقى جهة التواصل الوحيدة معك. ومع فيلم VORQN يسجّل المُركّب التركيب ويعطيك سجلاً به، ومع فيلم VTEK تُسجَّل بيانات المُركّب في ضمانك الإلكتروني.",
     },
   },
   {
@@ -373,18 +374,18 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "كيف أتأكد أن الفيلم أصلي وأن التركيب يتم بشكل صحيح؟",
     },
     a: {
-      en: "Check it in VTEK's own system. Every job is registered on VTEK's NFC e-Warranty, and on nfc.vtekfilms.com/verify you enter your plate number and phone number to see the product installed, the installation date, the installer's details and the warranty terms. VTEK's own contact page also lists our Mesaimeer showroom as its Qatar contact. ABK supplies the film from its own stock, photographs the car at drop-off and inspects the finish before handover.",
-      ar: "تحقق منه في نظام VTEK نفسه. يُسجَّل كل عمل في الضمان الإلكتروني NFC لدى VTEK، وعلى nfc.vtekfilms.com/verify تدخل رقم لوحة سيارتك ورقم هاتفك لترى المنتج المركّب وتاريخ التركيب وبيانات المُركّب وشروط الضمان. كما تُدرج صفحة التواصل لدى VTEK معرضنا في مسيمير كجهة التواصل الخاصة بها في قطر. وتوفّر ABK الفيلم من مخزونها، وتصوّر السيارة عند التسليم وتفحص النتيجة قبل التسليم النهائي.",
+      en: "The film's brand has a record of your job. On VORQN film, the approved installer registers the installation with VORQN LABS and gives you a record. On VTEK film, the job is registered on VTEK's NFC e-Warranty: on nfc.vtekfilms.com/verify you enter your plate number and phone number to see the product installed, the installation date, the installer's details and the warranty terms. VTEK's own contact page also lists our Mesaimeer showroom as its Qatar contact. ABK supplies the film from its own stock, photographs the car at drop-off and inspects the finish before handover.",
+      ar: "لدى علامة الفيلم سجل بعمل سيارتك. مع فيلم VORQN يسجّل المُركّب المعتمد التركيب لدى VORQN LABS ويعطيك سجلاً به. ومع فيلم VTEK يُسجَّل العمل في الضمان الإلكتروني NFC لدى VTEK: على nfc.vtekfilms.com/verify تدخل رقم لوحة سيارتك ورقم هاتفك لترى المنتج المركّب وتاريخ التركيب وبيانات المُركّب وشروط الضمان. كما تُدرج صفحة التواصل لدى VTEK معرضنا في مسيمير كجهة التواصل الخاصة بها في قطر. وتوفّر ABK الفيلم من مخزونها، وتصوّر السيارة عند التسليم وتفحص النتيجة قبل التسليم النهائي.",
     },
   },
   {
     q: {
-      en: "Which VTEK film should I choose?",
-      ar: "أي فيلم من VTEK أختار؟",
+      en: "Which film should I choose?",
+      ar: "أي فيلم أختار؟",
     },
     a: {
-      en: `Weather Armor PRO suits most daily drivers: gloss finish, ${film("pro").warrantyYears}-year VTEK warranty, full body from {{ppf:pro.full-body.sedan}}. PRO PLUS is another gloss option (${film("pro-plus").warrantyYears}-year VTEK warranty) from {{ppf:pro-plus.full-body.sedan}}. MATTE gives a satin finish (${film("matte").warrantyYears}-year warranty) from {{ppf:matte.full-body.sedan}}, and PRISM changes the colour (${film("prism").warrantyYears}-year warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${ULTIMATE_WARRANTY_YEARS}-year warranty, is available by special roll order.`,
-      ar: `يناسب Weather Armor PRO معظم السيارات اليومية: لمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من {{ppf:pro.full-body.sedan}}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من {{ppf:pro-plus.full-body.sedan}}. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من {{ppf:matte.full-body.sedan}}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
+      en: `We recommend VORQN ARMOR for most daily drivers: clear gloss, ${film("armor").warrantyYears}-year film warranty, full body from {{ppf:armor.full-body.sedan}}. ARMOR X is VORQN's highest grade of clear film, with a ${film("armor-x").warrantyYears}-year warranty, from {{ppf:armor-x.full-body.sedan}}. {{launch}}Both are launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}. {{/launch}}If you prefer VTEK, Weather Armor PRO has a gloss finish and a ${film("pro").warrantyYears}-year VTEK warranty, full body from {{ppf:pro.full-body.sedan}}. PRO PLUS is another gloss option (${film("pro-plus").warrantyYears}-year VTEK warranty) from {{ppf:pro-plus.full-body.sedan}}. MATTE gives a satin finish (${film("matte").warrantyYears}-year warranty) from {{ppf:matte.full-body.sedan}}, and PRISM changes the colour (${film("prism").warrantyYears}-year warranty) and is priced per car. ULTIMATE, VTEK's flagship gloss film with a ${ULTIMATE_WARRANTY_YEARS}-year warranty, is available by special roll order.`,
+      ar: `ننصح بفيلم VORQN ARMOR لمعظم السيارات اليومية: لمعان شفاف وضمان للفيلم لمدة ${yearsPhrase(film("armor").warrantyYears, "ar")} والهيكل بالكامل من {{ppf:armor.full-body.sedan}}. أما ARMOR X فهو أعلى درجة في أفلام VORQN الشفافة، بضمان ${yearsPhrase(film("armor-x").warrantyYears, "ar")}، من {{ppf:armor-x.full-body.sedan}}. {{launch}}وهذه أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}. {{/launch}}وإن كنت تفضّل VTEK، فيأتي Weather Armor PRO بلمعان عالٍ وضمان VTEK لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")} والهيكل بالكامل من {{ppf:pro.full-body.sedan}}. أما PRO PLUS فهو خيار لامع آخر (ضمان VTEK ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}) من {{ppf:pro-plus.full-body.sedan}}. ويمنح MATTE لمسة ساتان (ضمان ${yearsPhrase(film("matte").warrantyYears, "ar")}) من {{ppf:matte.full-body.sedan}}، بينما يغيّر PRISM لون السيارة (ضمان ${yearsPhrase(film("prism").warrantyYears, "ar")}) ويُسعَّر لكل سيارة. ويتوفر ULTIMATE، فيلم VTEK الرائد اللامع بضمان ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")}، بالطلب الخاص للرول.`,
     },
   },
   {
@@ -393,8 +394,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل تكفي الواجهة الكاملة أم أختار الهيكل بالكامل؟",
     },
     a: {
-      en: `A full front covers the panels that take stone chips on Qatar's highways — bonnet, front bumper, fenders, mirrors and headlights — from {{ppf:pro.full-front.sedan}} on a sedan. A full body (from {{ppf:pro.full-body.sedan}}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls, and suits a new or high-value car you plan to keep.`,
-      ar: `تغطي الواجهة الكاملة القطع التي تتعرض للحصى على الطرق السريعة في قطر — الكبوت والصدام الأمامي والرفارف والمرايا والمصابيح — بسعر يبدأ من {{ppf:pro.full-front.sedan}} للسيدان. أما الهيكل بالكامل (من {{ppf:pro.full-body.sedan}}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل، وهو الأنسب لسيارة جديدة أو عالية القيمة تنوي الاحتفاظ بها.`,
+      en: `A full front covers the panels that take stone chips on Qatar's highways — bonnet, front bumper, fenders, mirrors and headlights — from {{ppf:armor.full-front.sedan}} on a sedan in VORQN ARMOR. A full body (from {{ppf:armor.full-body.sedan}}) adds the doors, sides, roof and rear against sand abrasion, parking scuffs and wash swirls, and suits a new or high-value car you plan to keep.`,
+      ar: `تغطي الواجهة الكاملة القطع التي تتعرض للحصى على الطرق السريعة في قطر — الكبوت والصدام الأمامي والرفارف والمرايا والمصابيح — بسعر يبدأ من {{ppf:armor.full-front.sedan}} للسيدان بفيلم VORQN ARMOR. أما الهيكل بالكامل (من {{ppf:armor.full-body.sedan}}) فيضيف الأبواب والجوانب والسقف والخلفية لحمايتها من احتكاك الرمل وخدوش المواقف ودوائر الغسيل، وهو الأنسب لسيارة جديدة أو عالية القيمة تنوي الاحتفاظ بها.`,
     },
   },
   {
@@ -403,8 +404,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل يمكنني حماية بعض القطع فقط؟",
     },
     a: {
-      en: `Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The estimate updates as you go, starts at ${qar(CUSTOM_MINIMUM_QAR, "en")} and never exceeds the full-body price for your car; we confirm the final price on WhatsApp.`,
-      ar: `نعم. اختر «اختر القطع» في أداة التسعير وحدّد القطع التي تريدها. يتحدّث السعر التقديري فوراً، ويبدأ من ${qar(CUSTOM_MINIMUM_QAR, "ar")} ولا يتجاوز سعر الهيكل بالكامل لسيارتك، ونؤكد السعر النهائي عبر واتساب.`,
+      en: `Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The estimate updates as you go, starts at {{ppfpanels:armor}} and never exceeds the full-body price for your car; we confirm the final price on WhatsApp.`,
+      ar: `نعم. اختر «اختر القطع» في أداة التسعير وحدّد القطع التي تريدها. يتحدّث السعر التقديري فوراً، ويبدأ من {{ppfpanels:armor}} ولا يتجاوز سعر الهيكل بالكامل لسيارتك، ونؤكد السعر النهائي عبر واتساب.`,
     },
   },
   {
@@ -413,8 +414,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ما الفرق بين ضمان الفيلم وضمان التركيب؟",
     },
     a: {
-      en: `The film warranty covers the film itself against manufacturing defects such as bubbling, cracking, peeling and fading when an authorised installer fits it: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order). Each job is registered on VTEK's e-warranty. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
-      ar: `يغطي ضمان الفيلم الفيلمَ نفسه ضد عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون عندما يركّبه مُركّب معتمد: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول). ويُسجَّل كل عمل في ضمان VTEK الإلكتروني. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
+      en: `The film warranty covers the film itself when an approved installer fits it. On VORQN films (ARMOR ${yearsPhrase(film("armor").warrantyYears, "en")}, ARMOR X ${yearsPhrase(film("armor-x").warrantyYears, "en")}) it covers yellowing, cracking, peeling, bubbling and edges lifting because of the adhesive, for the car's first owner. On VTEK films it covers manufacturing defects such as bubbling, cracking, peeling and fading: PRO ${yearsPhrase(film("pro").warrantyYears, "en")}, PRO PLUS ${yearsPhrase(film("pro-plus").warrantyYears, "en")}, MATTE and PRISM ${yearsPhrase(film("matte").warrantyYears, "en")}, and ULTIMATE ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "en")} (special roll order). Each job is registered with the film's brand. ABK's separate 12-month fitting guarantee covers the installation itself: edge lifting, bubbles or misalignment. It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.`,
+      ar: `يغطي ضمان الفيلم الفيلمَ نفسه عندما يركّبه مُركّب معتمد. في أفلام VORQN (ARMOR لمدة ${yearsPhrase(film("armor").warrantyYears, "ar")} وARMOR X لمدة ${yearsPhrase(film("armor-x").warrantyYears, "ar")}) يغطي الاصفرار والتشقق والتقشّر والفقاعات وارتفاع الحواف بسبب اللاصق، لمالك السيارة الأول. وفي أفلام VTEK يغطي عيوب التصنيع مثل الفقاعات والتشقق والتقشّر وبهتان اللون: PRO لمدة ${yearsPhrase(film("pro").warrantyYears, "ar")}، وPRO PLUS لمدة ${yearsPhrase(film("pro-plus").warrantyYears, "ar")}، وMATTE وPRISM لمدة ${yearsPhrase(film("matte").warrantyYears, "ar")}، وULTIMATE لمدة ${yearsPhrase(ULTIMATE_WARRANTY_YEARS, "ar")} (بالطلب الخاص للرول). ويُسجَّل كل عمل لدى علامة الفيلم. أما ضمان التركيب المنفصل من ABK لمدة 12 شهراً فيغطي التركيب نفسه: ارتفاع الحواف أو الفقاعات أو عدم الاستقامة. ولا يشمل الحوادث أو ضربات الحصى أو الغسيل غير السليم أو الغسيل بالضغط العالي على حواف الفيلم أو الإصلاحات في مكان آخر أو عيوب الطلاء المسجَّلة عند الاستلام.`,
     },
   },
   {
@@ -423,8 +424,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ماذا لو حدثت مشكلة في الفيلم أو التركيب؟",
     },
     a: {
-      en: `Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer. Covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to VTEK. Its terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM fitted through ABK in Doha, VTEK covers the first ${yearsPhrase(VTEK_MATTE_PRISM_YEARS, "en")}. ABK then covers the same film defects for a total of ${yearsPhrase(film("matte").warrantyYears, "en")} from installation. VTEK also says its warranty can be transferred to a new owner with proof of purchase.`,
-      ar: `راسل ABK على واتساب مع صور للمشكلة. نفحصها ونرتّب الإصلاح مع المُركّب. وتُعالج مشكلات التركيب المشمولة خلال أول 12 شهراً دون أي تكلفة. وفي حال عيب في الفيلم نرفع المطالبة إلى VTEK. تبدأ شروطها كل مطالبة بالمُركّب الأصلي، وتقرر VTEK بشكل نهائي ما إذا كان العيب عيب تصنيع. عند تركيب MATTE أو PRISM عبر ABK في الدوحة، تغطي VTEK عيوب الفيلم خلال أول ${yearsPhrase(VTEK_MATTE_PRISM_YEARS, "ar")}. ثم تتولى ABK تغطية العيوب نفسها حتى اكتمال ${yearsPhrase(film("matte").warrantyYears, "ar")} من تاريخ التركيب. كما تذكر VTEK أن ضمانها يمكن نقله إلى مالك جديد مع إثبات الشراء.`,
+      en: `Message ABK on WhatsApp with photos. We inspect it and arrange the repair with the installer. Covered fitting problems in the first 12 months are put right at no cost. For a film defect we take the claim to the film's brand. VORQN LABS confirms a claim within 2 business days and decides within 10 business days of receiving your photos and installation record; if it accepts, an approved installer replaces the film. VTEK's terms start every claim with the original installer, and VTEK makes the final decision on whether it is a manufacturing defect. For MATTE and PRISM fitted through ABK in Doha, VTEK covers the first ${yearsPhrase(VTEK_MATTE_PRISM_YEARS, "en")}. ABK then covers the same film defects for a total of ${yearsPhrase(film("matte").warrantyYears, "en")} from installation. VTEK says its warranty can be transferred to a new owner with proof of purchase; VORQN's stays with the first owner.`,
+      ar: `راسل ABK على واتساب مع صور للمشكلة. نفحصها ونرتّب الإصلاح مع المُركّب. وتُعالج مشكلات التركيب المشمولة خلال أول 12 شهراً دون أي تكلفة. وفي حال عيب في الفيلم نرفع المطالبة إلى علامة الفيلم. تؤكد VORQN LABS استلام المطالبة خلال يومي عمل، وتبتّ فيها خلال 10 أيام عمل من استلام صورك وسجل التركيب، وعند قبولها يستبدل مُركّب معتمد الفيلم. أما VTEK فتبدأ شروطها كل مطالبة بالمُركّب الأصلي، وتقرر بشكل نهائي ما إذا كان العيب عيب تصنيع. عند تركيب MATTE أو PRISM عبر ABK في الدوحة، تغطي VTEK عيوب الفيلم خلال أول ${yearsPhrase(VTEK_MATTE_PRISM_YEARS, "ar")}. ثم تتولى ABK تغطية العيوب نفسها حتى اكتمال ${yearsPhrase(film("matte").warrantyYears, "ar")} من تاريخ التركيب. وتذكر VTEK أن ضمانها يمكن نقله إلى مالك جديد مع إثبات الشراء، أما ضمان VORQN فيبقى للمالك الأول.`,
     },
   },
   {
@@ -453,8 +454,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل يمكن أن يضر فيلم PPF بالطلاء عند إزالته؟",
     },
     a: {
-      en: "VTEK says it is highly unlikely, because factory paint bonds to the panel far more strongly than the film bonds to the paint. It still recommends having the film removed by a professional following its published guidelines, and old film on a car we are fitting is removed first.",
-      ar: "تقول VTEK إن ذلك مستبعد جداً، لأن التصاق الطلاء الأصلي بالقطعة أقوى بكثير من التصاق الفيلم بالطلاء. ومع ذلك توصي بأن يزيل الفيلمَ مختصٌّ وفق إرشاداتها المنشورة، ونزيل أي فيلم قديم على السيارة قبل التركيب.",
+      en: "VTEK says it is highly unlikely, because factory paint bonds to the panel far more strongly than the film bonds to the paint. It still recommends having the film removed by a professional following its published guidelines. VORQN's warranty covers original factory paint lifted by the adhesive, as long as an approved installer removes the film. Old film on a car we are fitting is removed first.",
+      ar: "تقول VTEK إن ذلك مستبعد جداً، لأن التصاق الطلاء الأصلي بالقطعة أقوى بكثير من التصاق الفيلم بالطلاء. ومع ذلك توصي بأن يزيل الفيلمَ مختصٌّ وفق إرشاداتها المنشورة. ويغطي ضمان VORQN طلاء المصنع الأصلي إذا انتزعه اللاصق، بشرط أن يزيل الفيلمَ مُركّب معتمد. ونزيل أي فيلم قديم على السيارة قبل التركيب.",
     },
   },
   {
@@ -463,8 +464,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "ما الفرق بين فيلم TPU الأصلي وأفلام PVC أو TPH الرخيصة؟",
     },
     a: {
-      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VTEK Weather Armor is TPU-based, and it comes with a written 8 to 12-year warranty on installed films (15 years on special-order ULTIMATE rolls). Each job is registered in VTEK's e-warranty system. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
-      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلم VTEK Weather Armor قائم على TPU، ويأتي بضمان مكتوب من 8 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص). ويُسجَّل كل عمل في نظام الضمان الإلكتروني لدى VTEK. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
+      en: "Paint protection film should be made of TPU, thermoplastic polyurethane. VORQN ARMOR and ARMOR X are TPU films with a written warranty of 8 and 10 years. VTEK Weather Armor is TPU-based too, with a written 8 to 12-year warranty on installed films (15 years on special-order ULTIMATE rolls). Each job is registered with the film's brand. Be careful with films sold without a named manufacturer, a stated warranty term or a way to verify the installation, and ask any installer which film they use and where its warranty can be checked.",
+      ar: "ينبغي أن يُصنع فيلم حماية الطلاء من TPU أي البولي يوريثان الحراري. وفيلما VORQN ARMOR وARMOR X من مادة TPU بضمان مكتوب مدته 8 و10 سنوات. وفيلم VTEK Weather Armor قائم على TPU أيضاً، ويأتي بضمان مكتوب من 8 إلى 12 سنة للأفلام المركَّبة (و15 سنة لرولات ULTIMATE بالطلب الخاص). ويُسجَّل كل عمل لدى علامة الفيلم. احذر من الأفلام التي تُباع دون ذكر الشركة المصنّعة أو مدة الضمان أو وسيلة للتحقق من التركيب، واسأل أي مُركّب عن الفيلم الذي يستخدمه وأين يمكن التحقق من ضمانه.",
     },
   },
   {
@@ -473,8 +474,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل يمكنني دمج تركيب PPF مع الطلاء السيراميكي؟",
     },
     a: {
-      en: "Yes, but the order matters. VTEK advises against putting a wax, sealant or ceramic coating on the paint before the film, because it lowers the film's grip on the paint; any coating goes on after installation. On top of the film VTEK recommends only a PPF-specific coating such as Autotriz PPF & Vinyl Wrap Coating, because most nano ceramic coatings are silicone-based and do not bond well to the film.",
-      ar: "نعم، لكن الترتيب مهم. تنصح VTEK بعدم وضع شمع أو سيلانت أو طلاء سيراميك على الطلاء قبل الفيلم لأنه يضعف التصاق الفيلم بالطلاء؛ وأي طبقة حماية تُوضع بعد التركيب. وفوق الفيلم توصي VTEK بطبقة مخصصة لأفلام PPF فقط مثل Autotriz PPF & Vinyl Wrap Coating، لأن معظم طلاءات النانو السيراميك تعتمد على السيليكون ولا تلتصق جيداً بالفيلم.",
+      en: "Yes, but the order matters. VTEK advises against putting a wax, sealant or ceramic coating on the paint before the film, because it lowers the film's grip on the paint; any coating goes on after installation. On top of the film VTEK recommends only a PPF-specific coating such as Autotriz PPF & Vinyl Wrap Coating, because most nano ceramic coatings are silicone-based and do not bond well to the film. On VORQN film ask us first: solvents, harsh chemicals or polishing compound on it end the warranty.",
+      ar: "نعم، لكن الترتيب مهم. تنصح VTEK بعدم وضع شمع أو سيلانت أو طلاء سيراميك على الطلاء قبل الفيلم لأنه يضعف التصاق الفيلم بالطلاء؛ وأي طبقة حماية تُوضع بعد التركيب. وفوق الفيلم توصي VTEK بطبقة مخصصة لأفلام PPF فقط مثل Autotriz PPF & Vinyl Wrap Coating، لأن معظم طلاءات النانو السيراميك تعتمد على السيليكون ولا تلتصق جيداً بالفيلم. أما على فيلم VORQN فاسألنا أولاً، لأن المذيبات أو المواد الكيميائية القاسية أو مركبات التلميع تنهي الضمان.",
     },
   },
   {
@@ -483,8 +484,8 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "أين يتم تركيب فيلم الحماية في الدوحة؟",
     },
     a: {
-      en: "At a VTEK-authorised installer's centre in Doha, chosen by ABK. We confirm the location and drop-off instructions with your appointment slot. It is convenient from Mesaimeer, Al Rayyan, Lusail, West Bay, The Pearl, Al Wakrah and Al Khor.",
-      ar: "لدى مركز مُركّب معتمد من VTEK في الدوحة تختاره ABK. نؤكد الموقع وإرشادات تسليم السيارة مع موعدك. وهو قريب من مسيمير والريان ولوسيل والخليج الغربي واللؤلؤة والوكرة والخور.",
+      en: "At an approved installer's centre in Doha, chosen by ABK. We confirm the location and drop-off instructions with your appointment slot. It is convenient from Mesaimeer, Al Rayyan, Lusail, West Bay, The Pearl, Al Wakrah and Al Khor.",
+      ar: "لدى مركز تركيب معتمد في الدوحة تختاره ABK. نؤكد الموقع وإرشادات تسليم السيارة مع موعدك. وهو قريب من مسيمير والريان ولوسيل والخليج الغربي واللؤلؤة والوكرة والخور.",
     },
   },
   {

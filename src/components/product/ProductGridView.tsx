@@ -9,7 +9,7 @@ import { PpfInstallStrip } from "@/components/ppf/PpfInstallStrip";
 import { formatNumber } from "@/lib/pricing";
 import type { BrandKey, CategoryKey, PackKey, UseKey } from "@/data/products";
 import type { Audience } from "@/lib/whatsapp";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
 
 export type GridFilters = {
   brand: BrandKey | "all";
@@ -47,7 +47,7 @@ type Props = {
   locale: "en" | "ar";
   /** Already filtered. */
   products: CardProduct[];
-  ppfPrices: PpfPriceRow[];
+  ppfPrices: PpfPrices;
   categories: FacetOption<CategoryKey>[];
   /** Empty hides the row: no category chosen, or fewer than two uses to pick from. */
   uses: FacetOption<UseKey>[];

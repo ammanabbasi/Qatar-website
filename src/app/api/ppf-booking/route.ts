@@ -20,10 +20,12 @@ import { after } from "next/server";
 import {
   BODY_TYPES,
   COVERAGES,
-  FILMS,
+  LAUNCH_OFFER,
   PARTS,
+  filmName,
   isCoverage,
   isFilm,
+  isLaunchPrice,
   isPart,
   isVehicleBodySelection,
   makeBookingRef,
@@ -114,9 +116,11 @@ export async function POST(request: Request) {
   if (f.consent !== true) errors.push("consent");
   if (errors.length > 0) return json(422, { ok: false, error: "invalid_fields", fields: errors });
 
-  // Price comes from the live price list, never from the request.
+  // Price comes from the live price list and this server's clock, never from the request:
+  // the launch price can't be booked a second after the offer ends.
   const { ppfPrices } = await getCatalogueNow();
   const quote = quotePpf(ppfPrices, { body, coverage, parts, film });
+  const onOffer = isLaunchPrice(quote);
   const ref = makeBookingRef();
   const locale = f.locale === "ar" ? "ar" : "en";
   const config = newPaymentConfig();
@@ -126,18 +130,18 @@ export async function POST(request: Request) {
   // Paying online now: 5% off the package price (PPF_ONLINE_DISCOUNT_PERCENT).
   const onlineChargeQar = payOnline ? ppfOnlinePriceQar(quote.priceQar!) : null;
 
-  // The page priced the job from the list it was rendered with; if the price
-  // changed since, say so instead of charging a surprise amount. (Paying at
-  // handover charges nothing now: the server's price is booked and shown.)
+  // The page shows the price it was made with. If the job costs more by now (the
+  // launch offer ended, or the list changed), say so and send today's prices, so
+  // the customer sees the new one before booking. A lower price is simply booked
+  // and shown. Paying online charges at once, so there any difference counts.
   // (A page from before the online discount sends the full price: never more
   // than the charge, so it is accepted.)
-  const expected = Number(f.expectedPriceQar);
-  if (
-    payOnline &&
-    f.expectedPriceQar !== undefined &&
-    (!Number.isFinite(expected) || (expected !== onlineChargeQar && expected !== quote.priceQar))
-  ) {
-    return json(409, { ok: false, error: "price_changed", priceQar: onlineChargeQar });
+  const expected = f.expectedPriceQar;
+  const changed = payOnline
+    ? expected !== undefined && expected !== onlineChargeQar && expected !== quote.priceQar
+    : typeof expected === "number" && quote.priceQar !== null && quote.priceQar > expected;
+  if (changed) {
+    return json(409, { ok: false, error: "price_changed", priceQar: onlineChargeQar ?? quote.priceQar, ppfPrices });
   }
 
   const booking = {
@@ -148,6 +152,7 @@ export async function POST(request: Request) {
     parts: coverage === "custom" ? parts : [],
     film,
     priceQar: quote.priceQar ?? "quote",
+    ...(onOffer && { regularPriceQar: quote.regularQar, launchOfferPercent: LAUNCH_OFFER.percent }),
     payment: payOnline ? "online" : "handover",
     make: make || model,
     model: make ? model : "",
@@ -166,9 +171,6 @@ export async function POST(request: Request) {
     utmCampaign: str(f.utmCampaign, MAX.short),
   };
 
-  // isFilm() still accepts the retired "ultimate" key, which quotePpf prices as PRO PLUS.
-  const filmKey = (film as string) === "ultimate" ? "pro-plus" : film;
-  const filmInfo = FILMS.find((x) => x.key === filmKey);
   const order: Order = {
     v: 1,
     id: newOrderId(ref),
@@ -187,7 +189,7 @@ export async function POST(request: Request) {
       coverage,
       coverageLabel: COVERAGES.find((c) => c.key === coverage)?.name ?? { en: coverage, ar: coverage },
       film,
-      filmLabel: filmInfo?.name ?? { en: String(film), ar: String(film) },
+      filmLabel: filmName(film),
       parts:
         coverage === "custom"
           ? PARTS.filter((p) => parts.includes(p.key)).map((p) => p.name)
@@ -197,6 +199,7 @@ export async function POST(request: Request) {
       preferredDate,
       priceQar: quote.priceQar,
       isEstimate: quote.isEstimate,
+      ...(onOffer && { regularPriceQar: quote.regularQar!, launchOfferPercent: LAUNCH_OFFER.percent }),
       ...(onlineChargeQar !== null
         ? { onlineDiscountPercent: PPF_ONLINE_DISCOUNT_PERCENT, onlineDiscountQar: quote.priceQar! - onlineChargeQar }
         : {}),
@@ -250,6 +253,7 @@ export async function POST(request: Request) {
       error: sheet.result === "not_configured" ? "not_configured" : "save_failed",
       ref,
       priceQar: quote.priceQar,
+      regularQar: quote.regularQar,
     });
   }
 
@@ -267,13 +271,14 @@ export async function POST(request: Request) {
       language: locale === "ar" ? "ARB" : "ENG",
       itemName: `ABK PPF installation ${ref}`,
     });
-    return json(200, { ok: true, ref, priceQar: quote.priceQar, payment: "online", sadad });
+    return json(200, { ok: true, ref, priceQar: quote.priceQar, regularQar: quote.regularQar, payment: "online", sadad });
   }
 
   return json(200, {
     ok: true,
     ref,
     priceQar: quote.priceQar,
+    regularQar: quote.regularQar,
     payment: "handover",
     ...(wantsOnline ? { paymentUnavailable: true } : {}),
   });

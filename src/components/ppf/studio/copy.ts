@@ -9,7 +9,7 @@ type Text = {
   coverageTitle: string; coverage: Record<CoverageKey, { name: string; line: string }>;
   panelsTitle: string; selectAll: string; clear: string; added: string; removed: string; included: string;
   becomes: Record<"full-front" | "full-body", string>;
-  filmTitle: string; finish: Record<FilmKey, string>; years: Record<number, string>; about: Record<FilmKey, string>; filmDetails: string; colours: string;
+  filmTitle: string; recommended: string; finish: Record<FilmKey, string>; years: Record<number, string>; about: Record<FilmKey, string>; filmDetails: string; colours: string;
   factsTime: string; factsFilm: string; factsFitting: string; fittingMonths: string;
   time: Record<CoverageKey, string>;
   paint: string; paints: Record<string, string>;
@@ -29,7 +29,7 @@ type Text = {
   more: string; date: string; dateHint: string; condition: string; conditions: string[]; notes: string; notesHint: string;
   submitPay: (price: string) => string; submitLater: string; submitAsk: string; sending: string; opening: string;
   terms: string[]; termsLink: string;
-  problem: Record<"price_changed" | "invalid_fields", string>; viaWhatsApp: string;
+  problem: Record<"price_changed" | "offer_ended" | "invalid_fields", (price: string) => string>; viaWhatsApp: string;
   done: { saved: string; savedBody: string; failed: string; failedBody: string; noOnline: string; ref: string; covered: string; next: string; steps: string[]; again: string; send: string };
   priceLabel: string;
   errRequired: string; errMobile: string; errEmail: string; errConsent: string; errYear: string; errForm: string;
@@ -54,10 +54,12 @@ const en: Text = {
     "full-front": "Your panels make up the Full Front package, so you get its fixed price.",
     "full-body": "Your panels make up the Full Body package, so you get its fixed price.",
   },
-  filmTitle: "Choose the film",
-  finish: { pro: "Clear gloss", "pro-plus": "Clear gloss, longer warranty", matte: "Satin, non-reflective", prism: "Changes the colour" },
+  filmTitle: "Choose the film", recommended: "Recommended",
+  finish: { armor: "Clear gloss", "armor-x": "Clear gloss", pro: "Clear gloss", "pro-plus": "Clear gloss", matte: "Satin, non-reflective", prism: "Changes the colour" },
   years: { 8: "8-year warranty", 10: "10-year warranty", 12: "12-year warranty" },
   about: {
+    armor: "VORQN's clear film for everyday driving. Your paint keeps its own gloss and colour, and light swirl marks fade with warmth.",
+    "armor-x": "VORQN's highest grade of clear film, with two more years of film warranty than ARMOR.",
     pro: "A clear film that keeps your paint colour visible. The top layer is self-healing; a scratch right through it won't heal.",
     "pro-plus": "The same clear gloss look as PRO, with two more years of film warranty.",
     matte: "Gives gloss paint a satin look, or protects factory matte paint.",
@@ -73,6 +75,8 @@ const en: Text = {
   noteCar: (m) => `Drawing of a ${m}, not your exact car.`, showOn: "See it on",
   noteMarked: "Gold panels are covered by film.",
   noteFilm: {
+    armor: "Clear film. The gold line is its edge.",
+    "armor-x": "Clear film. The gold line is its edge.",
     pro: "Clear film. The gold line is its edge.",
     "pro-plus": "Clear film. The gold line is its edge.",
     matte: "Satin film. The gold line is its edge.",
@@ -103,7 +107,11 @@ const en: Text = {
   submitPay: (p) => `Book and pay ${p}`, submitLater: "Book, pay at handover",
   submitAsk: "Send my request", sending: "Saving your request…", opening: "Opening secure payment…",
   terms: ["We confirm your slot on WhatsApp during business hours.","Free cancellation up to 48 hours before."], termsLink: "Booking and warranty terms",
-  problem: { price_changed: "Our prices were just updated. Please reload the page to see the current price before paying.", invalid_fields: "Please check the highlighted fields." }, viaWhatsApp: "Or send this booking on WhatsApp",
+  problem: {
+    price_changed: (p) => `Our price has changed. New price: ${p}. Book again to confirm it.`,
+    offer_ended: (p) => `The launch offer has ended. New price: ${p}. Book again to confirm it.`,
+    invalid_fields: () => "Please check the highlighted fields.",
+  }, viaWhatsApp: "Or send this booking on WhatsApp",
   done: {
     saved: "Request received.", savedBody: ONLINE_PAYMENTS_ON
       ? "We've saved your booking. Send it on WhatsApp now and we'll confirm your slot. If you chose to pay at handover, nothing is due until the job is done."
@@ -142,10 +150,12 @@ const ar: Text = {
     "full-front": "القطع التي اخترتها هي باقة الواجهة الكاملة، لذلك تحصل على سعرها الثابت.",
     "full-body": "القطع التي اخترتها هي باقة الهيكل بالكامل، لذلك تحصل على سعرها الثابت.",
   },
-  filmTitle: "اختر الفيلم",
-  finish: { pro: "شفاف لامع", "pro-plus": "شفاف لامع بضمان أطول", matte: "ساتان غير لامع", prism: "يغيّر اللون" },
+  filmTitle: "اختر الفيلم", recommended: "موصى به",
+  finish: { armor: "شفاف لامع", "armor-x": "شفاف لامع", pro: "شفاف لامع", "pro-plus": "شفاف لامع", matte: "ساتان غير لامع", prism: "يغيّر اللون" },
   years: { 8: "ضمان ٨ سنوات", 10: "ضمان ١٠ سنوات", 12: "ضمان ١٢ سنة" },
   about: {
+    armor: "فيلم VORQN الشفاف للقيادة اليومية. يحتفظ طلاؤك بلمعانه ولونه الأصليين، وتتلاشى الخدوش السطحية الخفيفة مع الدفء.",
+    "armor-x": "أعلى درجة في أفلام VORQN الشفافة، مع سنتين إضافيتين من ضمان الفيلم مقارنة بفيلم ARMOR.",
     pro: "فيلم شفاف يُبقي لون الطلاء ظاهراً، وطبقته العلوية ذاتية الإصلاح. الخدش الذي يخترقها لا يلتئم.",
     "pro-plus": "نفس مظهر PRO الشفاف اللامع، مع سنتين إضافيتين من ضمان الفيلم.",
     matte: "يمنح الطلاء اللامع مظهر الساتان، أو يحمي الطلاء المطفي الأصلي.",
@@ -161,6 +171,8 @@ const ar: Text = {
   noteCar: (m) => `رسم توضيحي: ${m}، وليس سيارتك نفسها.`, showOn: "شاهده على",
   noteMarked: "القطع الذهبية يغطيها الفيلم.",
   noteFilm: {
+    armor: "فيلم شفاف، والخط الذهبي حافته.",
+    "armor-x": "فيلم شفاف، والخط الذهبي حافته.",
     pro: "فيلم شفاف، والخط الذهبي حافته.",
     "pro-plus": "فيلم شفاف، والخط الذهبي حافته.",
     matte: "فيلم ساتان، والخط الذهبي حافته.",
@@ -191,7 +203,11 @@ const ar: Text = {
   submitPay: (p) => `احجز وادفع ${p}`, submitLater: "احجز وادفع عند التسليم",
   submitAsk: "أرسل طلبي", sending: "جارٍ حفظ طلبك…", opening: "جارٍ فتح صفحة الدفع الآمن…",
   terms: ["نؤكد موعدك عبر واتساب خلال ساعات العمل.","إلغاء مجاني حتى ٤٨ ساعة قبل الموعد."], termsLink: "شروط الحجز والضمان",
-  problem: { price_changed: "تم تحديث أسعارنا للتو. يرجى إعادة تحميل الصفحة لرؤية السعر الحالي قبل الدفع.", invalid_fields: "يرجى مراجعة الحقول المحددة." }, viaWhatsApp: "أو أرسل هذا الحجز عبر واتساب",
+  problem: {
+    price_changed: (p) => `تغيّر السعر. السعر الجديد: ${p}. اضغط زر الحجز مرة أخرى للتأكيد.`,
+    offer_ended: (p) => `انتهى عرض الإطلاق. السعر الجديد: ${p}. اضغط زر الحجز مرة أخرى للتأكيد.`,
+    invalid_fields: () => "يرجى مراجعة الحقول المحددة.",
+  }, viaWhatsApp: "أو أرسل هذا الحجز عبر واتساب",
   done: {
     saved: "تم استلام طلبك.", savedBody: ONLINE_PAYMENTS_ON
       ? "حفظنا طلب الحجز. أرسله الآن عبر واتساب وسنؤكد لك الموعد. وإذا اخترت الدفع عند التسليم فلا يُستحق أي مبلغ قبل انتهاء العمل."

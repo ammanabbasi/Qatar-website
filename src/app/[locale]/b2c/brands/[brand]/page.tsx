@@ -16,6 +16,7 @@ import { relatedGuides } from "@/data/articles";
 import { getCatalogue } from "@/lib/catalogue";
 import { fillText } from "@/lib/catalogue/text";
 import { Link } from "@/i18n/navigation";
+import { installHref } from "@/lib/ppfOffer";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/jsonld";
@@ -72,6 +73,8 @@ export default async function BrandLandingPage({
   const products = getProductsByBrandLanding(catalogue.products, data);
   const pageUrl = `${SITE.url}/${l}/b2c/brands/${data.slug}`;
   const brandLabel = t(`Brands.${data.brandKey}`);
+  // The two brands whose film ABK has fitted; the other hubs name neither.
+  const ppfBrand = data.slug === "vtek" ? "VTEK" : data.slug === "vorqn" ? "VORQN" : null;
 
   const itemListLd =
     products.length > 0
@@ -190,8 +193,8 @@ export default async function BrandLandingPage({
               })}
             </nav>
 
-            {data.slug === "vtek" ? (
-              <PpfInstallStrip locale={l} ppfPrices={catalogue.ppfPrices} />
+            {ppfBrand ? (
+              <PpfInstallStrip locale={l} ppfPrices={catalogue.ppfPrices} brand={ppfBrand} />
             ) : null}
 
             {products.length > 0 ? (
@@ -321,12 +324,12 @@ export default async function BrandLandingPage({
                     : "Apply for Wholesale / Dealer Account"}
                 </Link>
                 <Link
-                  href="/b2c/ppf-installation"
+                  href={ppfBrand === "VTEK" ? installHref("pro") : "/b2c/ppf-installation"}
                   className="inline-flex min-h-11 items-center rounded-pill py-2 sm:pointer-fine:min-h-10 bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {l === "ar"
-                    ? "احجز تركيب أفلام VTEK PPF في الدوحة"
-                    : "Book VTEK PPF Installation in Doha"}
+                    ? `احجز تركيب أفلام ${ppfBrand ?? "الحماية"}${ppfBrand ? " PPF" : ""} في الدوحة`
+                    : `Book ${ppfBrand ? `${ppfBrand} ` : ""}PPF Installation in Doha`}
                 </Link>
               </div>
             </div>

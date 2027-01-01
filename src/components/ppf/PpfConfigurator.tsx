@@ -13,8 +13,10 @@ import { modelFor } from "./studio/models";
 import {
   BODY_TYPES,
   COVERAGES,
-  FILMS,
+  DEFAULT_FILM,
   PARTS,
+  filmName,
+  filmOf,
   isCoverage,
   isFilm,
   isVehicleBodySelection,
@@ -23,9 +25,10 @@ import {
   type BodyType,
   type CoverageKey,
   type FilmKey,
+  type PpfPrices,
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatQar } from "@/lib/pricing";
 import { buildPpfBookingWhatsAppUrl, buildPpfCustomOfferWhatsAppUrl, buildPpfEnquiryWhatsAppUrl } from "@/lib/whatsapp";
 import {
@@ -41,6 +44,7 @@ import type { PaymentsVisibility } from "@/lib/payments/config";
 import { orderRequestSignal, submitToSadad, useOnlinePayments, type SadadFormPayload } from "@/lib/payments/client";
 import { EMPTY_CONTACT, type BookingResult, type Contact, type Problem, type Step, type StudioProps } from "./studio/booking";
 import { bodyOf, carFrom, carName, confirmedPrice, readCar, settle, type Quote, type StudioCar } from "./studio/selection";
+import { useTodaysPrices } from "./launchOffer";
 
 type L = "en" | "ar";
 type Opening = {
@@ -57,7 +61,7 @@ type Opening = {
 const noopSubscribe = () => () => {};
 /** Matches the modal-out animation in globals.css. */
 const CLOSE_MS = 260;
-const FRESH: Quote = { car: null, coverage: "full-body", picked: new Set(), film: "pro" };
+const FRESH: Quote = { car: null, coverage: "full-body", picked: new Set(), film: DEFAULT_FILM };
 
 /** The quote window is its own download; the 3D car inside it is another. */
 const loadStudio = () => import("./studio/PpfStudio").then((m) => m.PpfStudio);
@@ -71,12 +75,15 @@ const sheetEntry = () => (window.history.state as { ppfSheet?: Step } | null)?.p
  * quote window they open. What the customer chose lives here, outside the
  * window, so closing and reopening picks up exactly where they left off.
  */
-export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: PpfPriceRow[]; payments?: PaymentsVisibility }) {
+export function PpfConfigurator({ ppfPrices: pagePrices, payments = "off" }: { ppfPrices: PpfPrices; payments?: PaymentsVisibility }) {
   const t = useTranslations("PpfInstall");
   const locale = useLocale() as L;
   const qar = (n: number) => formatQar(n, locale);
   const hydrated = useHydrated();
   const onlineOffered = useOnlinePayments(payments);
+  /** The booking route's own prices, once it has said that this page's are out of date. */
+  const [newerPrices, setNewerPrices] = useState<PpfPrices | null>(null);
+  const ppfPrices = useTodaysPrices(newerPrices ?? pagePrices);
   // SADAD sends a customer who cancels on its page back here with ?payment=cancelled.
   const paymentCancelled = useSyncExternalStore(
     noopSubscribe,
@@ -110,9 +117,16 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
   const { car, film } = quote;
   const { coverage, parts, price: quoted } = settle(ppfPrices, quote);
   // A saved booking shows the price the server booked it at.
-  const price = confirmedPrice(quoted, result?.priceQar);
+  const price = confirmedPrice(quoted, result?.priceQar, result?.regularQar);
   const body = bodyOf(car);
   const priceQar = "qar" in price ? price.qar : null;
+
+  // The launch offer can end while the form is being filled in: the new price must not go unnoticed.
+  const [offerSeen, setOfferSeen] = useState(ppfPrices.launchOffer);
+  if (offerSeen !== ppfPrices.launchOffer) {
+    setOfferSeen(ppfPrices.launchOffer);
+    if (open && step === "details" && !result && !sending && !problem && filmOf(film)?.brand === "VORQN") setProblem({ kind: "offer_ended", ref: makeBookingRef() });
+  }
 
   useEffect(() => {
     startedAt.current = Date.now();
@@ -325,7 +339,7 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
   // Choosing a car on the page compares all three packages for it.
   function compareFor(next: StudioCar) {
     if (result) startOver();
-    setQuote((q) => ({ ...q, car: next, coverage: "full-body", film: "pro" }));
+    setQuote((q) => ({ ...q, car: next, coverage: "full-body", film: DEFAULT_FILM }));
   }
   function showComparison() {
     const section = document.getElementById("coverage");
@@ -336,10 +350,12 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
   // ── WhatsApp ────────────────────────────────────────────────────────────
   const names = {
     coverage: COVERAGES.find((c) => c.key === coverage)!.name[locale],
-    film: FILMS.find((f) => f.key === film)!,
+    film: filmName(film)[locale],
     parts: coverage === "custom" ? PARTS.filter((p) => parts.includes(p.key)).map((p) => p.name[locale]) : [],
     body: body === "custom" ? t("customCarBadge") : BODY_TYPES.find((b) => b.key === body)?.name[locale] ?? "",
   };
+  // Staff see from the message itself that it is the launch price, and what the job costs without it.
+  const offer = "regular" in price && price.regular ? OFFER_TEXT[locale].then(`${price.kind === "range" ? `${t("from")} ` : ""}${qar(price.regular)}`) : undefined;
   const range = price.kind === "range" ? t("priceRange", { min: qar(price.min), max: qar(price.max) }) : undefined;
   const firmPrice = priceQar === null ? undefined : `${price.kind === "estimate" ? (locale === "ar" ? "تقديري " : "Est. ") : ""}${qar(priceQar)}`;
   const vehicle = [contact.year, carName(car)].filter(Boolean).join(" ");
@@ -348,10 +364,11 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
     vehicle: vehicle || names.body || undefined,
     coverage: names.coverage,
     parts: names.parts,
-    film: names.film.name[locale],
-    warrantyYears: names.film.warrantyYears,
+    film: names.film,
+    warrantyYears: filmOf(film)!.warrantyYears,
     fixedPrice: firmPrice,
     priceRange: body === "custom" ? range : undefined,
+    offer,
   });
   const bookingHref = (ref: string) =>
     buildPpfBookingWhatsAppUrl({
@@ -361,8 +378,9 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
       bodyType: names.body,
       coverage: names.coverage,
       parts: names.parts,
-      film: names.film.name[locale],
+      film: names.film,
       price: firmPrice ?? (range && `${t("customCarBadge")} (${range})`),
+      offer,
       preferredDate: contact.date || undefined,
       name: contact.name.trim(),
     });
@@ -415,13 +433,13 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
           // Measured on this device's clock alone, so a phone set fast or slow still counts as a person.
           elapsedMs: Date.now() - startedAt.current,
           payment,
-          // The price this page shows; a change to the price list in between is caught server-side.
-          ...(payNow && { expectedPriceQar: charged }),
+          // The price this page shows; a change in between, or the end of the launch offer, is caught server-side.
+          ...(charged !== null && { expectedPriceQar: charged }),
           ...readBookingAttribution(),
         }),
       });
       const out = (await res.json().catch(() => ({}))) as {
-        ok?: boolean; ref?: string; priceQar?: number | null; error?: string;
+        ok?: boolean; ref?: string; priceQar?: number | null; regularQar?: number | null; error?: string; ppfPrices?: PpfPrices;
         payment?: "online" | "handover"; sadad?: SadadFormPayload; paymentUnavailable?: boolean;
       };
       // Fixable on this form: keep the customer's answers instead of failing the booking.
@@ -429,7 +447,13 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
         trackPpfBookingAttempt({ outcome: out.error, payment });
         sendingRef.current = false;
         setSending(false);
-        setProblem({ kind: out.error, ref: makeBookingRef() });
+        if (out.ppfPrices) {
+          setNewerPrices(out.ppfPrices);
+          setOfferSeen(out.ppfPrices.launchOffer);
+        }
+        // The server's clock is the one that counts, so it can end the offer before this device does.
+        const offerEnded = ppfPrices.launchOffer && out.ppfPrices?.launchOffer === false;
+        setProblem({ kind: offerEnded ? "offer_ended" : out.error, ref: makeBookingRef() });
         return;
       }
       next = { saved: Boolean(out.ok), ref: out.ref ?? makeBookingRef(), paymentUnavailable: Boolean(out.paymentUnavailable) };
@@ -437,7 +461,7 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
       // Real saves return the server quote (null for a custom offer).
       // The anti-spam acknowledgement deliberately has no quote.
       confirmed = next.saved && Boolean(out.ref) && out.priceQar !== undefined;
-      if (confirmed) next.priceQar = out.priceQar;
+      if (confirmed) Object.assign(next, { priceQar: out.priceQar, regularQar: out.regularQar });
       if (confirmed || !next.saved) {
         trackPpfBookingAttempt({
           outcome: next.saved ? "saved" : "not_saved",
@@ -503,7 +527,7 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
             onCustom={(raw) => {
               setCarQuery("");
               if (result) startOver();
-              openSheet("car_search_custom", { car: readCar(raw, locale), coverage: "full-body", film: "pro" });
+              openSheet("car_search_custom", { car: readCar(raw, locale), coverage: "full-body", film: DEFAULT_FILM });
             }}
             onBrowse={showComparison}
           />
@@ -526,9 +550,9 @@ export function PpfConfigurator({ ppfPrices, payments = "off" }: { ppfPrices: Pp
             vehicle={carName(car)}
             model={modelFor(car ?? { shape: "sedan", make: "", model: "" })}
             onBodyChange={(size: BodyType) => compareFor({ shape: size, make: "", model: "" })}
-            onChoose={(key) => openSheet("hero_package", { coverage: key, film: "pro" })}
-            onCustom={() => openSheet("hero_panels", { coverage: "custom", film: "pro", fresh: true })}
-            onUnknown={() => openSheet("hero_custom_row", { body: "custom", coverage: "full-body", film: "pro" })}
+            onChoose={(key) => openSheet("hero_package", { coverage: key, film: DEFAULT_FILM })}
+            onCustom={() => openSheet("hero_panels", { coverage: "custom", film: DEFAULT_FILM, fresh: true })}
+            onUnknown={() => openSheet("hero_custom_row", { body: "custom", coverage: "full-body", film: DEFAULT_FILM })}
           />
         </div>
       </fieldset>

@@ -39,7 +39,9 @@ const STATIC_PAGE_OVERRIDES: Record<string, string> = {
   // contact page gained visiting/ordering facts, about page a "real shop" answer.
   // 2026-12-31: online payment switched off (src/lib/payments/switch.ts): the about FAQ,
   // PPF, contact, terms and privacy pages say how to pay without it.
-  "": "2026-12-28",
+  // 2026-12-31: VORQN ARMOR and ARMOR X are the main installed films (home, about, contact,
+  // PPF, terms and privacy pages). The launch offer's end moves the prices, not these dates.
+  "": "2026-12-31",
   "/about": "2026-12-31",
   "/b2c/ppf-installation": "2026-12-31",
   [UAE_PPF_PATH]: "2026-12-28",
@@ -58,9 +60,10 @@ const HUB_PAGES_UPDATED_AT = "2026-11-16";
 // 2026-12-11: VORQN hub and its six film cards marked coming soon.
 // 2026-12-22: VORQN PDF refinements, film/ceramic/VTEK/Autotriz copy & schema
 //             fixes, and Grizzly hub cleanup (removed VTEK PPF strip, AR alt).
+// 2026-12-31: VORQN ARMOR and ARMOR X on sale and fitted in Doha.
 const HUB_PAGE_OVERRIDES: Record<string, string> = {
-  vorqn: "2026-12-22",
-  film: "2026-12-28",
+  vorqn: "2026-12-31",
+  film: "2026-12-31",
   vtek: "2026-12-28",
   ceramic: "2026-12-22",
   autotriz: "2026-12-22",

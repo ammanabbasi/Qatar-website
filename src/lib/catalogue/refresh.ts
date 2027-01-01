@@ -43,11 +43,13 @@ export async function cataloguePages(): Promise<string[]> {
 /**
  * Visits each page once: a page marked stale answers with its old copy and
  * rebuilds itself behind it, so the next visitor gets the new one. `first`
- * goes ahead of the rest (the product just changed).
+ * goes ahead of the rest (the product just changed). `old` lists the pages
+ * that answered with their old copy.
  */
-export async function visitPages(paths: string[], first: string[] = []): Promise<{ visited: number; failed: string[] }> {
+export async function visitPages(paths: string[], first: string[] = []): Promise<{ visited: number; failed: string[]; old: string[] }> {
   const queue = [...new Set([...first, ...paths])];
   const failed: string[] = [];
+  const old: string[] = [];
   let visited = 0;
   const worker = async () => {
     for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
@@ -56,13 +58,14 @@ export async function visitPages(paths: string[], first: string[] = []): Promise
         await res.arrayBuffer();
         if (res.status >= 500) failed.push(path);
         else visited++;
+        if (res.headers.get("x-nextjs-cache") === "STALE") old.push(path);
       } catch {
         failed.push(path);
       }
     }
   };
   await Promise.all(Array.from({ length: PARALLEL }, worker));
-  return { visited, failed };
+  return { visited, failed, old };
 }
 
 type Shared = { running: Promise<void> | null; again: string[] | null };

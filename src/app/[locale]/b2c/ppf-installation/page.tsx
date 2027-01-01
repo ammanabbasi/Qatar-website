@@ -11,10 +11,10 @@ import { buttonClasses } from "@/components/ui/Button";
 import { PpfConfigurator } from "@/components/ppf/PpfConfigurator";
 import { paymentsVisibility } from "@/lib/payments/config";
 import { PpfDetails } from "@/components/ppf/PpfDetails";
+import { PpfVorqn } from "@/components/ppf/PpfVorqn";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PPF_BOOKING_FAQ, PPF_INSTALL_FAQ, PPF_MORE_FAQ, type FaqEntry } from "@/data/faq";
-import { fromPrice, presetPriceList } from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { LAUNCH_OFFER, fromPrice, presetPriceList, type PpfPrices } from "@/data/ppfInstall";
 import { getCatalogue } from "@/lib/catalogue";
 import { fillText } from "@/lib/catalogue/text";
 import { formatNumber } from "@/lib/pricing";
@@ -33,7 +33,7 @@ import { buildPpfEnquiryWhatsAppUrl } from "@/lib/whatsapp";
 const PATH = "/b2c/ppf-installation";
 
 /** The page's title and description, with the "from" prices of the live list. */
-async function pageText(locale: Locale, prices: PpfPriceRow[]) {
+async function pageText(locale: Locale, prices: PpfPrices) {
   const meta = await getTranslations({ locale, namespace: "Meta" });
   const front = fromPrice(prices, "front-end");
   const fullFront = fromPrice(prices, "full-front");
@@ -44,8 +44,11 @@ async function pageText(locale: Locale, prices: PpfPriceRow[]) {
   // These two texts write their figures in Western digits in both languages.
   const n = (v: number) => formatNumber(v, "en");
   return {
-    title: meta("ppfInstallTitle", { fullBody: n(fullBody) }),
-    description: meta("ppfInstallDescription", { front: n(front), fullFront: n(fullFront), fullBody: n(fullBody) }),
+    title: meta("ppfInstallTitle", { fullBody: n(fullBody.priceQar) }),
+    // Search engines can go on showing a copy after the offer ends, so its prices carry their date.
+    description: meta(prices.launchOffer ? "ppfInstallDescriptionLaunch" : "ppfInstallDescription", {
+      front: n(front.priceQar), fullFront: n(fullFront.priceQar), fullBody: n(fullBody.priceQar), lastDay: LAUNCH_OFFER.lastDayPlain[locale],
+    }),
   };
 }
 
@@ -148,8 +151,9 @@ export default async function PpfInstallationPage({
 
       <NextIntlClientProvider messages={ppfClientMessages}>
         <PpfConfigurator ppfPrices={ppfPrices} payments={paymentsVisibility()} />
+        <PpfVorqn locale={l} ppfPrices={ppfPrices} />
+        <PpfDetails locale={l} ppfPrices={ppfPrices} updatedOn={catalogue.ppfPricesUpdated} />
       </NextIntlClientProvider>
-      <PpfDetails locale={l} ppfPrices={ppfPrices} updatedOn={catalogue.ppfPricesUpdated} />
 
       <section id="terms-and-aftercare" className="scroll-mt-16 py-9 lg:py-14">
         <Container className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-16">
@@ -201,6 +205,7 @@ export default async function PpfInstallationPage({
             <a href={`tel:${SITE.phoneE164}`} className="gap-2">
               <PhoneIcon className="size-4" /><span dir="ltr">{SITE.phone}</span>
             </a>
+            <Link href="/b2c/brands/vorqn">{ar ? "أفلام VORQN" : "VORQN films"}</Link>
             <Link href="/b2c/brands/vtek">{ar ? "أفلام VTEK" : "VTEK films"}</Link>
             <Link href="/b2c/categories/film">{ar ? "أفلام الحماية والتظليل" : "PPF and tint"}</Link>
             <Link href="/b2c/blog/ppf-cost-qatar">{ar ? "دليل الأسعار في قطر" : "Qatar price guide"}</Link>

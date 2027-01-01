@@ -34,6 +34,7 @@ const SHAPE_NAMES = {
   sports: { en: "Sports car", ar: "رياضية" },
 };
 
+// UAE enquiries are for VTEK film: VORQN is offered in Qatar only.
 const FINISHES = {
   pro: { en: "Clear gloss", ar: "شفاف لامع" },
   "pro-plus": { en: "Clear gloss", ar: "شفاف لامع" },
@@ -244,7 +245,7 @@ export function UaePpfQuote({ locale }: { locale: Locale }) {
               {ar ? "الفيلم المفضل" : "Film preference"}
               <select value={film} onChange={(e) => setFilm(e.target.value as FilmKey | "")}>
                 <option value="">{ar ? "ساعدني في الاختيار" : "Help me choose"}</option>
-                {FILMS.map(({ key }) => <option value={key} key={key}>{key.toUpperCase().replace("-", " ")} · {FINISHES[key][locale]}</option>)}
+                {(Object.keys(FINISHES) as (keyof typeof FINISHES)[]).map((key) => <option value={key} key={key}>{key.toUpperCase().replace("-", " ")} · {FINISHES[key][locale]}</option>)}
               </select>
             </label>
           </div>

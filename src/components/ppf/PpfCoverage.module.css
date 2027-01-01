@@ -91,6 +91,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.price small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: color-mix(in srgb, var(--color-ink) 74%, transparent);
+}
+
 .price svg {
   width: 16px;
   height: 16px;

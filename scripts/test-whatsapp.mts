@@ -9,7 +9,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { buildCartWhatsAppMessage, buildOrderWhatsAppMessage, buildPaidOrderWhatsAppMessage, buildUaePpfWhatsAppUrl, WHATSAPP_PHONE } = await import(
+const { buildCartWhatsAppMessage, buildOrderWhatsAppMessage, buildPaidOrderWhatsAppMessage, buildPpfBookingWhatsAppMessage, buildPpfCustomOfferWhatsAppMessage, buildUaePpfWhatsAppUrl, WHATSAPP_PHONE } = await import(
   "../src/lib/whatsapp.ts"
 );
 const { rescueWhatsAppMessage } = await import("../src/lib/whatsapp-rescue.ts");
@@ -197,4 +197,19 @@ test("cart: an out-of-stock line is marked in words and left out of the totals",
   assert.ok(buildCartWhatsAppMessage({ ...cart, locale: "ar", lines }).includes("غير متوفر حالياً"));
   const none = buildCartWhatsAppMessage({ ...cart, lines: [lines[1]] });
   assert.doesNotMatch(none, /Delivery to|Total:/);
+});
+
+test("PPF booking on WhatsApp: the launch price comes with the regular one, and no offer is mentioned without it", () => {
+  const booking = { locale: "en" as const, ref: "PPF-AB2CD", vehicle: "2026 Toyota Camry", bodyType: "Sedan / Coupe", coverage: "Full Body", parts: [], film: "VORQN ARMOR", price: "QAR 3,199", name: "Fatima" };
+  const offer = "Launch price when you book by 28 February 2027. Regular price QAR 3,999.";
+  const during = buildPpfBookingWhatsAppMessage({ ...booking, offer });
+  assert.ok(during.includes("• Film: VORQN ARMOR\n• Price: QAR 3,199\n• Offer: " + offer), during);
+  assert.doesNotMatch(buildPpfBookingWhatsAppMessage(booking), /offer|undefined/i);
+  const ar = buildPpfBookingWhatsAppMessage({ ...booking, locale: "ar", offer: "سعر الإطلاق" });
+  assert.ok(ar.includes("• العرض: سعر الإطلاق"), ar);
+  for (const locale of ["en", "ar"] as const) for (const price of [{ fixedPrice: "QAR 3,199" }, { priceRange: "QAR 3,199–4,399" }]) {
+    const quote = { locale, vehicle: "Toyota Camry", coverage: "Full Body", film: "VORQN ARMOR", warrantyYears: 8, ...price };
+    assert.ok(buildPpfCustomOfferWhatsAppMessage({ ...quote, offer }).includes(offer), `${locale} ${JSON.stringify(price)}`);
+    assert.doesNotMatch(buildPpfCustomOfferWhatsAppMessage(quote), /Offer:|العرض:|undefined/, `${locale} ${JSON.stringify(price)}`);
+  }
 });

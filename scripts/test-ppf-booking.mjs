@@ -1,10 +1,16 @@
 /**
  * Books PPF fittings on the real page in a real browser, with every request to
  * the booking API answered here: no booking is saved and no payment is started.
+ * Only the group "server" books for real, on that local server itself.
  *
  *   npm run build && npx next start -p 3418        (SADAD_MERCHANT_ID and PAYMENTS_PUBLIC=1 set for the build)
  *   node scripts/test-ppf-booking.mjs <path to playwright-core> http://localhost:3418 [group]
  *   HALF=1 or HALF=2 runs half the cars of the group "every", so two can run side by side.
+ *   WORKERS=1 opens one page at a time in "every" and "sizes" (four and three without it).
+ *
+ * The VORQN launch offer has three states to test. OFFER=on: during it (the default until it ends).
+ * OFFER=browser: pages made during it, read on a device whose clock is past the end. OFFER=over: the
+ * server is past the end too, so start it with scripts/test-clock.cjs.
  *
  * While online payment is switched off (src/lib/payments/switch.ts) it checks that
  * nothing offers it, on that same build; switched on, that paying online works.
@@ -17,6 +23,16 @@ const [, , playwright, base, only] = process.argv;
 if (!/^http:\/\/localhost:\d+$/.test(base ?? "")) throw new Error("Give a localhost address; never test bookings on the live site.");
 const { chromium } = createRequire(import.meta.url)(playwright);
 const { ONLINE_PAYMENTS_ON } = await import("../src/lib/payments/switch.ts");
+// A server without a database prices from the list in the code.
+const { LAUNCH_OFFER_ENDS_AT, launchOfferOn, ppfOnlinePriceQar, quotePpf } = await import("../src/data/ppfInstall.ts");
+const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
+const OFFER = process.env.OFFER ?? (launchOfferOn() ? "on" : "over");
+if (!["on", "browser", "over"].includes(OFFER)) throw new Error("OFFER is on, browser or over.");
+const AFTER = Math.max(Date.now(), LAUNCH_OFFER_ENDS_AT + 60 * 60_000);
+const quoteOf = (body, coverage, film = "armor", parts = []) => quotePpf({ rows: PPF_PRICE_SEED, launchOffer: OFFER === "on" }, { body, coverage, film, parts });
+const cost = (...job) => quoteOf(...job).priceQar;
+const FILM_KEYS = ["armor", "armor-x", "pro", "pro-plus", "matte", "prism"];
+const workers = (most) => Array.from({ length: Math.min(most, Number(process.env.WORKERS) || most) });
 const GPU = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"];
 const PAGE = "/b2c/ppf-installation";
 
@@ -31,7 +47,8 @@ const T = {
 };
 const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""));
 
-async function visit(browser, { l = "en", phone = true, at = "", api, ready = true, ...options } = {}) {
+/** `clock`: the time on the customer's device when the page opens. */
+async function visit(browser, { l = "en", phone = true, at = "", api, ready = true, clock = OFFER === "on" ? 0 : AFTER, ...options } = {}) {
   const context = await browser.newContext({
     viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: phone, hasTouch: phone, ...options,
   });
@@ -44,6 +61,10 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
     window.events = [];
     window.gtag = (...a) => { window.events.push(a.filter((x) => typeof x !== "function")); a.at(-1)?.event_callback?.(); };
   });
+  if (clock) await p.addInitScript((shift) => {
+    const Real = Date, now = () => Real.now() + shift;
+    window.Date = new Proxy(Real, { construct: (_, a, target) => Reflect.construct(Real, a.length ? a : [now()], target), apply: () => new Real(now()).toString(), get: (_, key) => (key === "now" ? now : Reflect.get(Real, key)) });
+  }, clock - Date.now());
   await p.route((u) => u.origin !== base, (r) => {
     if (r.request().url().startsWith("https://sadadqa.com/")) {
       p.paid.push(r.request().postData());
@@ -61,8 +82,15 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
   p.w = p.locator("dialog.ppf-sheet[open]");
   p.bar = () => p.w.locator('[class*="_bar"] strong').innerText();
   p.go = () => p.w.locator('[class*="_bar"] button').click();
-  p.pick = (coverage) => p.w.locator('input[name$="-coverage"]').nth(["front-end", "full-front", "full-body", "custom"].indexOf(coverage)).check({ force: true });
-  p.film = (film) => p.w.locator(`[data-film="${film}"] input`).check({ force: true });
+  // A forced tap doesn't wait for the card to stand still, so this does; a tap that misses says what it hit.
+  p.tick = async (choice) => {
+    await choice.scrollIntoViewIfNeeded();
+    const spot = () => choice.evaluate((el) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); return `${Math.round(x)},${Math.round(y)} ${hit?.tagName} ${hit?.className ?? ""}`; });
+    for (let n = 0, was = "", now = await spot(); n < 40 && was !== now; n++, was = now, now = await spot()) await p.waitForTimeout(40);
+    await choice.check({ force: true }).catch(async (e) => { throw new Error(`${String(e).split("\n")[0]} There: ${await spot()}`); });
+  };
+  p.pick = (coverage) => p.tick(p.w.locator('input[name$="-coverage"]').nth(["front-end", "full-front", "full-body", "custom"].indexOf(coverage)));
+  p.film = (film) => p.tick(p.w.locator(`[data-film="${film}"] input`));
   p.fill = async (o = {}) => {
     await p.w.locator("input[name=name]").fill(o.name ?? "Test Person");
     await p.w.locator("input[name=mobile]").fill(o.mobile ?? "3083 8355");
@@ -89,26 +117,27 @@ const groups = {
       check(!offer.test(text) && (await p.w.locator('[class*="_pay"], [class*="_swap"]').count()) === 0, `${l}: nothing offers to pay online`, text.match(offer)?.[0]);
       check((l === "en" ? /You pay at handover.*Book, pay at handover/s : /تدفع عند التسليم.*احجز وادفع عند التسليم/s).test(text), `${l}: the form says to pay at handover`, text);
       await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); text = await p.w.innerText();
-      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]) && !offer.test(text), `${l}: books as pay at handover`, JSON.stringify(p.bookings)); await p.end(`${l} without online payment`);
+      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && p.bookings[0].expectedPriceQar === cost("sedan", "full-body") && !offer.test(text), `${l}: books as pay at handover, at the price shown`, JSON.stringify(p.bookings)); await p.end(`${l} without online payment`);
     }
     if (ONLINE_PAYMENTS_ON) for (const l of ["en", "ar"]) {
       const p = await visit(b, { l, at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go();
       const swap = p.w.locator('[class*="_swap"]'), main = p.w.locator("form button[type=submit]"), online = p.w.locator('[class*="_pay"] input').first();
-      check(!(await online.isChecked()) && digits(await swap.innerText()) === 200, `${l}: handover is preselected, paying online is offered with what it saves`, await swap.innerText());
+      const full = cost("sedan", "full-body"), paid = ppfOnlinePriceQar(full);
+      check(!(await online.isChecked()) && digits(await swap.innerText()) === full - paid, `${l}: handover is preselected, paying online is offered with what it saves`, await swap.innerText());
       await swap.click();
-      check((await online.isChecked()) && digits(await main.innerText()) === 3799 && digits(await swap.innerText()) === 3999 && p.bookings.length === 0, `${l}: one tap switches to paying online and books nothing`, await swap.innerText());
+      check((await online.isChecked()) && digits(await main.innerText()) === paid && digits(await swap.innerText()) === full && p.bookings.length === 0, `${l}: one tap switches to paying online and books nothing`, await swap.innerText());
       await swap.click(); check(!(await online.isChecked()), `${l}: another tap goes back to handover`);
       await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
-      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]), `${l}: then books as pay at handover, without an email`, JSON.stringify(p.bookings)); await p.end(`${l} payment switch`);
+      check(p.bookings.length === 1 && p.bookings[0].payment === "handover" && p.bookings[0].expectedPriceQar === full, `${l}: then books as pay at handover, without an email`, JSON.stringify(p.bookings)); await p.end(`${l} payment switch`);
     }
     let p;
     // Tapped straight from the car field: a price that changes in the same tap has to be seen first.
     if (ONLINE_PAYMENTS_ON) {
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("input[name=car]").fill("Nissan Patrol");
-    const swap = p.w.locator('[class*="_swap"]'), online = p.w.locator('[class*="_pay"] input').first(), hint = p.w.locator('[id$="-car-hint"]');
+    const patrol = cost("large-suv", "full-body"), swap = p.w.locator('[class*="_swap"]'), online = p.w.locator('[class*="_pay"] input').first(), hint = p.w.locator('[id$="-car-hint"]');
     await swap.click(); await p.waitForTimeout(300);
     const box = await hint.boundingBox(), bar = await p.w.locator('[class*="_submit"]').boundingBox();
-    check(!(await online.isChecked()) && digits(await swap.innerText()) === 275 && box.y + box.height <= bar.y, "a price that changes in the same tap is shown before switching", await swap.innerText());
+    check(!(await online.isChecked()) && digits(await swap.innerText()) === patrol - ppfOnlinePriceQar(patrol) && box.y + box.height <= bar.y, "a price that changes in the same tap is shown before switching", await swap.innerText());
     await swap.click(); check(await online.isChecked(), "and the next tap switches"); await p.end("switch after a typed car");
     }
     // Jobs without a fixed price are always paid at handover: nothing to switch.
@@ -120,7 +149,7 @@ const groups = {
     for (const viewport of [{ width: 320, height: 400 }, { width: 320, height: 568 }, { width: 740, height: 360 }]) {
       const size = `${viewport.width}x${viewport.height}`; p = await visit(b, { at: "#quote", viewport }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.w.locator("form").waitFor();
       const covered = await p.w.evaluate((d, waits) => { const s = d.querySelector('[class*="_scroll"]'), end = s.scrollHeight - s.clientHeight, out = [];
-        const offScreen = (y, at) => { const box = s.getBoundingClientRect(); return waits && at < end && (y < box.top || y > box.bottom); };
+        const offScreen = (y, at) => { const box = s.getBoundingClientRect(); return waits && at < end && (y < box.top + 1 || y > box.bottom - 1); };
         for (let y = 0, last = false; !last; y += 25) { last = y >= end; y = Math.min(y, end); s.scrollTop = y; for (const e of d.querySelectorAll('[class*="_submit"] button')) { const r = e.getBoundingClientRect(); if ([0.1, 0.5, 0.9].some((h) => !offScreen(r.top + r.height * h, y) && !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height * h)))) out.push(y); } } return out; }, viewport.width > viewport.height);
       check(covered.length === 0, `${size}: nothing covers the booking buttons`, covered.join());
       await p.fill({ car: "Toyota Camry", pay: "handover" }); await p.w.locator("input[name=consent]").uncheck(); await p.submit(); await p.waitForTimeout(400);
@@ -135,32 +164,38 @@ const groups = {
       const name = `${l} ${phone ? "phone" : "desktop"}`;
       let p;
       if (ONLINE_PAYMENTS_ON) {
-      p = await visit(b, { l, phone, at: "#quote", api: () => ({ json: { ok: true, ref: "PPF-ABC123", priceQar: 5224, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-ABC123"]] } } }) });
+      const full = cost("large-suv", "full-body"), paid = ppfOnlinePriceQar(full);
+      p = await visit(b, { l, phone, at: "#quote", api: () => ({ json: { ok: true, ref: "PPF-ABC123", priceQar: paid, payment: "online", sadad: { action: "https://sadadqa.com/webpurchase", fields: [["ORDER_ID", "PPF-ABC123"]] } } }) });
       await p.w.locator("input[type=search]").fill(l === "en" ? "land cruiser" : "لاند كروزر");
       await p.w.locator("input[type=search]").press("Enter");
-      check(digits(await p.bar()) === 5499, `${name}: Full Body on a Land Cruiser is 5,499`, await p.bar());
+      check(digits(await p.bar()) === full, `${name}: Full Body on a Land Cruiser is ${full}`, await p.bar());
       await p.go(); await p.fill({ pay: "online", email: "test@example.com" });
       const label = await p.w.locator("form button[type=submit]").innerText();
-      check(digits(label) === 5224, `${name}: the button says what is charged`, label);
+      check(digits(label) === paid, `${name}: the button says what is charged`, label);
       await p.submit(); await p.getByText("SADAD stand-in").waitFor();
       const sent = p.bookings[0];
-      check(p.bookings.length === 1 && sent.body === "large-suv" && sent.coverage === "full-body" && sent.film === "pro" && sent.payment === "online" && sent.expectedPriceQar === 5224
+      check(p.bookings.length === 1 && sent.body === "large-suv" && sent.coverage === "full-body" && sent.film === "armor" && sent.payment === "online" && sent.expectedPriceQar === paid
         && sent.consent === true && sent.website === "" && sent.elapsedMs > 0 && sent.locale === l && sent.mobile === "3083 8355" && sent.parts.length === 0, `${name}: pay online sends the right booking`, JSON.stringify(sent));
       check(p.paid[0] === "ORDER_ID=PPF-ABC123", `${name}: goes on to SADAD`, String(p.paid));
       await p.end(`${name} online`);
       }
 
-      p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar: 1599, payment: "handover" } }) });
+      const { priceQar, regularQar } = quoteOf("sedan", "full-front"), onOffer = priceQar < regularQar;
+      p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar, regularQar, payment: "handover" } }) });
       await p.w.locator('[data-shape="sedan"]').click(); await p.go();
       await p.fill({ car: "Toyota Camry 2022", pay: "handover" }); await p.submit();
       const send = p.w.locator('a[data-placement="ppf_booking"]'); await send.waitFor();
       const [make, model] = l === "en" ? ["Toyota", "Camry"] : ["تويوتا", "كامري"];
-      check(p.bookings[0].make === make && p.bookings[0].model === model && p.bookings[0].year === 2022 && p.bookings[0].payment === "handover" && !("expectedPriceQar" in p.bookings[0]), `${name}: handover sends the car and its year`, JSON.stringify(p.bookings[0]));
+      check(p.bookings[0].make === make && p.bookings[0].model === model && p.bookings[0].year === 2022 && p.bookings[0].payment === "handover" && p.bookings[0].film === "armor" && p.bookings[0].expectedPriceQar === priceQar, `${name}: handover sends the car, its year, ARMOR and the price shown`, JSON.stringify(p.bookings[0]));
       const href = decodeURIComponent(await send.getAttribute("href"));
-      check(href.startsWith("https://wa.me/97430838355") && href.includes("PPF-HAND1") && href.includes(`2022 ${make} ${model}`), `${name}: WhatsApp message carries the booking`, href);
-      check((await send.getAttribute("data-order-ref")) === "PPF-HAND1" && (await send.getAttribute("data-conversion-value")) === "1599", `${name}: WhatsApp link carries its value`);
+      check(href.startsWith("https://wa.me/97430838355") && href.includes("PPF-HAND1") && href.includes(`2022 ${make} ${model}`) && href.includes("VORQN ARMOR"), `${name}: WhatsApp message carries the booking`, href);
+      const line = (label) => href.split("\n").find((x) => x.includes(`• ${label}: `)) ?? "";
+      check(digits(line(l === "en" ? "Price" : "السعر")) === priceQar && (onOffer ? String(digits(line(l === "en" ? "Offer" : "العرض"))).endsWith(String(regularQar)) : !line(l === "en" ? "Offer" : "العرض")), `${name}: and its price, with the regular one while it is on offer`, href);
+      const receipt = await p.w.locator('[class*="_receipt"] div').last().innerText();
+      check(digits(receipt.split("\n").find((x) => /[\d٠-٩]/.test(x)) ?? "") === priceQar && /Launch price|سعر الإطلاق/.test(receipt) === onOffer, `${name}: so does the confirmation`, receipt);
+      check((await send.getAttribute("data-order-ref")) === "PPF-HAND1" && (await send.getAttribute("data-conversion-value")) === String(priceQar), `${name}: WhatsApp link carries its value`);
       const done = await p.events("ppf_booking_request");
-      check(done.length === 1 && done[0].value === 1599 && done[0].booking_ref === "PPF-HAND1" && done[0].coverage === "full-front" && done[0].body_type === "sedan", `${name}: booking is counted once`, JSON.stringify(done));
+      check(done.length === 1 && done[0].value === priceQar && done[0].booking_ref === "PPF-HAND1" && done[0].coverage === "full-front" && done[0].body_type === "sedan", `${name}: booking is counted once`, JSON.stringify(done));
       check((await p.events("ppf_quote_start")).length === 1 && (await p.events("ppf_quote_complete")).length >= 1, `${name}: quote start and complete are counted`);
       // Back leaves the finished booking; the page offers to view it again.
       await p.goBack(); await p.shut(); check((await p.w.count()) === 0, `${name}: Back closes a finished booking`);
@@ -182,7 +217,7 @@ const groups = {
     check(/Bonnet added/.test(await p.w.locator('[class*="_bubble"]').innerText()) && first > 0, "tapping the bonnet on the car adds it", await p.bar());
     await p.touchscreen.tap(150, 125); await p.waitForTimeout(300); check(/From QAR/.test(await p.bar()), "tapping again removes it", await p.bar());
     for (const n of ["Front bumper", "Bonnet", "Front fenders", "Headlights", "Side mirrors"]) await p.w.getByRole("button", { name: n }).click();
-    check((await p.bar()) === "QAR 2,199", "the five front panels cost the Full Front price", await p.bar());
+    check(digits(await p.bar()) === cost("large-suv", "full-front"), "the five front panels cost the Full Front price", await p.bar());
     await p.go(); await p.fill({ car: "Patrol", pay: "handover" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
     check(p.bookings[0].coverage === "full-front" && p.bookings[0].parts.length === 0, "and are booked as Full Front", JSON.stringify(p.bookings[0])); await p.end("panels to package");
 
@@ -196,7 +231,7 @@ const groups = {
 
     p = await visit(b, { at: "#quote-custom" }); await p.w.locator("input[type=search]").fill("Zorble X9"); await p.w.locator("input[type=search]").press("Enter");
     check(/From QAR/.test(await p.bar()), "a car we don't list shows a price range", await p.bar()); await p.go(); await p.fill(); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
-    check(p.bookings[0].body === "custom" && p.bookings[0].make + " " + p.bookings[0].model === "Zorble X9", "and is booked for a custom offer", JSON.stringify(p.bookings[0])); await p.end("unlisted car");
+    check(p.bookings[0].body === "custom" && p.bookings[0].make + " " + p.bookings[0].model === "Zorble X9" && !("expectedPriceQar" in p.bookings[0]), "and is booked for a custom offer", JSON.stringify(p.bookings[0])); await p.end("unlisted car");
 
     p = await visit(b, { at: "?film=prism#quote" }); await p.w.locator('[data-shape="suv"]').click();
     check((await p.w.locator('[data-film="prism"] input').isChecked()) && !/\d/.test(await p.bar()), "PRISM has no price", await p.bar());
@@ -204,16 +239,17 @@ const groups = {
     check(p.bookings[0].film === "prism" && p.bookings[0].payment === "handover", "PRISM is sent as a request", JSON.stringify(p.bookings[0])); await p.end("prism");
 
     // A sedan was chosen, but the car typed on the form is a large SUV: say so before anything is sent.
+    const patrol = cost("large-suv", "full-body"), charged = ONLINE_PAYMENTS_ON ? ppfOnlinePriceQar(patrol) : patrol;
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ pay: "handover" });
     await p.w.locator("input[name=car]").fill("Nissan Patrol"); await p.w.locator("input[name=car]").press("Enter"); await p.waitForTimeout(300);
-    check(p.bookings.length === 0 && /5,499/.test(await p.w.locator('form [class*="_car"] small').innerText()), "a typed car moves the price and stops to show it", await p.w.locator('form [class*="_car"] small').innerText());
+    check(p.bookings.length === 0 && digits(await p.w.locator('form [class*="_car"] small').innerText()) === patrol, "a typed car moves the price and stops to show it", await p.w.locator('form [class*="_car"] small').innerText());
     await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings[0].body === "large-suv", "then books at the price shown", JSON.stringify(p.bookings[0])); await p.end("repriced");
 
     // The same, tapped straight from the car field: the new price still has to be seen first.
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ pay: "online", email: "a@example.com" });
     await p.w.locator("input[name=car]").fill("Nissan Patrol"); await p.submit(); await p.waitForTimeout(300);
-    check(p.bookings.length === 0 && digits(await p.w.locator(ONLINE_PAYMENTS_ON ? "form button[type=submit]" : 'form button[class*="_car"] small').innerText()) === (ONLINE_PAYMENTS_ON ? 5224 : 5499), "a price that changes in the same tap isn't charged unseen", JSON.stringify(p.bookings));
-    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === (ONLINE_PAYMENTS_ON ? 5224 : undefined), "and the second tap books it", JSON.stringify(p.bookings)); await p.end("repriced in one tap");
+    check(p.bookings.length === 0 && digits(await p.w.locator(ONLINE_PAYMENTS_ON ? "form button[type=submit]" : 'form button[class*="_car"] small').innerText()) === charged, "a price that changes in the same tap isn't charged unseen", JSON.stringify(p.bookings));
+    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === charged, "and the second tap books it", JSON.stringify(p.bookings)); await p.end("repriced in one tap");
 
     // Sent with Enter from the car field: the year beside the name goes along, and the last one typed wins.
     p = await visit(b, { at: "#quote" }); await p.w.locator('[data-shape="large-suv"]').click(); await p.go(); await p.fill({ pay: "handover", car: "Land Cruiser 2022" });
@@ -246,8 +282,10 @@ const groups = {
   // Every way in, and the browser's Back button.
   async entries(b) {
     const cases = [
-      ["?coverage=front-end#quote", "deep_link", 0, "pro"], ["?coverage=full-front#quote", "deep_link", 1, "pro"], ["?coverage=full-body#quote", "deep_link", 2, "pro"],
-      ["?coverage=custom#quote", "deep_link", 3, "pro"], ["?film=matte#quote", "deep_link", 2, "matte"], ["?film=ultimate#quote", "deep_link", 2, "pro-plus"], ["#quote-custom", "deep_link_custom", 2, "pro"], ["?film=nonsense&coverage=x#quote", "deep_link", 2, "pro"],
+      ["#quote", "deep_link", 2, "armor"], ["?coverage=front-end#quote", "deep_link", 0, "armor"], ["?coverage=full-front#quote", "deep_link", 1, "armor"], ["?coverage=full-body#quote", "deep_link", 2, "armor"],
+      ["?coverage=custom#quote", "deep_link", 3, "armor"], ["#quote-custom", "deep_link_custom", 2, "armor"], ["?film=nonsense&coverage=x#quote", "deep_link", 2, "armor"],
+      // A link that names a film opens that film.
+      ...FILM_KEYS.map((film) => [`?film=${film}#quote`, "deep_link", 2, film]), ["?film=pro&coverage=full-front#quote", "deep_link", 1, "pro"], ["?film=ultimate#quote", "deep_link", 2, "pro-plus"],
     ];
     for (const [at, entry, coverage, film] of cases) {
       const p = await visit(b, { at, reducedMotion: "reduce" });
@@ -264,6 +302,10 @@ const groups = {
     await entry("package card", () => p.locator("#coverage button[aria-haspopup=dialog]").nth(1).click(), "hero_package");
     const cell = p.locator('a[data-ppf-body="suv"][data-ppf-coverage="full-body"][data-ppf-film="matte"]').first();
     await entry("price table", async () => { await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); await cell.click(); }, "");
+    for (const film of ["armor", "armor-x"]) {
+      await p.locator(`#vorqn a[data-ppf-film="${film}"]`).click(); await p.w.locator('[class*="_panel"]').waitFor();
+      check(await p.w.locator(`[data-film="${film}"] input`).isChecked(), `"Choose" on the ${film} card opens that film`); await p.keyboard.press("Escape"); await p.shut();
+    }
     await p.locator("#coverage button[aria-haspopup=dialog]").nth(0).click(); await p.w.locator('[class*="_panel"]').waitFor();
     check(await p.w.locator('input[name$="-coverage"]').nth(0).isChecked() && /Mid SUV/.test(await p.w.locator('[class*="_block"]').first().innerText()), "the car chosen in the price table is kept");
     await p.go(); await p.w.locator("input[name=name]").fill("Kept"); await p.goBack(); await p.w.locator('input[name$="-coverage"]').first().waitFor({ state: "attached" });
@@ -272,7 +314,7 @@ const groups = {
     check((await p.w.locator("input[name=name]").inputValue()) === "Kept", "reopening keeps what was typed");
     await p.w.getByRole("button", { name: "Close" }).click(); await p.shut(); check((await p.w.count()) === 0 && (await p.evaluate(() => history.state?.ppfSheet)) === undefined, "Close on the form leaves nothing behind for Back");
     await p.locator('input[type="search"]').first().fill("camry"); await p.locator('input[type="search"]').first().press("Enter"); await p.waitForTimeout(300);
-    check(/Camry/.test(await p.locator("#coverage").innerText()) && /3,999/.test(await p.locator("#coverage").innerText()), "searching on the page prices the packages");
+    check(/Camry/.test(await p.locator("#coverage").innerText()) && (await p.locator("#coverage").innerText()).includes(cost("sedan", "full-body").toLocaleString("en")), "searching on the page prices the packages");
     await p.end("entries");
     p = await visit(b, { at: "?payment=cancelled", reducedMotion: "reduce" }); check(await p.getByRole("status").filter({ hasText: /cancel/i }).first().waitFor({ timeout: 5000 }).then(() => true, () => false), "a cancelled payment is explained"); await p.end("cancelled payment");
   },
@@ -290,7 +332,7 @@ const groups = {
         const car = p.w.locator('input[type="search"]'); await car.tap(); await car.fill(l === "en" ? "toyota" : "تويوتا"); await p.waitForTimeout(400);
         o = await list(p, "dialog"); check(o.seen >= (left > 400 ? 3 : 2) && o.last <= left, `${l} ${size}: the window's car suggestions stay above the keyboard`, JSON.stringify(o));
         await car.fill(""); await p.w.locator('[class*="popular"] button').nth(1).tap(); await p.waitForTimeout(700);
-        check((await p.w.locator('input[type="search"]').count()) === 0 && digits(await p.bar()) === 5499 && (await p.w.locator('[class*="_bay"]').boundingBox()).height > 200, `${l} ${size}: a tap beside the search lands, and the car comes back`, await p.bar());
+        check((await p.w.locator('input[type="search"]').count()) === 0 && digits(await p.bar()) === cost("large-suv", "full-body") && (await p.w.locator('[class*="_bay"]').boundingBox()).height > 200, `${l} ${size}: a tap beside the search lands, and the car comes back`, await p.bar());
         await p.w.locator('button[class*="_car"]').click(); await p.w.locator('[data-shape="sedan"]').click(); await p.go();
         await p.w.locator("input[name=name]").tap(); await p.waitForTimeout(200); const first = await p.w.locator("input[name=name]").boundingBox(); await p.keyboard.type("Test Person"); await p.keyboard.press("Enter");
         const now = await p.evaluate(() => ({ at: document.activeElement.name, bad: document.querySelectorAll('dialog [aria-invalid="true"]').length, bay: document.querySelector('dialog [class*="_bay"]').offsetHeight }));
@@ -305,7 +347,7 @@ const groups = {
   // What happens when saving goes wrong.
   async trouble(b) {
     const start = async (api, o = {}) => { const p = await visit(b, { at: "#quote", api, reducedMotion: "reduce", ...o }); await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Toyota Camry", pay: "online", email: "a@example.com" }); await p.submit(); return p; };
-    let p = await start((_, n) => (n === 1 ? { status: 409, json: { ok: false, error: "price_changed" } } : { json: { ok: true, ref: "PPF-2ND", priceQar: 3999, payment: "handover", paymentUnavailable: true } }));
+    let p = await start((_, n) => (n === 1 ? { status: 409, json: { ok: false, error: "price_changed" } } : { json: { ok: true, ref: "PPF-2ND", priceQar: cost("sedan", "full-body"), payment: "handover", paymentUnavailable: true } }));
     await p.w.getByRole("alert").waitFor(); check((await p.w.locator("input[name=name]").inputValue()) === "Test Person" && await p.w.locator('a[data-placement="ppf_booking"]').isVisible(), "a changed price keeps the form and offers WhatsApp");
     const name = p.w.locator("input[name=name]"); await name.scrollIntoViewIfNeeded(); await name.focus(); await p.waitForTimeout(150);
     const top = (await name.boundingBox()).y; await p.keyboard.type(" Jr"); await p.waitForTimeout(150); check(Math.abs((await name.boundingBox()).y - top) < 2, "typing after an error doesn't move the form", `${top} -> ${(await name.boundingBox()).y}`);
@@ -376,10 +418,7 @@ const groups = {
 
   // Every drawn car, in both languages and both sizes: each coverage and film costs what the server's price list says, and both ways to pay book it.
   async every(b) {
-    const { quotePpf, ppfOnlinePriceQar } = await import("../src/data/ppfInstall.ts");
-    // A server without a database prices from the list in the code.
-    const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
-    const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = ["pro", "pro-plus", "matte", "prism"];
+    const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = FILM_KEYS;
     const cars = [
       ["Toyota Camry", "تويوتا كامري", "sedan", "camry"], ["Lexus ES", "لكزس ES", "sedan", "lexus-es"], ["Mercedes S-Class", "مرسيدس إس كلاس", "sedan", "s-class"],
       ["Toyota RAV4", "تويوتا راف فور", "suv", "rav4"], ["BMW X5", "بي إم دبليو X5", "suv", "bmw-x5"], ["Porsche Cayenne", "بورش كايين", "suv", "cayenne"],
@@ -397,25 +436,96 @@ const groups = {
       await p.w.locator("input[type=search]").fill(typed); await p.w.locator("input[type=search]").press("Enter"); await on3d(p);
       check(p.three.some((u) => u.includes(`/${file}.glb`)) && (await p.w.locator('[class*="_note"]').innerText()).includes(own), `${name}: its own drawing`, await p.w.locator('[class*="_note"]').innerText());
       const shown = (await p.w.locator('button[class*="_car"]').innerText()).split("\n")[0].trim();
+      // While a film is on offer, its regular price stands under the launch price and on its card; otherwise nowhere.
       const wrong = [], price = async (sel, what) => {
-        const { priceQar } = quotePpf(PPF_PRICE_SEED, { body, ...sel }), bar = await p.bar();
+        const { priceQar, regularQar } = quoteOf(body, sel.coverage, sel.film, sel.parts), bar = await p.bar();
         if (priceQar === null ? /\d|[٠-٩]/.test(bar) : digits(bar) !== priceQar) wrong.push(`${what}: ${bar}, not ${priceQar}`);
+        const under = await p.w.locator('[class*="_bar"] p > span').innerText(), card = await p.w.locator(`[data-film="${sel.film}"] [class*="_regular"]`).allInnerTexts();
+        if ([under, ...card].some((s) => (/Regular price|السعر المعتاد/.test(s) ? digits(s) !== regularQar || priceQar === regularQar : priceQar !== regularQar)) || card.length !== Number(priceQar !== regularQar)) wrong.push(`${what}: regular price "${under}" / "${card}", not ${regularQar}`);
       };
       for (const coverage of ["front-end", "full-front", "full-body"]) { await p.pick(coverage); for (const film of films) { await p.film(film); await price({ coverage, parts: [], film }, `${coverage} ${film}`); } }
       // Panels: the front of the car, picked one by one, is the package; one more is a job of its own.
       await p.pick("full-front"); await p.pick("custom"); for (const film of films) { await p.film(film); await price({ coverage: "full-front", parts: [], film }, `panels ${film}`); }
       await p.w.getByRole("button", { name: l === "en" ? "Roof" : "السقف" }).click();
       for (const film of films) { await p.film(film); await price({ coverage: "custom", parts: [...front, "roof"], film }, `panels and roof ${film}`); }
-      check(wrong.length === 0, `${name}: 20 prices match the price list`, wrong.join(" | "));
-      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 3], due = quotePpf(PPF_PRICE_SEED, { body, coverage, parts: [], film }).priceQar;
+      check(wrong.length === 0, `${name}: 30 prices match the price list`, wrong.join(" | "));
+      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 5], due = cost(body, coverage, film);
       await p.pick(coverage); await p.film(film); await p.go(); await p.fill({ pay: online ? "online" : "handover", email: online ? "test@example.com" : "" }); await p.submit();
       await (online ? p.getByText("SADAD stand-in") : p.w.locator('[class*="_done"]')).waitFor();
       const sent = p.bookings[0];
-      check(p.bookings.length === 1 && sent.body === body && sent.coverage === coverage && sent.film === film && sent.payment === (online ? "online" : "handover") && (!online || sent.expectedPriceQar === ppfOnlinePriceQar(due))
+      check(p.bookings.length === 1 && sent.body === body && sent.coverage === coverage && sent.film === film && sent.payment === (online ? "online" : "handover") && sent.expectedPriceQar === (online ? ppfOnlinePriceQar(due) : due)
         && `${sent.make} ${sent.model}` === shown, `${name}: ${coverage} ${film} is booked, paid ${online ? "online" : "at handover"}`, JSON.stringify(sent));
       await p.end(name);
     };
-    await Promise.all([0, 1, 2, 3].map(async () => { for (let next; (next = jobs.shift());) await one(next).catch((e) => check(false, `${next.car[0]} ${next.l} ${next.phone} stopped`, String(e).split("\n")[0])); }));
+    await Promise.all(workers(4).map(async () => { for (let next; (next = jobs.shift());) await one(next).catch((e) => check(false, `${next.car[0]} ${next.l} ${next.phone} stopped`, String(e).split("\n")[0])); }));
+  },
+
+  // The VORQN launch offer: the page during it and after it, and the moment it ends while a customer is booking.
+  async offer(b) {
+    const words = /launch (price|offer)|الإطلاق|February 2027|فبراير/i, during = OFFER === "on";
+    for (const l of ["en", "ar"]) for (const phone of [true, false]) {
+      const name = `${l} ${phone ? "phone" : "desktop"}`, p = await visit(b, { l, phone, reducedMotion: "reduce" });
+      // A page made during the offer ends it once its script runs: that must be quick.
+      if (!during) await p.waitForFunction((w) => !new RegExp(w, "i").test(document.querySelector("main").innerText), words.source, { timeout: 5000 }).catch(() => {});
+      const hero = await p.locator("main #quote").innerText(), { priceQar, regularQar } = quoteOf("sedan", "full-body");
+      const amounts = hero.split("\n").filter((x) => /QAR|ر\.ق/.test(x)).map(digits);
+      check(/VORQN ARMOR/.test(hero) && amounts[0] === priceQar && (during ? amounts[1] === regularQar && /28 February 2027|٢٨ فبراير ٢٠٢٧/.test(hero) : amounts.length === 1 && !words.test(hero)), `${name}: the page opens with VORQN's price`, hero);
+      const tables = p.locator("#prices table[data-brand]"); await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+      const shown = await tables.evaluateAll((all) => all.map((t) => ({ brand: t.dataset.brand, caption: t.caption.innerText, cells: [...t.querySelectorAll("a[data-ppf-film]")].map((a) => ({ ...a.dataset, lines: a.innerText.split("\n").filter(Boolean), label: a.getAttribute("aria-label") })) })));
+      const cells = shown.flatMap((t) => t.cells), wrong = cells.filter(({ ppfBody, ppfCoverage, ppfFilm, lines, label }) => {
+        const want = quoteOf(ppfBody, ppfCoverage, ppfFilm), prices = want.priceQar < want.regularQar ? [want.priceQar, want.regularQar] : [want.priceQar];
+        return lines.map(digits).join() !== prices.join() || label.split(" · ").slice(3).map(digits).join() !== prices.join();
+      });
+      check(shown.map((t) => t.brand).join() === "VORQN,VTEK" && /Recommended|موصى به/.test(shown[0].caption) && !/Recommended|موصى به/.test(shown[1].caption) && !words.test(shown[1].caption) && words.test(shown[0].caption) === during, `${name}: VORQN is first in the price table and marked`, shown.map((t) => t.caption).join(" | "));
+      check(cells.length === 45 && wrong.length === 0, `${name}: the 45 prices in the table match`, JSON.stringify(wrong.slice(0, 3)));
+      const vorqn = await p.locator("#vorqn").innerText();
+      check(words.test(vorqn) === during && (await p.locator("#vorqn table").innerText()).split("\n").some((x) => /8|٨/.test(x)), `${name}: the VORQN section agrees`, vorqn.slice(0, 300));
+      if (OFFER === "over") {
+        const text = await p.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content]")].map((m) => m.content), ...[...document.scripts].filter((s) => s.type === "application/ld+json").map((s) => s.text), document.body.innerText].join("\n"));
+        check(!words.test(text), `${name}: nothing on the page mentions the offer any more`, text.split("\n").filter((x) => words.test(x)).slice(0, 3).join(" | ").slice(0, 400));
+      }
+      await p.end(`offer ${name}`);
+    }
+    if (!during) return;
+    const full = quoteOf("sedan", "full-body"), regular = full.regularQar.toLocaleString("en"), ended = new RegExp(`The launch offer has ended\\. New price: QAR ${regular}`);
+    // Midnight in Doha, with the form half filled in: the price changes there and then, and the next tap books the new one.
+    let p = await visit(b, { at: "#quote", clock: LAUNCH_OFFER_ENDS_AT - 15_000, reducedMotion: "reduce" });
+    await p.w.locator('[data-shape="sedan"]').click(); const before = digits(await p.bar()); await p.go(); await p.fill({ car: "Toyota Camry" });
+    await p.w.getByRole("alert").waitFor({ timeout: 30_000 });
+    check(before === full.priceQar && ended.test(await p.w.getByRole("alert").innerText()) && (await p.w.locator("input[name=name]").inputValue()) === "Test Person", "the offer ends while the form is open: the new price is shown, what was typed stays", `${before} / ${await p.w.getByRole("alert").innerText()}`);
+    await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
+    check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === full.regularQar, "and the next tap books at the regular price", JSON.stringify(p.bookings)); await p.end("offer ends on the form");
+    // This phone's clock is behind: the server has ended the offer, and its word counts.
+    p = await visit(b, { at: "#quote", reducedMotion: "reduce", api: (_, n) => (n === 1 ? { status: 409, json: { ok: false, error: "price_changed", priceQar: full.regularQar, ppfPrices: { rows: PPF_PRICE_SEED, launchOffer: false } } } : { json: { ok: true, ref: "PPF-LATE1", priceQar: full.regularQar, regularQar: full.regularQar, payment: "handover" } }) });
+    await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.getByRole("alert").waitFor();
+    check(p.bookings[0].expectedPriceQar === full.priceQar && ended.test(await p.w.getByRole("alert").innerText()), "the server ended the offer first: the new price is shown before anything is booked", await p.w.getByRole("alert").innerText());
+    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); const done = await p.w.innerText();
+    check(p.bookings.length === 2 && p.bookings[1].expectedPriceQar === full.regularQar && done.includes(`QAR ${regular}`) && !words.test(done), "then it books at the regular price", done.slice(0, 400));
+    check(!words.test(decodeURIComponent(await p.w.locator('a[data-placement="ppf_booking"], a[data-placement="ppf_booking_confirmed"]').first().getAttribute("href"))), "and the WhatsApp message says nothing of the offer"); await p.end("server ends the offer first");
+  },
+
+  // The local server's own answers: its price never comes from the page, so nobody books at the launch price a second late.
+  async server() {
+    if (OFFER === "browser") return;
+    let visitor = 0;
+    const book = async (job) => {
+      const r = await fetch(`${base}/api/ppf-booking`, { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.9.${visitor >> 8}.${visitor++ & 255}` },
+        body: JSON.stringify({ locale: "en", parts: [], name: "Test Person", mobile: "30838355", make: "Toyota", model: "Camry", consent: true, website: "", elapsedMs: 60_000, payment: "handover", ...job }) });
+      return { status: r.status, ...(await r.json()) };
+    };
+    const { PART_KEYS } = await import("../src/data/ppfInstall.ts"), wrong = [];
+    let jobs = 0, refused = 0;
+    for (const film of FILM_KEYS) for (const body of ["sedan", "suv", "large-suv"]) for (const [coverage, parts] of [["front-end", []], ["full-front", []], ["full-body", []], ...PART_KEYS.map((k) => ["custom", [k]])]) {
+      const want = quoteOf(body, coverage, film, parts), what = `${film} ${body} ${coverage} ${parts}`; jobs++;
+      const plain = await book({ film, body, coverage, parts });
+      if (!plain.ok || plain.priceQar !== want.priceQar || plain.regularQar !== want.regularQar) wrong.push(`${what}: ${JSON.stringify(plain)}`);
+      if (want.priceQar === null) continue;
+      // A page that shows less than today's price: refused, with today's prices to show instead.
+      const low = Math.floor(want.priceQar * 0.8), late = await book({ film, body, coverage, parts, expectedPriceQar: low }); refused++;
+      if (late.status !== 409 || late.error !== "price_changed" || late.priceQar !== want.priceQar || late.ppfPrices?.launchOffer !== (OFFER === "on")) wrong.push(`${what} expecting ${low}: ${JSON.stringify(late).slice(0, 200)}`);
+      const same = await book({ film, body, coverage, parts, expectedPriceQar: want.priceQar }); if (!same.ok || same.priceQar !== want.priceQar) wrong.push(`${what} expecting ${want.priceQar}: ${JSON.stringify(same).slice(0, 200)}`);
+    }
+    check(jobs === 6 * 3 * 15 && wrong.length === 0, `the server prices all ${jobs} jobs itself, and refuses ${refused} that expect less`, wrong.slice(0, 3).join(" | "));
   },
 
   // What is covered shows in gold the moment it is chosen; choosing a film shows the film.
@@ -464,7 +574,7 @@ const groups = {
       await p.fill({ car: "Patrol", pay: "handover" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); found.push(...await probe(p));
       check(found.length === 0, `${w}x${h} ${l}`, [...new Set(found)].join(" | ")); await p.end(`${w}x${h} ${l}`);
     } };
-    await Promise.all([work(), work(), work()]);
+    await Promise.all(workers(3).map(work));
   },
 };
 

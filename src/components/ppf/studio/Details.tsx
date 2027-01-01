@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttri
 import { AlertIcon, CheckIcon, ChevronIcon } from "@/components/ui/Icons";
 import { ppfOnlinePriceQar } from "@/data/ppfInstall";
 import { TERMS_PPF_PATH } from "@/data/ppfEvidence";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { isEmail, normaliseQatarMobile, toLatinDigits } from "@/lib/payments/validate";
 import { formatQar } from "@/lib/pricing";
 import { COPY } from "./copy";
@@ -156,6 +157,7 @@ export function Details({ locale, ppfPrices, quote, onQuote, contact: v, onConta
           ))}
         </fieldset>
       ) : <p className={styles.line}>{price.kind === "ask" ? t.payAsk : price.kind === "fixed" ? t.payFixed : t.payEstimate}</p>}
+      {"regular" in price && price.regular && <p className={styles.line}>{OFFER_TEXT[locale].full(formatQar(price.regular, locale))}</p>}
       {online && email(t.email)}
 
       <details className={styles.more} open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
@@ -202,7 +204,7 @@ export function Details({ locale, ppfPrices, quote, onQuote, contact: v, onConta
 
       {problem && (
         <div role="alert" className={styles.problem} ref={alert}>
-          <p><AlertIcon className="size-5" />{t.problem[problem.kind]}</p>
+          <p><AlertIcon className="size-5" />{t.problem[problem.kind](priceText)}</p>
           {/* If the form can't take the booking (e.g. a stale page keeps hitting a price change), WhatsApp can. */}
           <WhatsApp href={bookingHref(problem.ref)} placement="ppf_booking_form_error" bookingRef={problem.ref} priceQar={full} onOpen={onWhatsApp} className={styles.wayOut}>
             {t.viaWhatsApp}

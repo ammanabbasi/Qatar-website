@@ -556,13 +556,13 @@ export const PRODUCTS: Product[] = [
       ar: "فيلم حماية طلاء شفاف ذاتي الإصلاح للقيادة اليومية، بضمان مكتوب مدته 8 سنوات تلتزم به VORQN LABS LLC.",
     },
     longDesc: {
-      en: "VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ARMOR is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
-      ar: "فيلم VORQN LABS ARMOR فيلم شفاف لامع لحماية الطلاء لمن يقود يوميًا. يقي الطلاء من ضربات الحصى والخدوش والبقع مع احتفاظه بلمعانه ولونه الأصليين، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء. ويطرد المياه ويقاوم الاصفرار. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. ويتوفر فيلم ARMOR قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
+      en: "VORQN LABS ARMOR is a clear gloss paint protection film for daily drivers. It shields the paint against stone chips, scratches and stains while the paint keeps its own gloss and colour, and its self-healing top layer lets light swirl marks fade with warmth. It repels water and resists yellowing. VORQN LABS LLC issues and backs its 8-year written warranty for film fitted by an approved installer. ABK is an appointed VORQN distributor in Qatar. We supply ARMOR by the roll, or fitted to your car at a VORQN-approved partner centre in Doha for a fixed price.",
+      ar: "فيلم VORQN LABS ARMOR فيلم شفاف لامع لحماية الطلاء لمن يقود يوميًا. يقي الطلاء من ضربات الحصى والخدوش والبقع مع احتفاظه بلمعانه ولونه الأصليين، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء. ويطرد المياه ويقاوم الاصفرار. وتصدر VORQN LABS LLC ضمانه المكتوب لمدة 8 سنوات وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وABK موزّع معتمد لـ VORQN في قطر. نوفر فيلم ARMOR بالرول، أو مع التركيب على سيارتك في مركز شريك معتمد من VORQN في الدوحة بسعر ثابت.",
     },
     images: ["/products/vorqn/vorqn-armor-box.webp"],
     specs: [
       { label: { en: "Finish", ar: "التشطيب" }, value: { en: "Clear gloss", ar: "شفاف لامع" } },
-      { label: { en: "Material", ar: "المادة" }, value: { en: "Covestro TPU", ar: "Covestro TPU" } },
+      { label: { en: "Material", ar: "المادة" }, value: { en: "TPU", ar: "TPU" } },
       { label: { en: "Technology", ar: "التقنية" }, value: { en: "Self-healing top layer", ar: "طبقة علوية ذاتية الإصلاح" } },
       { label: { en: "Thickness", ar: "السماكة" }, value: { en: "7.5 mil (about 190.5 µm)", ar: "7.5 ميل (نحو 190.5 ميكرومتر)" } },
       { label: { en: "Elongation at break", ar: "الاستطالة عند القطع" }, value: { en: "At least 295%", ar: "لا تقل عن 295%" } },
@@ -576,8 +576,7 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor",
     },
-    comingSoon: true,
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-31",
   },
   {
     slug: "vorqn-armor-x-ppf",
@@ -593,13 +592,13 @@ export const PRODUCTS: Product[] = [
       ar: "أرقى أفلام VORQN الشفافة لحماية الطلاء، بطبقة علوية ذاتية الإصلاح وضمان مكتوب مدته 10 سنوات تلتزم به VORQN LABS LLC.",
     },
     longDesc: {
-      en: "VORQN LABS ARMOR\u00A0X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ARMOR\u00A0X is coming soon to ABK, an appointed VORQN distributor in Qatar, with fitting at a partner centre in Doha. Ask about it on WhatsApp.",
-      ar: "فيلم VORQN LABS ARMOR\u00A0X هو أعلى درجة في أفلام VORQN الشفافة لحماية الطلاء. يقي الطلاء من ضربات الحصى والخدوش والبقع، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء، ويطرد المياه ويقاوم الاصفرار. ويتمدّد أكثر من ARMOR قبل أن يتمزّق (لا يقل عن 340% مقابل 295%) ويحمل ضمانًا أطول: 10 سنوات، تصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. ويتوفر فيلم ARMOR\u00A0X قريبًا لدى ABK، وهي موزّع معتمد لـ VORQN في قطر، مع التركيب في مركز شريك في الدوحة. اسأل عنه عبر واتساب.",
+      en: "VORQN LABS ARMOR\u00A0X is the highest grade of VORQN's clear paint protection film. It shields the paint against stone chips, scratches and stains, its self-healing top layer lets light swirl marks fade with warmth, and it repels water and resists yellowing. It stretches further than ARMOR before it tears (at least 340%, against 295%) and carries a longer warranty: 10 years, issued and backed by VORQN LABS LLC for film fitted by an approved installer. ABK is an appointed VORQN distributor in Qatar. We supply ARMOR\u00A0X by the roll, or fitted to your car at a VORQN-approved partner centre in Doha for a fixed price.",
+      ar: "فيلم VORQN LABS ARMOR\u00A0X هو أعلى درجة في أفلام VORQN الشفافة لحماية الطلاء. يقي الطلاء من ضربات الحصى والخدوش والبقع، وتتيح طبقته العلوية ذاتية الإصلاح تلاشي الخدوش السطحية الخفيفة مع الدفء، ويطرد المياه ويقاوم الاصفرار. ويتمدّد أكثر من ARMOR قبل أن يتمزّق (لا يقل عن 340% مقابل 295%) ويحمل ضمانًا أطول: 10 سنوات، تصدره VORQN LABS LLC وتلتزم به للفيلم الذي يركّبه مُركّب معتمد. وABK موزّع معتمد لـ VORQN في قطر. نوفر فيلم ARMOR\u00A0X بالرول، أو مع التركيب على سيارتك في مركز شريك معتمد من VORQN في الدوحة بسعر ثابت.",
     },
     images: ["/products/vorqn/vorqn-armor-x-box.webp"],
     specs: [
       { label: { en: "Finish", ar: "التشطيب" }, value: { en: "Clear gloss", ar: "شفاف لامع" } },
-      { label: { en: "Material", ar: "المادة" }, value: { en: "Lubrizol TPU", ar: "Lubrizol TPU" } },
+      { label: { en: "Material", ar: "المادة" }, value: { en: "TPU", ar: "TPU" } },
       { label: { en: "Technology", ar: "التقنية" }, value: { en: "Self-healing top layer", ar: "طبقة علوية ذاتية الإصلاح" } },
       { label: { en: "Thickness", ar: "السماكة" }, value: { en: "7.5 mil (about 190.5 µm)", ar: "7.5 ميل (نحو 190.5 ميكرومتر)" } },
       { label: { en: "Elongation at break", ar: "الاستطالة عند القطع" }, value: { en: "At least 340%", ar: "لا تقل عن 340%" } },
@@ -613,8 +612,7 @@ export const PRODUCTS: Product[] = [
       en: "https://vorqnlabs.com/en/products/paint-protection-film/armor-x",
       ar: "https://vorqnlabs.com/ar/products/paint-protection-film/armor-x",
     },
-    comingSoon: true,
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-31",
   },
   {
     slug: "vorqn-matte-ppf",
@@ -2615,6 +2613,9 @@ export function getProductBySlug(products: readonly Product[], slug: string): Pr
   );
 }
 
+/** The two films we recommend lead to each other first. */
+const RECOMMENDED_PAIR = ["vorqn-armor-ppf", "vorqn-armor-x-ppf"];
+
 export function getRelatedProducts(
   products: readonly Product[],
   product: Product,
@@ -2634,13 +2635,14 @@ export function getRelatedProducts(
       : p.brand === product.brand
         ? 2
         : 3;
+  const paired = (p: Product) => Number([p.slug, product.slug].every((slug) => RECOMMENDED_PAIR.includes(slug)));
   return products.filter(
     (p) =>
       p.slug !== product.slug &&
       (p.audience === "both" || p.audience === audience) &&
       tier(p) < 3,
   )
-    .sort((a, b) => tier(a) - tier(b))
+    .sort((a, b) => paired(b) - paired(a) || tier(a) - tier(b))
     .slice(0, limit);
 }
 

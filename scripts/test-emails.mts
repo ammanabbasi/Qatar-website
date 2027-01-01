@@ -227,6 +227,29 @@ test("PPF paid online: 5% off shown to staff and on the receipt (EN and AR)", ()
   assert.ok(ar.text.includes("خصم الدفع الإلكتروني"), "Arabic receipt names the online discount");
 });
 
+test("a VORQN booking: staff see the launch price, the regular one and the film's full name; after the offer there is nothing to say", () => {
+  const booking = (over: object) => shopOrder({
+    kind: "ppf", ref: "PPF-VQ2CD", id: "PPF-VQ2CD-3EFG", pay: "handover", status: "booked", totalQar: 3199, shop: undefined, payment: undefined,
+    ppf: {
+      body: "sedan", bodyLabel: { en: "Sedan / Coupe", ar: "سيدان / كوبيه" }, coverage: "full-body", coverageLabel: { en: "Full Body", ar: "الهيكل بالكامل" },
+      film: "armor", filmLabel: { en: "VORQN ARMOR", ar: "VORQN ARMOR" }, parts: [], car: "2026 Toyota Camry", existingFilm: "", preferredDate: "", priceQar: 3199, isEstimate: false,
+      regularPriceQar: 3999, launchOfferPercent: 20, ...over,
+    },
+  });
+  const during = renderOrderEmails(booking({}), "booked").shop;
+  assert.equal(during.subject, "PPF booking PPF-VQ2CD: pay at handover, QAR 3,199.00");
+  for (const needle of ["VORQN ARMOR", "Launch offer", "20% off, regular price QAR 3,999.00", "QAR 3,199.00"]) assert.ok(during.html.includes(needle), needle);
+  save("ppf-vorqn-staff", during.html);
+  const after = renderOrderEmails({ ...booking({ priceQar: 3999, regularPriceQar: undefined, launchOfferPercent: undefined }), totalQar: 3999 }, "booked").shop;
+  assert.equal(after.subject, "PPF booking PPF-VQ2CD: pay at handover, QAR 3,999.00");
+  assert.doesNotMatch(after.html, /launch|regular price|undefined|NaN/i);
+  for (const locale of ["en", "ar"] as const) {
+    const paid = renderOrderEmails({ ...booking({}), locale, pay: "online", status: "paid", payment: { transactionNumber: "SD9", sandbox: false, paidAt: "x", source: "callback" } }, "paid").customer!;
+    assert.match(paid.html, locale === "en" ? /Launch offer[\s\S]*20% off, regular price QAR 3,999/ : /عرض الإطلاق[\s\S]*خصم ٢٠٪، السعر المعتاد ٣٬٩٩٩ ر\.ق/, locale);
+    assert.doesNotMatch(paid.html, /undefined|NaN/, locale);
+  }
+});
+
 test("PPF booked to pay online: staff told the handover price is the full one", () => {
   const ppf = shopOrder({
     kind: "ppf",

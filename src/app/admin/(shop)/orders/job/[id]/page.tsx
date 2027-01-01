@@ -17,7 +17,7 @@ import { formatAmount } from "@/lib/admin/money";
 import { customerPage } from "@/lib/admin/services/customers";
 import { jobPage, type JobView } from "@/lib/admin/services/jobs";
 import { getOnlineOrder } from "@/lib/admin/services/orders";
-import { listPpfPrices } from "@/lib/admin/services/products";
+import { listJobPrices } from "@/lib/admin/services/products";
 import { getSettings } from "@/lib/admin/services/settings";
 import { supplierNames } from "@/lib/admin/services/suppliers";
 import { requireAdmin } from "@/lib/admin/session";
@@ -51,7 +51,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const [person, settings, prices, suppliers, order] = await Promise.all([
     can(ctx, "customers") ? customerPage(ctx, job.customer_id) : null,
     getSettings(),
-    open && can(ctx, "products") ? listPpfPrices(ctx) : [],
+    open && can(ctx, "products") ? listJobPrices(ctx) : [],
     open && costs && can(ctx, "stock.change") ? supplierNames(ctx) : [],
     // A booking paid online can be waiting for a payment check.
     job.online_order_id ? getOnlineOrder(ctx, job.online_order_id) : null,
@@ -114,6 +114,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <Panel title="The job" action={open && draft.customer ? <EditJob jobId={job.id} start={draft} hadCar={job.car_id !== null} prices={prices} fitters={suppliers.filter((s) => s.kind === "fitter").map((s) => s.name)} showFitter={costs} /> : undefined}>
               <Facts rows={[
                 ["Price", job.price_dh === null ? "Not set" : `${formatDh(job.price_dh)}${web.estimate ? " (estimate)" : ""}`],
+                order?.launchOffer ? ["Launch offer", `${order.launchOffer.percent}% off when booked. Regular price ${formatDh(order.launchOffer.regularDh)}`] : null,
                 ["Day", job.booked_for ? dayLabel(job.booked_for) : "Not agreed"],
                 preferred && preferred !== job.booked_for ? ["They asked for", preferred] : null,
                 carName ? ["Car", carName] : null,

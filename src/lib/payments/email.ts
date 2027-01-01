@@ -462,6 +462,7 @@ function shopEmail(order: Order, event: OrderEmailEvent, reason: ReviewReason): 
       ["Existing film", ppf.existingFilm || "not given"],
       ["Preferred date", ppf.preferredDate || "not given"],
       ["Price", ppf.priceQar === null ? "to quote" : `${qar2(ppf.priceQar)}${ppf.isEstimate ? " (estimate)" : ""}`],
+      ...(ppf.regularPriceQar ? ([["Launch offer", `${ppf.launchOfferPercent}% off, regular price ${qar2(ppf.regularPriceQar)}`]] as Row[]) : []),
     );
   }
   if (order.notes) details.push(["Notes", order.notes]);
@@ -592,6 +593,10 @@ function customerEmail(order: Order): Mail {
       [ar ? "التغطية" : "Coverage", ppf.coverageLabel[l]],
       [ar ? "الفيلم" : "Film", ppf.filmLabel[l]],
     );
+    if (ppf.regularPriceQar) {
+      const pct = formatPercent(ppf.launchOfferPercent!, l);
+      rows.push([ar ? "عرض الإطلاق" : "Launch offer", ar ? `خصم ${pct}، السعر المعتاد ${qar(ppf.regularPriceQar)}` : `${pct} off, regular price ${qar(ppf.regularPriceQar)}`]);
+    }
     if (ppf.preferredDate) rows.push([ar ? "التاريخ المفضل" : "Preferred date", ppf.preferredDate]);
     if (ppf.onlineDiscountQar && ppf.priceQar !== null) {
       const pct = formatPercent(ppf.onlineDiscountPercent ?? 5, l);

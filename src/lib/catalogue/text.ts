@@ -8,10 +8,14 @@
  *   {{num:slug}}            the number alone
  *   {{min:a,b}} {{max:a,b}} lowest / highest of several items
  *   {{range:a,b,c}}         QAR 28–30; one figure when they cost the same
- *   {{ppf:film.coverage}}   lowest installed price; add .body for one car size
+ *   {{ppf:film.coverage}}   lowest installed price today; add .body for one car size
  *   {{ppfnum:…}}            the same, number alone
+ *   {{ppfregular:…}}        the same without the VORQN launch offer
+ *   {{ppfpanels:film}}      the least a job of single panels costs today
  *   {{ppfdate:month}}       the month the installed prices last changed
  *   {{sale:slug}}…{{/sale}} kept only while the item is on offer
+ *   {{launch}}…{{/launch}}  kept only while the VORQN launch offer is on
+ *   {{after}}…{{/after}}    kept only once it has ended
  *
  * Options, after "|": latn (western digits in Arabic text), unit=… (a unit
  * word other than "ر.ق"), sep=… (between the two ends of a range).
@@ -19,7 +23,7 @@
  * An item that is hidden or has no price reads "price on request".
  */
 
-import { PRICES_UPDATED_AT } from "@/data/ppfInstall";
+import { BODY_TYPES, PRICES_UPDATED_AT, isCoverage, isFilm, panelsFromQar, quotePpf } from "@/data/ppfInstall";
 import type { Product } from "@/data/products";
 import { formatNumber, formatQar, type PriceLocale } from "@/lib/pricing";
 import type { Catalogue } from "./index";
@@ -51,12 +55,14 @@ function priceIndex(products: readonly Product[]): Map<string, Price> {
 }
 
 const SALE = /\{\{sale:([\w-]+)\}\}([\s\S]*?)\{\{\/sale\}\}/g;
-const TOKEN = /\{\{(price|was|num|min|max|range|ppf|ppfnum|ppfdate):([\w.,-]+)((?:\|[^{}|]*)*)\}\}/g;
+const LAUNCH = /\{\{(launch|after)\}\}([\s\S]*?)\{\{\/\1\}\}/g;
+const TOKEN = /\{\{(price|was|num|min|max|range|ppf|ppfnum|ppfregular|ppfpanels|ppfdate):([\w.,-]+)((?:\|[^{}|]*)*)\}\}/g;
 
 function fillString(text: string, source: PriceSource, locale: PriceLocale): string {
   const index = priceIndex(source.products);
   return text
     .replace(SALE, (_, slug: string, inner: string) => (index.get(slug)?.was !== undefined ? inner : ""))
+    .replace(LAUNCH, (_, when: string, inner: string) => ((when === "launch") === source.ppfPrices.launchOffer ? inner : ""))
     .replace(TOKEN, (_, kind: string, ref: string, flags: string) => {
       const options = new Map(flags.split("|").slice(1).map((f) => {
         const at = f.indexOf("=");
@@ -70,14 +76,18 @@ function fillString(text: string, source: PriceSource, locale: PriceLocale): str
         return locale === "ar" ? `${number(n)} ر.ق` : formatQar(n, "en");
       };
 
-      if (kind === "ppfdate") return new Date(source.ppfPricesUpdated ?? PRICES_UPDATED_AT).toLocaleDateString(locale === "ar" ? "ar-QA" : "en-QA", { year: "numeric", month: "long" });
+      if (kind === "ppfdate") return new Date(source.ppfPricesUpdated ?? PRICES_UPDATED_AT).toLocaleDateString(locale === "ar" ? "ar-QA" : "en-QA", { year: "numeric", month: "long", timeZone: "UTC" });
 
       let found: number[];
-      if (kind === "ppf" || kind === "ppfnum") {
-        const [film, coverage, body] = ref.split(".");
-        found = source.ppfPrices
-          .filter((r) => r.film === film && r.coverage === coverage && (!body || r.body === body))
-          .map((r) => r.priceQar);
+      if (kind === "ppfpanels") {
+        const from = isFilm(ref) ? panelsFromQar(source.ppfPrices, ref) : null;
+        found = from === null ? [] : [from];
+      } else if (kind.startsWith("ppf")) {
+        const [film, coverage, size] = ref.split(".");
+        found = !isFilm(film) || !isCoverage(coverage) ? [] : BODY_TYPES.filter((b) => !size || b.key === size).flatMap(({ key: body }) => {
+          const quote = quotePpf(source.ppfPrices, { film, coverage, body, parts: [] });
+          return (kind === "ppfregular" ? quote.regularQar : quote.priceQar) ?? [];
+        });
       } else {
         found = ref.split(",").flatMap((slug) => {
           const price = index.get(slug);

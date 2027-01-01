@@ -27,7 +27,7 @@ import {
   type SortKey,
 } from "./ProductGridView";
 import type { CardProduct } from "./ProductCard";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
 import type { Audience } from "@/lib/whatsapp";
 
 type Props = {
@@ -35,7 +35,7 @@ type Props = {
   locale: "en" | "ar";
   /** The live catalogue, from the page. */
   products: CardProduct[];
-  ppfPrices: PpfPriceRow[];
+  ppfPrices: PpfPrices;
 };
 
 function asBrand(v: string | null): BrandKey | "all" {

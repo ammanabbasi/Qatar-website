@@ -1,18 +1,12 @@
 /**
  * Retail "installed PPF" offer, as surfaced outside the installation page
- * itself (header, home, catalogue, film pages). Every figure comes from
- * the live price list the page passes in (src/lib/catalogue) and the film data
- * in src/data/ppfInstall.ts, so a price change reaches all of these placements
- * at once.
+ * itself (header, home, catalogue, film pages), and the launch offer in words.
+ * Every figure comes from the live prices the page passes in (src/lib/catalogue)
+ * and the film data in src/data/ppfInstall.ts, so a price change reaches all of
+ * these placements at once.
  */
-import {
-  FILMS,
-  WORKMANSHIP_COVER_MONTHS,
-  fromPrice,
-  quotePpf,
-  type FilmKey,
-} from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { FILMS, LAUNCH_OFFER, WORKMANSHIP_COVER_MONTHS, fromPrice, type FilmKey } from "@/data/ppfInstall";
+import { formatPercent } from "./pricing";
 
 /** Opens the quote builder on arrival; `film` preselects that film. */
 export function installHref(film?: FilmKey): string {
@@ -23,17 +17,29 @@ export function filmForSlug(slug: string) {
   return FILMS.find((f) => f.productSlug === slug);
 }
 
-/** Sedan, front-end coverage in the given film; null when quoted per car (PRISM) or unlisted. */
-export function installedFromQar(prices: readonly PpfPriceRow[], film: FilmKey): number | null {
-  return quotePpf(prices, { body: "sedan", coverage: "front-end", parts: [], film }).priceQar;
-}
+const { percent, lastDayText } = LAUNCH_OFFER;
 
-/** Warranty span across the gloss range, e.g. 10 and 15 years. */
-export function glossWarrantyRange(): { min: number; max: number } {
-  const years = FILMS.filter((f) => f.key === "pro" || f.key === "pro-plus").map(
-    (f) => f.warrantyYears,
-  );
-  return { min: Math.min(...years), max: Math.max(...years) };
-}
+/**
+ * The launch offer, worded the same everywhere. VORQN has never been sold at
+ * the regular price, so that figure is never crossed out or called "was".
+ */
+export const OFFER_TEXT = {
+  en: {
+    badge: `Launch offer: ${formatPercent(percent, "en")} off`,
+    launch: "Launch price",
+    regular: (price: string) => `Regular price ${price}`,
+    until: `Book by ${lastDayText.en}`,
+    full: (regular: string) => `Launch price when you book by ${lastDayText.en}. Regular price ${regular}.`,
+    then: (regular: string) => `launch price until ${lastDayText.en}, then ${regular}`,
+  },
+  ar: {
+    badge: `عرض الإطلاق: خصم ${formatPercent(percent, "ar")}`,
+    launch: "سعر الإطلاق",
+    regular: (price: string) => `السعر المعتاد ${price}`,
+    until: `احجز حتى ${lastDayText.ar}`,
+    full: (regular: string) => `سعر الإطلاق عند الحجز حتى ${lastDayText.ar}. السعر المعتاد ${regular}.`,
+    then: (regular: string) => `سعر الإطلاق حتى ${lastDayText.ar}، ثم ${regular}`,
+  },
+};
 
 export { WORKMANSHIP_COVER_MONTHS, fromPrice };

@@ -22,7 +22,7 @@ process.env.ADMIN_FIRST_PASSWORD = "Ab1";
 const { closeDb, db, tx } = await import("../src/lib/admin/db.ts");
 const { makeCtx, addMonths, shopDay } = await import("../src/lib/admin/context.ts");
 const { PRODUCTS } = await import("../src/data/products.ts");
-const { COVERAGES, FILMS } = await import("../src/data/ppfInstall.ts");
+const { COVERAGES, FILMS, LAUNCH_OFFER, filmName } = await import("../src/data/ppfInstall.ts");
 const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
 const { readCatalogueFromDb } = await import("../src/lib/catalogue/from-db.ts");
 const { CATEGORIES, CATEGORY_USES } = await import("../src/data/products.ts");
@@ -48,6 +48,7 @@ const S = {
   settings: await import("../src/lib/admin/services/settings.ts"),
   exports: await import("../src/lib/admin/services/exports.ts"),
 };
+const { MIGRATIONS } = await import("../src/lib/admin/schema.ts");
 const auth = await import("../src/lib/admin/auth.ts");
 const { createOrder, applyPaymentResult } = await import("../src/lib/payments/orders.ts");
 
@@ -100,6 +101,55 @@ test("the database gives the website exactly the products in the code", async ()
   for (const [i, p] of PRODUCTS.entries()) assert.deepEqual(live.products[i], p, p.slug);
   const sort = (rows: typeof live.ppfPrices) => [...rows].sort((a, b) => `${a.film}${a.coverage}${a.body}`.localeCompare(`${b.film}${b.coverage}${b.body}`));
   assert.deepEqual(sort(live.ppfPrices), sort([...PPF_PRICE_SEED]));
+});
+
+test("the VORQN step puts ARMOR and ARMOR X on sale, and leaves words changed in the admin alone", async () => {
+  const step = MIGRATIONS.find((m) => m.id === 3)!.sql;
+  const films = [...step.matchAll(/UPDATE products SET ([\s\S]*?)WHERE slug = '([\w-]+)'/g)];
+  assert.deepEqual(films.map(([, , slug]) => slug), ["vorqn-armor-ppf", "vorqn-armor-x-ppf"]);
+  const inCode = (slug: string) => PRODUCTS.find((p) => p.slug === slug)!;
+  // Back to how the live shop has them: each replacement of the step, the other way round.
+  for (const [, changes, slug] of films) {
+    const replaced = [...changes.matchAll(/replace\((\w+)(?:::text)?, '([^']+)',\s*'([^']+)'\)/g)];
+    assert.equal(replaced.length, 3, "English, Arabic and the material");
+    for (const [, column, from, to] of replaced) {
+      const { rows } = await db.query<{ was: string; now: string }>(
+        `WITH old AS (SELECT id, ${column}::text AS v FROM products WHERE slug = $3)
+         UPDATE products p SET ${column} = replace(old.v, $1, $2)${column === "extra" ? "::jsonb" : ""}, coming_soon = true, content_updated_on = DATE '2026-12-22'
+         FROM old WHERE p.id = old.id RETURNING old.v AS was, p.${column}::text AS now`, [to, from, slug]);
+      assert.notEqual(rows[0].now, rows[0].was, `${slug} ${column}: the new words are the ones in the code`);
+    }
+    const before = (await website(slug))!;
+    assert.ok(before.comingSoon && /coming soon to ABK/.test(before.longDesc.en) && /قريبًا/.test(before.longDesc.ar), slug);
+  }
+  await db.query(step);
+  for (const [, , slug] of films) assert.deepEqual(await website(slug), inCode(slug), slug);
+  // Reworded by the owner: on sale all the same, in the owner's words.
+  const slug = "vorqn-armor-ppf", { longDesc } = inCode(slug);
+  await db.query("UPDATE products SET long_en = 'Our own words.', coming_soon = true WHERE slug = $1", [slug]);
+  await db.query(step);
+  const own = (await website(slug))!;
+  assert.deepEqual([own.longDesc.en, own.longDesc.ar, own.comingSoon], ["Our own words.", longDesc.ar, undefined]);
+  await db.query("UPDATE products SET long_en = $2 WHERE slug = $1", [slug, longDesc.en]);
+  assert.deepEqual(await website(slug), inCode(slug));
+});
+
+test("the job form has every film we fit at today's price, VORQN first and at 20% off until the offer ends", async () => {
+  const at = (iso: string) => S.products.listJobPrices(makeCtx({ id: ownerId, role: "owner", name: "Owner" }, new Date(iso)));
+  const lastSecond = await at("2027-02-28T20:59:59Z"), after = await at("2027-02-28T21:00:00Z"); // midnight in Doha
+  const price = (list: typeof after, film: string, coverage: string, body: string) => {
+    const p = list.find((x) => x.film === film && x.coverage === coverage && x.body === body)!;
+    return [p.price_dh, p.regular_dh];
+  };
+  for (const list of [lastSecond, after]) {
+    assert.equal(list.length, 5 * 3 * 3);
+    assert.deepEqual([...new Set(list.map((p) => p.film))], ["armor", "armor-x", "pro", "pro-plus", "matte"]);
+    assert.deepEqual(price(list, "pro", "full-body", "sedan"), [399900, 399900], "VTEK gets no discount");
+  }
+  assert.deepEqual(price(lastSecond, "armor", "full-body", "sedan"), [319900, 399900]);
+  assert.deepEqual(price(lastSecond, "armor-x", "front-end", "large-suv"), [111900, 139900]);
+  assert.deepEqual(price(after, "armor", "full-body", "sedan"), [399900, 399900]);
+  assert.deepEqual(price(after, "armor-x", "front-end", "large-suv"), [139900, 139900]);
 });
 
 test("sign-in: hashed password, slow-down, sign out everywhere, change and reset", async () => {
@@ -642,6 +692,30 @@ test("a PPF job: booked online, film by the metre, partner's fee, warranty, prof
   await S.jobs.useFilm(ctx(), { key: key(), jobId: j2.id, variantId: film.id, lengthCm: 100 });
   await S.jobs.cancelJob(ctx(), { jobId: j2.id, reason: "No show", film: "wasted" });
   assert.equal((await S.reports.figures(ctx(), day, day)).lost_dh, 10000);
+  await booksOk();
+});
+
+test("a VORQN booking at the launch price keeps it when the car is fitted after the offer", async () => {
+  clock = Date.parse("2027-02-28T19:00:00Z"); // 22:00 on the last day
+  const film = filmName("armor"), coverage = COVERAGES.find((c) => c.key === "full-body")!;
+  const booked = {
+    ...cartOrder("PPF-VVVVV-AAAA", "x", 1, 1), kind: "ppf", ref: "PPF-VVVVV", pay: "handover", status: "booked", totalQar: 3199, shop: undefined,
+    customer: { name: "Armor Owner", mobile: "+97466660055", email: "" },
+    ppf: { body: "sedan", bodyLabel: { en: "Sedan", ar: "سيدان" }, coverage: coverage.key, coverageLabel: coverage.name, film: "armor", filmLabel: film, parts: [], isEstimate: false, existingFilm: "", car: "Toyota Camry 2026",
+      preferredDate: "2027-03-10", priceQar: 3199, regularPriceQar: 3999, launchOfferPercent: LAUNCH_OFFER.percent },
+  } as unknown as Parameters<typeof createOrder>[0];
+  await createOrder(booked);
+  await S.online.syncWebsiteOrders();
+  clock = Date.parse("2027-03-10T08:00:00Z");
+  const { rows: [{ id: jobId }] } = await db.query<{ id: number }>("SELECT j.id FROM jobs j JOIN customers c ON c.id = j.customer_id WHERE c.mobile = '+97466660055'");
+  const job = (await S.jobs.jobPage(ctx(), jobId))!;
+  assert.deepEqual([job.price_dh, job.title, job.filmName], [319900, `Full Body · ${film.en}`, "VORQN ARMOR"]);
+  assert.deepEqual((await S.orders.getOnlineOrder(ctx(), booked.id))!.launchOffer, { percent: 20, regularDh: 399900 });
+  const done = await S.jobs.finishJob(ctx(), { key: key(), jobId, payments: [{ method: "cash", amountDh: 319900 }], warranty: { product: "VORQN ARMOR", film: "VORQN ARMOR", months: 96 } });
+  const sale = (await S.sales.getSale(ctx(), done.saleId))!;
+  assert.equal(sale.total_dh, 319900);
+  assert.equal(sale.lines[0].name_ar, `PPF: ${coverage.name.ar}، ${film.ar}`, "the Arabic receipt names the film in Arabic");
+  assert.equal((await S.warranties.warrantyPage(ctx(), done.warrantyId!))!.ends_on, addMonths(shopDay(new Date(clock)), 96));
   await booksOk();
 });
 

@@ -1,4 +1,4 @@
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import type { PpfPrices } from "@/data/ppfInstall";
 import type { Quote, StudioCar } from "./selection";
 
 /** What the quote window and the page behind it share. */
@@ -22,7 +22,7 @@ export const EMPTY_CONTACT: Contact = {
   name: "", mobile: "", car: "", year: "", email: "", date: "", condition: "", notes: "", consent: false, payment: "handover", website: "",
 };
 /** A reply the customer can fix on the form, with a reference for the WhatsApp way out. */
-export type Problem = { kind: "price_changed" | "invalid_fields"; ref: string };
+export type Problem = { kind: "price_changed" | "offer_ended" | "invalid_fields"; ref: string };
 export type BookingResult = {
   saved: boolean;
   ref: string;
@@ -30,11 +30,13 @@ export type BookingResult = {
   paymentUnavailable?: boolean;
   /** What the server booked it at; null for a job priced on WhatsApp. */
   priceQar?: number | null;
+  /** The same without the launch offer. */
+  regularQar?: number | null;
 };
 export type StudioProps = {
   locale: "en" | "ar";
-  /** The live installed-PPF price list. */
-  ppfPrices: PpfPriceRow[];
+  /** Today's installed-PPF prices. */
+  ppfPrices: PpfPrices;
   /** False while the window is closed; everything the customer chose stays. */
   active: boolean;
   quote: Quote;

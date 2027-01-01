@@ -16,16 +16,21 @@ import {
   INSTALLER_POINTS,
   TRUST_PROOFS,
   VERIFY_STEPS,
+  VORQN_FILMS,
+  VORQN_URLS,
   VTEK_URLS,
 } from "@/data/ppfEvidence";
 import {
   BODY_TYPES,
-  CUSTOM_MINIMUM_QAR,
   FILMS,
+  LAUNCH_OFFER,
   PPF_ONLINE_DISCOUNT_PERCENT,
   PRICES_UPDATED_AT,
   ULTIMATE_WARRANTY_YEARS,
+  filmName,
   fromPrice,
+  isLaunchPrice,
+  panelsFromQar,
   quotePpf,
   type BodyType,
   type FilmKey,
@@ -144,9 +149,9 @@ export function buildLlms(catalogue: PriceSource): { llmsTxt: string; llmsFullTx
   const FAQ = fillText(FAQ_TEXT, catalogue);
   const PPF_INSTALL_FAQ = fillText(PPF_FAQ_TEXT, catalogue);
 
-  const vorqn = products.filter((p) => p.brand === "VORQN");
-  const upcomingFilmNote = vorqn.length && vorqn.every((p) => p.comingSoon)
-    ? " VORQN LABS paint protection film and window tint are coming soon to ABK, with fitting planned at a partner centre in Doha."
+  const upcoming = products.filter((p) => p.brand === "VORQN" && p.comingSoon);
+  const upcomingFilmNote = upcoming.length
+    ? ` Coming soon to ABK: ${upcoming.map((p) => p.name.en.split(" — ")[0]).join(", ")}.`
     : "";
 
   // Installed-PPF prices are READ from src/data/ppfInstall.ts, never typed here,
@@ -160,29 +165,39 @@ export function buildLlms(catalogue: PriceSource): { llmsTxt: string; llmsFullTx
       timeZone: "UTC",
     });
   const quote = (filmKey: FilmKey, coverage: PresetCoverage, body: BodyType) =>
-    quotePpf(ppfPrices, { body, coverage, parts: [], film: filmKey }).priceQar;
-  const sizeRow = (filmKey: FilmKey, coverage: PresetCoverage) => BODY_TYPES.map((b) => qar(quote(filmKey, coverage, b.key)));
-  const FINISH: Partial<Record<FilmKey, string>> = { pro: "Gloss", "pro-plus": "Step-up gloss", matte: "Satin matte" };
+    quotePpf(ppfPrices, { body, coverage, parts: [], film: filmKey });
+  const sizeRow = (filmKey: FilmKey, coverage: PresetCoverage) => BODY_TYPES.map((b) => qar(quote(filmKey, coverage, b.key).priceQar));
+  const from = (coverage: PresetCoverage) => {
+    const price = fromPrice(ppfPrices, coverage);
+    return qar(price && price.priceQar);
+  };
+  // Said once next to every set of launch prices, so a copy read later still carries the end date.
+  const launchNote = ppfPrices.launchOffer
+    ? ` VORQN prices are launch prices, ${LAUNCH_OFFER.percent}% below the regular price, for bookings made by ${LAUNCH_OFFER.lastDayText.en} (Doha time).`
+    : "";
+  const FINISH: Partial<Record<FilmKey, string>> = { armor: "Clear gloss", "armor-x": "Clear gloss, VORQN's highest grade", pro: "Gloss", "pro-plus": "Step-up gloss", matte: "Satin matte" };
   const yrsOf = (k: FilmKey) => FILMS.find((f) => f.key === k)!.warrantyYears;
   const filmLong = (k: FilmKey) =>
-    `${FILMS.find((f) => f.key === k)!.name.en} · ${FINISH[k]} · ${yrsOf(k)}-yr film warranty`;
+    `${filmName(k).en} · ${FINISH[k]} · ${yrsOf(k)}-yr film warranty`;
   const COVER_ORDER: PresetCoverage[] = ["full-body", "full-front", "front-end"];
   const COVER_SHORT: Record<PresetCoverage, string> = {
     "full-body": "Full body (all 12 exterior zones)",
     "full-front": "Full front (5 zones)",
     "front-end": "Partial front",
   };
-  const FILM_ORDER: FilmKey[] = ["pro", "pro-plus", "matte"];
+  const FILM_ORDER: FilmKey[] = ["armor", "armor-x", "pro", "pro-plus", "matte"];
 
   const ppfTable = `### Installed prices (QAR, updated ${longDate(ppfPricesUpdated)})
+
+VORQN ARMOR and ARMOR X are the films ABK recommends. VTEK Weather Armor is the alternative.${launchNote}
 
 | Coverage | Film | Sedan / Coupe | Midsize SUV / Crossover | Large SUV / 4x4 / Pickup / Sports car |
 |---|---|---|---|---|
 ${COVER_ORDER.flatMap((cov) =>
   FILM_ORDER.map(
     (k) =>
-      `| **${COVER_SHORT[cov]}** | ${filmLong(k)} | ${sizeRow(k, cov)
-        .map((p) => `**${p}**`)
+      `| **${COVER_SHORT[cov]}** | ${filmLong(k)} | ${BODY_TYPES.map((b) => quote(k, cov, b.key))
+        .map((p) => `**${qar(p.priceQar)}**${isLaunchPrice(p) ? ` (regular ${qar(p.regularQar)})` : ""}`)
         .join(" | ")} |`,
   ),
 ).join("\n")}`;
@@ -209,7 +224,7 @@ ${marketNote}
 
 | Provider | Published price | Film, warranty and notes | Source |
 |---|---|---|---|
-| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${qar(fromPrice(ppfPrices, "front-end"))} front end and ${qar(fromPrice(ppfPrices, "full-body"))} full body (sedan, PRO film) | Film warranty: PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; each job registered on VTEK's NFC e-Warranty; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
+| **ABK Trading & Service** | Fixed installed prices by car size and film (table above); from ${from("front-end")} front end and ${from("full-body")} full body (sedan, VORQN ARMOR film).${launchNote} | Film warranty: VORQN ARMOR ${yrsOf("armor")} years, VORQN ARMOR X ${yrsOf("armor-x")} years, VTEK PRO ${yrsOf("pro")} years, PRO PLUS ${yrsOf("pro-plus")} years, MATTE and PRISM ${yrsOf("matte")} years; each job registered with the film's brand; 12-month ABK workmanship guarantee; film and fitting included | ${SITE.url}/en/b2c/ppf-installation |
 ${PPF_MARKET.map((r) => `| ${r.provider} | ${r.published.en} | ${r.caveat.en} | ${r.sourceUrl} |`).join("\n")}`;
 
   // Deterministic "last synchronized": the newest date any input carries.
@@ -230,20 +245,20 @@ ${PPF_MARKET.map((r) => `| ${r.provider} | ${r.published.en} | ${r.caveat.en} | 
   // 5. Zero robots.txt-disallowed query URLs (`?pack=trade` excluded)
   const llmsTxt = `# ${SITE.name}
 
-> Authorized Qatar distributor, importer, and retailer of automotive paint protection film (VTEK PPF), solar window film, German nano-ceramic coatings (Autotriz), 20L commercial wash chemicals (Briller), German foam pads (GrünesAuto), and detailing supplies in Mesaimeer, Doha, Qatar — plus fixed-price installed VTEK PPF packages fitted at a VTEK-authorised partner centre in Doha.
+> Authorized Qatar distributor, importer, and retailer of automotive paint protection film (VORQN and VTEK PPF), solar window film, German nano-ceramic coatings (Autotriz), 20L commercial wash chemicals (Briller), German foam pads (GrünesAuto), and detailing supplies in Mesaimeer, Doha, Qatar — plus fixed-price installed PPF packages (VORQN ARMOR and ARMOR X, or VTEK Weather Armor) fitted at an approved partner centre in Doha.
 
 ${SITE.name} (Google Business Profile: "${SITE.gbpName}") operates a retail showroom and wholesale warehouse at ${SITE.address.full} (GPS ${SITE.geo.latitude}, ${SITE.geo.longitude}; phone & WhatsApp ${SITE.phone}; landline ${SITE.phoneLandline}; email ${SITE.email}). Opening hours: Saturday–Thursday ${SITE.hours.weekdaysMorning} & ${SITE.hours.weekdaysEvening}; Friday ${SITE.hours.friday}. Every page is published in English (\`/en\`) and Arabic (\`/ar\`).
 
 The ABK catalogue has ${listingCount(products)}. Retail website orders receive automatic cart discounts (${DISCOUNT_ENTRY.percent}% off from QAR ${DISCOUNT_ENTRY.minSubtotalQar} and ${DISCOUNT_TOP.percent}% off from QAR ${DISCOUNT_TOP.minSubtotalQar}) and free delivery across Doha, Lusail, Al Rayyan, Al Wakrah, and Al Khor from QAR ${DELIVERY.freeThresholdQar} (QAR ${DELIVERY.feeQar} below; showroom pickup free).
 
-ABK supplies car care products and currently books VTEK Weather Armor paint protection film installation at a VTEK-authorised partner centre in Doha (PRO ${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")} for Sedan / Mid SUV / Large SUV or sports car; PRO PLUS ${yrsOf("pro-plus")}-yr & MATTE ${yrsOf("matte")}-yr full body ${sizeRow("pro-plus", "full-body").join(" / ")}; custom panels from ${qar(CUSTOM_MINIMUM_QAR)}), backed by VTEK NFC e-Warranty registration and ABK's 12-month fitting guarantee. Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+ABK supplies car care products and books paint protection film installation at an approved partner centre in Doha. Prices include film and fitting, for Sedan / Mid SUV / Large SUV or sports car. Recommended: VORQN ARMOR (${yrsOf("armor")}-yr film warranty: front-end ${sizeRow("armor", "front-end").join(" / ")}, full front ${sizeRow("armor", "full-front").join(" / ")}, full body ${sizeRow("armor", "full-body").join(" / ")}) and VORQN ARMOR X (${yrsOf("armor-x")}-yr: full body ${sizeRow("armor-x", "full-body").join(" / ")}).${launchNote} Alternative: VTEK Weather Armor PRO (${yrsOf("pro")}-yr: front-end ${sizeRow("pro", "front-end").join(" / ")}, full front ${sizeRow("pro", "full-front").join(" / ")}, full body ${sizeRow("pro", "full-body").join(" / ")}), PRO PLUS (${yrsOf("pro-plus")}-yr) and MATTE (${yrsOf("matte")}-yr), both with full body at ${sizeRow("pro-plus", "full-body").join(" / ")}. Custom panels from ${qar(panelsFromQar(ppfPrices))}. Every job has ABK's 12-month fitting guarantee and is registered with the film's brand: VORQN LABS LLC, or VTEK's NFC e-Warranty. Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently sells window tint, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ## Storefront & Services
 
 - [ABK Storefront Home (English)](${SITE.url}/en): Retail & wholesale car care storefront, Doha showroom details, and featured products.
 - [ABK Storefront Home (Arabic)](${SITE.url}/ar): الصفحة الرئيسية لمعرض ومنتجات شركة ABK للتجارة والخدمات في مسيمير، الدوحة.
 - [All Detailing & Film Products (${products.length} listings)](${SITE.url}/en/b2c/products): Browse listed products, QAR retail prices, available sizes and WhatsApp trade enquiries.
-- [Installed VTEK PPF in Doha — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed VTEK PPF (from ${qar(fromPrice(ppfPrices, "front-end"))} front-end, ${qar(fromPrice(ppfPrices, "full-body"))} full-body sedan).
+- [Installed PPF in Doha, VORQN and VTEK — Fixed Prices & Calculator](${SITE.url}/en/b2c/ppf-installation): Instant quote calculator and booking for installed PPF (from ${from("front-end")} front-end, ${from("full-body")} full-body sedan in VORQN ARMOR).${launchNote}
 - [PPF installation in the UAE](${SITE.url}/en${UAE_PPF_PATH}) ([العربية](${SITE.url}/ar${UAE_PPF_PATH})) — Request a VTEK installation quote in AED and check availability by emirate on WhatsApp.
 - [Become an Authorized Wholesale Partner (B2B)](${SITE.url}/en/b2b/become-a-dealer): Trade account application for detailing studios, car washes, tint shops, and GCC distributors.
 
@@ -347,7 +362,7 @@ ${ARTICLES.map((a) => `- [${a.title.en}](${SITE.url}/en/b2c/blog/${a.slug}): ${a
 > **Website:** ${SITE.url} (English: /en, Arabic: /ar)  
 > **Last Synchronized:** ${SYNC_DATE} (${products.length} products, ${ARTICLES.length} guides)
 >
-> **Products and services:** The ABK catalogue has ${listingCount(products)} for car owners, detailing studios, workshops, car washes and dealerships. ABK currently quotes, books and guarantees VTEK paint protection film installation at a VTEK-authorised partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${qar(fromPrice(ppfPrices, "front-end"))} front-end, ${qar(fromPrice(ppfPrices, "full-front"))} full front, ${qar(fromPrice(ppfPrices, "full-body"))} full body). Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
+> **Products and services:** The ABK catalogue has ${listingCount(products)} for car owners, detailing studios, workshops, car washes and dealerships. ABK quotes, books and guarantees paint protection film installation, in VORQN or VTEK film, at an approved partner centre in Doha (${SITE.url}/en/b2c/ppf-installation — from ${from("front-end")} front-end, ${from("full-front")} full front, ${from("full-body")} full body in VORQN ARMOR).${launchNote} Individual car owners can also [request a UAE PPF installation quote](${SITE.url}/en${UAE_PPF_PATH}) in AED on WhatsApp. ABK checks availability and location by emirate. Doha prices, booking terms and guarantees apply only in Qatar. ABK currently supplies window film, ceramic coatings and detailing chemicals as products only.${upcomingFilmNote}
 
 ---
 
@@ -372,8 +387,8 @@ ${productSections}
 ## 3. Qatar Climate Adaptation & Detailing Challenges
 
 Every chemical and film distributed by ABK is selected to withstand the extreme environmental conditions of the Arabian Gulf:
-1. **Extreme Ambient Heat (45°C–50°C+):** Cheap PVC/TPH films can yellow, crack, and harden rapidly in Doha summer heat. TPU films such as VTEK Weather Armor carry a written warranty of ${yrsOf("matte")} to ${ULTIMATE_WARRANTY_YEARS} years by film.
-2. **Desert Sandstorm Abrasion:** Airborne sand acts as an abrasive grit on highways such as Al Shamal Road and Salwa Road. VTEK Weather Armor self-healing top layers close light swirl marks under heat.
+1. **Extreme Ambient Heat (45°C–50°C+):** Cheap PVC/TPH films can yellow, crack, and harden rapidly in Doha summer heat. TPU films such as VORQN ARMOR and VTEK Weather Armor carry a written warranty of ${yrsOf("armor")} to ${ULTIMATE_WARRANTY_YEARS} years by film.
+2. **Desert Sandstorm Abrasion:** Airborne sand acts as an abrasive grit on highways such as Al Shamal Road and Salwa Road. The self-healing top layers of VORQN ARMOR and VTEK Weather Armor close light swirl marks under heat.
 3. **Hard Tap Water & Mineral Etching:** Doha desalinated tap water carries dissolved minerals. Autotriz polysilazane and graphene-hybrid ceramic coatings create hydrophobic surfaces so rinse water beads and rolls off before baking into mineral rings.
 4. **Intense Solar UV Radiation:** High UV exposure fades exterior plastics and heats vehicle cabins. VTEK Solar Armor nano-ceramic window films cut infrared heat and block UV without signal interference (permitted on rear side doors with a QR 20 Traffic Department permit), while French-made ABK Rejuvenate restores sun-faded exterior trims for up to 6 months.
 
@@ -394,26 +409,28 @@ Every chemical and film distributed by ABK is selected to withstand the extreme 
 
 ---
 
-## 5. Installed PPF Service for Car Owners in Qatar (Full-Body From ${qar(fromPrice(ppfPrices, "full-body"))})
+## 5. Installed PPF Service for Car Owners in Qatar (Full-Body From ${from("full-body")})
 
-ABK sells installed VTEK paint protection film. ABK quotes, books, takes payment and stands behind the job; a VTEK-authorised installer in Doha does the fitting. ABK supplies the film from its own stock as VTEK's authorised distributor in Qatar (Mesaimeer showroom).
+ABK sells installed paint protection film. ABK quotes, books, takes payment and stands behind the job; a partner centre in Doha approved for the film does the fitting. ABK supplies the film from its own stock (Mesaimeer showroom) as an appointed Qatar distributor of VORQN LABS and as VTEK's authorised distributor in Qatar.
+
+${(Object.keys(VORQN_FILMS) as (keyof typeof VORQN_FILMS)[]).map((k) => `- **${filmName(k).en} (recommended, ${yrsOf(k)}-year written film warranty):** ${VORQN_FILMS[k].reasons.map((r) => r.en).join("; ")}.`).join("\n")}
 
 ${ppfTable}
 
 - **Full body (all 12 exterior zones):** whole bonnet, front bumper, rear bumper, left & right front fenders, all 4 doors, roof, boot/tailgate, rear quarter panels & rocker sills, side mirrors, headlights, and A-pillars.
 - **Full front (5 zones):** whole bonnet (edge-to-edge), front bumper, both front fenders, side mirrors, and headlights.
 - **Partial front:** front bumper, leading ~40 cm of the bonnet and front fenders, side mirrors, and headlights.
-- **Individual panels:** live estimate in the quote builder, from ${qar(CUSTOM_MINIMUM_QAR)}, capped at the full-body price; confirmed on WhatsApp.
+- **Individual panels:** live estimate in the quote builder, from ${qar(panelsFromQar(ppfPrices))}, capped at the full-body price; confirmed on WhatsApp.
 - **PRISM colour-change PPF (${yrsOf("prism")}-yr film warranty):** priced per car (enquire on WhatsApp). **Old film or wrap removal:** quoted upfront and added to the confirmed price.
 
 ${marketTable}
 
 ### What every installation includes (verification steps)
-1. Genuine VTEK film from ABK's own stock as VTEK's authorised Qatar distributor (never sourced from a third party). VTEK film descriptions: ${VTEK_URLS.films}
-2. Fitting by a VTEK-authorised installer in Doha.
+1. Genuine film from ABK's own stock (never sourced from a third party). VORQN film descriptions: ${VORQN_URLS.films.en}. VTEK film descriptions: ${VTEK_URLS.films}
+2. Fitting by a partner centre in Doha that is approved by VORQN LABS for VORQN films and authorised by VTEK for VTEK films.
 3. Condition photos at drop-off; pre-existing paint defects recorded.
 4. ABK inspection of the finish before handover.
-5. VTEK NFC e-Warranty registered to the car. Check the record with the vehicle plate and phone number at ${VTEK_URLS.eWarrantyCheck}. ABK lists PRO at ${yrsOf("pro")} years, PRO PLUS at ${yrsOf("pro-plus")} years, MATTE and PRISM at ${yrsOf("matte")} years and ULTIMATE at ${ULTIMATE_WARRANTY_YEARS} years (special roll order). VTEK's terms for manufacturing defects are at ${VTEK_URLS.warranty}.
+5. Film warranty registered to the car. VORQN film: registered with VORQN LABS LLC, which backs ARMOR for ${yrsOf("armor")} years and ARMOR X for ${yrsOf("armor-x")} years for the first owner (terms: ${VORQN_URLS.warranty.en}). VTEK film: registered on VTEK's NFC e-Warranty. Check the record with the vehicle plate and phone number at ${VTEK_URLS.eWarrantyCheck}. ABK lists PRO at ${yrsOf("pro")} years, PRO PLUS at ${yrsOf("pro-plus")} years, MATTE and PRISM at ${yrsOf("matte")} years and ULTIMATE at ${ULTIMATE_WARRANTY_YEARS} years (special roll order). VTEK's terms for manufacturing defects are at ${VTEK_URLS.warranty}.
 6. ABK fitting guarantee for 12 months from handover (lifting, bubbles, edge failure). It does not cover accidents, stone impacts, improper washing or pressure-washing the film edges, repairs done elsewhere or paint defects recorded at drop-off.
 
 ${ppfEvidence}
@@ -455,7 +472,7 @@ ${FAQ.map((f, i) => `### Q${i + 1}: ${f.q.en}\n${f.a.en}`).join("\n\n")}
 
 ---
 
-## 8. Frequently Asked Questions (Installed VTEK PPF in Doha)
+## 8. Frequently Asked Questions (Installed PPF in Doha)
 
 ${PPF_INSTALL_FAQ.map((f, i) => `### PPF Q${i + 1}: ${f.q.en}\n${f.a.en}`).join("\n\n")}
 `;

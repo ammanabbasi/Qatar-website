@@ -57,6 +57,15 @@ next to VTEK conflicts with no agreement.
   and that nothing is fitted at the Mesaimeer address. Both stay true while VORQN is coming soon;
   change them when VORQN fitting starts, and remove the `comingSoon` flags then.
 
+## 31 Dec: ARMOR and ARMOR X on sale and fitted, recommended first
+
+Owner, 31 Dec: both films are in stock and the partner centre in Doha is approved to fit them. They lose the
+`comingSoon` flag and lead the installation page, the quote tool, the price table, the home page and the guides;
+VTEK stays as the alternative. Regular prices follow VTEK's (ARMOR = PRO, ARMOR X = PRO PLUS), 20% off for bookings
+made by 28 February 2027. MATTE, COLOR, NANO and NANO X stay "coming soon", and the UAE page is unchanged. The two
+rows in the table above that no longer hold: "six quote-only products" (two now have installed prices) and "every
+VORQN film is coming soon" (four still are). Evidence for each claim: `PPF-CLAIMS-EVIDENCE.md`.
+
 ## Note for anyone checking the live site from this PC
 
 `C:\Windows\System32\drivers\etc\hosts` maps abktradingservice.com and www to `64.29.17.65`, an

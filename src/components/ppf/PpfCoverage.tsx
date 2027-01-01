@@ -3,20 +3,24 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, ClockIcon, SlidersIcon } from "@/components/ui/Icons";
 import {
   BODY_TYPES,
+  DEFAULT_FILM,
   PRESET_COVERAGES,
-  listPriceQar,
+  filmName,
+  quotePpf,
+  quotePpfRange,
   type BodyType,
+  type PpfPrices,
   type PresetCoverage,
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
-import type { PpfPriceRow } from "@/data/ppfPriceSeed";
+import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
 import type { Model } from "./studio/models";
 import styles from "./PpfCoverage.module.css";
 
 type Props = {
   locale: "en" | "ar";
-  ppfPrices: PpfPriceRow[];
+  ppfPrices: PpfPrices;
   body: VehicleBodySelection | null;
   vehicle: string;
   /** The car in the pictures. */
@@ -64,9 +68,21 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
   const ar = locale === "ar";
   const size = body ?? "sedan";
   const estimate = size === "custom";
-  const description = estimate
-    ? ar ? "أسعار تقريبية لفيلم VTEK PRO شاملة التركيب" : "Estimated VTEK PRO prices including fitting"
-    : ar ? "أسعار فيلم VTEK PRO اللامع شاملة التركيب" : "Installed prices for VTEK PRO gloss film";
+  const offer = OFFER_TEXT[locale];
+  const film = filmName(DEFAULT_FILM)[locale];
+  const onOffer = ppfPrices.launchOffer;
+  const description = ar
+    ? `${onOffer ? "أسعار الإطلاق" : estimate ? "أسعار تقريبية" : "أسعار"} لفيلم ${film} شاملة التركيب`
+    : `${onOffer ? "Launch prices" : estimate ? "Estimated prices" : "Prices"} for ${film}, fitting included`;
+  /** Low to high for a car we don't list, one price for the rest. */
+  const amount = (low: number, high: number) =>
+    low === high ? formatQar(low, locale) : (
+      <>
+        {!ar && "QAR "}
+        <bdi dir="ltr">{formatNumber(low, locale)}–{formatNumber(high, locale)}</bdi>
+        {ar && " ر.ق"}
+      </>
+    );
 
   return (
     <section
@@ -83,7 +99,7 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
             </h2>
             <p className="mt-1.5 text-[15px] wrap-anywhere text-(--color-text)/75 lg:text-base" aria-live="polite" aria-atomic="true">
               {vehicle && <><bdi>{vehicle}</bdi> · </>}
-              {description}
+              {description}{onOffer && <>{ar ? "، " : ". "}{offer.until}</>}.
             </p>
           </div>
           <div className={styles.sizes} role="group" aria-label={ar ? "حجم السيارة" : "Vehicle size"}>
@@ -103,8 +119,11 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
         <div className={styles.choices}>
           {PRESET_COVERAGES.map((key) => {
             const { title, duration, summary } = coveragePackages[key];
-            const low = listPriceQar(ppfPrices, "pro", key, estimate ? "sedan" : size);
-            const high = estimate ? listPriceQar(ppfPrices, "pro", key, "large-suv") : low;
+            const job = { coverage: key, film: DEFAULT_FILM, parts: [] };
+            const one = quotePpf(ppfPrices, { ...job, body: size });
+            const price = estimate ? quotePpfRange(ppfPrices, job)
+              : one.priceQar === null ? null
+                : { minQar: one.priceQar, maxQar: one.priceQar, regularMinQar: one.regularQar!, regularMaxQar: one.regularQar! };
             return (
               <button
                 type="button"
@@ -125,17 +144,10 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
                 </span>
                 <span className={styles.summary}>{summary[locale]}</span>
                 <span className={styles.price}>
-                  <strong>
-                    {low === null || high === null ? (
-                      ar ? "حسب الطلب" : "On request"
-                    ) : estimate ? (
-                      <>
-                        {!ar && "QAR "}
-                        <bdi dir="ltr">{formatNumber(low, locale)}–{formatNumber(high, locale)}</bdi>
-                        {ar && " ر.ق"}
-                      </>
-                    ) : formatQar(low, locale)}
-                  </strong>
+                  <span>
+                    <strong>{price ? amount(price.minQar, price.maxQar) : ar ? "حسب الطلب" : "On request"}</strong>
+                    {price && onOffer && <small>{ar ? "السعر المعتاد " : "Regular price "}{amount(price.regularMinQar, price.regularMaxQar)}</small>}
+                  </span>
                   <ArrowRightIcon className="rtl:-scale-x-100" />
                 </span>
               </button>

@@ -4,7 +4,7 @@ import { NewJob } from "@/components/admin/orders/job/NewJob";
 import { PageHead } from "@/components/admin/ui";
 import { can } from "@/lib/admin/context";
 import { customerPage } from "@/lib/admin/services/customers";
-import { listPpfPrices } from "@/lib/admin/services/products";
+import { listJobPrices } from "@/lib/admin/services/products";
 import { supplierNames } from "@/lib/admin/services/suppliers";
 import { requireAdmin } from "@/lib/admin/session";
 
@@ -17,7 +17,7 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
   const customer: PickedCustomer | null = found ? { id: found.customer.id, mobile: found.customer.mobile, name: found.customer.name, row: found.customer } : null;
   const showFitter = can(ctx, "costs");
   const [prices, suppliers] = await Promise.all([
-    can(ctx, "products") ? listPpfPrices(ctx) : [],
+    can(ctx, "products") ? listJobPrices(ctx) : [],
     showFitter && can(ctx, "stock.change") ? supplierNames(ctx) : [],
   ]);
   return (

@@ -6,7 +6,7 @@ import { formatQar } from "@/lib/pricing";
 import { PRICES_UPDATED_AT } from "@/data/ppfInstall";
 import type { PpfPriceRow } from "@/data/ppfPriceSeed";
 import type { BrandKey, CategoryKey, LocalizedText, Product, ProductVariant, StockState, UseKey } from "@/data/products";
-import type { Catalogue } from "./index";
+import type { Stored } from "./index";
 
 /** The parts of a product that have no column of their own. */
 export type ProductExtra = Pick<Product, "featured" | "highlight" | "volumesMl" | "rank" | "officialUrl" | "packaging"> & {
@@ -112,7 +112,7 @@ export async function hiddenProductSlugs(): Promise<string[]> {
   return rows.map((r) => r.slug);
 }
 
-export async function readCatalogueFromDb(): Promise<Catalogue> {
+export async function readCatalogueFromDb(): Promise<Stored> {
   const [products, variants, ppf] = await Promise.all([
     db.query<ProductRow>(
       `SELECT id, slug, brand, category, use_key, name_en, name_ar, short_en, short_ar, long_en, long_ar, images, audience, coming_soon, special_order, extra, content_updated_on
