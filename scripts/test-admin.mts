@@ -710,6 +710,7 @@ test("a VORQN booking at the launch price keeps it when the car is fitted after 
   const { rows: [{ id: jobId }] } = await db.query<{ id: number }>("SELECT j.id FROM jobs j JOIN customers c ON c.id = j.customer_id WHERE c.mobile = '+97466660055'");
   const job = (await S.jobs.jobPage(ctx(), jobId))!;
   assert.deepEqual([job.price_dh, job.title, job.filmName], [319900, `Full Body · ${film.en}`, "VORQN ARMOR"]);
+  assert.equal(job.filmProductId, (await db.query<{ id: number }>("SELECT id FROM products WHERE slug = 'vorqn-armor-ppf'")).rows[0].id, "recording the film used offers ARMOR first");
   assert.deepEqual((await S.orders.getOnlineOrder(ctx(), booked.id))!.launchOffer, { percent: 20, regularDh: 399900 });
   const done = await S.jobs.finishJob(ctx(), { key: key(), jobId, payments: [{ method: "cash", amountDh: 319900 }], warranty: { product: "VORQN ARMOR", film: "VORQN ARMOR", months: 96 } });
   const sale = (await S.sales.getSale(ctx(), done.saleId))!;
@@ -1209,6 +1210,33 @@ test("quotes, WhatsApp cart orders and Excel files", async () => {
   const file = await S.exports.exportFile(ctx(), "money", new URLSearchParams({ from: "2026-12-01", to: "2027-02-28" }));
   assert.equal(file.bytes.subarray(0, 2).toString(), "PK");
   for (const name of ["stock", "customers", "campaign"]) assert.ok((await S.exports.exportFile(ctx(), name, new URLSearchParams())).bytes.length > 500);
+});
+
+test("after a start every page is asked for until this server has made it again", async () => {
+  const { createServer } = await import("node:http");
+  const { remakePages } = await import("../src/lib/catalogue/refresh.ts");
+  // What Next.js answers, visit by visit. "young": a copy less than a minute old still counts as fresh, though this server didn't make it.
+  const answers: Record<string, string[]> = { "/old": ["STALE", "STALE", "HIT"], "/young": ["HIT", "HIT", "STALE", "HIT"], "/new": ["MISS"], "/hiccup": ["500", "STALE", "HIT"], "/broken": ["500", "500"] };
+  const visits: Record<string, number> = {};
+  const server = createServer((req, res) => {
+    const answer = answers[req.url!]?.[visits[req.url!] ?? 0] ?? "asked too often";
+    visits[req.url!] = (visits[req.url!] ?? 0) + 1;
+    res.writeHead(answer === "500" ? 500 : 200, answer === "500" ? {} : { "x-nextjs-cache": answer }).end("page");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = process.env.PORT;
+  process.env.PORT = String((server.address() as { port: number }).port);
+  try {
+    assert.deepEqual(await remakePages(Object.keys(answers), 30_000), { failed: ["/broken"], left: [] });
+    for (const [page, all] of Object.entries(answers)) assert.equal(visits[page], all.length, page);
+    // A page that never turns new doesn't hold up the start for ever.
+    answers["/stuck"] = Array(20).fill("STALE");
+    assert.deepEqual(await remakePages(["/stuck"], 1_500), { failed: [], left: ["/stuck"] });
+  } finally {
+    if (port === undefined) delete process.env.PORT;
+    else process.env.PORT = port;
+    server.close();
+  }
 });
 
 test("a backup restores into an empty database, row for row", async () => {

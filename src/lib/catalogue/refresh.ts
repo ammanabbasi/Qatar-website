@@ -44,28 +44,56 @@ export async function cataloguePages(): Promise<string[]> {
  * Visits each page once: a page marked stale answers with its old copy and
  * rebuilds itself behind it, so the next visitor gets the new one. `first`
  * goes ahead of the rest (the product just changed). `old` lists the pages
- * that answered with their old copy.
+ * that answered with their old copy, `kept` those whose copy still counts as
+ * fresh.
  */
-export async function visitPages(paths: string[], first: string[] = []): Promise<{ visited: number; failed: string[]; old: string[] }> {
+export async function visitPages(paths: string[], first: string[] = []): Promise<{ failed: string[]; old: string[]; kept: string[] }> {
   const queue = [...new Set([...first, ...paths])];
   const failed: string[] = [];
   const old: string[] = [];
-  let visited = 0;
+  const kept: string[] = [];
   const worker = async () => {
     for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
       try {
         const res = await fetch(`${localOrigin()}${path}`, { redirect: "manual", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "abk-page-refresh" } });
         await res.arrayBuffer();
+        const copy = res.headers.get("x-nextjs-cache");
         if (res.status >= 500) failed.push(path);
-        else visited++;
-        if (res.headers.get("x-nextjs-cache") === "STALE") old.push(path);
+        else if (copy === "STALE") old.push(path);
+        else if (copy === "HIT") kept.push(path);
       } catch {
         failed.push(path);
       }
     }
   };
   await Promise.all(Array.from({ length: PARALLEL }, worker));
-  return { visited, failed, old };
+  return { failed, old, kept };
+}
+
+/**
+ * After a start: visits every page until this server has made it again. A copy
+ * over a minute old is remade by its first visit. A younger one still counts
+ * as fresh, even one the release was built with, so that page is asked for
+ * until it is a minute old. A page that fails gets one more try. `left` lists
+ * the pages that were not new within `limit` milliseconds.
+ */
+export async function remakePages(paths: string[], limit: number): Promise<{ failed: string[]; left: string[] }> {
+  const until = Date.now() + limit;
+  const remade = new Set<string>();
+  const failedOnce = new Set<string>();
+  const failed: string[] = [];
+  let left = paths;
+  for (;;) {
+    const round = await visitPages(left);
+    for (const path of round.old) remade.add(path);
+    left = [...round.old, ...round.kept.filter((path) => !remade.has(path))];
+    for (const path of round.failed) {
+      (failedOnce.has(path) ? failed : left).push(path);
+      failedOnce.add(path);
+    }
+    if (!left.length || Date.now() > until) return { failed, left };
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
 }
 
 type Shared = { running: Promise<void> | null; again: string[] | null };
