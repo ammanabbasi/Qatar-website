@@ -404,7 +404,7 @@ export const PPF_MORE_FAQ: FaqEntry[] = [
       ar: "هل يمكنني حماية بعض القطع فقط؟",
     },
     a: {
-      en: `Yes. Pick "Choose parts" in the quote builder and tap the panels you want. The estimate updates as you go, starts at {{ppfpanels:armor}} and never exceeds the full-body price for your car; we confirm the final price on WhatsApp.`,
+      en: `Yes. Pick "Choose panels" in the quote builder and tap the panels you want. The estimate updates as you go, starts at {{ppfpanels:armor}} and never exceeds the full-body price for your car; we confirm the final price on WhatsApp.`,
       ar: `نعم. اختر «اختر القطع» في أداة التسعير وحدّد القطع التي تريدها. يتحدّث السعر التقديري فوراً، ويبدأ من {{ppfpanels:armor}} ولا يتجاوز سعر الهيكل بالكامل لسيارتك، ونؤكد السعر النهائي عبر واتساب.`,
     },
   },
