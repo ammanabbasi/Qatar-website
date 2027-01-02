@@ -80,7 +80,6 @@
   font-size: clamp(12px, 3.3vw, 14px);
 }
 .packages strong { font-size: clamp(14px, 3.75vw, 17px); font-weight: 600; }
-.packages small { font-size: 12px; color: #ffffffb8; }
 .packages label:hover { border-color: #fff9; }
 .packages label:has(:checked) {
   border-color: var(--color-brand);

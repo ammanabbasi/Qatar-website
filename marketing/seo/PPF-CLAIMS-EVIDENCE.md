@@ -38,7 +38,8 @@ Read on vorqnlabs.com on 31 December 2026 (product pages and `/warranty`, Englis
 | Elongation at least 295% (ARMOR) and 340% (ARMOR X); 7.5 mil; QUV 2,000 hours, delta under 1.5; roll 1.52 × 15 m | Product pages, "product data supplied to VORQN LABS" | Verified |
 | TPU | Product pages | Verified. ABK's pages used to name the resin makers ("Covestro", "Lubrizol"); VORQN's pages do not, so the names were removed. |
 | Written film warranty of 8 (ARMOR) and 10 years (ARMOR X), backed by VORQN LABS LLC; what it covers and excludes; not transferable; claims confirmed in 2 business days and decided in 10 | vorqnlabs.com/warranty | Verified |
-| Launch offer: 20% off the regular price for bookings made by 28 February 2027, Doha time | `LAUNCH_OFFER` in `src/data/ppfInstall.ts` (owner, 31 December 2026). It ends by itself everywhere. | ABK's own offer |
+| One installed price per film and car size. Never shown as a discount, a saving or a launch offer, and with no end date | Owner, 1 January 2027: the discount wording is removed, and the prices customers were paying stay as the normal prices. `VORQN_PRICE_PERCENT` in `src/data/ppfInstall.ts` | ABK's own prices |
+| VTEK PPF is temporarily out of stock in Qatar: no Qatar price and no booking. The UAE page has its own supply and still sells it | Owner, 1 January 2027. `OUT_OF_STOCK_BRANDS` in `src/data/ppfInstall.ts`; empty the list when the film is back | ABK's own statement |
 | In stock, and fitted at a VORQN-approved partner centre in Doha | Owner, 31 December 2026 | ABK's own statement |
 
 No claim that VORQN is better than VTEK or the best in Qatar (owner, 31 December 2026). The page shows the

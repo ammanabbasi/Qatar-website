@@ -51,14 +51,11 @@ export function packageFor(parts: readonly PartKey[], shape?: Shape | null): Pre
   return null;
 }
 
-/** `regular`: what it costs without the launch offer. Only there while the film is on offer; for a range, its lower end. */
 export type StudioPrice =
-  | { kind: "fixed" | "estimate"; qar: number; regular?: number }
-  | { kind: "range"; min: number; max: number; regular?: number }
+  | { kind: "fixed" | "estimate"; qar: number }
+  | { kind: "range"; min: number; max: number }
   | { kind: "ask" }
   | { kind: "empty" };
-
-const offer = (now: number, regular: number | null | undefined) => (regular && regular > now ? { regular } : {});
 
 /** The job as it is booked. Every figure comes from quotePpf; this only decides how to talk about it. */
 export function settle(prices: PpfPrices, { car, coverage, picked, film }: Quote): { coverage: CoverageKey; parts: PartKey[]; price: StudioPrice } {
@@ -70,10 +67,10 @@ export function settle(prices: PpfPrices, { car, coverage, picked, film }: Quote
     if (booked === "custom" && own.length === 0) return { kind: "empty" };
     if (!car?.shape) {
       const range = quotePpfRange(prices, { coverage: booked, parts, film });
-      return range ? { kind: "range", min: range.minQar, max: range.maxQar, ...offer(range.minQar, range.regularMinQar) } : { kind: "ask" };
+      return range ? { kind: "range", min: range.minQar, max: range.maxQar } : { kind: "ask" };
     }
-    const { priceQar, regularQar, isEstimate } = quotePpf(prices, { body: priceBody(car.shape), coverage: booked, parts, film });
-    return priceQar === null ? { kind: "ask" } : { kind: isEstimate ? "estimate" : "fixed", qar: priceQar, ...offer(priceQar, regularQar) };
+    const { priceQar, isEstimate } = quotePpf(prices, { body: priceBody(car.shape), coverage: booked, parts, film });
+    return priceQar === null ? { kind: "ask" } : { kind: isEstimate ? "estimate" : "fixed", qar: priceQar };
   })();
   return { coverage: booked, parts, price };
 }
@@ -83,10 +80,10 @@ export function settle(prices: PpfPrices, { car, coverage, picked, film }: Quote
  * one shown, even if it changed while the form was being filled in. Undefined:
  * the reply carried no quote. A car we don't list keeps its range.
  */
-export function confirmedPrice(price: StudioPrice, serverQar: number | null | undefined, serverRegularQar?: number | null): StudioPrice {
+export function confirmedPrice(price: StudioPrice, serverQar: number | null | undefined): StudioPrice {
   if (serverQar === undefined || price.kind === "range" || price.kind === "empty") return price;
   if (serverQar === null) return { kind: "ask" };
-  return { kind: price.kind === "estimate" ? "estimate" : "fixed", qar: serverQar, ...offer(serverQar, serverRegularQar) };
+  return { kind: price.kind === "estimate" ? "estimate" : "fixed", qar: serverQar };
 }
 
 /** Whether two quotes are the same job at the same price, so nothing changes for the customer. */

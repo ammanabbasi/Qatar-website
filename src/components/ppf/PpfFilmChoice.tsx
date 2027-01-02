@@ -1,10 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowUpRightIcon } from "@/components/ui/Icons";
-import { FILMS, ULTIMATE_WARRANTY_YEARS, filmName, type FilmKey } from "@/data/ppfInstall";
+import { FILMS, ULTIMATE_WARRANTY_YEARS, filmName, isBrandOut, type FilmKey } from "@/data/ppfInstall";
 import { VORQN_URLS, VTEK_URLS, yearsPhrase } from "@/data/ppfEvidence";
-import { LaunchTag } from "./LaunchTag";
-import { WhileOffer } from "./launchOffer";
+import { OUT_IN_QATAR } from "@/lib/ppfOffer";
 import { Recommended } from "./Recommended";
 import styles from "./PpfFilmChoice.module.css";
 
@@ -42,7 +41,7 @@ const FINISH: Record<FilmKey, { swatch: string; en: string; ar: string }> = {
   },
 };
 
-export async function PpfFilmChoice({ locale, launchOffer }: { locale: "en" | "ar"; launchOffer: boolean }) {
+export async function PpfFilmChoice({ locale }: { locale: "en" | "ar" }) {
   const t = await getTranslations({ locale, namespace: "PpfInstall" });
   const ar = locale === "ar";
   return (
@@ -60,33 +59,36 @@ export async function PpfFilmChoice({ locale, launchOffer }: { locale: "en" | "a
                     <bdi>{name}</bdi>
                     <ArrowUpRightIcon className="size-3 shrink-0 rtl:-scale-x-100" />
                   </Link>
-                  {film.brand === "VORQN" && (
-                    <>
-                      <Recommended locale={locale} />
-                      <WhileOffer on={launchOffer}><LaunchTag locale={locale} /></WhileOffer>
-                    </>
-                  )}
+                  {film.brand === "VORQN" && <Recommended locale={locale} />}
                 </h3>
                 <p className="mt-1 text-(--color-text-muted)">{finish[locale]}</p>
                 <p className="mt-1">
                   {ar ? "ضمان الفيلم" : "Film warranty"} · {yearsPhrase(film.warrantyYears, locale)}
                 </p>
               </div>
-              <a
-                href="#quote"
-                aria-haspopup="dialog"
-                data-ppf-film={film.key}
-                className="col-start-2 inline-flex min-h-11 w-fit items-center font-semibold text-(--color-link) hover:underline sm:col-start-3 sm:self-center"
-              >
-                {t("filmChoose")}<span className="sr-only"> · {name}</span>
-              </a>
+              {isBrandOut(film.brand) ? (
+                <p className="col-start-2 pt-2 pb-4 font-semibold text-(--color-danger) sm:col-start-3 sm:max-w-40 sm:self-center sm:py-0 sm:text-end">
+                  {OUT_IN_QATAR.film[locale]}
+                </p>
+              ) : (
+                <a
+                  href="#quote"
+                  aria-haspopup="dialog"
+                  data-ppf-film={film.key}
+                  className="col-start-2 inline-flex min-h-11 w-fit items-center font-semibold text-(--color-link) hover:underline sm:col-start-3 sm:self-center"
+                >
+                  {t("filmChoose")}<span className="sr-only"> · {name}</span>
+                </a>
+              )}
             </li>
           );
         })}
       </ul>
-      <p className="border-t border-(--color-border-soft) pt-4 text-(--color-text-muted)">
-        {t("filmUltimateNote", { years: yearsPhrase(ULTIMATE_WARRANTY_YEARS, locale) })}
-      </p>
+      {!isBrandOut("VTEK") && (
+        <p className="border-t border-(--color-border-soft) pt-4 text-(--color-text-muted)">
+          {t("filmUltimateNote", { years: yearsPhrase(ULTIMATE_WARRANTY_YEARS, locale) })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-x-6">
         {[
           { href: VORQN_URLS.films[locale], label: t("filmsVorqnLink") },

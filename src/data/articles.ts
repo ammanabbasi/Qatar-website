@@ -1,9 +1,10 @@
 import {
   BODY_TYPES,
+  BOOKABLE_FILMS,
   COVERAGES,
   FILMS,
-  LAUNCH_OFFER,
   PPF_ONLINE_DISCOUNT_PERCENT,
+  isBrandOut,
 } from "./ppfInstall";
 import { QATAR_CARS } from "./qatarCars";
 import { UAE_PPF_PATH } from "@/lib/constants";
@@ -129,10 +130,14 @@ const PPF_PRICE_CARS = [
 // Filled in when the page is shown (src/lib/catalogue/text.ts).
 const PRICES_AS_OF = "{{ppfdate:month}}";
 
-// Film warranty range of what ABK installs (the quote builder's films). ULTIMATE
-// (15 years) is a special roll order and is not installed from the builder, so a
-// "5–15 years" line about an ABK installation overstates the term.
-const installedYears = FILMS.map((f) => f.warrantyYears);
+// Tables and boxes that only make sense while VTEK PPF can be booked in Qatar are
+// left out while it is out of stock (OUT_OF_STOCK_BRANDS); sentences use {{in:VTEK}}.
+const VTEK_OUT = isBrandOut("VTEK");
+
+// Film warranty range of what ABK installs today (the films the quote builder
+// offers). ULTIMATE (15 years) is a special roll order and is not installed from
+// the builder, so a "5–15 years" line about an ABK installation overstates the term.
+const installedYears = BOOKABLE_FILMS.map((f) => f.warrantyYears);
 const INSTALLED_FILM_YEARS = { min: Math.min(...installedYears), max: Math.max(...installedYears) };
 
 /** Same terms as the installation terms (Terms.section4Body in messages/*.json). */
@@ -152,8 +157,8 @@ const PPF_INSTALL_CTA: NonNullable<Article["cta"]> = {
     ar: "تريد تركيب PPF؟ اطّلع على أسعار التركيب.",
   },
   body: {
-    en: `VORQN ARMOR film, fitted at an approved centre in Doha with a 12-month ABK fitting guarantee: from {{ppf:armor.front-end}} for a partial front kit and {{ppf:armor.full-body}} for a full body{{launch}} (launch prices until ${LAUNCH_OFFER.lastDayText.en}){{/launch}}. VTEK films are available too.`,
-    ar: `فيلم VORQN ARMOR يُركَّب في مركز معتمد في الدوحة مع ضمان تركيب من ABK لمدة 12 شهراً: من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-body}} للهيكل بالكامل{{launch}} (أسعار الإطلاق حتى ${LAUNCH_OFFER.lastDayText.ar}){{/launch}}. وتتوفر أفلام VTEK أيضاً.`,
+    en: `VORQN ARMOR film, fitted at an approved centre in Doha with a 12-month ABK fitting guarantee: from {{ppf:armor.front-end}} for a partial front kit and {{ppf:armor.full-body}} for a full body.{{in:VTEK}} VTEK films are available too.{{/in}}{{out:VTEK}} VTEK films are temporarily out of stock in Qatar.{{/out}}`,
+    ar: `فيلم VORQN ARMOR يُركَّب في مركز معتمد في الدوحة مع ضمان تركيب من ABK لمدة 12 شهراً: من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-body}} للهيكل بالكامل.{{in:VTEK}} وتتوفر أفلام VTEK أيضاً.{{/in}}{{out:VTEK}} أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}}`,
   },
   action: { en: "Build your quote", ar: "احسب السعر" },
 };
@@ -172,11 +177,11 @@ export const ARTICLES: Article[] = [
       ar: "سعر حماية PPF للسيارات في قطر 2027: الأمامية والهيكل الكامل",
     },
     description: {
-      en: `PPF prices in Qatar (2027): VORQN ARMOR from {{ppf:armor.front-end}} (partial front), {{ppf:armor.full-front}} (full front) & {{ppf:armor.full-body}} (full body), plus VTEK prices.`,
-      ar: `أسعار فيلم حماية الطلاء في قطر 2027: تركيب VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-front}} للكاملة و{{ppf:armor.full-body}} للهيكل كاملاً، مع أسعار VTEK.`,
+      en: `PPF prices in Qatar (2027): VORQN ARMOR from {{ppf:armor.front-end}} (partial front), {{ppf:armor.full-front}} (full front) & {{ppf:armor.full-body}} (full body){{in:VTEK}}, plus VTEK prices{{/in}}.`,
+      ar: `أسعار فيلم حماية الطلاء في قطر 2027: تركيب VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-front}} للكاملة و{{ppf:armor.full-body}} للهيكل كاملاً{{in:VTEK}}، مع أسعار VTEK{{/in}}.`,
     },
     date: "2026-10-02",
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -191,8 +196,8 @@ export const ARTICLES: Article[] = [
           ar: "أسعار PPF في قطر باختصار",
         },
         body: {
-          en: `These are ABK's fixed installed prices, as of ${PRICES_AS_OF}. The film we recommend is VORQN ARMOR (${armor.warrantyYears}-year film warranty). Partial front kit: {{ppf:armor.front-end.sedan}} for a sedan or coupe, {{ppf:armor.front-end.suv}} for an SUV and {{ppf:armor.front-end.large-suv}} for a large SUV, pickup or sports car. Full front: {{ppf:armor.full-front.sedan}}, {{ppf:armor.full-front.suv}} and {{ppf:armor.full-front.large-suv}}. Full body: {{ppf:armor.full-body.sedan}}, {{ppf:armor.full-body.suv}} and {{ppf:armor.full-body.large-suv}}. {{launch}}These are launch prices, ${LAUNCH_OFFER.percent}% below the regular price, for bookings made by ${LAUNCH_OFFER.lastDayText.en}. {{/launch}}The same full body in VTEK Weather Armor PRO (${pro.warrantyYears}-year warranty) costs {{ppf:pro.full-body.sedan}}, {{ppf:pro.full-body.suv}} and {{ppf:pro.full-body.large-suv}}. VORQN ARMOR X, PRO PLUS and MATTE are in the table, and PRISM colour film is priced per car. Every price includes the film, fitting at an approved centre in Doha, registration with the film's brand and a 12-month ABK workmanship cover.`,
-          ar: `هذه أسعار التركيب الثابتة لدى ABK، حتى ${PRICES_AS_OF}. الفيلم الذي ننصح به هو VORQN ARMOR (ضمان للفيلم مدته ${armor.warrantyYears} سنوات). الواجهة الجزئية: {{ppf:armor.front-end.sedan}} للسيدان أو الكوبيه، و{{ppf:armor.front-end.suv}} لسيارات SUV، و{{ppf:armor.front-end.large-suv}} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: {{ppf:armor.full-front.sedan}} و{{ppf:armor.full-front.suv}} و{{ppf:armor.full-front.large-suv}}. الهيكل بالكامل: {{ppf:armor.full-body.sedan}} و{{ppf:armor.full-body.suv}} و{{ppf:armor.full-body.large-suv}}. {{launch}}وهذه أسعار الإطلاق، أقل من السعر المعتاد بنسبة ${LAUNCH_OFFER.percent}%، للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}. {{/launch}}ويبلغ سعر الهيكل بالكامل بفيلم VTEK Weather Armor PRO (ضمان ${pro.warrantyYears} سنوات) {{ppf:pro.full-body.sedan}} و{{ppf:pro.full-body.suv}} و{{ppf:pro.full-body.large-suv}}. وأسعار VORQN ARMOR X وPRO PLUS وMATTE في الجدول، ويُسعَّر فيلم PRISM الملوّن لكل سيارة. يشمل كل سعر الفيلم والتركيب في مركز معتمد في الدوحة وتسجيل العمل لدى علامة الفيلم وضمان تركيب من ABK لمدة 12 شهراً.`,
+          en: `These are ABK's fixed installed prices, as of ${PRICES_AS_OF}. The film we recommend is VORQN ARMOR (${armor.warrantyYears}-year film warranty). Partial front kit: {{ppf:armor.front-end.sedan}} for a sedan or coupe, {{ppf:armor.front-end.suv}} for an SUV and {{ppf:armor.front-end.large-suv}} for a large SUV, pickup or sports car. Full front: {{ppf:armor.full-front.sedan}}, {{ppf:armor.full-front.suv}} and {{ppf:armor.full-front.large-suv}}. Full body: {{ppf:armor.full-body.sedan}}, {{ppf:armor.full-body.suv}} and {{ppf:armor.full-body.large-suv}}. {{in:VTEK}}The same full body in VTEK Weather Armor PRO (${pro.warrantyYears}-year warranty) costs {{ppf:pro.full-body.sedan}}, {{ppf:pro.full-body.suv}} and {{ppf:pro.full-body.large-suv}}. VORQN ARMOR X, PRO PLUS and MATTE are in the table, and PRISM colour film is priced per car.{{/in}}{{out:VTEK}}VORQN ARMOR X is in the table too. VTEK films are temporarily out of stock in Qatar.{{/out}} Every price includes the film, fitting at an approved centre in Doha, registration with the film's brand and a 12-month ABK workmanship cover.`,
+          ar: `هذه أسعار التركيب الثابتة لدى ABK، حتى ${PRICES_AS_OF}. الفيلم الذي ننصح به هو VORQN ARMOR (ضمان للفيلم مدته ${armor.warrantyYears} سنوات). الواجهة الجزئية: {{ppf:armor.front-end.sedan}} للسيدان أو الكوبيه، و{{ppf:armor.front-end.suv}} لسيارات SUV، و{{ppf:armor.front-end.large-suv}} لسيارات SUV الكبيرة أو البيك أب أو السيارات الرياضية. الواجهة الكاملة: {{ppf:armor.full-front.sedan}} و{{ppf:armor.full-front.suv}} و{{ppf:armor.full-front.large-suv}}. الهيكل بالكامل: {{ppf:armor.full-body.sedan}} و{{ppf:armor.full-body.suv}} و{{ppf:armor.full-body.large-suv}}. {{in:VTEK}}ويبلغ سعر الهيكل بالكامل بفيلم VTEK Weather Armor PRO (ضمان ${pro.warrantyYears} سنوات) {{ppf:pro.full-body.sedan}} و{{ppf:pro.full-body.suv}} و{{ppf:pro.full-body.large-suv}}. وأسعار VORQN ARMOR X وPRO PLUS وMATTE في الجدول، ويُسعَّر فيلم PRISM الملوّن لكل سيارة.{{/in}}{{out:VTEK}}وأسعار VORQN ARMOR X في الجدول أيضاً. أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}} يشمل كل سعر الفيلم والتركيب في مركز معتمد في الدوحة وتسجيل العمل لدى علامة الفيلم وضمان تركيب من ABK لمدة 12 شهراً.`,
         },
         link: {
           href: UAE_PPF_PATH,
@@ -203,8 +208,8 @@ export const ARTICLES: Article[] = [
         },
         table: {
           caption: {
-            en: "Installed VORQN and VTEK PPF prices in Doha, Qatar (QAR).",
-            ar: "أسعار تركيب أفلام الحماية VORQN وVTEK في الدوحة، قطر (بالريال القطري).",
+            en: "Installed VORQN{{in:VTEK}} and VTEK{{/in}} PPF prices in Doha, Qatar (QAR).",
+            ar: "أسعار تركيب أفلام الحماية VORQN{{in:VTEK}} وVTEK{{/in}} في الدوحة، قطر (بالريال القطري).",
           },
           head: [
             { en: "Coverage", ar: "التغطية" },
@@ -219,7 +224,7 @@ export const ARTICLES: Article[] = [
                 { en: `VORQN ${f.name.en} (${f.warrantyYears}-yr gloss)`, ar: `VORQN ${f.name.ar} (لامع · ${f.warrantyYears} سنوات)` },
                 ...BODY_TYPES.map((b) => ({ en: `{{ppf:${f.key}.${cov}.${b.key}}}`, ar: `{{ppf:${f.key}.${cov}.${b.key}}}` })),
               ]),
-              [
+              ...(VTEK_OUT ? [] : [[
                 covName,
                 { en: `VTEK PRO (${pro.warrantyYears}-yr gloss)`, ar: `VTEK PRO (لامع · ${pro.warrantyYears} سنوات)` },
                 ...BODY_TYPES.map((b) => ({ en: `{{ppf:pro.${cov}.${b.key}}}`, ar: `{{ppf:pro.${cov}.${b.key}}}` })),
@@ -231,12 +236,12 @@ export const ARTICLES: Article[] = [
                   en: `{{ppf:pro-plus.${cov}.${b.key}}}`,
                   ar: `{{ppf:pro-plus.${cov}.${b.key}}}`,
                 })),
-              ],
+              ]]),
             ];
           }),
           source: {
-            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}.{{launch}} VORQN prices are launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}; after that ARMOR costs the same as PRO, and ARMOR X the same as PRO PLUS.{{/launch}} PRISM colour-change PPF (${matte.warrantyYears}-yr warranty) is quoted per vehicle.`,
-            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}.{{launch}} أسعار VORQN هي أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}، وبعدها يصبح سعر ARMOR مثل PRO وسعر ARMOR X مثل PRO PLUS.{{/launch}} يُسعَّر فيلم PRISM الملوّن (ضمان ${matte.warrantyYears} سنوات) حسب السيارة.`,
+            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}.{{in:VTEK}} PRISM colour-change PPF (${matte.warrantyYears}-yr warranty) is quoted per vehicle.{{/in}}`,
+            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}.{{in:VTEK}} يُسعَّر فيلم PRISM الملوّن (ضمان ${matte.warrantyYears} سنوات) حسب السيارة.{{/in}}`,
           },
         },
       },
@@ -246,8 +251,8 @@ export const ARTICLES: Article[] = [
           ar: "سعر PPF حسب السيارة: لاند كروزر وباترول وجيتور T2 وغيرها",
         },
         body: {
-          en: `Full-body VORQN ARMOR costs {{ppf:armor.full-body.large-suv}} installed on a Land Cruiser or Patrol, {{ppf:armor.full-body.suv}} on a Jetour T2 and {{ppf:armor.full-body.sedan}} on a Camry{{launch}} at the launch price{{/launch}}. ABK prices by class, not by badge, so cars in the same class cost the same. Sports cars such as the Porsche 911 and Chevrolet Corvette take the large-SUV price, because fitting film to them takes as much labour. If your car is not in the table, the quote builder finds its class from the make and model.`,
-          ar: `يبلغ سعر تركيب فيلم VORQN ARMOR للهيكل بالكامل {{ppf:armor.full-body.large-suv}} للاند كروزر أو باترول، و{{ppf:armor.full-body.suv}} لجيتور T2، و{{ppf:armor.full-body.sedan}} لكامري{{launch}} بسعر الإطلاق{{/launch}}. تسعّر ABK حسب الفئة لا حسب العلامة، لذا يتساوى سعر السيارات من الفئة نفسها. وتُحسب السيارات الرياضية مثل بورش 911 وشيفروليه كورفيت بسعر SUV الكبيرة لأن تركيب الفيلم عليها يتطلب جهداً مماثلاً. وإن لم تجد سيارتك في الجدول، تحدد أداة التسعير فئتها من الشركة والموديل.`,
+          en: `Full-body VORQN ARMOR costs {{ppf:armor.full-body.large-suv}} installed on a Land Cruiser or Patrol, {{ppf:armor.full-body.suv}} on a Jetour T2 and {{ppf:armor.full-body.sedan}} on a Camry. ABK prices by class, not by badge, so cars in the same class cost the same. Sports cars such as the Porsche 911 and Chevrolet Corvette take the large-SUV price, because fitting film to them takes as much labour. If your car is not in the table, the quote builder finds its class from the make and model.`,
+          ar: `يبلغ سعر تركيب فيلم VORQN ARMOR للهيكل بالكامل {{ppf:armor.full-body.large-suv}} للاند كروزر أو باترول، و{{ppf:armor.full-body.suv}} لجيتور T2، و{{ppf:armor.full-body.sedan}} لكامري. تسعّر ABK حسب الفئة لا حسب العلامة، لذا يتساوى سعر السيارات من الفئة نفسها. وتُحسب السيارات الرياضية مثل بورش 911 وشيفروليه كورفيت بسعر SUV الكبيرة لأن تركيب الفيلم عليها يتطلب جهداً مماثلاً. وإن لم تجد سيارتك في الجدول، تحدد أداة التسعير فئتها من الشركة والموديل.`,
         },
         link: {
           href: "/b2c/ppf-installation#quote",
@@ -269,8 +274,8 @@ export const ARTICLES: Article[] = [
             ...PPF_PRICE_COVERAGES.map((cov) => ({ en: `{{ppf:armor.${cov}.${car.body}}}`, ar: `{{ppf:armor.${cov}.${car.body}}}` })),
           ]),
           source: {
-            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}.{{launch}} Launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}.{{/launch}} For cars with factory paint; removing old film or correcting paint is quoted separately.`,
-            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}.{{launch}} أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}.{{/launch}} للسيارات بطلاء المصنع؛ وتُسعَّر إزالة الفيلم القديم أو تصحيح الطلاء على حدة.`,
+            en: `Source: ABK fixed installed price schedule, updated ${PRICES_AS_OF}. For cars with factory paint; removing old film or correcting paint is quoted separately.`,
+            ar: `المصدر: جدول أسعار التركيب الثابتة لدى ABK، آخر تحديث ${PRICES_AS_OF}. للسيارات بطلاء المصنع؛ وتُسعَّر إزالة الفيلم القديم أو تصحيح الطلاء على حدة.`,
           },
         },
       },
@@ -341,8 +346,8 @@ export const ARTICLES: Article[] = [
         ar: "احسب سعر تركيب فيلم الحماية لسيارتك خلال 30 ثانية",
       },
       body: {
-        en: `Select your vehicle body type (Sedan, SUV, or Large 4x4 / Sports car), coverage tier, and film (VORQN or VTEK) to see your fixed installed price in Doha with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty.`,
-        ar: `اختر حجم سيارتك (سيدان، SUV، أو دفع رباعي كبير / سيارة رياضية) ومستوى التغطية والفيلم (VORQN أو VTEK) لمعرفة سعر التركيب الثابت في الدوحة مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"}.`,
+        en: `Select your vehicle body type (Sedan, SUV, or Large 4x4 / Sports car), coverage tier, and film (VORQN{{out:VTEK}} ARMOR or ARMOR X{{/out}}{{in:VTEK}} or VTEK{{/in}}) to see your fixed installed price in Doha with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty.`,
+        ar: `اختر حجم سيارتك (سيدان، SUV، أو دفع رباعي كبير / سيارة رياضية) ومستوى التغطية والفيلم (VORQN{{out:VTEK}} ARMOR أو ARMOR X{{/out}}{{in:VTEK}} أو VTEK{{/in}}) لمعرفة سعر التركيب الثابت في الدوحة مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"}.`,
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "Open PPF Price Calculator", ar: "افتح حاسبة أسعار PPF" },
@@ -356,8 +361,8 @@ export const ARTICLES: Article[] = [
           ar: "كم سعر تركيب PPF للهيكل الكامل في قطر لعام 2027؟",
         },
         a: {
-          en: `At ABK Trading & Service in Doha, installed full-body VORQN ARMOR PPF (${armor.warrantyYears}-year film warranty) costs {{ppf:armor.full-body.sedan}} for a sedan/coupe, {{ppf:armor.full-body.suv}} for a medium SUV, and {{ppf:armor.full-body.large-suv}} for a large SUV, pickup or sports car. Partial front packages start from {{ppf:armor.front-end}} and full-front packages start from {{ppf:armor.full-front}}.{{launch}} These are launch prices for bookings made by ${LAUNCH_OFFER.lastDayText.en}.{{/launch}} VTEK Weather Armor PRO (${pro.warrantyYears}-year warranty) costs {{ppf:pro.full-body.sedan}} for a full-body sedan.`,
-          ar: `في شركة ABK للتجارة والخدمات بالدوحة، يبلغ سعر تركيب فيلم VORQN ARMOR للهيكل الكامل (ضمان للفيلم مدته ${armor.warrantyYears} سنوات) {{ppf:armor.full-body.sedan}} للسيدان والكوبيه، و{{ppf:armor.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:armor.full-body.large-suv}} لسيارات الدفع الرباعي الكبيرة والبيك أب والسيارات الرياضية. وتبدأ باقات الواجهة الجزئية من {{ppf:armor.front-end}} والواجهة الكاملة من {{ppf:armor.full-front}}.{{launch}} وهذه أسعار الإطلاق للحجوزات حتى ${LAUNCH_OFFER.lastDayText.ar}.{{/launch}} أما فيلم VTEK Weather Armor PRO (ضمان ${pro.warrantyYears} سنوات) فسعره {{ppf:pro.full-body.sedan}} للهيكل الكامل لسيارة السيدان.`,
+          en: `At ABK Trading & Service in Doha, installed full-body VORQN ARMOR PPF (${armor.warrantyYears}-year film warranty) costs {{ppf:armor.full-body.sedan}} for a sedan/coupe, {{ppf:armor.full-body.suv}} for a medium SUV, and {{ppf:armor.full-body.large-suv}} for a large SUV, pickup or sports car. Partial front packages start from {{ppf:armor.front-end}} and full-front packages start from {{ppf:armor.full-front}}.{{in:VTEK}} VTEK Weather Armor PRO (${pro.warrantyYears}-year warranty) costs {{ppf:pro.full-body.sedan}} for a full-body sedan.{{/in}}{{out:VTEK}} VTEK films are temporarily out of stock in Qatar.{{/out}}`,
+          ar: `في شركة ABK للتجارة والخدمات بالدوحة، يبلغ سعر تركيب فيلم VORQN ARMOR للهيكل الكامل (ضمان للفيلم مدته ${armor.warrantyYears} سنوات) {{ppf:armor.full-body.sedan}} للسيدان والكوبيه، و{{ppf:armor.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:armor.full-body.large-suv}} لسيارات الدفع الرباعي الكبيرة والبيك أب والسيارات الرياضية. وتبدأ باقات الواجهة الجزئية من {{ppf:armor.front-end}} والواجهة الكاملة من {{ppf:armor.full-front}}.{{in:VTEK}} أما فيلم VTEK Weather Armor PRO (ضمان ${pro.warrantyYears} سنوات) فسعره {{ppf:pro.full-body.sedan}} للهيكل الكامل لسيارة السيدان.{{/in}}{{out:VTEK}} أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}}`,
         },
       },
       {
@@ -366,8 +371,8 @@ export const ARTICLES: Article[] = [
           ar: "ماذا يشمل سعر تركيب PPF لدى ABK؟",
         },
         a: {
-          en: `Every published price includes genuine VORQN or VTEK film from ABK's own stock, installation by an approved installer in Doha, a film warranty (${armor.warrantyYears} years for VORQN ARMOR and ${armorX.warrantyYears} for ARMOR X; ${pro.warrantyYears} years for VTEK PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) with the job registered with the film's brand, and ABK's 12-month fitting guarantee against edge lifting or bubbling.`,
-          ar: `يشمل كل سعر معلن فيلم VORQN أو VTEK الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد في الدوحة، وضمان الفيلم (${armor.warrantyYears} سنوات لفيلم VORQN ARMOR و${armorX.warrantyYears} سنوات لفيلم ARMOR X، و${pro.warrantyYears} سنوات لفيلم VTEK PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) مع تسجيل العمل لدى علامة الفيلم، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.`,
+          en: `Every published price includes genuine VORQN{{in:VTEK}} or VTEK{{/in}} film from ABK's own stock, installation by an approved installer in Doha, a film warranty (${armor.warrantyYears} years for VORQN ARMOR and ${armorX.warrantyYears} for ARMOR X{{in:VTEK}}; ${pro.warrantyYears} years for VTEK PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM{{/in}}) with the job registered with the film's brand, and ABK's 12-month fitting guarantee against edge lifting or bubbling.`,
+          ar: `يشمل كل سعر معلن فيلم VORQN{{in:VTEK}} أو VTEK{{/in}} الأصلي من مخزون ABK، والتركيب لدى مُركّب معتمد في الدوحة، وضمان الفيلم (${armor.warrantyYears} سنوات لفيلم VORQN ARMOR و${armorX.warrantyYears} سنوات لفيلم ARMOR X{{in:VTEK}}، و${pro.warrantyYears} سنوات لفيلم VTEK PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM{{/in}}) مع تسجيل العمل لدى علامة الفيلم، بالإضافة إلى ضمان ABK لجودة التركيب لمدة 12 شهراً.`,
         },
       },
       {
@@ -376,8 +381,8 @@ export const ARTICLES: Article[] = [
           ar: "هل يمكنني شراء رولات VTEK PPF مباشرة بدون تركيب؟",
         },
         a: {
-          en: "Yes. ABK Trading & Service is the authorized Qatar distributor for VTEK and supplies master rolls of VTEK Weather Armor PPF (PRO, PRO PLUS, MATTE, PRISM, and special-order ULTIMATE) to detailing studios, body shops, and trade buyers from our Mesaimeer showroom via WhatsApp (+974 3083 8355).",
-          ar: "نعم، شركة ABK للتجارة والخدمات هي الموزع المعتمد لأفلام VTEK في قطر وتوفر الرولات الكاملة من أفلام VTEK Weather Armor لمراكز التلميع والورش والمشترين مباشرة من معرضنا في مسيمير عبر واتساب (+974 3083 8355).",
+          en: "{{out:VTEK}}Not at the moment: VTEK Weather Armor PPF is temporarily out of stock in Qatar. VORQN ARMOR and ARMOR\u00A0X rolls are in stock; ask for a roll price on WhatsApp (+974 3083 8355).{{/out}}{{in:VTEK}}Yes. ABK Trading & Service is the authorized Qatar distributor for VTEK and supplies master rolls of VTEK Weather Armor PPF (PRO, PRO PLUS, MATTE, PRISM, and special-order ULTIMATE) to detailing studios, body shops, and trade buyers from our Mesaimeer showroom via WhatsApp (+974 3083 8355).{{/in}}",
+          ar: "{{out:VTEK}}ليس حالياً: أفلام حماية الطلاء VTEK Weather Armor غير متوفرة مؤقتاً في قطر. وتتوفر رولات VORQN ARMOR وARMOR\u00A0X من مخزوننا، فاسأل عن سعر الرول عبر واتساب (+974 3083 8355).{{/out}}{{in:VTEK}}نعم، شركة ABK للتجارة والخدمات هي الموزع المعتمد لأفلام VTEK في قطر وتوفر الرولات الكاملة من أفلام VTEK Weather Armor لمراكز التلميع والورش والمشترين مباشرة من معرضنا في مسيمير عبر واتساب (+974 3083 8355).{{/in}}",
         },
       },
     ],
@@ -891,8 +896,8 @@ export const ARTICLES: Article[] = [
           ar: "التطبيق الاحترافي مقابل شراء أطقم السيراميك مباشرة",
         },
         body: {
-          en: "Consumer and professional ceramic kits can deliver outstanding results when paint is properly prepped with a dual-action polisher (using compounds like Autotriz Extreme Cut 801 or Power Cut 701 followed by Autotriz Ultimate Polish 302). Because ceramic coating locks in whatever is underneath, any swirl marks or hard-water etching must be levelled before coating. Many smart car owners in Qatar buy their genuine Autotriz 3D Matrix Ultra (9H, {{price:autotriz-3d-matrix-ultra}}) or REVO +15 kit ({{price:autotriz-revo-ceramic-coating}}) directly from ABK in Mesaimeer (product only — ABK does not apply ceramic coatings) so they know authentic German chemistry is going onto their paint, or pair it with installed VTEK PPF (from {{ppf:pro.front-end}} partial front / {{ppf:pro.full-body}} full body).",
-          ar: "تحقق أطقم السيراميك الاحترافية نتائج مذهلة عند تحضير الطلاء جيداً بآلة تلميع مزدوجة الحركة (باستخدام مركبات مثل Autotriz Extreme Cut 801 أو Power Cut 701 ثم ملمع التشطيب Autotriz Ultimate Polish 302). ولأن السيراميك يثبّت ما تحته، يجب إزالة دوائر الغسيل وبقع الماء قبل تطبيق الطبقة. يفضّل كثير من ملاك السيارات في قطر شراء طقم Autotriz 3D Matrix Ultra (بصلابة 9H، بسعر {{price:autotriz-3d-matrix-ultra|latn}}) أو REVO +15 ({{price:autotriz-revo-ceramic-coating|latn}}) الأصلي مباشرة من معرض ABK في مسيمير (المنتج فقط دون خدمة تطبيق) لضمان استخدام تركيبة ألمانية أصلية 100%، أو جمعه مع تركيب أفلام الحماية VTEK PPF (ابتداءً من {{ppf:pro.front-end|latn}} للواجهة الجزئية و{{ppf:pro.full-body|latn}} للهيكل الكامل).",
+          en: "Consumer and professional ceramic kits can deliver outstanding results when paint is properly prepped with a dual-action polisher (using compounds like Autotriz Extreme Cut 801 or Power Cut 701 followed by Autotriz Ultimate Polish 302). Because ceramic coating locks in whatever is underneath, any swirl marks or hard-water etching must be levelled before coating. Many smart car owners in Qatar buy their genuine Autotriz 3D Matrix Ultra (9H, {{price:autotriz-3d-matrix-ultra}}) or REVO +15 kit ({{price:autotriz-revo-ceramic-coating}}) directly from ABK in Mesaimeer (product only — ABK does not apply ceramic coatings) so they know authentic German chemistry is going onto their paint, or pair it with installed VORQN ARMOR PPF (from {{ppf:armor.front-end}} partial front / {{ppf:armor.full-body}} full body).",
+          ar: "تحقق أطقم السيراميك الاحترافية نتائج مذهلة عند تحضير الطلاء جيداً بآلة تلميع مزدوجة الحركة (باستخدام مركبات مثل Autotriz Extreme Cut 801 أو Power Cut 701 ثم ملمع التشطيب Autotriz Ultimate Polish 302). ولأن السيراميك يثبّت ما تحته، يجب إزالة دوائر الغسيل وبقع الماء قبل تطبيق الطبقة. يفضّل كثير من ملاك السيارات في قطر شراء طقم Autotriz 3D Matrix Ultra (بصلابة 9H، بسعر {{price:autotriz-3d-matrix-ultra|latn}}) أو REVO +15 ({{price:autotriz-revo-ceramic-coating|latn}}) الأصلي مباشرة من معرض ABK في مسيمير (المنتج فقط دون خدمة تطبيق) لضمان استخدام تركيبة ألمانية أصلية 100%، أو جمعه مع تركيب فيلم الحماية VORQN ARMOR (ابتداءً من {{ppf:armor.front-end|latn}} للواجهة الجزئية و{{ppf:armor.full-body|latn}} للهيكل الكامل).",
         },
       },
       {
@@ -911,8 +916,8 @@ export const ARTICLES: Article[] = [
           ar: "اشترِ أطقم سيراميك Autotriz الأصلية في مسيمير، الدوحة",
         },
         body: {
-          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz German nano-ceramic coatings, polishing compounds, and GrünesAuto pads. Order online or message us on WhatsApp at +974 30838355 with your vehicle model and year — we will recommend the right Autotriz ceramic kit ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) or quote an installed VTEK PPF package for your car. Visit our showroom Saturday to Thursday, 10:00–13:00 and 16:00–22:00.",
-          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد في قطر لطلاءات النانو سيراميك الألمانية Autotriz ومركبات التلميع وإسفنجات GrünesAuto. اطلب عبر الموقع أو راسلنا على واتساب +974 30838355 بطراز سيارتك وسنوصيك بطقم السيراميك المناسب ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}) أو بعرض سعر تركيب أفلام الحماية VTEK PPF. تفضل بزيارة معرضنا من السبت إلى الخميس، 10:00–13:00 و16:00–22:00.",
+          en: "ABK Trading & Service in Mesaimeer, Doha is the authorized Qatar distributor for Autotriz German nano-ceramic coatings, polishing compounds, and GrünesAuto pads. Order online or message us on WhatsApp at +974 30838355 with your vehicle model and year — we will recommend the right Autotriz ceramic kit ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}) or quote an installed PPF package for your car. Visit our showroom Saturday to Thursday, 10:00–13:00 and 16:00–22:00.",
+          ar: "شركة ABK للتجارة والخدمات في مسيمير، الدوحة هي الموزع المعتمد في قطر لطلاءات النانو سيراميك الألمانية Autotriz ومركبات التلميع وإسفنجات GrünesAuto. اطلب عبر الموقع أو راسلنا على واتساب +974 30838355 بطراز سيارتك وسنوصيك بطقم السيراميك المناسب ({{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}) أو بعرض سعر تركيب أفلام الحماية PPF. تفضل بزيارة معرضنا من السبت إلى الخميس، 10:00–13:00 و16:00–22:00.",
         },
       },
     ],
@@ -1054,8 +1059,8 @@ export const ARTICLES: Article[] = [
           ar: "كل ما تحتاجه في مكان واحد في الدوحة",
         },
         body: {
-          en: "ABK Trading & Service in Mesaimeer supplies the full chain of water-spot solutions: pH-balanced shampoos, glass cleaners, finishing polishes, cutting compounds, PVA drying towels ({{price:premium-chamois-leather-towel}}), and professional ceramic coatings. ABK supplies these detailing products and ceramic coatings as products only — we do not perform paint correction or apply ceramic coatings (our only installed service is VTEK PPF fitted at a partner centre in Doha). Message us on WhatsApp at +974 30838355 with a photo of your paint and we will recommend the exact product from our Doha range.",
-          ar: "يوفر ABK للتجارة والخدمات في مسيمير سلسلة الحلول الكاملة لبقع الماء: شامبوهات متوازنة الحموضة، ومنظفات زجاج، وملمعات تشطيب، ومركبات قطع، ومناشف تجفيف PVA (بسعر {{price:premium-chamois-leather-towel|latn}})، وطلاءات سيراميكية احترافية. وتبيع ABK مستحضرات التلميع وطلاءات السيراميك كمنتجات فقط — لا نقدّم خدمة تصحيح الطلاء ولا تطبيق السيراميك (الخدمة الوحيدة التي نبيعها مع التركيب هي أفلام VTEK PPF لدى مركز شريك في الدوحة). راسلنا على واتساب +974 30838355 مع صورة لطلاء سيارتك وسنوصيك بالمنتج المناسب فوراً.",
+          en: "ABK Trading & Service in Mesaimeer supplies the full chain of water-spot solutions: pH-balanced shampoos, glass cleaners, finishing polishes, cutting compounds, PVA drying towels ({{price:premium-chamois-leather-towel}}), and professional ceramic coatings. ABK supplies these detailing products and ceramic coatings as products only — we do not perform paint correction or apply ceramic coatings (our only installed service is PPF fitted at a partner centre in Doha). Message us on WhatsApp at +974 30838355 with a photo of your paint and we will recommend the exact product from our Doha range.",
+          ar: "يوفر ABK للتجارة والخدمات في مسيمير سلسلة الحلول الكاملة لبقع الماء: شامبوهات متوازنة الحموضة، ومنظفات زجاج، وملمعات تشطيب، ومركبات قطع، ومناشف تجفيف PVA (بسعر {{price:premium-chamois-leather-towel|latn}})، وطلاءات سيراميكية احترافية. وتبيع ABK مستحضرات التلميع وطلاءات السيراميك كمنتجات فقط — لا نقدّم خدمة تصحيح الطلاء ولا تطبيق السيراميك (الخدمة الوحيدة التي نبيعها مع التركيب هي أفلام حماية الطلاء PPF لدى مركز شريك في الدوحة). راسلنا على واتساب +974 30838355 مع صورة لطلاء سيارتك وسنوصيك بالمنتج المناسب فوراً.",
         },
       },
     ],
@@ -1170,8 +1175,8 @@ export const ARTICLES: Article[] = [
           ar: "الطلاء السيراميكي: حماية طاردة للماء ضد الغبار وبقع الماء",
         },
         body: {
-          en: "Ceramic coatings create a chemical bond with your car's factory clearcoat, forming a hard, hydrophobic layer. In Qatar, the primary benefit is water-spot prevention — tap water leaves white mineral deposits when it dries on hot paint. Water runs off a coated car more easily, so less of it dries in place and washing takes less effort. Autotriz 3D Matrix Ultra and Autotriz ION+ +15 Ceramic Coating are two kits stocked in Doha (ABK supplies Autotriz ceramic coatings as products only and does not apply them). Many car owners in Qatar combine partial front VTEK PPF (to block stone chips on high-impact zones) with Autotriz ceramic coating on the remaining unfilmed paintwork, while maintaining PPF panels with PPF-specific care such as Autotriz PPF Refresh.",
-          ar: "تُنشئ الطلاءات السيراميكية رابطاً كيميائياً مع طبقة الكلير الأصلية لطلاء سيارتك، مكوّنةً طبقة صلبة طاردة للماء. في قطر، الفائدة الأساسية هي منع بقع الماء — ماء الصنبور يترك رواسب معدنية بيضاء عند جفافه على الطلاء الساخن. وينزلق الماء بسهولة أكبر عن السيارة المطلية بالسيراميك، فيجف قدر أقل منه عليها ويصبح الغسيل أسهل. ومن الأطقم المتوفرة في الدوحة Autotriz 3D Matrix Ultra وAutotriz ION+ +15 (تورّد ABK أطقم سيراميك Autotriz كمنتجات فقط ولا تقدّم خدمة تطبيقها). كثير من ملاك السيارات في قطر يجمعون بين تركيب VTEK PPF على الواجهة الجزئية وتطبيق النانو سيراميك Autotriz على باقي الطلاء غير المغلف، مع صيانة أسطح الفيلم بمنتج مخصص مثل Autotriz PPF Refresh.",
+          en: "Ceramic coatings create a chemical bond with your car's factory clearcoat, forming a hard, hydrophobic layer. In Qatar, the primary benefit is water-spot prevention — tap water leaves white mineral deposits when it dries on hot paint. Water runs off a coated car more easily, so less of it dries in place and washing takes less effort. Autotriz 3D Matrix Ultra and Autotriz ION+ +15 Ceramic Coating are two kits stocked in Doha (ABK supplies Autotriz ceramic coatings as products only and does not apply them). Many car owners in Qatar combine partial front PPF (to block stone chips on high-impact zones) with Autotriz ceramic coating on the remaining unfilmed paintwork, while maintaining PPF panels with PPF-specific care such as Autotriz PPF Refresh.",
+          ar: "تُنشئ الطلاءات السيراميكية رابطاً كيميائياً مع طبقة الكلير الأصلية لطلاء سيارتك، مكوّنةً طبقة صلبة طاردة للماء. في قطر، الفائدة الأساسية هي منع بقع الماء — ماء الصنبور يترك رواسب معدنية بيضاء عند جفافه على الطلاء الساخن. وينزلق الماء بسهولة أكبر عن السيارة المطلية بالسيراميك، فيجف قدر أقل منه عليها ويصبح الغسيل أسهل. ومن الأطقم المتوفرة في الدوحة Autotriz 3D Matrix Ultra وAutotriz ION+ +15 (تورّد ABK أطقم سيراميك Autotriz كمنتجات فقط ولا تقدّم خدمة تطبيقها). كثير من ملاك السيارات في قطر يجمعون بين تركيب PPF على الواجهة الجزئية وتطبيق النانو سيراميك Autotriz على باقي الطلاء غير المغلف، مع صيانة أسطح الفيلم بمنتج مخصص مثل Autotriz PPF Refresh.",
         },
       },
       {
@@ -1329,8 +1334,8 @@ export const ARTICLES: Article[] = [
             [
               { en: "Published Doha price at ABK", ar: "السعر المعلن لدى ABK في الدوحة" },
               {
-                en: `Installed from {{ppf:pro.front-end}} (partial front) / {{ppf:pro.full-body}} (full-body sedan)`,
-                ar: `شامل التركيب من {{ppf:pro.front-end}} للواجهة الجزئية و{{ppf:pro.full-body}} للهيكل الكامل`,
+                en: `Installed from {{ppf:armor.front-end}} (partial front) / {{ppf:armor.full-body}} (full-body sedan)`,
+                ar: `شامل التركيب من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-body}} للهيكل الكامل`,
               },
               {
                 en: "{{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}} per 50 ml Autotriz kit (product only)",
@@ -1361,8 +1366,8 @@ export const ARTICLES: Article[] = [
       {
         heading: { en: "The Best of Both Worlds: PPF + Ceramic", ar: "الأفضل من العالمين: الجمع بين PPF والسيراميك" },
         body: {
-          en: "Many car owners in Qatar combine both: film on the high-impact partial front or full front (in VORQN ARMOR from {{ppf:armor.front-end}} and {{ppf:armor.full-front}}), and an Autotriz German ceramic coating (kits {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}, product only) on the remaining unfilmed painted panels. For the filmed panels themselves, VTEK notes in its FAQ that standard silicone-based paint ceramics do not bond well to PPF; instead, maintain PPF with dedicated film-safe products such as Autotriz PPF Refresh (1L: {{price:autotriz-ppf-refresh-1l}}) and Autotriz Nano Rich Foam Shampoo (20L: {{price:autotriz-rich-foam-shampoo}}{{sale:autotriz-rich-foam-shampoo}} promo{{/sale}}). At ABK Trading & Service in Mesaimeer, we supply both installed VORQN and VTEK PPF packages and genuine German Autotriz products so every panel gets the right chemistry.",
-          ar: "يجمع كثير من ملاك السيارات في قطر بين التقنيتين: فيلم حماية على الواجهة الجزئية المعرضة للحصى أو الواجهة الكاملة (بفيلم VORQN ARMOR من {{ppf:armor.front-end|latn}} و{{ppf:armor.full-front|latn}})، والنانو سيراميك الألماني Autotriz (أطقم {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}، المنتج فقط) على باقي ألواح الطلاء غير المغلفة. أما الأسطح المغلفة بفيلم PPF فتوضح VTEK في أسئلتها الشائعة أن طلاءات السيراميك السيليكونية العادية لا تلتصق جيداً بالفيلم، لذا يُنصح بصيانتها بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (1 لتر: {{price:autotriz-ppf-refresh-1l|latn}}) وشامبو Autotriz Nano Rich Foam. توفر ABK في مسيمير باقات تركيب أفلام VORQN وVTEK وأطقم Autotriz الألمانية الأصلية معاً.",
+          en: "Many car owners in Qatar combine both: film on the high-impact partial front or full front (in VORQN ARMOR from {{ppf:armor.front-end}} and {{ppf:armor.full-front}}), and an Autotriz German ceramic coating (kits {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}, product only) on the remaining unfilmed painted panels. For the filmed panels themselves, VTEK notes in its FAQ that standard silicone-based paint ceramics do not bond well to PPF; instead, maintain PPF with dedicated film-safe products such as Autotriz PPF Refresh (1L: {{price:autotriz-ppf-refresh-1l}}) and Autotriz Nano Rich Foam Shampoo (20L: {{price:autotriz-rich-foam-shampoo}}{{sale:autotriz-rich-foam-shampoo}} promo{{/sale}}). At ABK Trading & Service in Mesaimeer, we supply both installed VORQN{{in:VTEK}} and VTEK{{/in}} PPF packages and genuine German Autotriz products so every panel gets the right chemistry.",
+          ar: "يجمع كثير من ملاك السيارات في قطر بين التقنيتين: فيلم حماية على الواجهة الجزئية المعرضة للحصى أو الواجهة الكاملة (بفيلم VORQN ARMOR من {{ppf:armor.front-end|latn}} و{{ppf:armor.full-front|latn}})، والنانو سيراميك الألماني Autotriz (أطقم {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}، المنتج فقط) على باقي ألواح الطلاء غير المغلفة. أما الأسطح المغلفة بفيلم PPF فتوضح VTEK في أسئلتها الشائعة أن طلاءات السيراميك السيليكونية العادية لا تلتصق جيداً بالفيلم، لذا يُنصح بصيانتها بمنتجات مخصصة للأفلام مثل Autotriz PPF Refresh (1 لتر: {{price:autotriz-ppf-refresh-1l|latn}}) وشامبو Autotriz Nano Rich Foam. توفر ABK في مسيمير باقات تركيب أفلام VORQN{{in:VTEK}} وVTEK{{/in}} وأطقم Autotriz الألمانية الأصلية معاً.",
         },
       },
     ],
@@ -1372,7 +1377,7 @@ export const ARTICLES: Article[] = [
       "autotriz-3d-matrix-hybrid",
       "autotriz-ppf-refresh-1l",
     ],
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     cta: PPF_INSTALL_CTA,
     inlineCta: {
       badge: { en: "Compare Installed PPF & German Ceramic", ar: "قارن بين تركيب PPF وأطقم السيراميك الألماني" },
@@ -1416,8 +1421,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف يقارن سعر PPF بسعر الطلاء السيراميكي في الدوحة؟",
         },
         a: {
-          en: "Installed VORQN ARMOR film (8-year film warranty) at ABK starts at {{ppf:armor.front-end}} for a partial front kit, {{ppf:armor.full-front}} for full front and {{ppf:armor.full-body}} for full body{{launch}}, at the launch price{{/launch}}. VTEK PRO (10-year film warranty) starts at {{ppf:pro.front-end}}, {{ppf:pro.full-front}} and {{ppf:pro.full-body}}. By ABK's estimate, studio ceramic coating in Doha costs QAR 800–2,500, while genuine Autotriz ceramic kits sold directly at ABK's Mesaimeer showroom cost {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}.",
-          ar: "يبدأ تركيب فيلم VORQN ARMOR (ضمان الفيلم 8 سنوات) لدى ABK من {{ppf:armor.front-end|latn}} للواجهة الجزئية و{{ppf:armor.full-front|latn}} للواجهة الكاملة و{{ppf:armor.full-body|latn}} للهيكل الكامل{{launch}} بسعر الإطلاق{{/launch}}. ويبدأ VTEK PRO (ضمان الفيلم 10 سنوات) من {{ppf:pro.front-end|latn}} و{{ppf:pro.full-front|latn}} و{{ppf:pro.full-body|latn}}. بينما يتراوح تطبيق السيراميك في المراكز بحسب تقدير ABK بين 800 و2,500 ر.ق، وتُباع أطقم السيراميك الألماني الأصلي Autotriz مباشرة في معرض ABK بمسيمير بسعر {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}.",
+          en: "Installed VORQN ARMOR film (8-year film warranty) at ABK starts at {{ppf:armor.front-end}} for a partial front kit, {{ppf:armor.full-front}} for full front and {{ppf:armor.full-body}} for full body.{{in:VTEK}} VTEK PRO (10-year film warranty) starts at {{ppf:pro.front-end}}, {{ppf:pro.full-front}} and {{ppf:pro.full-body}}.{{/in}}{{out:VTEK}} VTEK films are temporarily out of stock in Qatar.{{/out}} By ABK's estimate, studio ceramic coating in Doha costs QAR 800–2,500, while genuine Autotriz ceramic kits sold directly at ABK's Mesaimeer showroom cost {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid}}.",
+          ar: "يبدأ تركيب فيلم VORQN ARMOR (ضمان الفيلم 8 سنوات) لدى ABK من {{ppf:armor.front-end|latn}} للواجهة الجزئية و{{ppf:armor.full-front|latn}} للواجهة الكاملة و{{ppf:armor.full-body|latn}} للهيكل الكامل.{{in:VTEK}} ويبدأ VTEK PRO (ضمان الفيلم 10 سنوات) من {{ppf:pro.front-end|latn}} و{{ppf:pro.full-front|latn}} و{{ppf:pro.full-body|latn}}.{{/in}}{{out:VTEK}} أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}} بينما يتراوح تطبيق السيراميك في المراكز بحسب تقدير ABK بين 800 و2,500 ر.ق، وتُباع أطقم السيراميك الألماني الأصلي Autotriz مباشرة في معرض ABK بمسيمير بسعر {{range:autotriz-revo-ceramic-coating,autotriz-ion-plus-ceramic-coating,autotriz-3d-matrix-ultra,autotriz-3d-matrix-hybrid|latn}}.",
         },
       },
     ],
@@ -1443,8 +1448,8 @@ export const ARTICLES: Article[] = [
       ar: "دليل منتجات العناية بالسيارات والتلميع في قطر 2026",
     },
     description: {
-      en: "Where to buy car care & detailing supplies in Qatar: 20L car wash drums, German polishing compounds, VTEK PPF and Autotriz nano-ceramic coatings.",
-      ar: "كل ما تحتاج معرفته عن منتجات ومواد العناية وتلميع السيارات في قطر — من شامبوهات الغسيل وبراميل 20 لتر للمغاسل إلى أفلام VTEK PPF وسيراميك Autotriz في الدوحة.",
+      en: "Where to buy car care & detailing supplies in Qatar: 20L car wash drums, German polishing compounds, PPF film and Autotriz nano-ceramic coatings.",
+      ar: "كل ما تحتاج معرفته عن منتجات ومواد العناية وتلميع السيارات في قطر — من شامبوهات الغسيل وبراميل 20 لتر للمغاسل إلى أفلام حماية الطلاء PPF وسيراميك Autotriz في الدوحة.",
     },
     date: "2026-05-05",
     updated: "2027-01-01",
@@ -1504,8 +1509,8 @@ export const ARTICLES: Article[] = [
           ar: "موردو مواد ومستلزمات تلميع وغسيل السيارات في قطر (تجزئة وجملة)",
         },
         body: {
-          en: "Whether you are searching for car detailing material suppliers in Qatar to equip a commercial car wash, a detailing studio, or your own garage, ABK Trading & Service in Mesaimeer, Doha lists 64 products (60 regular or special-order SKUs plus 4 upcoming VORQN LABS films) directly from authorized brand supply chains. Commercial workshops can order 20L chemical drums (Briller and Autotriz shampoos, APCs, degreasers, glass cleaners, wheel cleaners, and dressings from {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), VTEK Weather Armor PPF and Solar Armor window film master rolls, high-pressure foam guns ({{price:autotriz-foam-gun}}), microfibre towels ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel}}), and masking tapes ({{range:fast-masking-tape,fast-masking-tape-2inch}}) with fast delivery across Doha, Al Rayyan, Lusail, Al Wakrah, and Al Khor (confirmed per order on WhatsApp) or free Mesaimeer showroom pickup. Visit our Mesaimeer showroom Saturday to Thursday (10:00–13:00 and 16:00–22:00) or message +974 3083 8355 on WhatsApp.",
-          ar: "سواء كنت تبحث عن موردي مواد تلميع وغسيل السيارات في قطر لتجهيز مغسلة سيارات تجارية أو مركز عناية وتلميع أو كراجك الخاص، تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة 64 منتجاً (60 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 4 أفلام قادمة قريبًا من VORQN LABS) مباشرة من قنوات التوريد المعتمدة. يمكن للمراكز والمغاسل طلب براميل 20 لتر الاقتصادية (شامبوهات ومنظفات ومزيلات شحوم وملمعات Briller وAutotriz من {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn|sep= إلى }})، ورولات أفلام الحماية والتظليل VTEK، ومسدسات الرغوة ({{price:autotriz-foam-gun|latn}})، ومناشف المايكروفايبر ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel|latn}}) مع توصيل سريع لجميع مناطق الدوحة والريان ولوسيل والوكرة والخور (يُؤكَّد عبر واتساب) أو استلام مجاني من المعرض. تفضل بزيارة معرضنا في مسيمير أو تواصل عبر واتساب 30838355 974+.",
+          en: "Whether you are searching for car detailing material suppliers in Qatar to equip a commercial car wash, a detailing studio, or your own garage, ABK Trading & Service in Mesaimeer, Doha lists 64 products (60 regular or special-order SKUs plus 4 upcoming VORQN LABS films) directly from authorized brand supply chains. Commercial workshops can order 20L chemical drums (Briller and Autotriz shampoos, APCs, degreasers, glass cleaners, wheel cleaners, and dressings from {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), {{in:VTEK}}VTEK Weather Armor PPF{{/in}}{{out:VTEK}}VORQN ARMOR PPF{{/out}} and VTEK Solar Armor window film master rolls, high-pressure foam guns ({{price:autotriz-foam-gun}}), microfibre towels ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel}}), and masking tapes ({{range:fast-masking-tape,fast-masking-tape-2inch}}) with fast delivery across Doha, Al Rayyan, Lusail, Al Wakrah, and Al Khor (confirmed per order on WhatsApp) or free Mesaimeer showroom pickup. Visit our Mesaimeer showroom Saturday to Thursday (10:00–13:00 and 16:00–22:00) or message +974 3083 8355 on WhatsApp.",
+          ar: "سواء كنت تبحث عن موردي مواد تلميع وغسيل السيارات في قطر لتجهيز مغسلة سيارات تجارية أو مركز عناية وتلميع أو كراجك الخاص، تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة 64 منتجاً (60 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 4 أفلام قادمة قريبًا من VORQN LABS) مباشرة من قنوات التوريد المعتمدة. يمكن للمراكز والمغاسل طلب براميل 20 لتر الاقتصادية (شامبوهات ومنظفات ومزيلات شحوم وملمعات Briller وAutotriz من {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn|sep= إلى }})، {{in:VTEK}}ورولات أفلام الحماية والتظليل VTEK{{/in}}{{out:VTEK}}ورولات فيلم الحماية VORQN ARMOR وأفلام التظليل VTEK Solar Armor{{/out}}، ومسدسات الرغوة ({{price:autotriz-foam-gun|latn}})، ومناشف المايكروفايبر ({{range:premium-microfiber-towel-60x40,edgeless-microfiber-towel|latn}}) مع توصيل سريع لجميع مناطق الدوحة والريان ولوسيل والوكرة والخور (يُؤكَّد عبر واتساب) أو استلام مجاني من المعرض. تفضل بزيارة معرضنا في مسيمير أو تواصل عبر واتساب 30838355 974+.",
         },
       },
     ],
@@ -1538,8 +1543,8 @@ export const ARTICLES: Article[] = [
           ar: "أين يمكنني شراء مواد تلميع وغسيل السيارات بالجملة في قطر؟",
         },
         a: {
-          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 70, Street 1306, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (60 regular or special-order SKUs plus 4 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums ({{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), German polishing compounds, GrünesAuto foam pads, and VTEK PPF and window film rolls.",
-          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (60 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 4 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn}})، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، ورولات أفلام الحماية والتظليل VTEK.",
+          en: "ABK Trading & Service in Mesaimeer, Doha (Showroom no. 2, Building 70, Street 1306, Zone 56, +974 3083 8355) lists 64 retail and wholesale car care products (60 regular or special-order SKUs plus 4 upcoming VORQN LABS films) — including 20L Briller and Autotriz chemical drums ({{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l}}), German polishing compounds, GrünesAuto foam pads, and {{in:VTEK}}VTEK PPF and window film rolls{{/in}}{{out:VTEK}}VORQN ARMOR PPF and VTEK window film rolls{{/out}}.",
+          ar: "تعرض شركة ABK للتجارة والخدمات في مسيمير، الدوحة (معرض رقم 2، مبنى 70، شارع 1306، منطقة 56، +974 3083 8355) 64 منتجاً للتجزئة والجملة (60 صنفاً معروضاً أو بالطلب الخاص إضافةً إلى 4 أفلام قادمة قريبًا من VORQN LABS) — تشمل براميل 20 لتر من Briller وAutotriz (بسعر {{range:briller-glass-cleaner,briller-wash-and-wax,briller-multipurpose-cleaner,briller-quick-tyre-shine,briller-heavy-duty-degreaser,briller-alloy-rim-cleaner,briller-quick-dressing,autotriz-rich-foam-shampoo,autotriz-hyper-wheel-cleaner,autotriz-ppf-gel-20l|latn}})، ومركبات التلميع الألمانية، وإسفنجات GrünesAuto، {{in:VTEK}}ورولات أفلام الحماية والتظليل VTEK{{/in}}{{out:VTEK}}ورولات فيلم الحماية VORQN ARMOR وأفلام التظليل VTEK{{/out}}.",
         },
       },
       {
@@ -1579,7 +1584,7 @@ export const ARTICLES: Article[] = [
       ar: "أسعار PPF التي تنشرها خمس جهات في الدوحة جنباً إلى جنب: الواجهة والهيكل الكامل والفيلم والضمان، وما يجب التحقق منه قبل الحجز. قُرئت في 1 يناير 2027.",
     },
     date: "2026-10-04",
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     readingTime: 6,
     category: "buying-guide",
     topics: ["film"],
@@ -1613,8 +1618,8 @@ export const ARTICLES: Article[] = [
             [
               { en: "ABK (publisher of this guide)", ar: "ABK (ناشرة هذا الدليل)" },
               { en: "Partial front {{ppf:armor.front-end}}, full front {{ppf:armor.full-front}}", ar: "الواجهة الجزئية {{ppf:armor.front-end|latn}} والواجهة الكاملة {{ppf:armor.full-front|latn}}" },
-              { en: `{{ppf:armor.full-body}} sedan{{launch}} (launch price until ${LAUNCH_OFFER.lastDayText.en}, then {{ppfregular:armor.full-body}}){{/launch}}`, ar: `{{ppf:armor.full-body|latn}} للسيدان{{launch}} (سعر الإطلاق حتى ${LAUNCH_OFFER.lastDayPlain.ar}، ثم {{ppfregular:armor.full-body|latn}}){{/launch}}` },
-              { en: `VORQN ARMOR, ${armor.warrantyYears} years. VTEK PRO, ${pro.warrantyYears} years, is {{ppf:pro.full-body}} for the same full body`, ar: `VORQN ARMOR بضمان ${armor.warrantyYears} سنوات. وسعر VTEK PRO بضمان ${pro.warrantyYears} سنوات {{ppf:pro.full-body|latn}} للتغطية نفسها` },
+              { en: "{{ppf:armor.full-body}} sedan", ar: "{{ppf:armor.full-body|latn}} للسيدان" },
+              { en: `VORQN ARMOR, ${armor.warrantyYears} years{{in:VTEK}}. VTEK PRO, ${pro.warrantyYears} years, is {{ppf:pro.full-body}} for the same full body{{/in}}`, ar: `VORQN ARMOR بضمان ${armor.warrantyYears} سنوات{{in:VTEK}}. وسعر VTEK PRO بضمان ${pro.warrantyYears} سنوات {{ppf:pro.full-body|latn}} للتغطية نفسها{{/in}}` },
               { en: "Approved partner centre in Doha", ar: "مركز شريك معتمد في الدوحة" },
             ],
             [
@@ -1698,8 +1703,8 @@ export const ARTICLES: Article[] = [
           ar: "الضمانات المكتوبة: ضمان خامة الفيلم مقابل ضمان جودة التركيب",
         },
         body: {
-          en: `A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the film warranty (at ABK, ${armor.warrantyYears} years for VORQN ARMOR and ${armorX.warrantyYears} for ARMOR X; ${pro.warrantyYears} years for VTEK PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM) against defects such as bubbling, cracking and peeling, with the job registered with the film's brand. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.`,
-          ar: `الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان خامة الفيلم (لدى ABK: ${armor.warrantyYears} سنوات لفيلم VORQN ARMOR و${armorX.warrantyYears} سنوات لفيلم ARMOR X، و${pro.warrantyYears} سنوات لفيلم VTEK PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM) ضد عيوب مثل الفقاعات والتشقق والتقشّر، مع تسجيل العمل لدى علامة الفيلم. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.`,
+          en: `A verbal warranty in the car care industry is unenforceable. When comparing installers, demand two separate written guarantees. First, the film warranty (at ABK, ${armor.warrantyYears} years for VORQN ARMOR and ${armorX.warrantyYears} for ARMOR X{{in:VTEK}}; ${pro.warrantyYears} years for VTEK PRO, ${proPlus.warrantyYears} for PRO PLUS and ${matte.warrantyYears} for MATTE and PRISM{{/in}}) against defects such as bubbling, cracking and peeling, with the job registered with the film's brand. Second, an explicit installer workmanship guarantee. ABK backs every installation with its own 12-month workmanship cover: if an edge lifts, a corner peels, or a bubble develops from slip-solution trapping, ABK corrects it at zero cost. Every job includes photos at drop-off and an ABK inspection at handover.`,
+          ar: `الضمان الشفهي في قطاع العناية بالسيارات لا قيمة له عند حدوث مشكلة. عند مقارنة المراكز، اطلب ضمانين كتابيين منفصلين: الأول هو ضمان خامة الفيلم (لدى ABK: ${armor.warrantyYears} سنوات لفيلم VORQN ARMOR و${armorX.warrantyYears} سنوات لفيلم ARMOR X{{in:VTEK}}، و${pro.warrantyYears} سنوات لفيلم VTEK PRO و${proPlus.warrantyYears} سنة لفيلم PRO PLUS و${matte.warrantyYears} سنوات لفيلمي MATTE وPRISM{{/in}}) ضد عيوب مثل الفقاعات والتشقق والتقشّر، مع تسجيل العمل لدى علامة الفيلم. والضمان الثاني هو ضمان جودة التركيب؛ حيث تدعم ABK كل عملية تركيب بضمان تركيب خاص لمدة 12 شهراً: إذا ارتفعت أي حافة أو ظهرت فقاعة يعالجها المركز مجاناً. ويشمل كل تركيب صوراً للسيارة عند الاستلام وفحصاً من ABK عند التسليم.`,
         },
       },
     ],
@@ -1719,8 +1724,8 @@ export const ARTICLES: Article[] = [
         ar: "احجز تركيب PPF بسعر ثابت (من {{ppf:armor.front-end|latn}})",
       },
       body: {
-        en: `Every ABK installation uses genuine VORQN or VTEK film from our own distributor stock, with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration with the film's brand and a 12-month fitting guarantee.`,
-        ar: `يتم كل تركيب لدى ABK بفيلم VORQN أو VTEK الأصلي من مخزوننا المباشر، مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب نوعه وتسجيل لدى علامة الفيلم وضمان تركيب لمدة 12 شهراً.`,
+        en: `Every ABK installation uses genuine VORQN{{in:VTEK}} or VTEK{{/in}} film from our own distributor stock, with an ${INSTALLED_FILM_YEARS.min}–${INSTALLED_FILM_YEARS.max} year film warranty (by film), registration with the film's brand and a 12-month fitting guarantee.`,
+        ar: `يتم كل تركيب لدى ABK بفيلم VORQN{{in:VTEK}} أو VTEK{{/in}} الأصلي من مخزوننا المباشر، مع ضمان للفيلم من ${INSTALLED_FILM_YEARS.min} إلى ${INSTALLED_FILM_YEARS.max} ${INSTALLED_FILM_YEARS.max <= 10 ? "سنوات" : "سنة"} حسب نوعه وتسجيل لدى علامة الفيلم وضمان تركيب لمدة 12 شهراً.`,
       },
       primaryHref: "/b2c/ppf-installation",
       primaryLabel: { en: "See Fixed Prices & Book Online", ar: "اعرف السعر الثابت واحجز أونلاين" },
@@ -1734,8 +1739,8 @@ export const ARTICLES: Article[] = [
           ar: "كيف أتأكد أن مركز تركيب PPF في الدوحة يستخدم TPU أصلي وليس PVC أو TPH رخيص؟",
         },
         a: {
-          en: "Ask to see the physical roll box and lot number before installation, verify that the shop is an authorized installer for the brand, and ensure the film warranty (8 to 12 years on installed VTEK films, or 15 years on special-order ULTIMATE rolls) is registered to your car. At ABK Trading & Service, the VTEK Weather Armor film comes directly from our own stock as VTEK's authorised Qatar distributor.",
-          ar: "اطلب رؤية صندوق الرول ورقم التشغيلة قبل التركيب، وتأكد من اعتماد المركز لدى العلامة التجارية وتسجيل ضمان الفيلم (من 8 إلى 12 سنة لأفلام VTEK المركَّبة، أو 15 سنة لرولات ULTIMATE بالطلب الخاص) باسم سيارتك. في ABK يأتي فيلم VTEK Weather Armor مباشرة من مخزوننا بصفتنا الموزع المعتمد في قطر.",
+          en: "Ask to see the physical roll box and lot number before installation, verify that the shop is an authorized installer for the brand, and ensure the film warranty (8 years on VORQN ARMOR, 10 on ARMOR\u00A0X{{in:VTEK}}, and 8 to 12 on installed VTEK films{{/in}}) is registered to your car. At ABK Trading & Service, the film comes directly from our own stock: we are an appointed VORQN distributor and VTEK's authorised distributor in Qatar.",
+          ar: "اطلب رؤية صندوق الرول ورقم التشغيلة قبل التركيب، وتأكد من اعتماد المركز لدى العلامة التجارية وتسجيل ضمان الفيلم (8 سنوات لفيلم VORQN ARMOR و10 سنوات لفيلم ARMOR\u00A0X{{in:VTEK}}، ومن 8 إلى 12 سنة لأفلام VTEK المركَّبة{{/in}}) باسم سيارتك. في ABK يأتي الفيلم مباشرة من مخزوننا: نحن موزّع معتمد لأفلام VORQN والموزع المعتمد لأفلام VTEK في قطر.",
         },
       },
       {
@@ -1789,19 +1794,20 @@ export const ARTICLES: Article[] = [
   {
     slug: "matte-colored-ppf-qatar",
     title: {
-      en: "Matte & Colored PPF in Qatar: Prices, Finishes and Care (2026 Guide)",
-      ar: "فيلم PPF المطفي والملوّن في قطر: الأسعار والتشطيبات والعناية (دليل 2026)",
+      // Read unfilled by the sitemap and the guide lists, so no token here.
+      en: `Matte & Colored PPF in Qatar: ${VTEK_OUT ? "" : "Prices, "}Finishes and Care (2026 Guide)`,
+      ar: `فيلم PPF المطفي والملوّن في قطر: ${VTEK_OUT ? "التشطيبات" : "الأسعار والتشطيبات"} والعناية (دليل 2026)`,
     },
     seoTitle: {
-      en: "Matte & Colored PPF in Qatar: Prices & Finishes (2026)",
-      ar: "PPF مطفي وملوّن في قطر: الأسعار والتشطيبات (2026)",
+      en: "Matte & Colored PPF in Qatar: {{in:VTEK}}Prices & Finishes{{/in}}{{out:VTEK}}Finishes & Care{{/out}} (2026)",
+      ar: "PPF مطفي وملوّن في قطر: {{in:VTEK}}الأسعار والتشطيبات{{/in}}{{out:VTEK}}التشطيبات والعناية{{/out}} (2026)",
     },
     description: {
-      en: `Matte & colored PPF in Qatar: installed VTEK MATTE from {{ppf:matte.front-end.sedan}} (partial front) to {{ppf:matte.full-body.sedan}} (full-body sedan), PRISM per car & warranty.`,
-      ar: `فيلم الحماية المطفي والملوّن في قطر: تركيب VTEK MATTE من {{ppf:matte.front-end.sedan}} للواجهة الجزئية إلى {{ppf:matte.full-body.sedan}} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.`,
+      en: `Matte & colored PPF in Qatar: {{in:VTEK}}installed VTEK MATTE from {{ppf:matte.front-end.sedan}} (partial front) to {{ppf:matte.full-body.sedan}} (full-body sedan), PRISM per car & warranty.{{/in}}{{out:VTEK}}finishes, warranty and care. VTEK MATTE and PRISM are temporarily out of stock in Qatar.{{/out}}`,
+      ar: `فيلم الحماية المطفي والملوّن في قطر: {{in:VTEK}}تركيب VTEK MATTE من {{ppf:matte.front-end.sedan}} للواجهة الجزئية إلى {{ppf:matte.full-body.sedan}} للهيكل كاملاً (سيدان)، وPRISM بسعر لكل سيارة، والضمان.{{/in}}{{out:VTEK}}التشطيبات والضمان والعناية. فيلما VTEK MATTE وPRISM غير متوفرين مؤقتاً في قطر.{{/out}}`,
     },
     date: "2026-10-20",
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     readingTime: 5,
     category: "buying-guide",
     topics: ["film"],
@@ -1812,14 +1818,14 @@ export const ARTICLES: Article[] = [
     sections: [
       {
         heading: {
-          en: "Matte and Colored PPF Prices in Qatar at a Glance",
-          ar: "أسعار PPF المطفي والملوّن في قطر باختصار",
+          en: "{{in:VTEK}}Matte and Colored PPF Prices in Qatar at a Glance{{/in}}{{out:VTEK}}Can You Get Matte or Colored PPF in Qatar Now?{{/out}}",
+          ar: "{{in:VTEK}}أسعار PPF المطفي والملوّن في قطر باختصار{{/in}}{{out:VTEK}}هل يتوفر PPF المطفي أو الملوّن في قطر الآن؟{{/out}}",
         },
         body: {
-          en: `These are ABK's fixed installed prices for genuine VTEK Weather Armor MATTE (satin TPU, ${matte.warrantyYears}-year warranty), as of ${PRICES_AS_OF}: partial front kit from {{ppf:matte.front-end.sedan}}, full front from {{ppf:matte.full-front.sedan}} and full body from {{ppf:matte.full-body.sedan}} for a sedan or coupe. Mid SUVs, large SUVs, pickups and sports cars cost more (table below). Colour film — Weather Armor PRISM, ${prism.warrantyYears}-year warranty — is priced per car because colour, coverage and panel count vary: send the car and the colour on WhatsApp for a fixed quote. Every price includes the film, fitting at a VTEK-authorised centre in Doha, NFC e-Warranty registration and ABK's 12-month workmanship cover.`,
-          ar: `هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor MATTE الأصلي (TPU ساتان، ضمان ${matte.warrantyYears} سنوات)، حتى ${PRICES_AS_OF}: الواجهة الجزئية من {{ppf:matte.front-end.sedan}} والواجهة الكاملة من {{ppf:matte.full-front.sedan}} والهيكل بالكامل من {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، وتزيد الأسعار لسيارات SUV المتوسطة والكبيرة والبيك أب والسيارات الرياضية (انظر الجدول). أما الفيلم الملوّن Weather Armor PRISM (ضمان ${prism.warrantyYears} سنوات) فيُسعَّر لكل سيارة لأن اللون وحجم التغطية وعدد القطع تختلف — أرسل سيارتك واللون المطلوب عبر واتساب لتحصل على سعر ثابت. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان ABK للتركيب لمدة 12 شهراً.`,
+          en: `{{out:VTEK}}VTEK Weather Armor MATTE (satin TPU, ${matte.warrantyYears}-year warranty) and Weather Armor PRISM colour film (${prism.warrantyYears}-year warranty) are temporarily out of stock in Qatar, so ABK has no price or booking for them right now. VORQN MATTE and COLOR are coming soon to ABK. For protection today, clear gloss VORQN ARMOR is in stock and fitted at an approved centre in Doha, from {{ppf:armor.front-end.sedan}} for a partial front and {{ppf:armor.full-body.sedan}} for a full-body sedan. Message us on WhatsApp (+974 3083 8355) to ask when matte or colour film is available.{{/out}}{{in:VTEK}}These are ABK's fixed installed prices for genuine VTEK Weather Armor MATTE (satin TPU, ${matte.warrantyYears}-year warranty), as of ${PRICES_AS_OF}: partial front kit from {{ppf:matte.front-end.sedan}}, full front from {{ppf:matte.full-front.sedan}} and full body from {{ppf:matte.full-body.sedan}} for a sedan or coupe. Mid SUVs, large SUVs, pickups and sports cars cost more (table below). Colour film — Weather Armor PRISM, ${prism.warrantyYears}-year warranty — is priced per car because colour, coverage and panel count vary: send the car and the colour on WhatsApp for a fixed quote. Every price includes the film, fitting at a VTEK-authorised centre in Doha, NFC e-Warranty registration and ABK's 12-month workmanship cover.{{/in}}`,
+          ar: `{{out:VTEK}}فيلما VTEK Weather Armor MATTE (TPU ساتان، ضمان ${matte.warrantyYears} سنوات) وWeather Armor PRISM الملوّن (ضمان ${prism.warrantyYears} سنوات) غير متوفرين مؤقتاً في قطر، لذا لا يتوفر لدى ABK سعر أو حجز لهما حالياً. ويتوفر فيلما VORQN MATTE وCOLOR قريباً لدى ABK. ولحماية سيارتك اليوم، يتوفر فيلم VORQN ARMOR الشفاف اللامع من مخزوننا مع التركيب في مركز معتمد في الدوحة، من {{ppf:armor.front-end.sedan}} للواجهة الجزئية و{{ppf:armor.full-body.sedan}} للهيكل بالكامل لسيارة سيدان. راسلنا عبر واتساب (+974 3083 8355) لتسأل عن موعد توفّر الفيلم المطفي أو الملوّن.{{/out}}{{in:VTEK}}هذه أسعار التركيب الثابتة لدى ABK لفيلم VTEK Weather Armor MATTE الأصلي (TPU ساتان، ضمان ${matte.warrantyYears} سنوات)، حتى ${PRICES_AS_OF}: الواجهة الجزئية من {{ppf:matte.front-end.sedan}} والواجهة الكاملة من {{ppf:matte.full-front.sedan}} والهيكل بالكامل من {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، وتزيد الأسعار لسيارات SUV المتوسطة والكبيرة والبيك أب والسيارات الرياضية (انظر الجدول). أما الفيلم الملوّن Weather Armor PRISM (ضمان ${prism.warrantyYears} سنوات) فيُسعَّر لكل سيارة لأن اللون وحجم التغطية وعدد القطع تختلف — أرسل سيارتك واللون المطلوب عبر واتساب لتحصل على سعر ثابت. يشمل كل سعر الفيلم والتركيب في مركز معتمد من VTEK في الدوحة وتسجيل الضمان الإلكتروني NFC وضمان ABK للتركيب لمدة 12 شهراً.{{/in}}`,
         },
-        table: {
+        ...(VTEK_OUT ? {} : { table: {
           caption: {
             en: "Installed VTEK Weather Armor MATTE prices (QAR).",
             ar: "أسعار تركيب فيلم VTEK Weather Armor MATTE (بالريال القطري).",
@@ -1839,7 +1845,7 @@ export const ARTICLES: Article[] = [
             en: `Source: ABK fixed price list, updated ${PRICES_AS_OF}.`,
             ar: `المصدر: قائمة أسعار ABK الثابتة، آخر تحديث ${PRICES_AS_OF}.`,
           },
-        },
+        } }),
       },
       {
         heading: {
@@ -1877,18 +1883,18 @@ export const ARTICLES: Article[] = [
           ar: "مطفي أم لامع أم ملوّن: أي فيلم تختار؟",
         },
         body: {
-          en: `Choose gloss PRO (${pro.warrantyYears}-year warranty) or PRO PLUS when you want the paint to look exactly as it does now, only better protected — the gloss films carry the longer warranties of the installed range. Choose MATTE when you want a satin look or your car has factory matte paint. Choose PRISM only when you want a new colour. On a tighter budget, start with a partial front or full-front kit: the front of the car takes most of the stone chips on Qatar's highways.`,
-          ar: `اختر PRO اللامع (ضمان ${pro.warrantyYears} سنوات) أو PRO PLUS إذا أردت أن يبدو الطلاء كما هو الآن لكن بحماية أفضل — فالأفلام اللامعة هي الأطول ضماناً بين الأفلام المركَّبة. واختر MATTE إذا أردت مظهر الساتان أو كان طلاء سيارتك مطفياً من المصنع. واختر PRISM فقط إذا أردت لوناً جديداً. وإن كانت ميزانيتك محدودة فابدأ بالواجهة الجزئية أو الكاملة، إذ تتلقى مقدمة السيارة معظم ضربات الحصى على طرق قطر السريعة.`,
+          en: `Choose {{in:VTEK}}gloss PRO (${pro.warrantyYears}-year warranty) or PRO PLUS{{/in}}{{out:VTEK}}a clear gloss film such as VORQN ARMOR (${armor.warrantyYears}-year warranty) or ARMOR X (${armorX.warrantyYears}-year warranty){{/out}} when you want the paint to look exactly as it does now, only better protected{{in:VTEK}} — the gloss films carry the longer warranties of the installed range{{/in}}. Choose MATTE when you want a satin look or your car has factory matte paint. Choose PRISM only when you want a new colour. On a tighter budget, start with a partial front or full-front kit: the front of the car takes most of the stone chips on Qatar's highways.`,
+          ar: `اختر {{in:VTEK}}PRO اللامع (ضمان ${pro.warrantyYears} سنوات) أو PRO PLUS{{/in}}{{out:VTEK}}فيلماً شفافاً لامعاً مثل VORQN ARMOR (ضمان ${armor.warrantyYears} سنوات) أو ARMOR X (ضمان ${armorX.warrantyYears} سنوات){{/out}} إذا أردت أن يبدو الطلاء كما هو الآن لكن بحماية أفضل{{in:VTEK}} — فالأفلام اللامعة هي الأطول ضماناً بين الأفلام المركَّبة{{/in}}. واختر MATTE إذا أردت مظهر الساتان أو كان طلاء سيارتك مطفياً من المصنع. واختر PRISM فقط إذا أردت لوناً جديداً. وإن كانت ميزانيتك محدودة فابدأ بالواجهة الجزئية أو الكاملة، إذ تتلقى مقدمة السيارة معظم ضربات الحصى على طرق قطر السريعة.`,
         },
       },
       {
         heading: {
-          en: "Get a Fixed Matte PPF Price for Your Car",
-          ar: "احصل على سعر ثابت للفيلم المطفي لسيارتك",
+          en: "{{in:VTEK}}Get a Fixed Matte PPF Price for Your Car{{/in}}{{out:VTEK}}Ask About Matte or Colour Film for Your Car{{/out}}",
+          ar: "{{in:VTEK}}احصل على سعر ثابت للفيلم المطفي لسيارتك{{/in}}{{out:VTEK}}اسأل عن الفيلم المطفي أو الملوّن لسيارتك{{/out}}",
         },
         body: {
-          en: `Use the quote builder on the PPF installation page, choose the MATTE film and your car size, and the installed price appears instantly. Or send the car and the finish you want on WhatsApp (+974 3083 8355). ${PPF_PAYMENT_TERMS.en}`,
-          ar: `استخدم أداة التسعير في صفحة تركيب أفلام الحماية، واختر فيلم MATTE وحجم سيارتك ليظهر سعر التركيب فوراً. أو أرسل سيارتك والتشطيب المطلوب عبر واتساب (+974 3083 8355). ${PPF_PAYMENT_TERMS.ar}`,
+          en: `{{in:VTEK}}Use the quote builder on the PPF installation page, choose the MATTE film and your car size, and the installed price appears instantly. Or send the car and the finish you want on WhatsApp (+974 3083 8355). ${PPF_PAYMENT_TERMS.en}{{/in}}{{out:VTEK}}Send the car and the finish you want on WhatsApp (+974 3083 8355), and we will tell you when a matte or colour film is available.{{/out}}`,
+          ar: `{{in:VTEK}}استخدم أداة التسعير في صفحة تركيب أفلام الحماية، واختر فيلم MATTE وحجم سيارتك ليظهر سعر التركيب فوراً. أو أرسل سيارتك والتشطيب المطلوب عبر واتساب (+974 3083 8355). ${PPF_PAYMENT_TERMS.ar}{{/in}}{{out:VTEK}}أرسل سيارتك والتشطيب المطلوب عبر واتساب (+974 3083 8355)، ونخبرك عند توفّر فيلم مطفي أو ملوّن.{{/out}}`,
         },
       },
     ],
@@ -1900,7 +1906,7 @@ export const ARTICLES: Article[] = [
     ],
     alsoOn: ["vorqn-matte-ppf", "vorqn-color-ppf"],
     cta: PPF_INSTALL_CTA,
-    inlineCta: {
+    ...(VTEK_OUT ? {} : { inlineCta: {
       badge: { en: "Matte PPF Price Calculator", ar: "حاسبة أسعار PPF المطفي" },
       title: {
         en: "See the Installed Price of VTEK MATTE for Your Car",
@@ -1915,7 +1921,7 @@ export const ARTICLES: Article[] = [
       secondaryHref:
         "https://wa.me/97430838355?text=Hi%20ABK%2C%20I%20would%20like%20a%20matte%20or%20colour%20PPF%20quote%20for%20my%20car.",
       secondaryLabel: { en: "Ask on WhatsApp (+974 3083 8355)", ar: "استفسر عبر واتساب" },
-    },
+    } }),
     faqs: [
       {
         q: {
@@ -1923,8 +1929,8 @@ export const ARTICLES: Article[] = [
           ar: "كم سعر PPF المطفي في قطر؟",
         },
         a: {
-          en: `At ABK, installed VTEK Weather Armor MATTE costs {{ppf:matte.full-body.sedan}} for a full-body sedan or coupe, {{ppf:matte.full-body.suv}} for a mid SUV and {{ppf:matte.full-body.large-suv}} for a large SUV, pickup or sports car. Full-front kits start at {{ppf:matte.full-front.sedan}} and partial front kits at {{ppf:matte.front-end.sedan}}.`,
-          ar: `لدى ABK يبلغ سعر تركيب VTEK Weather Armor MATTE للهيكل بالكامل {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، و{{ppf:matte.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:matte.full-body.large-suv}} لسيارات SUV الكبيرة والبيك أب والسيارات الرياضية. وتبدأ الواجهة الكاملة من {{ppf:matte.full-front.sedan}} والواجهة الجزئية من {{ppf:matte.front-end.sedan}}.`,
+          en: `{{in:VTEK}}At ABK, installed VTEK Weather Armor MATTE costs {{ppf:matte.full-body.sedan}} for a full-body sedan or coupe, {{ppf:matte.full-body.suv}} for a mid SUV and {{ppf:matte.full-body.large-suv}} for a large SUV, pickup or sports car. Full-front kits start at {{ppf:matte.full-front.sedan}} and partial front kits at {{ppf:matte.front-end.sedan}}.{{/in}}{{out:VTEK}}There is no fixed price right now: VTEK Weather Armor MATTE is temporarily out of stock in Qatar, and VORQN MATTE is coming soon to ABK. Message us on WhatsApp (+974 3083 8355) to ask when matte film is available.{{/out}}`,
+          ar: `{{in:VTEK}}لدى ABK يبلغ سعر تركيب VTEK Weather Armor MATTE للهيكل بالكامل {{ppf:matte.full-body.sedan}} للسيدان والكوبيه، و{{ppf:matte.full-body.suv}} لسيارات SUV المتوسطة، و{{ppf:matte.full-body.large-suv}} لسيارات SUV الكبيرة والبيك أب والسيارات الرياضية. وتبدأ الواجهة الكاملة من {{ppf:matte.full-front.sedan}} والواجهة الجزئية من {{ppf:matte.front-end.sedan}}.{{/in}}{{out:VTEK}}لا يوجد سعر ثابت حالياً: فيلم VTEK Weather Armor MATTE غير متوفر مؤقتاً في قطر، ويتوفر VORQN MATTE قريباً لدى ABK. راسلنا عبر واتساب (+974 3083 8355) لتسأل عن موعد توفّر الفيلم المطفي.{{/out}}`,
         },
       },
       {
@@ -1943,8 +1949,8 @@ export const ARTICLES: Article[] = [
           ar: "كم يدوم PPF المطفي في قطر؟",
         },
         a: {
-          en: `ABK supplies VTEK MATTE with an ${matte.warrantyYears}-year film warranty against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.`,
-          ar: `توفّر ABK فيلم VTEK MATTE بضمان ${matte.warrantyYears} سنوات للفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه لدى مركز معتمد، بينما يحمل PRO اللامع ${pro.warrantyYears} سنوات.`,
+          en: `ABK supplies VTEK MATTE with an ${matte.warrantyYears}-year film warranty against defects such as bubbling, cracking, peeling and fading when fitted by an authorised installer. Gloss PRO carries ${pro.warrantyYears} years.{{out:VTEK}} Both are temporarily out of stock in Qatar.{{/out}}`,
+          ar: `توفّر ABK فيلم VTEK MATTE بضمان ${matte.warrantyYears} سنوات للفيلم ضد عيوب مثل الفقاعات والتشقق والتقشّر وبهتان اللون عند تركيبه لدى مركز معتمد، بينما يحمل PRO اللامع ${pro.warrantyYears} سنوات.{{out:VTEK}} والفيلمان غير متوفرين مؤقتاً في قطر.{{/out}}`,
         },
       },
       {
@@ -1973,8 +1979,8 @@ export const ARTICLES: Article[] = [
           ar: "هل يتوفر PPF ملوّن في قطر وكم سعره؟",
         },
         a: {
-          en: "Yes — ABK installs VTEK Weather Armor PRISM colour film. It is priced per car, so send the car and the colour you want on WhatsApp (+974 3083 8355) for a fixed quote. Check the Traffic Department's rules on colour changes before booking.",
-          ar: "نعم — تركّب ABK فيلم VTEK Weather Armor PRISM الملوّن. ويُسعَّر لكل سيارة، فأرسل سيارتك واللون المطلوب عبر واتساب (+974 3083 8355) لتحصل على سعر ثابت. وتأكد من أنظمة إدارة المرور بشأن تغيير اللون قبل الحجز.",
+          en: "{{in:VTEK}}Yes — ABK installs VTEK Weather Armor PRISM colour film. It is priced per car, so send the car and the colour you want on WhatsApp (+974 3083 8355) for a fixed quote. Check the Traffic Department's rules on colour changes before booking.{{/in}}{{out:VTEK}}Not from ABK right now: VTEK Weather Armor PRISM colour film is temporarily out of stock in Qatar, and VORQN COLOR is coming soon. Message us on WhatsApp (+974 3083 8355) to ask when it is available. A colour change is priced per car. Check the Traffic Department's rules on colour changes before booking.{{/out}}",
+          ar: "{{in:VTEK}}نعم — تركّب ABK فيلم VTEK Weather Armor PRISM الملوّن. ويُسعَّر لكل سيارة، فأرسل سيارتك واللون المطلوب عبر واتساب (+974 3083 8355) لتحصل على سعر ثابت. وتأكد من أنظمة إدارة المرور بشأن تغيير اللون قبل الحجز.{{/in}}{{out:VTEK}}ليس لدى ABK حالياً: فيلم VTEK Weather Armor PRISM الملوّن غير متوفر مؤقتاً في قطر، ويتوفر VORQN COLOR قريباً. راسلنا عبر واتساب (+974 3083 8355) لتسأل عن موعد توفّره. ويُسعَّر تغيير اللون لكل سيارة. وتأكد من أنظمة إدارة المرور بشأن تغيير اللون قبل الحجز.{{/out}}",
         },
       },
     ],
@@ -2103,8 +2109,8 @@ export const ARTICLES: Article[] = [
           ar: "أين تجد مُركّبين معتمدين في قطر",
         },
         body: {
-          en: "XPEL publishes an installer locator that lists eight Doha shops (xpel.com/installers/Qatar/All/All, read 1 January 2027). 3M, STEK, SunTek and LLumar each run their own locator or distributor map on their websites. For VTEK, ABK is the Qatar distributor — VTEK's contact page lists ABK's Mesaimeer showroom (vtekfilms.com/contact-us) — and ABK arranges the fitting at a VTEK-authorised centre in Doha; any roll's e-Warranty can be checked on nfc.vtekfilms.com/verify. ABK also distributes VORQN LABS films in Qatar and arranges the fitting at a VORQN-approved centre in Doha.",
-          ar: "تنشر XPEL دليلاً للمُركّبين يضم ثمانية مراكز في الدوحة (xpel.com/installers/Qatar/All/All، قُرئ في 1 يناير 2027). وتوفّر 3M وSTEK وSunTek وLLumar دليلاً أو خريطة موزعين على مواقعها. وبالنسبة إلى VTEK فإن ABK هي الموزع في قطر — وتُدرج صفحة التواصل لدى VTEK معرض ABK في مسيمير (vtekfilms.com/contact-us) — وترتّب ABK التركيب لدى مركز معتمد من VTEK في الدوحة؛ ويمكن التحقق من الضمان الإلكتروني لأي رول عبر nfc.vtekfilms.com/verify. كما توزّع ABK أفلام VORQN LABS في قطر وترتّب التركيب لدى مركز معتمد من VORQN في الدوحة.",
+          en: "XPEL publishes an installer locator that lists eight Doha shops (xpel.com/installers/Qatar/All/All, read 1 January 2027). 3M, STEK, SunTek and LLumar each run their own locator or distributor map on their websites. For VTEK, ABK is the Qatar distributor — VTEK's contact page lists ABK's Mesaimeer showroom (vtekfilms.com/contact-us) — and ABK arranges the fitting at a VTEK-authorised centre in Doha{{out:VTEK}} (VTEK films are temporarily out of stock in Qatar){{/out}}; any roll's e-Warranty can be checked on nfc.vtekfilms.com/verify. ABK also distributes VORQN LABS films in Qatar and arranges the fitting at a VORQN-approved centre in Doha.",
+          ar: "تنشر XPEL دليلاً للمُركّبين يضم ثمانية مراكز في الدوحة (xpel.com/installers/Qatar/All/All، قُرئ في 1 يناير 2027). وتوفّر 3M وSTEK وSunTek وLLumar دليلاً أو خريطة موزعين على مواقعها. وبالنسبة إلى VTEK فإن ABK هي الموزع في قطر — وتُدرج صفحة التواصل لدى VTEK معرض ABK في مسيمير (vtekfilms.com/contact-us) — وترتّب ABK التركيب لدى مركز معتمد من VTEK في الدوحة{{out:VTEK}} (أفلام VTEK غير متوفرة مؤقتاً في قطر){{/out}}؛ ويمكن التحقق من الضمان الإلكتروني لأي رول عبر nfc.vtekfilms.com/verify. كما توزّع ABK أفلام VORQN LABS في قطر وترتّب التركيب لدى مركز معتمد من VORQN في الدوحة.",
         },
       },
       {
@@ -2113,8 +2119,8 @@ export const ARTICLES: Article[] = [
           ar: "مقارنة العروض على أساس متكافئ",
         },
         body: {
-          en: `When you hold two quotes, line up the brand and exact film line, gloss or matte, the coverage (partial front, full front or full body) and which edges are wrapped, the written warranty and who issues it, the installer's own workmanship guarantee, and whether film removal or paint preparation is included. A cheaper quote that names no film line is not comparable. ABK's fixed installed prices for VORQN ARMOR start at {{ppf:armor.front-end}} for a partial front kit and {{ppf:armor.full-body.sedan}} for a full-body sedan{{launch}} (launch prices until ${LAUNCH_OFFER.lastDayText.en}){{/launch}}, and for VTEK Weather Armor PRO at {{ppf:pro.front-end}} and {{ppf:pro.full-body.sedan}}, each with a 12-month ABK workmanship cover on top of the film warranty.`,
-          ar: `عندما تحمل عرضين، قابِل بين العلامة وخط الفيلم بدقة، واللامع أو المطفي، والتغطية (واجهة جزئية أو كاملة أو هيكل كامل) وأي الحواف تُلَفّ، والضمان المكتوب ومن يُصدره، وضمان المُركّب لجودة عمله، وهل تُشمل إزالة الفيلم أو تجهيز الطلاء. والعرض الأرخص الذي لا يذكر خط الفيلم لا يصلح للمقارنة. تبدأ أسعار التركيب الثابتة لدى ABK لفيلم VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-body.sedan}} للهيكل بالكامل لسيارة سيدان{{launch}} (أسعار الإطلاق حتى ${LAUNCH_OFFER.lastDayText.ar}){{/launch}}، ولفيلم VTEK Weather Armor PRO من {{ppf:pro.front-end}} و{{ppf:pro.full-body.sedan}}، مع ضمان تركيب من ABK لمدة 12 شهراً فوق ضمان الفيلم.`,
+          en: `When you hold two quotes, line up the brand and exact film line, gloss or matte, the coverage (partial front, full front or full body) and which edges are wrapped, the written warranty and who issues it, the installer's own workmanship guarantee, and whether film removal or paint preparation is included. A cheaper quote that names no film line is not comparable. ABK's fixed installed prices for VORQN ARMOR start at {{ppf:armor.front-end}} for a partial front kit and {{ppf:armor.full-body.sedan}} for a full-body sedan{{in:VTEK}}, and for VTEK Weather Armor PRO at {{ppf:pro.front-end}} and {{ppf:pro.full-body.sedan}}, each{{/in}}{{out:VTEK}},{{/out}} with a 12-month ABK workmanship cover on top of the film warranty.`,
+          ar: `عندما تحمل عرضين، قابِل بين العلامة وخط الفيلم بدقة، واللامع أو المطفي، والتغطية (واجهة جزئية أو كاملة أو هيكل كامل) وأي الحواف تُلَفّ، والضمان المكتوب ومن يُصدره، وضمان المُركّب لجودة عمله، وهل تُشمل إزالة الفيلم أو تجهيز الطلاء. والعرض الأرخص الذي لا يذكر خط الفيلم لا يصلح للمقارنة. تبدأ أسعار التركيب الثابتة لدى ABK لفيلم VORQN ARMOR من {{ppf:armor.front-end}} للواجهة الجزئية و{{ppf:armor.full-body.sedan}} للهيكل بالكامل لسيارة سيدان{{in:VTEK}}، ولفيلم VTEK Weather Armor PRO من {{ppf:pro.front-end}} و{{ppf:pro.full-body.sedan}}{{/in}}، مع ضمان تركيب من ABK لمدة 12 شهراً فوق ضمان الفيلم.`,
         },
       },
     ],
@@ -2148,8 +2154,8 @@ export const ARTICLES: Article[] = [
           ar: "ما أفضل علامة PPF في قطر؟",
         },
         a: {
-          en: "There is no single best brand. XPEL, 3M, STEK, SunTek, LLumar and VTEK all publish a 10-year warranty on a flagship film. What separates one quote from another is the exact film line, the warranty conditions, who installs it and the installer's own guarantee, so compare those in writing. ABK sells VORQN and VTEK films and arranges the fitting.",
-          ar: "لا توجد علامة واحدة هي الأفضل. فـ XPEL و3M وSTEK وSunTek وLLumar وVTEK تنشر جميعها ضمان 10 سنوات لفيلم رئيسي. وما يفرّق بين عرض وآخر هو خط الفيلم بدقة وشروط الضمان ومن يُركّب وضمان المُركّب نفسه، لذا قارن ذلك كتابةً. وتبيع ABK أفلام VORQN وVTEK وترتّب تركيبها.",
+          en: "There is no single best brand. XPEL, 3M, STEK, SunTek, LLumar and VTEK all publish a 10-year warranty on a flagship film. What separates one quote from another is the exact film line, the warranty conditions, who installs it and the installer's own guarantee, so compare those in writing. ABK sells VORQN and VTEK films and arranges the fitting.{{out:VTEK}} VTEK films are temporarily out of stock in Qatar.{{/out}}",
+          ar: "لا توجد علامة واحدة هي الأفضل. فـ XPEL و3M وSTEK وSunTek وLLumar وVTEK تنشر جميعها ضمان 10 سنوات لفيلم رئيسي. وما يفرّق بين عرض وآخر هو خط الفيلم بدقة وشروط الضمان ومن يُركّب وضمان المُركّب نفسه، لذا قارن ذلك كتابةً. وتبيع ABK أفلام VORQN وVTEK وترتّب تركيبها.{{out:VTEK}} أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}}",
         },
       },
       {
@@ -2198,8 +2204,8 @@ export const ARTICLES: Article[] = [
           ar: "أين أجد مُركّبي XPEL في قطر؟",
         },
         a: {
-          en: "XPEL's installer locator lists nine Doha shops at xpel.com/installers/Qatar/All/All (read 20 October 2026). ABK does not sell XPEL; ABK distributes VORQN and VTEK and arranges the fitting at an approved centre in Doha.",
-          ar: "يضم دليل مُركّبي XPEL تسعة مراكز في الدوحة على xpel.com/installers/Qatar/All/All (قُرئ بتاريخ 20 أكتوبر 2026). ولا تبيع ABK علامة XPEL؛ فهي توزّع VORQN وVTEK وترتّب التركيب لدى مركز معتمد في الدوحة.",
+          en: "XPEL's installer locator lists nine Doha shops at xpel.com/installers/Qatar/All/All (read 20 October 2026). ABK does not sell XPEL; ABK distributes VORQN and VTEK and arranges the fitting at an approved centre in Doha.{{out:VTEK}} VTEK films are temporarily out of stock in Qatar.{{/out}}",
+          ar: "يضم دليل مُركّبي XPEL تسعة مراكز في الدوحة على xpel.com/installers/Qatar/All/All (قُرئ بتاريخ 20 أكتوبر 2026). ولا تبيع ABK علامة XPEL؛ فهي توزّع VORQN وVTEK وترتّب التركيب لدى مركز معتمد في الدوحة.{{out:VTEK}} أفلام VTEK غير متوفرة مؤقتاً في قطر.{{/out}}",
         },
       },
     ],

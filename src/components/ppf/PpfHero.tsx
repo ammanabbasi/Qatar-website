@@ -4,10 +4,8 @@ import { Container } from "@/components/ui/Container";
 import { CheckIcon, ChevronIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { Link } from "@/i18n/navigation";
 import { UAE_PPF_PATH } from "@/lib/constants";
-import { DEFAULT_FILM, filmName, isLaunchPrice, quotePpf, type PpfPrices, type VehicleBodySelection } from "@/data/ppfInstall";
-import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { DEFAULT_FILM, filmName, quotePpf, type PpfPrices, type VehicleBodySelection } from "@/data/ppfInstall";
 import { formatQar } from "@/lib/pricing";
-import { LaunchBanner, LaunchSaving } from "./LaunchTag";
 import { coverageSizes } from "./PpfCoverage";
 import styles from "./PpfHero.module.css";
 
@@ -23,9 +21,7 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
   const ar = locale === "ar";
   const size = body ?? "sedan";
   // Null for an unlisted car, or a size the price list has no row for: WhatsApp quotes it.
-  const price = quotePpf(ppfPrices, { body: size, coverage: "full-body", film: DEFAULT_FILM, parts: [] });
-  const onOffer = isLaunchPrice(price);
-  const offer = OFFER_TEXT[locale];
+  const { priceQar } = quotePpf(ppfPrices, { body: size, coverage: "full-body", film: DEFAULT_FILM, parts: [] });
   const included = ar ? "يشمل السعر الفيلم والتركيب." : "Film and fitting included.";
 
   return (
@@ -57,8 +53,7 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
             <h1 id="ppf-title" className={styles.title}>
               {ar ? <>تركيب أفلام حماية{" "}<br />الطلاء PPF في الدوحة</> : <>Paint protection{" "}<br />film (PPF) in Doha</>}
             </h1>
-            {ppfPrices.launchOffer && <LaunchBanner large locale={locale} className="mb-4 sm:mb-5" />}
-            {size === "custom" || price.priceQar === null ? (
+            {size === "custom" || priceQar === null ? (
               <p className={styles.sub}>{ar ? "نؤكد سعر سيارتك عبر واتساب." : "We’ll confirm your car’s price on WhatsApp."} {included}</p>
             ) : (
               <div className={styles.sub}>
@@ -67,10 +62,9 @@ export function PpfHero({ locale, ppfPrices, body, vehicle, children }: Props) {
                   <bdi>{vehicle || coverageSizes[size][locale]}</bdi>
                 </p>
                 <p className={styles.price}>
-                  <strong>{formatQar(price.priceQar, locale)}</strong>
-                  {onOffer && <LaunchSaving dark locale={locale} price={price} />}
+                  <strong>{formatQar(priceQar, locale)}</strong>
                 </p>
-                <p>{onOffer && <><b>{offer.regular(formatQar(price.regularQar!, locale))}</b>. </>}{included}</p>
+                <p>{included}</p>
               </div>
             )}
             {children}

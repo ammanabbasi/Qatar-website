@@ -1,9 +1,10 @@
 import { SITE } from "./constants";
 import { defaultSocialImage } from "./seo";
-import { BODY_TYPES, COVERAGES, LAUNCH_OFFER, filmName, fromPrice, isLaunchPrice, type PpfPrices, type PresetPrice } from "@/data/ppfInstall";
+import { BODY_TYPES, BOOKABLE_FILMS, COVERAGES, filmName, fromPrice, type PpfPrices, type PresetPrice } from "@/data/ppfInstall";
 import { UAE_PPF_CITY } from "@/data/ppfUae";
 import type { CategoryKey, StockState, UseKey } from "@/data/products";
 import { ONLINE_PAYMENTS_ON } from "./payments/switch";
+import { FITTED_BRANDS } from "./ppfOffer";
 import { DELIVERY, formatNumber } from "./pricing";
 
 /**
@@ -130,8 +131,8 @@ export function organizationJsonLd(locale: "en" | "ar" = "en") {
     // alone is ambiguous (Google's AI Mode raises a Qatari produce trader).
     description:
       locale === "ar"
-        ? "تبيع ABK منتجات العناية بالسيارات وأفلام حماية الطلاء بالتجزئة والجملة في مسيمير، الدوحة، قطر. تتوفر باقات تركيب أفلام VORQN وVTEK بأسعار ثابتة في الدوحة. ولأصحاب السيارات في الإمارات، توفّر ABK تركيب أفلام VTEK في الشارقة بباقات ثابتة السعر بالدرهم، والحجز عبر واتساب. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
-        : "ABK supplies car care products and paint protection film at retail and wholesale in Mesaimeer, Doha, Qatar. VORQN and VTEK PPF fitting in Doha has fixed package prices. For car owners in the UAE, ABK offers VTEK PPF fitted in Sharjah at fixed package prices in AED, booked on WhatsApp. Window tint and ceramic coatings are sold as products only.",
+        ? `تبيع ABK منتجات العناية بالسيارات وأفلام حماية الطلاء بالتجزئة والجملة في مسيمير، الدوحة، قطر. تتوفر باقات تركيب أفلام ${FITTED_BRANDS.ar} بأسعار ثابتة في الدوحة. ولأصحاب السيارات في الإمارات، توفّر ABK تركيب أفلام VTEK في الشارقة بباقات ثابتة السعر بالدرهم، والحجز عبر واتساب. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط.`
+        : `ABK supplies car care products and paint protection film at retail and wholesale in Mesaimeer, Doha, Qatar. ${FITTED_BRANDS.en} PPF fitting in Doha has fixed package prices. For car owners in the UAE, ABK offers VTEK PPF fitted in Sharjah at fixed package prices in AED, booked on WhatsApp. Window tint and ceramic coatings are sold as products only.`,
     email: SITE.email,
     telephone: SITE.phoneE164,
     address: postalAddress(),
@@ -218,7 +219,7 @@ export function localBusinessJsonLd(
   const front = fromPrice(ppfPrices, "front-end");
   const priced = fullBody !== null && front !== null;
   // Western digits in both languages, as the name has always been written.
-  const n = (from: typeof fullBody) => formatNumber(from?.priceQar ?? 0, "en");
+  const n = (from: number | null) => formatNumber(from ?? 0, "en");
   return {
     "@context": "https://schema.org",
     "@type": "AutoPartsStore",
@@ -241,8 +242,8 @@ export function localBusinessJsonLd(
     slogan: SITE.tagline,
     description:
       locale === "ar"
-        ? "الموزع والبائع للمنتجات الفاخرة للعناية بالسيارات في قطر — أفلام حماية الطلاء، الطلاءات السيراميكية، شامبو السيارات، التلميع والمزيد — مع باقات تركيب أفلام حماية الطلاء VORQN وVTEK بأسعار ثابتة لدى مراكز معتمدة في الدوحة. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط."
-        : "Qatar's distributor and retailer of premium automotive care — PPF, ceramic coatings, car shampoos, detailing compounds and more — plus installed VORQN and VTEK PPF packages at fixed prices, fitted at approved centres in Doha. Window tint and ceramic coatings are sold as products only.",
+        ? `الموزع والبائع للمنتجات الفاخرة للعناية بالسيارات في قطر — أفلام حماية الطلاء، الطلاءات السيراميكية، شامبو السيارات، التلميع والمزيد — مع باقات تركيب أفلام حماية الطلاء ${FITTED_BRANDS.ar} بأسعار ثابتة لدى مراكز معتمدة في الدوحة. يُباع تظليل النوافذ والطلاء السيراميكي كمنتجات فقط.`
+        : `Qatar's distributor and retailer of premium automotive care — PPF, ceramic coatings, car shampoos, detailing compounds and more — plus installed ${FITTED_BRANDS.en} PPF packages at fixed prices, fitted at approved centres in Doha. Window tint and ceramic coatings are sold as products only.`,
     telephone: [SITE.phoneE164, SITE.phoneSecondaryE164, SITE.phoneLandlineE164],
     email: SITE.email,
     address: postalAddress(),
@@ -273,8 +274,8 @@ export function localBusinessJsonLd(
           "@type": "OfferCatalog",
           name:
             locale === "ar"
-              ? `باقات تركيب أفلام حماية الطلاء VORQN وVTEK في الدوحة${priced ? ` (الهيكل الكامل من ${n(fullBody)} ر.ق)` : ""}`
-              : `Installed VORQN and VTEK PPF Packages in Doha${priced ? ` (Full-Body from QAR ${n(fullBody)}, Front from QAR ${n(front)})` : ""}`,
+              ? `باقات تركيب أفلام حماية الطلاء ${FITTED_BRANDS.ar} في الدوحة${priced ? ` (الهيكل الكامل من ${n(fullBody)} ر.ق)` : ""}`
+              : `Installed ${FITTED_BRANDS.en} PPF Packages in Doha${priced ? ` (Full-Body from QAR ${n(fullBody)}, Front from QAR ${n(front)})` : ""}`,
           url: `${SITE.url}/${locale}/b2c/ppf-installation`,
         },
         {
@@ -546,7 +547,6 @@ export function serviceJsonLd(opts: {
     name: presetLabel(p, opts.locale),
     price: p.priceQar,
     priceCurrency: "QAR",
-    ...(isLaunchPrice(p) && { priceValidUntil: LAUNCH_OFFER.lastDay }),
     availability: "https://schema.org/InStock",
     url: `${opts.url}#prices`,
     seller: { "@id": IDS.business },
@@ -561,7 +561,7 @@ export function serviceJsonLd(opts: {
     serviceType: opts.serviceType,
     url: opts.url,
     image: [defaultSocialImage(opts.locale).url],
-    brand: ["VORQN LABS", "VTEK"].map((name) => ({ "@type": "Brand", name })),
+    brand: [...new Set(BOOKABLE_FILMS.map((f) => (f.brand === "VORQN" ? "VORQN LABS" : f.brand)))].map((name) => ({ "@type": "Brand", name })),
     provider: { "@id": IDS.business },
     areaServed: QATAR_SERVICE_AREA,
     audience: { "@type": "Audience", audienceType: "Car owners in Qatar" },

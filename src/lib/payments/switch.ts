@@ -7,8 +7,8 @@
  * wording is still here, next to what is shown meanwhile
  * (src/i18n/without-online-payment.ts and wherever this constant is read).
  *
- * Before 1 March 2027 its 5% off would come on top of the VORQN launch price
- * (LAUNCH_OFFER in src/data/ppfInstall.ts): ask the owner first.
+ * It brings back a 5% discount on PPF paid online (PPF_ONLINE_DISCOUNT_PERCENT):
+ * ask the owner first, a discount may need a permit (2027-01-01).
  *
  * It only stops NEW payments. One already started or made keeps working:
  * SADAD's return and webhook routes, order pages, emails and the order sweep

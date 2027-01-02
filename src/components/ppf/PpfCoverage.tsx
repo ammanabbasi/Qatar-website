@@ -13,9 +13,7 @@ import {
   type PresetCoverage,
   type VehicleBodySelection,
 } from "@/data/ppfInstall";
-import { OFFER_TEXT } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
-import { LaunchTag } from "./LaunchTag";
 import type { Model } from "./studio/models";
 import styles from "./PpfCoverage.module.css";
 
@@ -69,12 +67,10 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
   const ar = locale === "ar";
   const size = body ?? "sedan";
   const estimate = size === "custom";
-  const offer = OFFER_TEXT[locale];
   const film = filmName(DEFAULT_FILM)[locale];
-  const onOffer = ppfPrices.launchOffer;
   const description = ar
-    ? `${onOffer ? "أسعار الإطلاق" : estimate ? "أسعار تقريبية" : "أسعار"} لفيلم ${film} شاملة التركيب`
-    : `${onOffer ? "Launch prices" : estimate ? "Estimated prices" : "Prices"} for ${film}, fitting included`;
+    ? `${estimate ? "أسعار تقريبية" : "أسعار"} لفيلم ${film} شاملة التركيب`
+    : `${estimate ? "Estimated prices" : "Prices"} for ${film}, fitting included`;
   /** Low to high for a car we don't list, one price for the rest. */
   const amount = (low: number, high: number) =>
     low === high ? formatQar(low, locale) : (
@@ -100,7 +96,7 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
             </h2>
             <p className="mt-1.5 text-[15px] wrap-anywhere text-(--color-text)/75 lg:text-base" aria-live="polite" aria-atomic="true">
               {vehicle && <><bdi>{vehicle}</bdi> · </>}
-              {description}{onOffer && <>{ar ? "، " : ". "}{offer.until}</>}.
+              {description}.
             </p>
           </div>
           <div className={styles.sizes} role="group" aria-label={ar ? "حجم السيارة" : "Vehicle size"}>
@@ -124,7 +120,7 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
             const one = quotePpf(ppfPrices, { ...job, body: size });
             const price = estimate ? quotePpfRange(ppfPrices, job)
               : one.priceQar === null ? null
-                : { minQar: one.priceQar, maxQar: one.priceQar, regularMinQar: one.regularQar!, regularMaxQar: one.regularQar! };
+                : { minQar: one.priceQar, maxQar: one.priceQar };
             return (
               <button
                 type="button"
@@ -145,13 +141,7 @@ export function PpfCoverage({ locale, ppfPrices, body, vehicle, model, onBodyCha
                 </span>
                 <span className={styles.summary}>{summary[locale]}</span>
                 <span className={styles.price}>
-                  <span>
-                    <span className={styles.now}>
-                      <strong>{price ? amount(price.minQar, price.maxQar) : ar ? "حسب الطلب" : "On request"}</strong>
-                      {price && onOffer && <LaunchTag locale={locale} />}
-                    </span>
-                    {price && onOffer && <small>{ar ? "السعر المعتاد " : "Regular price "}{amount(price.regularMinQar, price.regularMaxQar)}</small>}
-                  </span>
+                  <strong>{price ? amount(price.minQar, price.maxQar) : ar ? "حسب الطلب" : "On request"}</strong>
                   <ArrowRightIcon className="rtl:-scale-x-100" />
                 </span>
               </button>

@@ -16,6 +16,7 @@ import { relatedGuides } from "@/data/articles";
 import { getCatalogue } from "@/lib/catalogue";
 import { fillText } from "@/lib/catalogue/text";
 import { Link } from "@/i18n/navigation";
+import { isBrandOut } from "@/data/ppfInstall";
 import { installHref } from "@/lib/ppfOffer";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/constants";
@@ -75,6 +76,8 @@ export default async function BrandLandingPage({
   const brandLabel = t(`Brands.${data.brandKey}`);
   // The two brands whose film ABK has fitted; the other hubs name neither.
   const ppfBrand = data.slug === "vtek" ? "VTEK" : data.slug === "vorqn" ? "VORQN" : null;
+  // A brand that is out of stock in Qatar can't be booked: its page offers the installation page, not its film.
+  const bookBrand = ppfBrand && !isBrandOut(ppfBrand) ? ppfBrand : null;
 
   const itemListLd =
     products.length > 0
@@ -324,12 +327,12 @@ export default async function BrandLandingPage({
                     : "Apply for Wholesale / Dealer Account"}
                 </Link>
                 <Link
-                  href={ppfBrand === "VTEK" ? installHref("pro") : "/b2c/ppf-installation"}
+                  href={bookBrand === "VTEK" ? installHref("pro") : "/b2c/ppf-installation"}
                   className="inline-flex min-h-11 items-center rounded-pill py-2 sm:pointer-fine:min-h-10 bg-(--color-surface) px-5 text-footnote font-semibold text-(--color-text) shadow-[0_0_0_1px_var(--color-border)] transition-colors hover:bg-(--color-fill)"
                 >
                   {l === "ar"
-                    ? `احجز تركيب أفلام ${ppfBrand ?? "الحماية"}${ppfBrand ? " PPF" : ""} في الدوحة`
-                    : `Book ${ppfBrand ? `${ppfBrand} ` : ""}PPF Installation in Doha`}
+                    ? `احجز تركيب أفلام ${bookBrand ?? "الحماية"}${bookBrand ? " PPF" : ""} في الدوحة`
+                    : `Book ${bookBrand ? `${bookBrand} ` : ""}PPF Installation in Doha`}
                 </Link>
               </div>
             </div>

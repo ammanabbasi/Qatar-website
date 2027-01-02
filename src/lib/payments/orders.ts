@@ -60,7 +60,7 @@ export type PpfDetails = {
   preferredDate: string;
   priceQar: number | null;
   isEstimate: boolean;
-  /** Booked during the VORQN launch offer: priceQar is the launch price, this is the one without it. */
+  /** Only on bookings of 1 January 2027, when the website still showed a launch offer. Kept as a record; nothing but the admin reads it. */
   regularPriceQar?: number;
   launchOfferPercent?: number;
   /** Paid online at booking: the package price less this (totalQar is the charge). */

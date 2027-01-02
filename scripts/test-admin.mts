@@ -22,7 +22,7 @@ process.env.ADMIN_FIRST_PASSWORD = "Ab1";
 const { closeDb, db, tx } = await import("../src/lib/admin/db.ts");
 const { makeCtx, addMonths, shopDay } = await import("../src/lib/admin/context.ts");
 const { PRODUCTS } = await import("../src/data/products.ts");
-const { COVERAGES, FILMS, LAUNCH_OFFER, filmName } = await import("../src/data/ppfInstall.ts");
+const { COVERAGES, FILMS, filmName } = await import("../src/data/ppfInstall.ts");
 const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
 const { readCatalogueFromDb } = await import("../src/lib/catalogue/from-db.ts");
 const { CATEGORIES, CATEGORY_USES } = await import("../src/data/products.ts");
@@ -155,22 +155,23 @@ test("the two price steps take the live shop's installed prices up 20%, then dow
   }
 });
 
-test("the job form has every film we fit at today's price, VORQN first and at 20% off until the offer ends", async () => {
+test("the job form has every film we fit at one price each, VORQN first, whatever the day", async () => {
   const at = (iso: string) => S.products.listJobPrices(makeCtx({ id: ownerId, role: "owner", name: "Owner" }, new Date(iso)));
-  const lastSecond = await at("2027-02-28T20:59:59Z"), after = await at("2027-02-28T21:00:00Z"); // midnight in Doha
-  const price = (list: typeof after, film: string, coverage: string, body: string) => {
-    const p = list.find((x) => x.film === film && x.coverage === coverage && x.body === body)!;
-    return [p.price_dh, p.regular_dh];
-  };
-  for (const list of [lastSecond, after]) {
+  const price = (list: Awaited<ReturnType<typeof at>>, film: string, coverage: string, body: string) => list.find((x) => x.film === film && x.coverage === coverage && x.body === body)!.price_dh;
+  // Either side of what was once the end of a launch offer: nothing changes by itself any more.
+  const lists = [await at("2027-01-02T09:00:00Z"), await at("2027-02-28T20:59:59Z"), await at("2027-02-28T21:00:00Z")];
+  for (const list of lists) {
     assert.equal(list.length, 5 * 3 * 3);
     assert.deepEqual([...new Set(list.map((p) => p.film))], ["armor", "armor-x", "pro", "pro-plus", "matte"]);
-    assert.deepEqual(price(list, "pro", "full-body", "sedan"), [450000, 450000], "VTEK gets no discount");
+    for (const p of list) assert.deepEqual(Object.keys(p).sort(), ["body", "coverage", "film", "price_dh"]);
+    assert.equal(price(list, "pro", "full-body", "sedan"), 450000);
+    assert.equal(price(list, "armor", "full-body", "sedan"), 360000);
+    assert.equal(price(list, "armor", "front-end", "sedan"), 80000);
+    assert.equal(price(list, "armor-x", "full-body", "large-suv"), 592000);
+    assert.equal(price(list, "armor-x", "front-end", "large-suv"), 120000);
   }
-  assert.deepEqual(price(lastSecond, "armor", "full-body", "sedan"), [360000, 450000]);
-  assert.deepEqual(price(lastSecond, "armor-x", "front-end", "large-suv"), [120000, 150000]);
-  assert.deepEqual(price(after, "armor", "full-body", "sedan"), [450000, 450000]);
-  assert.deepEqual(price(after, "armor-x", "front-end", "large-suv"), [150000, 150000]);
+  assert.deepEqual(lists[1], lists[0]);
+  assert.deepEqual(lists[2], lists[0]);
 });
 
 test("sign-in: hashed password, slow-down, sign out everywhere, change and reset", async () => {
@@ -716,14 +717,14 @@ test("a PPF job: booked online, film by the metre, partner's fee, warranty, prof
   await booksOk();
 });
 
-test("a VORQN booking at the launch price keeps it when the car is fitted after the offer", async () => {
+test("a booking kept from 1 January 2027, made at the launch price of that day, keeps its price and its record in the admin", async () => {
   clock = Date.parse("2027-02-28T19:00:00Z"); // 22:00 on the last day
   const film = filmName("armor"), coverage = COVERAGES.find((c) => c.key === "full-body")!;
   const booked = {
     ...cartOrder("PPF-VVVVV-AAAA", "x", 1, 1), kind: "ppf", ref: "PPF-VVVVV", pay: "handover", status: "booked", totalQar: 3199, shop: undefined,
     customer: { name: "Armor Owner", mobile: "+97466660055", email: "" },
     ppf: { body: "sedan", bodyLabel: { en: "Sedan", ar: "سيدان" }, coverage: coverage.key, coverageLabel: coverage.name, film: "armor", filmLabel: film, parts: [], isEstimate: false, existingFilm: "", car: "Toyota Camry 2026",
-      preferredDate: "2027-03-10", priceQar: 3199, regularPriceQar: 3999, launchOfferPercent: LAUNCH_OFFER.percent },
+      preferredDate: "2027-03-10", priceQar: 3199, regularPriceQar: 3999, launchOfferPercent: 20 },
   } as unknown as Parameters<typeof createOrder>[0];
   await createOrder(booked);
   await S.online.syncWebsiteOrders();

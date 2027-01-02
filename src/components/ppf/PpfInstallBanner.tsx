@@ -2,24 +2,23 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
-import { LaunchBanner, LaunchSaving } from "./LaunchTag";
 import { PpfFilmPrices } from "./PpfFilmPrices";
-import { TodaysPrice, WhileOffer } from "./launchOffer";
-import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, filmForSlug, fromPrice, installHref } from "@/lib/ppfOffer";
+import { WORKMANSHIP_COVER_MONTHS, filmForSlug, fromPrice, installHref } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
-import { isLaunchPrice, type PpfPrices } from "@/data/ppfInstall";
+import { isBrandOut, type PpfPrices } from "@/data/ppfInstall";
 
 /**
  * The premium upsell on the retail page of each PPF film we install: the same film,
  * professionally installed, with that film's own from-price and warranty. The
  * link carries the film so the installation page opens with it preselected,
  * and it tells crawlers the film and the installed service belong together.
- * Renders nothing for products that aren't an installable film.
+ * Renders nothing for products that aren't an installable film, or whose film is
+ * out of stock: the page's own stock line says so, and there is nothing to book.
  */
 export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; locale: "en" | "ar"; ppfPrices: PpfPrices }) {
   const t = useTranslations("PpfPromo");
   const film = filmForSlug(slug);
-  if (!film) return null;
+  if (!film || isBrandOut(film.brand)) return null;
   const from = fromPrice(ppfPrices, "front-end", film.key);
 
   return (
@@ -36,7 +35,6 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
         <h2 id="ppf-pdp-title" className="mt-2 text-title-sm font-bold">
           {t("pdpTitle")}
         </h2>
-        {from && isLaunchPrice(from) && <WhileOffer on><LaunchBanner locale={locale} className="mt-4" /></WhileOffer>}
 
         <div className="mt-4 grid items-end gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
           <p className="leading-tight">
@@ -44,14 +42,8 @@ export function PpfInstallBanner({ slug, locale, ppfPrices }: { slug: string; lo
               {from === null ? t("installedLabel") : t("fromLabel")}
             </span>
             <span className="mt-1 block text-title font-bold tabular-nums">
-              {from === null ? t("perCar") : <TodaysPrice price={from} locale={locale} />}
+              {from === null ? t("perCar") : formatQar(from, locale)}
             </span>
-            {from && isLaunchPrice(from) && (
-              <WhileOffer on>
-                <span className="mt-1 mb-2 block text-footnote font-medium">{OFFER_TEXT[locale].regular(formatQar(from.regularQar, locale))}</span>
-                <LaunchSaving dark locale={locale} price={from} />
-              </WhileOffer>
-            )}
           </p>
           <PpfCarLine
             id="ppf-pdp-car"

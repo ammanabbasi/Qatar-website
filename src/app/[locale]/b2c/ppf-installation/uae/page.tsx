@@ -41,7 +41,7 @@ const meta = {
 /** The search description, with today's "from" prices. Western digits in both languages, as on the Qatar page. */
 function descriptionOf(locale: Locale, prices: PpfPrices): string {
   const ar = locale === "ar";
-  const [front, fullFront, fullBody] = PRESET_COVERAGES.map((key) => fromPrice(prices, key, UAE_DEFAULT_FILM)?.priceQar);
+  const [front, fullFront, fullBody] = PRESET_COVERAGES.map((key) => fromPrice(prices, key, UAE_DEFAULT_FILM));
   const n = (v: number) => formatNumber(v, "en");
   if (!front || !fullFront || !fullBody) {
     return ar

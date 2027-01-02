@@ -40,7 +40,7 @@ export function PpfDetails({ locale, ppfPrices, updatedOn }: { locale: "en" | "a
             <PpfPriceList locale={locale} ppfPrices={ppfPrices} updatedOn={updatedOn} />
           </Detail>
           <Detail id="films" title={ar ? "مقارنة أفلام VORQN وVTEK" : "Compare VORQN and VTEK films"}>
-            <PpfFilmChoice locale={locale} launchOffer={ppfPrices.launchOffer} />
+            <PpfFilmChoice locale={locale} />
           </Detail>
           <Detail id="warranty" title={ar ? "ضمان الفيلم والتركيب وكيفية التحقق منه" : "Film warranty and fitting guarantee"}>
             <PpfWarranty locale={locale} />

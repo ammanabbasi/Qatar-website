@@ -20,12 +20,12 @@ import { after } from "next/server";
 import {
   BODY_TYPES,
   COVERAGES,
-  LAUNCH_OFFER,
   PARTS,
   filmName,
+  filmOf,
+  isBrandOut,
   isCoverage,
   isFilm,
-  isLaunchPrice,
   isPart,
   isVehicleBodySelection,
   makeBookingRef,
@@ -93,6 +93,8 @@ export async function POST(request: Request) {
   if (coverage === "custom" && parts.length === 0) {
     return json(422, { ok: false, error: "invalid_selection" });
   }
+  // A page opened before the film ran out can still ask for it: the customer is sent on to WhatsApp.
+  if (isBrandOut(filmOf(film)!.brand)) return json(409, { ok: false, error: "out_of_stock", ref: makeBookingRef() });
 
   const wantsOnline = f.payment === "online";
   const name = str(f.name, MAX.name);
@@ -116,11 +118,9 @@ export async function POST(request: Request) {
   if (f.consent !== true) errors.push("consent");
   if (errors.length > 0) return json(422, { ok: false, error: "invalid_fields", fields: errors });
 
-  // Price comes from the live price list and this server's clock, never from the request:
-  // the launch price can't be booked a second after the offer ends.
+  // Price comes from the live price list, never from the request.
   const { ppfPrices } = await getCatalogueNow();
   const quote = quotePpf(ppfPrices, { body, coverage, parts, film });
-  const onOffer = isLaunchPrice(quote);
   const ref = makeBookingRef();
   const locale = f.locale === "ar" ? "ar" : "en";
   const config = newPaymentConfig();
@@ -130,9 +130,8 @@ export async function POST(request: Request) {
   // Paying online now: 5% off the package price (PPF_ONLINE_DISCOUNT_PERCENT).
   const onlineChargeQar = payOnline ? ppfOnlinePriceQar(quote.priceQar!) : null;
 
-  // The page shows the price it was made with. If the job costs more by now (the
-  // launch offer ended, or the list changed), say so and send today's prices, so
-  // the customer sees the new one before booking. A lower price is simply booked
+  // The page shows the price it was made with. If the job costs more by now,
+  // say so and send today's prices, so the customer sees the new one before booking. A lower price is simply booked
   // and shown. Paying online charges at once, so there any difference counts.
   // (A page from before the online discount sends the full price: never more
   // than the charge, so it is accepted.)
@@ -152,7 +151,6 @@ export async function POST(request: Request) {
     parts: coverage === "custom" ? parts : [],
     film,
     priceQar: quote.priceQar ?? "quote",
-    ...(onOffer && { regularPriceQar: quote.regularQar, launchOfferPercent: LAUNCH_OFFER.percent }),
     payment: payOnline ? "online" : "handover",
     make: make || model,
     model: make ? model : "",
@@ -199,7 +197,6 @@ export async function POST(request: Request) {
       preferredDate,
       priceQar: quote.priceQar,
       isEstimate: quote.isEstimate,
-      ...(onOffer && { regularPriceQar: quote.regularQar!, launchOfferPercent: LAUNCH_OFFER.percent }),
       ...(onlineChargeQar !== null
         ? { onlineDiscountPercent: PPF_ONLINE_DISCOUNT_PERCENT, onlineDiscountQar: quote.priceQar! - onlineChargeQar }
         : {}),
@@ -253,7 +250,6 @@ export async function POST(request: Request) {
       error: sheet.result === "not_configured" ? "not_configured" : "save_failed",
       ref,
       priceQar: quote.priceQar,
-      regularQar: quote.regularQar,
     });
   }
 
@@ -271,14 +267,13 @@ export async function POST(request: Request) {
       language: locale === "ar" ? "ARB" : "ENG",
       itemName: `ABK PPF installation ${ref}`,
     });
-    return json(200, { ok: true, ref, priceQar: quote.priceQar, regularQar: quote.regularQar, payment: "online", sadad });
+    return json(200, { ok: true, ref, priceQar: quote.priceQar, payment: "online", sadad });
   }
 
   return json(200, {
     ok: true,
     ref,
     priceQar: quote.priceQar,
-    regularQar: quote.regularQar,
     payment: "handover",
     ...(wantsOnline ? { paymentUnavailable: true } : {}),
   });

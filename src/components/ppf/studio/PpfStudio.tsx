@@ -3,9 +3,8 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/ui/Icons";
 import { PpfVehicleSearch } from "@/components/ppf/PpfVehicleSearch";
-import { FILMS, PARTS, PRESET_PARTS, filmName, filmOf, panelsFromQar, ppfOnlinePriceQar, shortFilmName, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
-import { OFFER_TEXT } from "@/lib/ppfOffer";
-import { LaunchTag } from "../LaunchTag";
+import { FILMS, PARTS, PRESET_PARTS, filmName, filmOf, isBrandOut, panelsFromQar, ppfOnlinePriceQar, shortFilmName, type CoverageKey, type FilmKey, type PartKey } from "@/data/ppfInstall";
+import { OUT_IN_QATAR } from "@/lib/ppfOffer";
 import { formatQar } from "@/lib/pricing";
 import { COPY } from "./copy";
 import { Details } from "./Details";
@@ -24,7 +23,7 @@ type Paint = keyof typeof PAINTS;
 const PRISM_EXAMPLES = ["#1d4b52", "#5b2a6e", "#8a3b1c", "#3c4a2c"];
 const COVERAGE_ORDER: CoverageKey[] = ["front-end", "full-front", "full-body", "custom"];
 const VIEW_ORDER: ViewKey[] = ["front", "side", "rear", "top"];
-const BRANDS = ["VORQN", "VTEK"] as const;
+const BRANDS = (["VORQN", "VTEK"] as const).filter((brand) => !isBrandOut(brand));
 
 /** Desktop shows the car beside the choices; phones stack them. */
 function useWide() {
@@ -43,7 +42,6 @@ export function PpfStudio(props: StudioProps) {
   const { locale, ppfPrices, active, quote, onQuote, step, onStep, onlinePayment, result, onClose, quoteHref, onWhatsApp } = props;
   const { car, coverage, picked, film } = quote;
   const t = COPY[locale];
-  const offerText = OFFER_TEXT[locale];
   const comma = locale === "ar" ? "، " : ", ";
   const money = (n: number) => formatQar(n, locale);
   const wide = useWide();
@@ -93,7 +91,7 @@ export function PpfStudio(props: StudioProps) {
   const pickedHere = panels.filter((p) => picked.has(p));
   const becomes = coverage === "custom" ? packageFor(pickedHere, car?.shape) : null;
   const canPayOnline = onlinePayment && price.kind === "fixed";
-  const saved = confirmedPrice(price, result?.priceQar, result?.regularQar);
+  const saved = confirmedPrice(price, result?.priceQar);
   // Their own model when we have drawn it; otherwise they can compare three of the same kind.
   const own = ownModel(car);
   const choices = car?.shape && !own ? modelsOf(car.shape) : [];
@@ -171,14 +169,11 @@ export function PpfStudio(props: StudioProps) {
       : p.kind === "estimate" ? t.estimate.replace("{price}", money(p.qar))
         : p.kind === "range" ? t.from.replace("{price}", money(p.min))
           : p.kind === "ask" || panelsFrom === null ? t.ask : t.from.replace("{price}", money(panelsFrom));
-  /** What it costs without the launch offer, for a film that is on offer. */
-  const regular = (p: StudioPrice) =>
-    "regular" in p && p.regular ? offerText.regular(p.kind === "range" ? t.from.replace("{price}", money(p.regular)) : money(p.regular)) : null;
-  const priceHint = regular(price) ?? (price.kind === "fixed"
+  const priceHint = price.kind === "fixed"
     ? canPayOnline ? t.onlinePrice(money(ppfOnlinePriceQar(price.qar))) : t.fixedHint
     : price.kind === "estimate" ? t.estimateHint
       : price.kind === "range" ? t.rangeHint
-        : price.kind === "empty" ? t.emptyHint : t.askHint);
+        : price.kind === "empty" ? t.emptyHint : t.askHint;
   const priceOf = (cov: CoverageKey, f: FilmKey) => settle(ppfPrices, { ...quote, coverage: cov, film: f }).price;
   const cardPrice = (p: StudioPrice) => (p.kind === "empty" ? "" : p.kind === "estimate" ? money(p.qar) : wording(p));
   const filmInfo = filmOf(film)!;
@@ -270,7 +265,7 @@ export function PpfStudio(props: StudioProps) {
             <Result
               {...props} result={result} heading={heading} summary={summary} car={carName(car) || t.shapes[car?.shape ?? "large-suv"]}
               covered={booked === "front-end" ? t.coverage["front-end"].line : partList.map(partName).join(comma)}
-              price={wording(saved)} offer={regular(saved) ? `${offerText.launch}. ${regular(saved)}` : undefined} priceQar={"qar" in saved ? saved.qar : undefined}
+              price={wording(saved)} priceQar={"qar" in saved ? saved.qar : undefined}
             />
           ) : step === "details" && car ? (
             <Details
@@ -373,26 +368,24 @@ export function PpfStudio(props: StudioProps) {
                     <p id={`${uid}-${brand}`}>
                       <bdi>{brand}</bdi>
                       {brand === "VORQN" && <em>{t.recommended}</em>}
-                      {brand === "VORQN" && ppfPrices.launchOffer && <><LaunchTag locale={locale} /> <small>{offerText.until}</small></>}
                     </p>
                     <div className={styles.cards} data-films={brand}>
                       {FILMS.filter((f) => f.brand === brand).map((f) => {
                         const { key } = f;
-                        const cost = priceOf(coverage, key);
                         return (
                           <label key={key} className={styles.card} data-film={key}>
                             <input type="radio" name={`${uid}-film`} checked={film === key} onChange={() => { onQuote({ film: key }); setShowCover(false); }} />
                             <span className={styles.name}><bdi>{shortFilmName(f)}</bdi></span>
                             <span className={styles.finish}>{t.finish[key]}</span>
                             <span className={styles.years}>{t.years[f.warrantyYears]}</span>
-                            <span className={styles.price} data-launch={regular(cost) !== null}>{cardPrice(cost)}</span>
-                            {regular(cost) && <span className={styles.regular}>{regular(cost)}</span>}
+                            <span className={styles.price}>{cardPrice(priceOf(coverage, key))}</span>
                           </label>
                         );
                       })}
                     </div>
                   </div>
                 ))}
+                {isBrandOut("VTEK") && <p className={styles.line}>{OUT_IN_QATAR.films[locale]}</p>}
                 <p className={styles.line}>
                   <strong className={styles.brief}>{t.finish[film]}{comma}{years}.</strong> {t.about[film]}{" "}
                   <a href={`/${locale}/b2c/products/${filmInfo.productSlug}`} target="_blank" rel="noopener">{t.filmDetails}</a>
@@ -419,7 +412,7 @@ export function PpfStudio(props: StudioProps) {
         {building && (
           <div className={styles.bar}>
             <p aria-live="polite" aria-atomic="true">
-              <strong>{wording(price)}{regular(price) && <> <LaunchTag locale={locale} /></>}</strong>
+              <strong>{wording(price)}</strong>
               <span>{priceHint}</span>
             </p>
             <WhatsApp href={quoteHref} placement="ppf_quote_build" label={t.whatsapp} onOpen={onWhatsApp} className={styles.chat} />

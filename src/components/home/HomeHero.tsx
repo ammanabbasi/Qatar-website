@@ -5,9 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronIcon, PinIcon, SparkleIcon, TruckIcon } from "@/components/ui/Icons";
 import { DELIVERY, DISCOUNT_ENTRY, DISCOUNT_TOP, formatPercent, formatQar } from "@/lib/pricing";
 import { fromPrice } from "@/lib/ppfOffer";
-import { isLaunchPrice, type PpfPrices } from "@/data/ppfInstall";
-import { LaunchTag } from "@/components/ppf/LaunchTag";
-import { TodaysPrice, WhileOffer } from "@/components/ppf/launchOffer";
+import type { PpfPrices } from "@/data/ppfInstall";
 import styles from "./HomeHero.module.css";
 
 type Props = { locale: "en" | "ar" };
@@ -38,8 +36,7 @@ export function HomeHero({ locale, ppfPrices }: Props & { ppfPrices: PpfPrices }
               {frontFrom !== null && (
                 <>
                   <br />
-                  {t("heroPrice")} <span className="whitespace-nowrap"><TodaysPrice price={frontFrom} locale={locale} />.</span>
-                  {isLaunchPrice(frontFrom) && <WhileOffer on> <LaunchTag locale={locale} className="ms-1" /></WhileOffer>}
+                  {t("heroPrice")} <span className="whitespace-nowrap">{formatQar(frontFrom, locale)}.</span>
                 </>
               )}
             </p>

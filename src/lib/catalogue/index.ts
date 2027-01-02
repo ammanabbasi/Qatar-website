@@ -21,14 +21,14 @@
  */
 
 import { unstable_cache } from "next/cache";
-import { LAUNCH_OFFER_ENDED_ON, PRICES_UPDATED_AT, launchOfferOn, type PpfPrices } from "@/data/ppfInstall";
+import { PRICES_UPDATED_AT, isBrandOut, type PpfPrices } from "@/data/ppfInstall";
 import { PPF_PRICE_SEED } from "@/data/ppfPriceSeed";
 import { PRODUCTS, type Product } from "@/data/products";
 import { readCatalogueFromDb } from "./from-db";
 
 export type Catalogue = {
   products: Product[];
-  /** Installed PPF prices: VTEK's rows, which VORQN follows, and whether the VORQN launch offer is on right now. */
+  /** Installed PPF prices: VTEK's rows, which VORQN's are worked out from. */
   ppfPrices: PpfPrices;
   /** The day one of them last changed, YYYY-MM-DD: "Prices updated …" on the website. */
   ppfPricesUpdated: string;
@@ -41,18 +41,16 @@ const REFRESH_SECONDS = 60;
 /** One database read serves every page rendered in this window. */
 const MEMO_MS = 2_000;
 
-/** What is read; the launch offer is asked again each time it is handed out, so no copy can outlive the offer. */
+/** What is read. */
 export type Stored = Omit<Catalogue, "ppfPrices"> & { ppfPrices: PpfPrices["rows"] };
-const today = (c: Stored): Catalogue => {
-  const launchOffer = launchOfferOn();
-  return {
-    ...c,
-    ppfPrices: { rows: c.ppfPrices, launchOffer },
-    ppfPricesUpdated: launchOffer || c.ppfPricesUpdated > LAUNCH_OFFER_ENDED_ON ? c.ppfPricesUpdated : LAUNCH_OFFER_ENDED_ON,
-  };
-};
 
-const FROM_CODE: Stored = { products: PRODUCTS, ppfPrices: PPF_PRICE_SEED, ppfPricesUpdated: PRICES_UPDATED_AT, source: "code" };
+/** PPF of a brand that is out of stock in Qatar (OUT_OF_STOCK_BRANDS) reads "out of stock", whatever was counted in the admin. Its tint and tools don't. */
+export const markOut = (p: Product): Product =>
+  p.use === "ppf-film" && (p.brand === "VTEK" || p.brand === "VORQN") && isBrandOut(p.brand) ? { ...p, stock: "out" } : p;
+
+const live = (c: Stored): Catalogue => ({ ...c, ppfPrices: { rows: c.ppfPrices } });
+
+const FROM_CODE: Stored = { products: PRODUCTS.map(markOut), ppfPrices: PPF_PRICE_SEED, ppfPricesUpdated: PRICES_UPDATED_AT, source: "code" };
 
 type Memo = { at: number; value: Promise<Stored> } | null;
 type Shared = { memo: Memo; last: Stored | null };
@@ -73,10 +71,7 @@ const tagThisPage = unstable_cache(async () => true, ["catalogue-tag"], { tags: 
 function read(): Promise<Stored> {
   const now = Date.now();
   if (shared.memo && now - shared.memo.at < MEMO_MS) return shared.memo.value;
-  const value = readCatalogueFromDb().then((c) => {
-    shared.last = c;
-    return c;
-  });
+  const value = readCatalogueFromDb().then((c) => (shared.last = { ...c, products: c.products.map(markOut) }));
   shared.memo = { at: now, value };
   value.catch(() => {
     if (shared.memo?.value === value) shared.memo = null; // try again on the next page
@@ -87,7 +82,7 @@ function read(): Promise<Stored> {
 /** For pages and layouts. Throws when the database is down, which keeps the last good page up. */
 export async function getCatalogue(): Promise<Catalogue> {
   await tagThisPage().catch(() => undefined); // outside a page (tests, scripts) there is nothing to tag
-  return today(usesDatabase() ? await read() : FROM_CODE);
+  return live(usesDatabase() ? await read() : FROM_CODE);
 }
 
 /**
@@ -96,12 +91,12 @@ export async function getCatalogue(): Promise<Catalogue> {
  * to the one in the code.
  */
 export async function getCatalogueNow(): Promise<Catalogue> {
-  if (!usesDatabase()) return today(FROM_CODE);
+  if (!usesDatabase()) return live(FROM_CODE);
   try {
-    return today(await read());
+    return live(await read());
   } catch (err) {
     console.error(`[catalogue] database not reachable, using the last copy: ${err instanceof Error ? err.message : err}`);
-    return today(shared.last ?? FROM_CODE);
+    return live(shared.last ?? FROM_CODE);
   }
 }
 

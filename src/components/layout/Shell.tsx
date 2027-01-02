@@ -8,7 +8,6 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartToast } from "@/components/cart/CartToast";
 import { getCartCatalogue } from "@/data/cartCatalogue";
 import { getCatalogue, type Catalogue } from "@/lib/catalogue";
-import { RefreshAtOfferEnd } from "@/components/ppf/launchOffer";
 import { fromPrice } from "@/lib/ppfOffer";
 import type { Audience, WALocale } from "@/lib/whatsapp";
 
@@ -51,7 +50,6 @@ export async function Shell({
     <CartProvider audience={audience} locale={locale} catalogue={getCartCatalogue(products)} complete={source === "database"}>
       {retailPromo && audience === "b2c" ? <PromoBar locale={locale} /> : null}
       <Header audience={audience} tone={headerTone} ppfFrom={fromPrice(ppfPrices, "front-end")} />
-      <RefreshAtOfferEnd on={ppfPrices.launchOffer} />
       <main id="main" className="flex-1">
         {children}
         {/* Inside <main> so every piece of page content sits in a landmark;

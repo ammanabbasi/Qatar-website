@@ -2,20 +2,20 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { PpfCarLine } from "./PpfCarLine";
-import { LaunchTag } from "./LaunchTag";
-import { TodaysPrice, WhileOffer } from "./launchOffer";
-import { OFFER_TEXT, WORKMANSHIP_COVER_MONTHS, fromPrice, installHref } from "@/lib/ppfOffer";
-import { formatNumber } from "@/lib/pricing";
+import { WORKMANSHIP_COVER_MONTHS, fromPrice, installHref } from "@/lib/ppfOffer";
+import { formatNumber, formatQar } from "@/lib/pricing";
 import { UAE_PPF_PATH } from "@/lib/constants";
-import type { PpfPrices } from "@/data/ppfInstall";
+import { isBrandOut, type PpfPrices } from "@/data/ppfInstall";
 
 /**
  * Catalogue banner for the installed-PPF service: a slim carbon strip above
  * the product grid. Server-renderable: the catalogue's Suspense fallback
- * shows it too. VTEK's own page passes its brand and gets VTEK's price.
+ * shows it too. VTEK's own page passes its brand and gets VTEK's price, or
+ * VORQN's while VTEK is out of stock.
  */
-export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale: "en" | "ar"; ppfPrices: PpfPrices; brand?: "VORQN" | "VTEK" }) {
+export function PpfInstallStrip({ locale, ppfPrices, brand: wanted = "VORQN" }: { locale: "en" | "ar"; ppfPrices: PpfPrices; brand?: "VORQN" | "VTEK" }) {
   const t = useTranslations("PpfPromo");
+  const brand = isBrandOut(wanted) ? "VORQN" : wanted;
   const film = brand === "VTEK" ? "pro" : "armor";
   const from = fromPrice(ppfPrices, "front-end", film);
 
@@ -43,14 +43,6 @@ export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale
           <p className="mt-1 hidden text-footnote text-white/60 sm:block">
             {t("stripBody", { brand, months: formatNumber(WORKMANSHIP_COVER_MONTHS, locale) })}
           </p>
-          {brand === "VORQN" && (
-            <WhileOffer on={ppfPrices.launchOffer}>
-              <p className="mt-3 hidden flex-wrap items-center gap-x-3 gap-y-1 text-footnote font-semibold sm:flex">
-                <LaunchTag large locale={locale} />
-                {OFFER_TEXT[locale].name}{locale === "ar" ? "، " : ". "}{OFFER_TEXT[locale].until}
-              </p>
-            </WhileOffer>
-          )}
         </div>
         {/* `contents` on phones: the price and CTA become grid items of the
             wrapper above. From sm up this is the original right-hand column. */}
@@ -61,9 +53,8 @@ export function PpfInstallStrip({ locale, ppfPrices, brand = "VORQN" }: { locale
               {from === null ? t("installedLabel") : t("fromLabel")}
             </span>
             <span className="whitespace-nowrap text-footnote font-bold tabular-nums sm:block sm:text-title-sm">
-              {from === null ? t("perCar") : <TodaysPrice price={from} locale={locale} />}
+              {from === null ? t("perCar") : formatQar(from, locale)}
             </span>
-            {brand === "VORQN" && <WhileOffer on={ppfPrices.launchOffer}><LaunchTag locale={locale} className="sm:hidden" /></WhileOffer>}
           </p>
           <Link
             href={installHref(film)}

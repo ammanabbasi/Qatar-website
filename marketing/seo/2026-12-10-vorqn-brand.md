@@ -66,6 +66,16 @@ made by 28 February 2027. MATTE, COLOR, NANO and NANO X stay "coming soon", and 
 rows in the table above that no longer hold: "six quote-only products" (two now have installed prices) and "every
 VORQN film is coming soon" (four still are). Evidence for each claim: `PPF-CLAIMS-EVIDENCE.md`.
 
+## 2 Jan 2027: one price with no offer, and VTEK PPF out of stock in Qatar
+
+Owner, 1 Jan 2027: the 20% launch discount is removed. The prices customers were paying stay, as VORQN's normal
+prices, and nothing on the site, in the search data, the llms files, the emails or the WhatsApp messages calls them a
+discount, a saving, a launch price or gives an end date. The sentence above about regular prices and 20% off no longer
+holds. VTEK PPF is temporarily out of stock in Qatar: its films stay on the site marked as such, with no Qatar price
+and no booking, and the booking route refuses them. `OUT_OF_STOCK_BRANDS` in `src/data/ppfInstall.ts` holds the
+switch: empty it when the film is back. The UAE page keeps selling VTEK from its own supply. VTEK window tint and
+tools are not affected.
+
 ## Note for anyone checking the live site from this PC
 
 `C:\Windows\System32\drivers\etc\hosts` maps abktradingservice.com and www to `64.29.17.65`, an

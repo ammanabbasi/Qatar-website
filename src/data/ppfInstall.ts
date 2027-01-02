@@ -138,14 +138,13 @@ export type Film = {
   warrantyYears: number;
   /** Price of hand-picked panels over PRO; null = the job is quoted per car (PRISM colour change). */
   uplift: number | null;
-  /** The VTEK film whose regular prices it shares, package by package and panel by panel. */
+  /** The VTEK film its price is worked out from, package by package and panel by panel (VORQN_PRICE_PERCENT). */
   pricedAs?: "pro" | "pro-plus";
 };
 
 /**
  * Films offered for installation, in the order every list shows them: VORQN
- * first (owner, 2026-12-31), VTEK as the alternative. ARMOR costs the same as
- * PRO and ARMOR X the same as PRO PLUS, before the launch offer below.
+ * first (owner, 2026-12-31), VTEK as the alternative.
  *
  * VORQN terms and descriptions are the ones on vorqnlabs.com. PRO's term
  * follows the VTEK e-warranty chart. ABK confirmed PRO PLUS, MATTE and PRISM
@@ -211,6 +210,19 @@ export const FILMS: Film[] = [
 /** The film chosen for a customer who hasn't picked one. */
 export const DEFAULT_FILM: FilmKey = "armor";
 
+/**
+ * Brands ABK has none of in Qatar for now (owner, 2027-01-01: VTEK PPF). Their
+ * films stay on the website, marked "temporarily out of stock in Qatar", with
+ * no price and no booking, and the booking route refuses them. Empty this list
+ * when the film is back: every page, text and search entry follows it. The UAE
+ * page has its own supply and does not read it.
+ */
+export const OUT_OF_STOCK_BRANDS: readonly FilmBrand[] = ["VTEK"];
+export const isBrandOut = (brand: FilmBrand) => OUT_OF_STOCK_BRANDS.includes(brand);
+
+/** What a customer in Qatar can book today. */
+export const BOOKABLE_FILMS = FILMS.filter((f) => !isBrandOut(f.brand));
+
 /** "ultimate" is a retired choice that old links and saved pages still send: it was priced as PRO PLUS. */
 export const filmOf = (key: string): Film | undefined => FILMS.find((f) => f.key === (key === "ultimate" ? "pro-plus" : key));
 
@@ -223,34 +235,16 @@ export function filmName(key: string): LocalizedText {
 /** "ARMOR", "PRO PLUS", "PRISM": where the brand is already on show. */
 export const shortFilmName = (film: Film) => film.name.en.replace("Weather Armor ", "").replace(" (colour)", "");
 
+/** Today's installed prices: the list from the admin (VTEK's own rows). */
+export type PpfPrices = { rows: readonly PpfPriceRow[] };
+
 /**
- * Launch offer on both VORQN films (owner, 2026-12-31): 20% off with fitting
- * included, through the last day in Doha. It ends by itself. Everything that
- * shows or charges an installed price asks launchOfferOn(), so changing these
- * lines changes it everywhere. VTEK films are never part of it.
+ * VORQN's installed prices, as a share of the VTEK film named in pricedAs,
+ * rounded down to whole riyals (4,500 → 3,600). Owner, 2027-01-01: the prices
+ * customers were already paying stay, as VORQN's normal prices. They are never
+ * shown as a discount, a saving or a launch offer.
  */
-export const LAUNCH_OFFER = {
-  percent: 20,
-  lastDay: "2027-02-28",
-  lastDayText: { en: "28 February 2027", ar: "٢٨ فبراير ٢٠٢٧" } as LocalizedText,
-  /** For the terms and search descriptions, which write Western digits in Arabic too. */
-  lastDayPlain: { en: "28 February 2027", ar: "28 فبراير 2027" } as LocalizedText,
-};
-/** The first moment without it: midnight after the last day. Doha is UTC+3 all year. */
-export const LAUNCH_OFFER_ENDS_AT = Date.parse(`${LAUNCH_OFFER.lastDay}T00:00:00+03:00`) + 24 * 60 * 60 * 1000;
-
-/** The day the regular prices came back, for "Prices updated" and the search data. */
-export const LAUNCH_OFFER_ENDED_ON = new Date(Date.parse(LAUNCH_OFFER.lastDay) + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
-export function launchOfferOn(now: number = Date.now()): boolean {
-  return now < LAUNCH_OFFER_ENDS_AT;
-}
-
-/** Today's installed prices: the list from the admin (VTEK's own rows), and whether the launch offer is on. */
-export type PpfPrices = { rows: readonly PpfPriceRow[]; launchOffer: boolean };
-
-/** Rounded down to whole riyals, in the customer's favour (4,500 → 3,600). */
-const launchPriceQar = (regularQar: number) => Math.floor((regularQar * (100 - LAUNCH_OFFER.percent)) / 100);
+export const VORQN_PRICE_PERCENT = 80;
 
 /** ABK's own cover on the fitting (lifting, bubbles, edges) — separate from the film warranty. */
 export const WORKMANSHIP_COVER_MONTHS = 12;
@@ -269,10 +263,8 @@ export type PpfSelection = {
 };
 
 export type PpfQuote = {
-  /** What the customer pays. null when the job is priced individually (PRISM, custom vehicle offer, or no parts chosen) or has no listed price. */
+  /** null when the job is priced individually (PRISM, custom vehicle offer, or no parts chosen) or has no listed price. */
   priceQar: number | null;
-  /** The price without the launch offer; the same as priceQar when no offer applies. */
-  regularQar: number | null;
   /** Custom-parts totals are estimates; presets are fixed prices. */
   isEstimate: boolean;
 };
@@ -325,12 +317,15 @@ export function ppfOnlinePriceQar(priceQar: number): number {
   return Math.floor((priceQar * (100 - PPF_ONLINE_DISCOUNT_PERCENT)) / 100);
 }
 
-/** The price before the launch offer. */
-function regularPrice({ rows }: PpfPrices, film: Film, { body, coverage, parts }: PpfSelection): number | null {
-  if (body === "custom") return null;
-  // VORQN follows the VTEK film it is priced as, so the two can never drift apart.
-  const { key, uplift } = film.pricedAs ? filmOf(film.pricedAs)! : film;
-  if (uplift === null) return null;
+function filmPrice(prices: PpfPrices, film: Film, selection: PpfSelection): number | null {
+  const { rows } = prices;
+  const { body, coverage, parts } = selection;
+  if (film.pricedAs) {
+    const base = filmPrice(prices, filmOf(film.pricedAs)!, selection);
+    return base === null ? null : Math.floor((base * VORQN_PRICE_PERCENT) / 100);
+  }
+  const { key, uplift } = film;
+  if (body === "custom" || uplift === null) return null;
   // Packages are priced film by film in the list (PRISM has left by now).
   if (coverage !== "custom") return listPriceQar(rows, key as PpfPriceRow["film"], coverage, body);
   const base = proPartsPrice(rows, body, parts);
@@ -340,9 +335,7 @@ function regularPrice({ rows }: PpfPrices, film: Film, { body, coverage, parts }
 export function quotePpf(prices: PpfPrices, sel: PpfSelection): PpfQuote {
   const film = filmOf(sel.film);
   const isEstimate = sel.body === "custom" || sel.coverage === "custom";
-  const regularQar = film ? regularPrice(prices, film, sel) : null;
-  const onOffer = regularQar !== null && prices.launchOffer && film!.brand === "VORQN";
-  return { priceQar: onOffer ? launchPriceQar(regularQar) : regularQar, regularQar, isEstimate };
+  return { priceQar: film ? filmPrice(prices, film, sel) : null, isEstimate };
 }
 
 /**
@@ -356,11 +349,11 @@ export function quotePpfRange(
     parts: PartKey[];
     film: FilmKey;
   },
-): { minQar: number; maxQar: number; regularMinQar: number; regularMaxQar: number } | null {
+): { minQar: number; maxQar: number } | null {
   const low = quotePpf(prices, { ...sel, body: "sedan" });
   const high = quotePpf(prices, { ...sel, body: "large-suv" });
   if (low.priceQar === null || high.priceQar === null) return null;
-  return { minQar: low.priceQar, maxQar: high.priceQar, regularMinQar: low.regularQar!, regularMaxQar: high.regularQar! };
+  return { minQar: low.priceQar, maxQar: high.priceQar };
 }
 
 /** The smallest job there is, one small panel on a sedan: the "from" price of hand-picked panels. */
@@ -368,20 +361,15 @@ export function panelsFromQar(prices: PpfPrices, film: FilmKey = DEFAULT_FILM): 
   return quotePpf(prices, { body: "sedan", coverage: "custom", parts: ["mirrors"], film }).priceQar;
 }
 
-/** The launch price, not the regular one. */
-export const isLaunchPrice = (q: { priceQar: number | null; regularQar: number | null }) =>
-  q.priceQar !== null && q.priceQar < q.regularQar!;
-
 /** Lowest price per coverage in one film — the "From QAR …" around the site; null when none is listed. */
-export function fromPrice(prices: PpfPrices, coverage: Exclude<CoverageKey, "custom">, film: FilmKey = DEFAULT_FILM): { priceQar: number; regularQar: number } | null {
-  const listed = BODY_TYPES.map((b) => quotePpf(prices, { body: b.key, coverage, parts: [], film })).filter((q) => q.priceQar !== null);
-  if (listed.length === 0) return null;
-  return { priceQar: Math.min(...listed.map((q) => q.priceQar!)), regularQar: Math.min(...listed.map((q) => q.regularQar!)) };
+export function fromPrice(prices: PpfPrices, coverage: Exclude<CoverageKey, "custom">, film: FilmKey = DEFAULT_FILM): number | null {
+  const listed = BODY_TYPES.flatMap((b) => quotePpf(prices, { body: b.key, coverage, parts: [], film }).priceQar ?? []);
+  return listed.length === 0 ? null : Math.min(...listed);
 }
 
 /**
- * The day of the prices in src/data/ppfPriceSeed.ts and of the launch offer. Once a price is changed
- * in the admin, the website shows that day instead (catalogue.ppfPricesUpdated).
+ * The day of the prices in src/data/ppfPriceSeed.ts. Once a price is changed in
+ * the admin, the website shows that day instead (catalogue.ppfPricesUpdated).
  */
 export const PRICES_UPDATED_AT = "2027-01-01";
 
@@ -399,8 +387,6 @@ export type PresetPrice = {
   body: BodyType;
   film: FilmKey;
   priceQar: number;
-  /** Without the launch offer; the same as priceQar when none applies. */
-  regularQar: number;
 };
 
 export function presetPriceList(prices: PpfPrices): PresetPrice[] {
@@ -408,8 +394,8 @@ export function presetPriceList(prices: PpfPrices): PresetPrice[] {
   for (const film of FILMS) {
     for (const coverage of PRESET_COVERAGES) {
       for (const { key: body } of BODY_TYPES) {
-        const { priceQar, regularQar } = quotePpf(prices, { body, coverage, parts: [], film: film.key });
-        if (priceQar !== null) out.push({ coverage, body, film: film.key, priceQar, regularQar: regularQar! });
+        const { priceQar } = quotePpf(prices, { body, coverage, parts: [], film: film.key });
+        if (priceQar !== null) out.push({ coverage, body, film: film.key, priceQar });
       }
     }
   }

@@ -490,8 +490,6 @@ export type PpfBookingMessageContext = {
   film: string;
   /** Pre-formatted price ("QAR 2,200" / "Estimate: QAR 1,450"), or undefined for a per-car quote. */
   price?: string;
-  /** The launch offer the price belongs to, already worded. */
-  offer?: string;
   preferredDate?: string;
   name: string;
 };
@@ -508,7 +506,6 @@ export function buildPpfBookingWhatsAppMessage(c: PpfBookingMessageContext): str
         `${rlm}• التغطية: ${c.coverage}${c.parts.length ? ` — ${c.parts.join("، ")}` : ""}`,
         `${rlm}• الفيلم: ${c.film}`,
         `${rlm}• السعر: ${c.price ?? "يرجى تزويدي بعرض سعر"}`,
-        ...(c.offer ? [`${rlm}• العرض: ${c.offer}`] : []),
         ...(c.preferredDate ? [`${rlm}• الموعد المفضل: ${c.preferredDate}`] : []),
         `${rlm}• الاسم: ${c.name}`,
         "",
@@ -522,7 +519,6 @@ export function buildPpfBookingWhatsAppMessage(c: PpfBookingMessageContext): str
         `• Coverage: ${c.coverage}${c.parts.length ? ` — ${c.parts.join(", ")}` : ""}`,
         `• Film: ${c.film}`,
         `• Price: ${c.price ?? "please quote"}`,
-        ...(c.offer ? [`• Offer: ${c.offer}`] : []),
         ...(c.preferredDate ? [`• Preferred date: ${c.preferredDate}`] : []),
         `• Name: ${c.name}`,
         "",
@@ -544,8 +540,6 @@ export type PpfCustomOfferMessageContext = {
   warrantyYears?: number;
   fixedPrice?: string;
   priceRange?: string;
-  /** The launch offer the price belongs to, already worded. */
-  offer?: string;
 };
 
 /**
@@ -577,7 +571,6 @@ export function buildPpfCustomOfferWhatsAppMessage(c: PpfCustomOfferMessageConte
           : []),
         ...(c.film ? [`${rlm}• الفيلم: ${c.film}${warrantyNote}`] : []),
         `${rlm}• السعر شامل التركيب: ${c.fixedPrice} (شامل ضمان التركيب ١٢ شهراً من ABK)`,
-        ...(c.offer ? [`${rlm}• العرض: ${c.offer}`] : []),
         "",
         "يرجى تأكيد أقرب موعد متاح وتفاصيل الدفع. شكراً لكم!",
       ];
@@ -593,7 +586,6 @@ export function buildPpfCustomOfferWhatsAppMessage(c: PpfCustomOfferMessageConte
         : []),
       ...(c.film ? [`• Film: ${c.film}${warrantyNote}`] : []),
       `• Quoted installed price: ${c.fixedPrice} (incl. 12-month ABK fitting guarantee)`,
-      ...(c.offer ? [`• Offer: ${c.offer}`] : []),
       "",
       "Please confirm the earliest available installation slot and payment details. Thank you!",
     ];
@@ -610,7 +602,6 @@ export function buildPpfCustomOfferWhatsAppMessage(c: PpfCustomOfferMessageConte
         : []),
       ...(c.film ? [`${rlm}• الفيلم: ${c.film}${warrantyNote}`] : []),
       ...(c.priceRange ? [`${rlm}• النطاق السعري الاسترشادي: ${c.priceRange}`] : []),
-      ...(c.priceRange && c.offer ? [`${rlm}• العرض: ${c.offer}`] : []),
       "",
       "يرجى إفادتي بالفئة المناسبة لسيارتي وتزويدي بالعرض النهائي. شكراً لكم!",
     ];
@@ -626,7 +617,6 @@ export function buildPpfCustomOfferWhatsAppMessage(c: PpfCustomOfferMessageConte
       : []),
     ...(c.film ? [`• Film: ${c.film}${warrantyNote}`] : []),
     ...(c.priceRange ? [`• Guide price range: ${c.priceRange}`] : []),
-    ...(c.priceRange && c.offer ? [`• Offer: ${c.offer}`] : []),
     "",
     "Could you confirm which category my car falls under and send me a custom offer? Thank you!",
   ];

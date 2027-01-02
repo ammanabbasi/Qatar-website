@@ -227,27 +227,28 @@ test("PPF paid online: 5% off shown to staff and on the receipt (EN and AR)", ()
   assert.ok(ar.text.includes("خصم الدفع الإلكتروني"), "Arabic receipt names the online discount");
 });
 
-test("a VORQN booking: staff see the launch price, the regular one and the film's full name; after the offer there is nothing to say", () => {
+test("a VORQN booking: staff and the customer see one price and the film's full name, and no offer, even on a booking kept from 1 January", () => {
   const booking = (over: object) => shopOrder({
-    kind: "ppf", ref: "PPF-VQ2CD", id: "PPF-VQ2CD-3EFG", pay: "handover", status: "booked", totalQar: 3199, shop: undefined, payment: undefined,
+    kind: "ppf", ref: "PPF-VQ2CD", id: "PPF-VQ2CD-3EFG", pay: "handover", status: "booked", totalQar: 3600, shop: undefined, payment: undefined,
     ppf: {
       body: "sedan", bodyLabel: { en: "Sedan / Coupe", ar: "سيدان / كوبيه" }, coverage: "full-body", coverageLabel: { en: "Full Body", ar: "الهيكل بالكامل" },
-      film: "armor", filmLabel: { en: "VORQN ARMOR", ar: "VORQN ARMOR" }, parts: [], car: "2026 Toyota Camry", existingFilm: "", preferredDate: "", priceQar: 3199, isEstimate: false,
-      regularPriceQar: 3999, launchOfferPercent: 20, ...over,
+      film: "armor", filmLabel: { en: "VORQN ARMOR", ar: "VORQN ARMOR" }, parts: [], car: "2026 Toyota Camry", existingFilm: "", preferredDate: "", priceQar: 3600, isEstimate: false, ...over,
     },
   });
-  const during = renderOrderEmails(booking({}), "booked").shop;
-  assert.equal(during.subject, "PPF booking PPF-VQ2CD: pay at handover, QAR 3,199.00");
-  for (const needle of ["VORQN ARMOR", "Launch offer", "20% off, regular price QAR 3,999.00", "QAR 3,199.00"]) assert.ok(during.html.includes(needle), needle);
-  save("ppf-vorqn-staff", during.html);
-  const after = renderOrderEmails({ ...booking({ priceQar: 3999, regularPriceQar: undefined, launchOfferPercent: undefined }), totalQar: 3999 }, "booked").shop;
-  assert.equal(after.subject, "PPF booking PPF-VQ2CD: pay at handover, QAR 3,999.00");
-  assert.doesNotMatch(after.html, /launch|regular price|undefined|NaN/i);
-  for (const locale of ["en", "ar"] as const) {
-    const paid = renderOrderEmails({ ...booking({}), locale, pay: "online", status: "paid", payment: { transactionNumber: "SD9", sandbox: false, paidAt: "x", source: "callback" } }, "paid").customer!;
-    assert.match(paid.html, locale === "en" ? /Launch offer[\s\S]*20% off, regular price QAR 3,999/ : /عرض الإطلاق[\s\S]*خصم ٢٠٪، السعر المعتاد ٣٬٩٩٩ ر\.ق/, locale);
-    assert.doesNotMatch(paid.html, /undefined|NaN/, locale);
+  const OFFER = /launch|regular price|20% off|4,500|الإطلاق|السعر المعتاد|خصم ٢٠|٤٬٥٠٠|undefined|NaN/i;
+  // The second is what the orders of 1 January 2027 hold: the admin keeps the record, the emails don't read it.
+  for (const order of [booking({}), booking({ regularPriceQar: 4500, launchOfferPercent: 20 })]) {
+    const staff = renderOrderEmails(order, "booked").shop;
+    assert.equal(staff.subject, "PPF booking PPF-VQ2CD: pay at handover, QAR 3,600.00");
+    for (const needle of ["VORQN ARMOR", "QAR 3,600.00"]) assert.ok(staff.html.includes(needle), needle);
+    for (const part of [staff.html, staff.text]) assert.doesNotMatch(part, OFFER);
+    for (const locale of ["en", "ar"] as const) {
+      const paid = renderOrderEmails({ ...order, locale, pay: "online", status: "paid", payment: { transactionNumber: "SD9", sandbox: false, paidAt: "x", source: "callback" } }, "paid").customer!;
+      assert.ok(paid.html.includes("VORQN ARMOR") && paid.html.includes(locale === "en" ? "3,600" : "٣٬٦٠٠"), locale);
+      for (const part of [paid.html, paid.text]) assert.doesNotMatch(part, OFFER, locale);
+    }
   }
+  save("ppf-vorqn-staff", renderOrderEmails(booking({}), "booked").shop.html);
 });
 
 test("PPF booked to pay online: staff told the handover price is the full one", () => {

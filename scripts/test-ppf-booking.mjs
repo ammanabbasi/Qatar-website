@@ -8,9 +8,24 @@
  *   HALF=1 or HALF=2 runs half the cars of the group "every", so two can run side by side.
  *   WORKERS=1 opens one page at a time in "every" and "sizes" (four and three without it).
  *
- * The VORQN launch offer has three states to test. OFFER=on: during it (the default until it ends).
- * OFFER=browser: pages made during it, read on a device whose clock is past the end. OFFER=over: the
- * server is past the end too, so start it with scripts/test-clock.cjs.
+ * The groups, in the order they run:
+ *   payment   the button that switches how to pay; switched off, that nothing offers to pay online
+ *   booking   a full booking in both languages and both sizes, its WhatsApp message and what is counted
+ *   choices   panels, unlisted cars, a film that is out of stock, cars typed late, missing answers
+ *   entries   every way in (links, the price table, the film cards) and the browser's Back button
+ *   keyboard  a phone with its keyboard up
+ *   trouble   saving goes wrong: a changed price, refused answers, a film that ran out, no server, no connection
+ *   access    keyboard use, reduced motion, no WebGL
+ *   cars      the car on the stage
+ *   every     every drawn car: each coverage and each film that can be booked, at the price list's price
+ *   prices    the page itself: today's prices with nothing called an offer, and the films that are out of stock
+ *   server    the local server's own answers: it prices each job itself and refuses a film that is out of stock
+ *   look      gold panels, and the film's own look
+ *   sizes     nothing cut off, too small to tap or too small to read
+ *
+ * The films come from src/data/ppfInstall.ts. While a brand is in OUT_OF_STOCK_BRANDS there (VTEK,
+ * since 2027-01-01) its films must not be offered, a link to one opens the recommended film and the
+ * server refuses it; with the list empty again they are booked and priced like the rest.
  *
  * While online payment is switched off (src/lib/payments/switch.ts) it checks that
  * nothing offers it, on that same build; switched on, that paying online works.
@@ -24,14 +39,22 @@ if (!/^http:\/\/localhost:\d+$/.test(base ?? "")) throw new Error("Give a localh
 const { chromium } = createRequire(import.meta.url)(playwright);
 const { ONLINE_PAYMENTS_ON } = await import("../src/lib/payments/switch.ts");
 // A server without a database prices from the list in the code.
-const { LAUNCH_OFFER_ENDS_AT, launchOfferOn, ppfOnlinePriceQar, quotePpf } = await import("../src/data/ppfInstall.ts");
+const { BOOKABLE_FILMS, DEFAULT_FILM, FILMS, PART_KEYS, isBrandOut, ppfOnlinePriceQar, quotePpf } = await import("../src/data/ppfInstall.ts");
 const { PPF_PRICE_SEED } = await import("../src/data/ppfPriceSeed.ts");
-const OFFER = process.env.OFFER ?? (launchOfferOn() ? "on" : "over");
-if (!["on", "browser", "over"].includes(OFFER)) throw new Error("OFFER is on, browser or over.");
-const AFTER = Math.max(Date.now(), LAUNCH_OFFER_ENDS_AT + 60 * 60_000);
-const quoteOf = (body, coverage, film = "armor", parts = []) => quotePpf({ rows: PPF_PRICE_SEED, launchOffer: OFFER === "on" }, { body, coverage, film, parts });
+const quoteOf = (body, coverage, film = DEFAULT_FILM, parts = []) => quotePpf({ rows: PPF_PRICE_SEED }, { body, coverage, film, parts });
 const cost = (...job) => quoteOf(...job).priceQar;
-const FILM_KEYS = ["armor", "armor-x", "pro", "pro-plus", "matte", "prism"];
+/** The films a customer can book today, and the ones that are out of stock in Qatar. */
+const BOOKABLE = BOOKABLE_FILMS.map((f) => f.key), OUT_FILMS = FILMS.map((f) => f.key).filter((key) => !BOOKABLE.includes(key));
+const VTEK_OUT = isBrandOut("VTEK");
+if (!BOOKABLE.includes(DEFAULT_FILM)) throw new Error("The recommended film has to be one that can be booked.");
+/** A link that names a film opens it; one that is out of stock opens the recommended film. */
+const opens = (film) => (BOOKABLE.includes(film) ? film : DEFAULT_FILM);
+/** Today's installed prices (owner, 2027-01-01): VORQN's normal prices. */
+const TODAY = [["armor", "sedan", "front-end", 800], ["armor", "sedan", "full-front", 1440], ["armor", "sedan", "full-body", 3600], ["armor-x", "sedan", "full-body", 4320], ["armor-x", "suv", "full-body", 5120], ["armor-x", "large-suv", "full-body", 5920]];
+/** Words of an offer: none may show anywhere. "You save" / "توفّر" is the 5% for paying online, so those two are left out. */
+const OFFER_WORDS = /launch (price|offer)|الإطلاق|February 2027|فبراير|20% off|خصم ٢٠٪|(?<!you )save QAR|(?<![\u0600-\u06FF])وفّر|Regular price|السعر المعتاد/i;
+/** What the page says of one film, and of VTEK's films, while they are out of stock. */
+const OUT = { en: { film: "Temporarily out of stock in Qatar", films: "VTEK films are temporarily out of stock in Qatar." }, ar: { film: "غير متوفر مؤقتاً في قطر", films: "أفلام VTEK غير متوفرة مؤقتاً في قطر." } };
 const workers = (most) => Array.from({ length: Math.min(most, Number(process.env.WORKERS) || most) });
 const GPU = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"];
 const PAGE = "/b2c/ppf-installation";
@@ -45,12 +68,9 @@ const T = {
   en: { book: "Book", back: "Back", close: "Close", panel: "Front bumper", again: "Start a new quote" },
   ar: { book: "احجز", back: "رجوع", close: "إغلاق", panel: "الصدام الأمامي" },
 };
-/** The tag beside a launch price. */
-const TAG = /20% off|خصم ٢٠٪/;
 const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""));
 
-/** `clock`: the time on the customer's device when the page opens. */
-async function visit(browser, { l = "en", phone = true, at = "", api, ready = true, clock = OFFER === "on" ? 0 : AFTER, ...options } = {}) {
+async function visit(browser, { l = "en", phone = true, at = "", api, ready = true, ...options } = {}) {
   const context = await browser.newContext({
     viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: phone, hasTouch: phone, ...options,
   });
@@ -63,10 +83,6 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
     window.events = [];
     window.gtag = (...a) => { window.events.push(a.filter((x) => typeof x !== "function")); a.at(-1)?.event_callback?.(); };
   });
-  if (clock) await p.addInitScript((shift) => {
-    const Real = Date, now = () => Real.now() + shift;
-    window.Date = new Proxy(Real, { construct: (_, a, target) => Reflect.construct(Real, a.length ? a : [now()], target), apply: () => new Real(now()).toString(), get: (_, key) => (key === "now" ? now : Reflect.get(Real, key)) });
-  }, clock - Date.now());
   await p.route((u) => u.origin !== base, (r) => {
     if (r.request().url().startsWith("https://sadadqa.com/")) {
       p.paid.push(r.request().postData());
@@ -82,8 +98,7 @@ async function visit(browser, { l = "en", phone = true, at = "", api, ready = tr
   });
   await p.goto(`${base}/${l}${PAGE}${at}`, { waitUntil: "load" });
   p.w = p.locator("dialog.ppf-sheet[open]");
-  p.bar = async () => (await p.w.locator('[class*="_bar"] strong').innerText()).replace(TAG, "").trim();
-  p.tagged = async () => TAG.test(await p.w.locator('[class*="_bar"] strong').innerText());
+  p.bar = async () => (await p.w.locator('[class*="_bar"] strong').innerText()).trim();
   p.go = () => p.w.locator('[class*="_bar"] button').click();
   // A forced tap doesn't wait for the card to stand still, so this does; a tap that misses says what it hit.
   p.tick = async (choice) => {
@@ -144,8 +159,10 @@ const groups = {
     await swap.click(); check(await online.isChecked(), "and the next tap switches"); await p.end("switch after a typed car");
     }
     // Jobs without a fixed price are always paid at handover: nothing to switch.
-    for (const at of ["?film=prism#quote", "?coverage=custom#quote"]) {
-      p = await visit(b, { at }); await p.w.locator('[data-shape="sedan"]').click(); if (at.includes("custom")) await p.w.getByRole("button", { name: T.en.panel }).click();
+    for (const at of [...(VTEK_OUT ? [] : ["?film=prism#quote"]), "#quote-custom", "?coverage=custom#quote"]) {
+      p = await visit(b, { at });
+      if (at === "#quote-custom") { await p.w.locator("input[type=search]").fill("Zorble X9"); await p.w.locator("input[type=search]").press("Enter"); } else await p.w.locator('[data-shape="sedan"]').click();
+      if (at.includes("coverage=custom")) await p.w.getByRole("button", { name: T.en.panel }).click();
       await p.go(); await p.w.locator("form").waitFor(); check((await p.w.locator('[class*="_swap"]').count()) === 0, `${at}: no payment switch`); await p.end(at);
     }
     // The bar stays on top of the form, and never hides what needs fixing. A phone held sideways is too low for that: there the buttons wait at the end of the form.
@@ -183,8 +200,8 @@ const groups = {
       await p.end(`${name} online`);
       }
 
-      const { priceQar, regularQar } = quoteOf("sedan", "full-front"), onOffer = priceQar < regularQar;
-      p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar, regularQar, payment: "handover" } }) });
+      const priceQar = cost("sedan", "full-front");
+      p = await visit(b, { l, phone, at: "?coverage=full-front#quote", api: () => ({ json: { ok: true, ref: "PPF-HAND1", priceQar, payment: "handover" } }) });
       await p.w.locator('[data-shape="sedan"]').click(); await p.go();
       await p.fill({ car: "Toyota Camry 2022", pay: "handover" }); await p.submit();
       const send = p.w.locator('a[data-placement="ppf_booking"]'); await send.waitFor();
@@ -193,9 +210,9 @@ const groups = {
       const href = decodeURIComponent(await send.getAttribute("href"));
       check(href.startsWith("https://wa.me/97430838355") && href.includes("PPF-HAND1") && href.includes(`2022 ${make} ${model}`) && href.includes("VORQN ARMOR"), `${name}: WhatsApp message carries the booking`, href);
       const line = (label) => href.split("\n").find((x) => x.includes(`• ${label}: `)) ?? "";
-      check(digits(line(l === "en" ? "Price" : "السعر")) === priceQar && (onOffer ? String(digits(line(l === "en" ? "Offer" : "العرض"))).endsWith(String(regularQar)) : !line(l === "en" ? "Offer" : "العرض")), `${name}: and its price, with the regular one while it is on offer`, href);
+      check(digits(line(l === "en" ? "Price" : "السعر")) === priceQar && !href.split("\n").some((x) => /• (Offer|العرض): /.test(x)) && !OFFER_WORDS.test(href), `${name}: and its price, with no offer beside it`, href);
       const receipt = await p.w.locator('[class*="_receipt"] div').last().innerText();
-      check(digits(receipt.split("\n").find((x) => /[\d٠-٩]/.test(x)) ?? "") === priceQar && /Launch price|سعر الإطلاق/.test(receipt) === onOffer, `${name}: so does the confirmation`, receipt);
+      check(digits(receipt.split("\n").find((x) => /[\d٠-٩]/.test(x)) ?? "") === priceQar && !OFFER_WORDS.test(await p.w.innerText()), `${name}: so does the confirmation`, receipt);
       check((await send.getAttribute("data-order-ref")) === "PPF-HAND1" && (await send.getAttribute("data-conversion-value")) === String(priceQar), `${name}: WhatsApp link carries its value`);
       const done = await p.events("ppf_booking_request");
       check(done.length === 1 && done[0].value === priceQar && done[0].booking_ref === "PPF-HAND1" && done[0].coverage === "full-front" && done[0].body_type === "sedan", `${name}: booking is counted once`, JSON.stringify(done));
@@ -209,7 +226,7 @@ const groups = {
     }
   },
 
-  // Panels, unlisted cars, PRISM, and cars typed late.
+  // Panels, unlisted cars, a film that is out of stock, and cars typed late.
   async choices(b) {
     let p = await visit(b, { at: "?coverage=custom#quote" }); await on3d(p);
     check(/From QAR/.test(await p.bar()), "custom link opens on panels", await p.bar());
@@ -236,10 +253,20 @@ const groups = {
     check(/From QAR/.test(await p.bar()), "a car we don't list shows a price range", await p.bar()); await p.go(); await p.fill(); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
     check(p.bookings[0].body === "custom" && p.bookings[0].make + " " + p.bookings[0].model === "Zorble X9" && !("expectedPriceQar" in p.bookings[0]), "and is booked for a custom offer", JSON.stringify(p.bookings[0])); await p.end("unlisted car");
 
-    p = await visit(b, { at: "?film=prism#quote" }); await p.w.locator('[data-shape="suv"]').click();
-    check((await p.w.locator('[data-film="prism"] input').isChecked()) && !/\d/.test(await p.bar()), "PRISM has no price", await p.bar());
-    await p.go(); await p.fill({ car: "Kia Sportage" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
-    check(p.bookings[0].film === "prism" && p.bookings[0].payment === "handover", "PRISM is sent as a request", JSON.stringify(p.bookings[0])); await p.end("prism");
+    // A film that is out of stock is not among the choices, and a link to it opens the recommended film. In stock, PRISM is priced per car.
+    if (VTEK_OUT) for (const l of ["en", "ar"]) {
+      p = await visit(b, { l, at: "?film=prism#quote" }); await p.w.locator('[data-shape="suv"]').click();
+      const cards = await p.w.locator("[data-film]").evaluateAll((all) => all.map((c) => c.dataset.film)), brands = await p.w.locator("[data-films]").evaluateAll((all) => all.map((c) => c.dataset.films));
+      check([...cards].sort().join() === [...BOOKABLE].sort().join() && brands.join() === "VORQN" && (await p.w.innerText()).includes(OUT[l].films), `${l}: the window offers VORQN's films only, and says VTEK is out of stock`, `${cards} / ${brands}`);
+      check(await p.w.locator(`[data-film="${DEFAULT_FILM}"] input`).isChecked() && digits(await p.bar()) === cost("suv", "full-body") && !OFFER_WORDS.test(await p.w.innerText()), `${l}: a link to PRISM opens VORQN ARMOR at its own price`, await p.bar());
+      await p.go(); await p.fill({ car: "Toyota RAV4" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
+      check(p.bookings.length === 1 && p.bookings[0].film === DEFAULT_FILM && p.bookings[0].body === "suv" && p.bookings[0].payment === "handover" && p.bookings[0].expectedPriceQar === cost("suv", "full-body"), `${l}: and that is the film booked`, JSON.stringify(p.bookings[0])); await p.end(`${l} film out of stock`);
+    } else {
+      p = await visit(b, { at: "?film=prism#quote" }); await p.w.locator('[data-shape="suv"]').click();
+      check((await p.w.locator('[data-film="prism"] input').isChecked()) && !/\d/.test(await p.bar()), "PRISM has no price", await p.bar());
+      await p.go(); await p.fill({ car: "Kia Sportage" }); await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
+      check(p.bookings[0].film === "prism" && p.bookings[0].payment === "handover", "PRISM is sent as a request", JSON.stringify(p.bookings[0])); await p.end("prism");
+    }
 
     // A sedan was chosen, but the car typed on the form is a large SUV: say so before anything is sent.
     const patrol = cost("large-suv", "full-body"), charged = ONLINE_PAYMENTS_ON ? ppfOnlinePriceQar(patrol) : patrol;
@@ -287,12 +314,13 @@ const groups = {
     const cases = [
       ["#quote", "deep_link", 2, "armor"], ["?coverage=front-end#quote", "deep_link", 0, "armor"], ["?coverage=full-front#quote", "deep_link", 1, "armor"], ["?coverage=full-body#quote", "deep_link", 2, "armor"],
       ["?coverage=custom#quote", "deep_link", 3, "armor"], ["#quote-custom", "deep_link_custom", 2, "armor"], ["?film=nonsense&coverage=x#quote", "deep_link", 2, "armor"],
-      // A link that names a film opens that film.
-      ...FILM_KEYS.map((film) => [`?film=${film}#quote`, "deep_link", 2, film]), ["?film=pro&coverage=full-front#quote", "deep_link", 1, "pro"], ["?film=ultimate#quote", "deep_link", 2, "pro-plus"],
+      // A link that names a film opens that film; one that is out of stock opens the recommended film.
+      ...FILMS.map(({ key }) => [`?film=${key}#quote`, "deep_link", 2, opens(key)]), ["?film=pro&coverage=full-front#quote", "deep_link", 1, opens("pro")], ["?film=ultimate#quote", "deep_link", 2, opens("pro-plus")],
     ];
     for (const [at, entry, coverage, film] of cases) {
-      const p = await visit(b, { at, reducedMotion: "reduce" });
-      check(await p.w.locator('input[name$="-coverage"]').nth(coverage).isChecked() && await p.w.locator(`[data-film="${film}"] input`).isChecked() && (await p.events("ppf_quote_start"))[0]?.entry_point === entry && (await p.events("ppf_quote_start"))[0]?.body_type === (entry === "deep_link_custom" ? "custom" : "unselected"), `${at} opens on the right choice`, JSON.stringify(await p.events("ppf_quote_start")));
+      const p = await visit(b, { at, reducedMotion: "reduce" }), [start] = await p.events("ppf_quote_start"), offered = await p.w.locator("[data-film]").evaluateAll((all) => all.map((c) => c.dataset.film));
+      check(await p.w.locator('input[name$="-coverage"]').nth(coverage).isChecked() && await p.w.locator(`[data-film="${film}"] input`).isChecked() && start?.entry_point === entry && start?.film === film && start?.body_type === (entry === "deep_link_custom" ? "custom" : "unselected"), `${at} opens on the right choice`, JSON.stringify(start));
+      check([...offered].sort().join() === [...BOOKABLE].sort().join(), `${at}: only films that can be booked are offered`, offered.join());
       await p.end(at);
     }
     let p = await visit(b, { phone: false, reducedMotion: "reduce" });
@@ -303,8 +331,9 @@ const groups = {
       const url = p.url(); await p.keyboard.press("Escape"); await p.shut(); check((await p.w.count()) === 0 && p.url() === url, `${what}: Escape closes, address unchanged`);
     };
     await entry("package card", () => p.locator("#coverage button[aria-haspopup=dialog]").nth(1).click(), "hero_package");
-    const cell = p.locator('a[data-ppf-body="suv"][data-ppf-coverage="full-body"][data-ppf-film="matte"]').first();
-    await entry("price table", async () => { await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); await cell.click(); }, "");
+    // A price in the table opens its car, package and film.
+    const inTable = BOOKABLE.findLast((film) => cost("suv", "full-body", film) !== null), cell = p.locator(`a[data-ppf-body="suv"][data-ppf-coverage="full-body"][data-ppf-film="${inTable}"]`).first();
+    await entry("price table", async () => { await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); await cell.click(); await p.w.locator('[class*="_panel"]').waitFor(); check(await p.w.locator(`[data-film="${inTable}"] input`).isChecked() && await p.w.locator('input[name$="-coverage"]').nth(2).isChecked(), `a price in the table opens its package and film (${inTable})`); }, "");
     for (const film of ["armor", "armor-x"]) {
       await p.locator(`#vorqn a[data-ppf-film="${film}"]`).click(); await p.w.locator('[class*="_panel"]').waitFor();
       check(await p.w.locator(`[data-film="${film}"] input`).isChecked(), `"Choose" on the ${film} card opens that film`); await p.keyboard.press("Escape"); await p.shut();
@@ -357,6 +386,9 @@ const groups = {
     await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 2 && /PPF-2ND/.test(await p.w.innerText()) && (await p.w.locator('[class*="_snap"]').count()) === 1, "trying again works, and says when paying online wasn't possible"); await p.end("price changed");
     p = await start(() => ({ status: 422, json: { ok: false, error: "invalid_fields" } })); await p.w.getByRole("alert").waitFor(); check((await p.w.locator("form").count()) === 1, "refused answers keep the form"); await p.end("invalid fields");
     p = await start(() => ({ status: 503, json: { ok: false, ref: "PPF-DOWN" } })); await p.w.locator('[data-saved="false"]').waitFor(); check(decodeURIComponent(await p.w.locator('a[data-placement="ppf_booking"]').getAttribute("href")).includes("PPF-DOWN") && (await p.events("ppf_booking_request")).length === 0, "a failed save is not called a booking"); await p.end("server down");
+    // A page opened before a film ran out still asks for it: the server refuses, and the customer goes on to WhatsApp with the reference it gave.
+    p = await start(() => ({ status: 409, json: { ok: false, error: "out_of_stock", ref: "PPF-OUT1" } })); await p.w.locator('[data-saved="false"]').waitFor(); const refusal = (await p.events("ppf_booking_attempt")).at(-1);
+    check(decodeURIComponent(await p.w.locator('a[data-placement="ppf_booking"]').getAttribute("href")).includes("PPF-OUT1") && p.bookings.length === 1 && (await p.events("ppf_booking_request")).length === 0 && refusal?.outcome === "not_saved" && refusal?.field === "out_of_stock", "a film that ran out is not called a booking, and WhatsApp gets its reference", JSON.stringify(refusal)); await p.end("out of stock");
     p = await start(() => "drop"); await p.w.locator('[data-saved="false"]').waitFor(); check((await p.events("ppf_booking_attempt")).at(-1)?.outcome === "network_error", "a lost connection offers WhatsApp"); await p.end("offline");
     p = await start(async () => { await new Promise((r) => setTimeout(r, 700)); return { json: { ok: true, ref: "PPF-ONE", priceQar: 1, payment: "handover" } }; }).catch((e) => { throw e; });
     await p.submit().catch(() => {}); await p.w.locator('[class*="_done"]').waitFor(); check(p.bookings.length === 1, "a double tap books once", String(p.bookings.length)); await p.end("double tap");
@@ -419,9 +451,9 @@ const groups = {
     await type("lexus es"); check(/Lexus ES/.test(await shown()), "their own car replaces the example"); await p.end("cars");
   },
 
-  // Every drawn car, in both languages and both sizes: each coverage and film costs what the server's price list says, and both ways to pay book it.
+  // Every drawn car, in both languages and both sizes: each coverage and each film that can be booked costs what the server's price list says, and both ways to pay book it.
   async every(b) {
-    const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = FILM_KEYS;
+    const front = ["front-bumper", "bonnet", "front-fenders", "headlights", "mirrors"], films = BOOKABLE;
     const cars = [
       ["Toyota Camry", "تويوتا كامري", "sedan", "camry"], ["Lexus ES", "لكزس ES", "sedan", "lexus-es"], ["Mercedes S-Class", "مرسيدس إس كلاس", "sedan", "s-class"],
       ["Toyota RAV4", "تويوتا راف فور", "suv", "rav4"], ["BMW X5", "بي إم دبليو X5", "suv", "bmw-x5"], ["Porsche Cayenne", "بورش كايين", "suv", "cayenne"],
@@ -439,21 +471,21 @@ const groups = {
       await p.w.locator("input[type=search]").fill(typed); await p.w.locator("input[type=search]").press("Enter"); await on3d(p);
       check(p.three.some((u) => u.includes(`/${file}.glb`)) && (await p.w.locator('[class*="_note"]').innerText()).includes(own), `${name}: its own drawing`, await p.w.locator('[class*="_note"]').innerText());
       const shown = (await p.w.locator('button[class*="_car"]').innerText()).split("\n")[0].trim();
-      // While a film is on offer, its regular price stands under the launch price and on its card; otherwise nowhere.
+      // The bar and the film's own card show today's price, and nothing beside it calls it an offer.
       const wrong = [], price = async (sel, what) => {
-        const { priceQar, regularQar } = quoteOf(body, sel.coverage, sel.film, sel.parts), bar = await p.bar();
-        if (priceQar === null ? /\d|[٠-٩]/.test(bar) : digits(bar) !== priceQar) wrong.push(`${what}: ${bar}, not ${priceQar}`);
-        const under = await p.w.locator('[class*="_bar"] p > span').innerText(), card = await p.w.locator(`[data-film="${sel.film}"] [class*="_regular"]`).allInnerTexts();
-        if ([under, ...card].some((s) => (/Regular price|السعر المعتاد/.test(s) ? digits(s) !== regularQar || priceQar === regularQar : priceQar !== regularQar)) || card.length !== Number(priceQar !== regularQar)) wrong.push(`${what}: regular price "${under}" / "${card}", not ${regularQar}`);
-        if ((await p.tagged()) !== (priceQar !== regularQar)) wrong.push(`${what}: ${priceQar === regularQar ? "marked as discounted" : "the discount isn't marked"}`);
+        const priceQar = cost(body, sel.coverage, sel.film, sel.parts), shows = (text) => (priceQar === null ? !/\d|[٠-٩]/.test(text) : digits(text) === priceQar);
+        const bar = await p.bar(), card = await p.w.locator(`[data-film="${sel.film}"] [class*="_price"]`).innerText(), said = await p.w.locator('[class*="_bar"] p, [data-film]').allInnerTexts();
+        if (!shows(bar)) wrong.push(`${what}: ${bar}, not ${priceQar}`);
+        if (!shows(card)) wrong.push(`${what}: its card says "${card}", not ${priceQar}`);
+        if ((await p.w.locator('[class*="_regular"]').count()) > 0 || said.some((text) => OFFER_WORDS.test(text))) wrong.push(`${what}: an offer is shown: ${said.filter((text) => OFFER_WORDS.test(text)).join(" / ")}`);
       };
       for (const coverage of ["front-end", "full-front", "full-body"]) { await p.pick(coverage); for (const film of films) { await p.film(film); await price({ coverage, parts: [], film }, `${coverage} ${film}`); } }
       // Panels: the front of the car, picked one by one, is the package; one more is a job of its own.
       await p.pick("full-front"); await p.pick("custom"); for (const film of films) { await p.film(film); await price({ coverage: "full-front", parts: [], film }, `panels ${film}`); }
       await p.w.getByRole("button", { name: l === "en" ? "Roof" : "السقف" }).click();
       for (const film of films) { await p.film(film); await price({ coverage: "custom", parts: [...front, "roof"], film }, `panels and roof ${film}`); }
-      check(wrong.length === 0, `${name}: 30 prices match the price list`, wrong.join(" | "));
-      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % 5], due = cost(body, coverage, film);
+      check(wrong.length === 0, `${name}: ${films.length * 5} prices match the price list`, wrong.join(" | "));
+      const coverage = ["front-end", "full-front", "full-body"][i % 3], film = films[(i + phone) % films.length], due = cost(body, coverage, film);
       await p.pick(coverage); await p.film(film); await p.go(); await p.fill({ pay: online ? "online" : "handover", email: online ? "test@example.com" : "" }); await p.submit();
       await (online ? p.getByText("SADAD stand-in") : p.w.locator('[class*="_done"]')).waitFor();
       const sent = p.bookings[0];
@@ -464,72 +496,71 @@ const groups = {
     await Promise.all(workers(4).map(async () => { for (let next; (next = jobs.shift());) await one(next).catch((e) => check(false, `${next.car[0]} ${next.l} ${next.phone} stopped`, String(e).split("\n")[0])); }));
   },
 
-  // The VORQN launch offer: the page during it and after it, and the moment it ends while a customer is booking.
-  async offer(b) {
-    const words = /launch (price|offer)|الإطلاق|February 2027|فبراير|20% off|خصم ٢٠٪|Save QAR|(?<![\u0600-\u06FF])وفّر/i, during = OFFER === "on";
+  // The page itself: today's prices with nothing called an offer, and what it says of the films that are out of stock.
+  async prices(b) {
+    check(TODAY.every(([film, body, coverage, qar]) => cost(body, coverage, film) === qar), "the price list in the code has today's prices", TODAY.map(([film, body, coverage]) => cost(body, coverage, film)).join());
+    check(!VTEK_OUT || (BOOKABLE.join() === "armor,armor-x" && ["pro", "pro-plus", "matte", "prism"].every((film) => OUT_FILMS.includes(film))), "while VTEK is out of stock, VORQN ARMOR and ARMOR X are the films to book", BOOKABLE.join());
+    const brands = ["VORQN", "VTEK"].filter((brand) => !isBrandOut(brand)), priced = BOOKABLE.filter((film) => cost("sedan", "full-body", film) !== null);
+    const amounts = (text) => text.split("\n").filter((x) => /QAR|ر\.ق/.test(x)).map(digits), times = (text, part) => text.split(part).length - 1;
     for (const l of ["en", "ar"]) for (const phone of [true, false]) {
       const name = `${l} ${phone ? "phone" : "desktop"}`, p = await visit(b, { l, phone, reducedMotion: "reduce" });
-      // A page made during the offer ends it once its script runs: that must be quick.
-      if (!during) await p.waitForFunction((w) => !new RegExp(w, "i").test(document.querySelector("main").innerText), words.source, { timeout: 5000 }).catch(() => {});
-      const hero = await p.locator("main #quote").innerText(), { priceQar, regularQar } = quoteOf("sedan", "full-body");
-      const amounts = hero.split("\n").filter((x) => /QAR|ر\.ق/.test(x)).map(digits);
-      check(/VORQN ARMOR/.test(hero) && amounts[0] === priceQar && (during ? amounts.join() === [priceQar, regularQar - priceQar, regularQar].join() && TAG.test(hero) && /28 February 2027|٢٨ فبراير ٢٠٢٧/.test(hero) : amounts.length === 1 && !words.test(hero)), `${name}: the page opens with VORQN's price`, hero);
-      const tables = p.locator("#prices table[data-brand]"); await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
-      const shown = await tables.evaluateAll((all) => all.map((t) => ({ brand: t.dataset.brand, caption: t.caption.innerText, cells: [...t.querySelectorAll("a[data-ppf-film]")].map((a) => ({ ...a.dataset, lines: a.innerText.split("\n").filter(Boolean), label: a.getAttribute("aria-label") })) })));
+      const hero = await p.locator("main #quote").innerText();
+      check(/VORQN ARMOR/.test(hero) && amounts(hero).join() === "3600" && !OFFER_WORDS.test(hero), `${name}: the page opens with VORQN ARMOR at today's price, 3,600 for a sedan`, hero);
+      await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+      const shown = await p.locator("#prices table[data-brand]").evaluateAll((all) => all.map((t) => ({ brand: t.dataset.brand, caption: t.caption.innerText, cells: [...t.querySelectorAll("a[data-ppf-film]")].map((a) => ({ ...a.dataset, lines: a.innerText.split("\n").filter(Boolean), label: a.getAttribute("aria-label") })) })));
       const cells = shown.flatMap((t) => t.cells), wrong = cells.filter(({ ppfBody, ppfCoverage, ppfFilm, lines, label }) => {
-        const want = quoteOf(ppfBody, ppfCoverage, ppfFilm), prices = want.priceQar < want.regularQar ? [want.priceQar, want.regularQar] : [want.priceQar];
-        return lines.map(digits).join() !== prices.join() || label.split(" · ").slice(3).map(digits).join() !== prices.join();
+        const want = String(cost(ppfBody, ppfCoverage, ppfFilm));
+        return !priced.includes(ppfFilm) || lines.map(digits).join() !== want || label.split(" · ").slice(3).map(digits).join() !== want;
       });
-      check(shown.map((t) => t.brand).join() === "VORQN,VTEK" && /Recommended|موصى به/.test(shown[0].caption) && !/Recommended|موصى به/.test(shown[1].caption) && !words.test(shown[1].caption) && words.test(shown[0].caption) === during, `${name}: VORQN is first in the price table and marked`, shown.map((t) => t.caption).join(" | "));
-      check(cells.length === 45 && wrong.length === 0, `${name}: the 45 prices in the table match`, JSON.stringify(wrong.slice(0, 3)));
-      const vorqn = await p.locator("#vorqn").innerText();
-      check(words.test(vorqn) === during && (await p.locator("#vorqn table").innerText()).split("\n").some((x) => /8|٨/.test(x)), `${name}: the VORQN section agrees`, vorqn.slice(0, 300));
-      if (OFFER === "over") {
-        const text = await p.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content]")].map((m) => m.content), ...[...document.scripts].filter((s) => s.type === "application/ld+json").map((s) => s.text), document.body.innerText].join("\n"));
-        check(!words.test(text), `${name}: nothing on the page mentions the offer any more`, text.split("\n").filter((x) => words.test(x)).slice(0, 3).join(" | ").slice(0, 400));
-      }
-      await p.end(`offer ${name}`);
+      check(shown.map((t) => t.brand).join() === brands.join() && /Recommended|موصى به/.test(shown[0]?.caption ?? "") && shown.slice(1).every((t) => !/Recommended|موصى به/.test(t.caption)) && shown.every((t) => !OFFER_WORDS.test(t.caption)), `${name}: the price table lists ${brands.join(" and ")}, VORQN first and marked`, shown.map((t) => `${t.brand}: ${t.caption}`).join(" | "));
+      check(cells.length === priced.length * 9 && (!VTEK_OUT || cells.length === 18) && wrong.length === 0, `${name}: the ${priced.length * 9} prices in the table match, one price each`, `${cells.length} prices ${JSON.stringify(wrong.slice(0, 3))}`);
+      const list = await p.locator("#prices").innerText(), films = await p.locator("#films").innerText(), vorqn = await p.locator("#vorqn").innerText(), compared = p.locator("#vorqn table");
+      check(list.includes(OUT[l].films) === VTEK_OUT && vorqn.includes(OUT[l].films) === VTEK_OUT && times(films, OUT[l].film) === OUT_FILMS.length, `${name}: ${VTEK_OUT ? "the price list and the VORQN section say VTEK is out of stock, and the film list marks each of its films" : "nothing is marked as out of stock"}`, films);
+      const links = await p.locator("a[data-ppf-film]").evaluateAll((all) => all.map((a) => a.dataset.ppfFilm));
+      check(links.length > 0 && links.every((film) => BOOKABLE.includes(film)), `${name}: no link on the page asks for a film that is out of stock`, [...new Set(links)].join());
+      check(amounts(vorqn).slice(0, 2).join() === ["armor", "armor-x"].map((film) => cost("sedan", "full-body", film)).join() && !OFFER_WORDS.test(vorqn) && (VTEK_OUT ? (await compared.count()) === 0 : (await compared.innerText()).split("\n").some((x) => /8|٨/.test(x))), `${name}: the VORQN section shows its two films at today's prices${VTEK_OUT ? ", with no VTEK beside them" : ""}`, vorqn.slice(0, 300));
+      const text = await p.evaluate(() => [document.title, ...[...document.querySelectorAll("meta[content]")].map((m) => m.content), ...[...document.scripts].filter((s) => s.type === "application/ld+json").map((s) => s.text), document.body.innerText].join("\n"));
+      check(!OFFER_WORDS.test(text), `${name}: nothing on the page speaks of an offer`, text.split("\n").filter((x) => OFFER_WORDS.test(x)).slice(0, 3).join(" | ").slice(0, 400));
+      await p.end(`prices ${name}`);
     }
-    if (!during) return;
-    const full = quoteOf("sedan", "full-body"), regular = full.regularQar.toLocaleString("en"), ended = new RegExp(`The launch offer has ended\\. New price: QAR ${regular}`);
-    // Midnight in Doha, with the form half filled in: the price changes there and then, and the next tap books the new one.
-    let p = await visit(b, { at: "#quote", clock: LAUNCH_OFFER_ENDS_AT - 15_000, reducedMotion: "reduce" });
-    await p.w.locator('[data-shape="sedan"]').click(); const before = digits(await p.bar()); await p.go(); await p.fill({ car: "Toyota Camry" });
-    await p.w.getByRole("alert").waitFor({ timeout: 30_000 });
-    check(before === full.priceQar && ended.test(await p.w.getByRole("alert").innerText()) && (await p.w.locator("input[name=name]").inputValue()) === "Test Person", "the offer ends while the form is open: the new price is shown, what was typed stays", `${before} / ${await p.w.getByRole("alert").innerText()}`);
-    await p.submit(); await p.w.locator('[class*="_done"]').waitFor();
-    check(p.bookings.length === 1 && p.bookings[0].expectedPriceQar === full.regularQar, "and the next tap books at the regular price", JSON.stringify(p.bookings)); await p.end("offer ends on the form");
-    // This phone's clock is behind: the server has ended the offer, and its word counts.
-    p = await visit(b, { at: "#quote", reducedMotion: "reduce", api: (_, n) => (n === 1 ? { status: 409, json: { ok: false, error: "price_changed", priceQar: full.regularQar, ppfPrices: { rows: PPF_PRICE_SEED, launchOffer: false } } } : { json: { ok: true, ref: "PPF-LATE1", priceQar: full.regularQar, regularQar: full.regularQar, payment: "handover" } }) });
-    await p.w.locator('[data-shape="sedan"]').click(); await p.go(); await p.fill({ car: "Toyota Camry" }); await p.submit(); await p.w.getByRole("alert").waitFor();
-    check(p.bookings[0].expectedPriceQar === full.priceQar && ended.test(await p.w.getByRole("alert").innerText()), "the server ended the offer first: the new price is shown before anything is booked", await p.w.getByRole("alert").innerText());
-    await p.submit(); await p.w.locator('[class*="_done"]').waitFor(); const done = await p.w.innerText();
-    check(p.bookings.length === 2 && p.bookings[1].expectedPriceQar === full.regularQar && done.includes(`QAR ${regular}`) && !words.test(done), "then it books at the regular price", done.slice(0, 400));
-    check(!words.test(decodeURIComponent(await p.w.locator('a[data-placement="ppf_booking"], a[data-placement="ppf_booking_confirmed"]').first().getAttribute("href"))), "and the WhatsApp message says nothing of the offer"); await p.end("server ends the offer first");
   },
 
-  // The local server's own answers: its price never comes from the page, so nobody books at the launch price a second late.
+  // The local server's own answers: its price never comes from the page, and it books no film that is out of stock.
   async server() {
-    if (OFFER === "browser") return;
     let visitor = 0;
     const book = async (job) => {
       const r = await fetch(`${base}/api/ppf-booking`, { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.9.${visitor >> 8}.${visitor++ & 255}` },
         body: JSON.stringify({ locale: "en", parts: [], name: "Test Person", mobile: "30838355", make: "Toyota", model: "Camry", consent: true, website: "", elapsedMs: 60_000, payment: "handover", ...job }) });
       return { status: r.status, ...(await r.json()) };
     };
-    const { PART_KEYS } = await import("../src/data/ppfInstall.ts"), wrong = [];
+    const wrong = [], bodies = ["sedan", "suv", "large-suv"], kinds = [["front-end", []], ["full-front", []], ["full-body", []], ...PART_KEYS.map((k) => ["custom", [k]])];
     let jobs = 0, refused = 0;
-    for (const film of FILM_KEYS) for (const body of ["sedan", "suv", "large-suv"]) for (const [coverage, parts] of [["front-end", []], ["full-front", []], ["full-body", []], ...PART_KEYS.map((k) => ["custom", [k]])]) {
-      const want = quoteOf(body, coverage, film, parts), what = `${film} ${body} ${coverage} ${parts}`; jobs++;
+    for (const film of BOOKABLE) for (const body of bodies) for (const [coverage, parts] of kinds) {
+      const want = cost(body, coverage, film, parts), what = `${film} ${body} ${coverage} ${parts}`; jobs++;
       const plain = await book({ film, body, coverage, parts });
-      if (!plain.ok || plain.priceQar !== want.priceQar || plain.regularQar !== want.regularQar) wrong.push(`${what}: ${JSON.stringify(plain)}`);
-      if (want.priceQar === null) continue;
+      if (!plain.ok || plain.priceQar !== want || !/^PPF-/.test(plain.ref ?? "") || "regularQar" in plain) wrong.push(`${what}: ${JSON.stringify(plain)}`);
+      if (want === null) continue;
       // A page that shows less than today's price: refused, with today's prices to show instead.
-      const low = Math.floor(want.priceQar * 0.8), late = await book({ film, body, coverage, parts, expectedPriceQar: low }); refused++;
-      if (late.status !== 409 || late.error !== "price_changed" || late.priceQar !== want.priceQar || late.ppfPrices?.launchOffer !== (OFFER === "on")) wrong.push(`${what} expecting ${low}: ${JSON.stringify(late).slice(0, 200)}`);
-      const same = await book({ film, body, coverage, parts, expectedPriceQar: want.priceQar }); if (!same.ok || same.priceQar !== want.priceQar) wrong.push(`${what} expecting ${want.priceQar}: ${JSON.stringify(same).slice(0, 200)}`);
+      const low = Math.floor(want * 0.8), late = await book({ film, body, coverage, parts, expectedPriceQar: low }); refused++;
+      if (late.status !== 409 || late.error !== "price_changed" || late.priceQar !== want || !late.ppfPrices?.rows?.length || "launchOffer" in late.ppfPrices) wrong.push(`${what} expecting ${low}: ${JSON.stringify(late).slice(0, 200)}`);
+      const same = await book({ film, body, coverage, parts, expectedPriceQar: want }); if (!same.ok || same.priceQar !== want) wrong.push(`${what} expecting ${want}: ${JSON.stringify(same).slice(0, 200)}`);
     }
-    check(jobs === 6 * 3 * 15 && wrong.length === 0, `the server prices all ${jobs} jobs itself, and refuses ${refused} that expect less`, wrong.slice(0, 3).join(" | "));
+    check(jobs === BOOKABLE.length * bodies.length * kinds.length && (!VTEK_OUT || jobs === 90) && wrong.length === 0, `the server prices all ${jobs} jobs itself, and refuses ${refused} that expect less`, wrong.slice(0, 3).join(" | "));
+    // Today's prices, figure by figure: a page that shows them is booked at them.
+    const off = [];
+    for (const [film, body, coverage, qar] of TODAY) {
+      const saved = await book({ film, body, coverage, expectedPriceQar: qar });
+      if (saved.status !== 200 || !saved.ok || saved.priceQar !== qar || saved.payment !== "handover") off.push(`${film} ${body} ${coverage}: ${JSON.stringify(saved).slice(0, 120)}, not ${qar}`);
+    }
+    check(off.length === 0, "a VORQN booking is saved at today's prices: ARMOR 800 / 1,440 / 3,600 for a sedan, ARMOR X full body 4,320 / 5,120 / 5,920", off.join(" | "));
+    // A film that is out of stock is refused whatever else is asked, with a reference the customer can send on WhatsApp: no price, no prices to show, no payment.
+    // "ultimate" is the retired name that old links still send for PRO PLUS.
+    const asked = [...OUT_FILMS, ...(OUT_FILMS.includes("pro-plus") ? ["ultimate"] : [])], kept = [];
+    for (const film of asked) for (const job of [{ body: "sedan", coverage: "full-body" }, { body: "large-suv", coverage: "custom", parts: [PART_KEYS[0]] }, { body: "suv", coverage: "full-front", payment: "online", email: "test@example.com", expectedPriceQar: 1 }]) {
+      const no = await book({ film, ...job });
+      if (no.status !== 409 || no.ok !== false || no.error !== "out_of_stock" || !/^PPF-[0-9A-Z]+$/.test(no.ref ?? "") || ["priceQar", "ppfPrices", "sadad", "payment"].some((key) => key in no)) kept.push(`${film} ${job.coverage}: ${JSON.stringify(no).slice(0, 200)}`);
+    }
+    check((!VTEK_OUT || ["pro", "matte"].every((film) => asked.includes(film))) && kept.length === 0, `the server refuses every film that is out of stock (${asked.join(", ") || "none today"}), each with a reference for WhatsApp`, kept.join(" | "));
   },
 
   // What is covered shows in gold the moment it is chosen; choosing a film shows the film.
@@ -542,7 +573,8 @@ const groups = {
       const gold = async () => { await p.waitForTimeout(1600); const png = (await p.screenshot({ clip: { x, y, width: 4, height: 4 } })).toString("base64"); const [r, , bl] = await p.evaluate(async (src) => { const i = new Image(); i.src = "data:image/png;base64," + src; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = 4; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return [...g.getImageData(1, 1, 1, 1).data]; }, png); return r - bl > 60; };
       check(!(await gold()), `${name}: a car opens in its own paint`);
       await p.pick("full-front"); check(await gold() && /Gold/.test(await note()), `${name}: Full Front turns the bonnet gold`, await note());
-      await p.w.locator('[data-film="matte"] input').check({ force: true }); check(!(await gold()) && /Satin/.test(await note()), `${name}: choosing a film shows the film`, await note());
+      const [other, finish] = VTEK_OUT ? ["armor-x", /Clear film/] : ["matte", /Satin/];
+      await p.w.locator(`[data-film="${other}"] input`).check({ force: true }); check(!(await gold()) && finish.test(await note()), `${name}: choosing a film shows the film`, await note());
       await button.click(); check(await gold(), `${name}: the button shows the coverage again`);
       await button.click(); check(!(await gold()), `${name}: and the film again`);
       await p.go(); await p.w.locator("form").waitFor(); if (!phone) check(await gold(), `${name}: the form keeps the covered panels in view`);

@@ -29,7 +29,7 @@ type Text = {
   more: string; date: string; dateHint: string; condition: string; conditions: string[]; notes: string; notesHint: string;
   submitPay: (price: string) => string; submitLater: string; submitAsk: string; sending: string; opening: string;
   terms: string[]; termsLink: string;
-  problem: Record<"price_changed" | "offer_ended" | "invalid_fields", (price: string) => string>; viaWhatsApp: string;
+  problem: Record<"price_changed" | "invalid_fields", (price: string) => string>; viaWhatsApp: string;
   done: { saved: string; savedBody: string; failed: string; failedBody: string; noOnline: string; ref: string; covered: string; next: string; steps: string[]; again: string; send: string };
   priceLabel: string;
   errRequired: string; errMobile: string; errEmail: string; errConsent: string; errYear: string; errForm: string;
@@ -109,7 +109,6 @@ const en: Text = {
   terms: ["We confirm your slot on WhatsApp during business hours.","Free cancellation up to 48 hours before."], termsLink: "Booking and warranty terms",
   problem: {
     price_changed: (p) => `Our price has changed. New price: ${p}. Book again to confirm it.`,
-    offer_ended: (p) => `The launch offer has ended. New price: ${p}. Book again to confirm it.`,
     invalid_fields: () => "Please check the highlighted fields.",
   }, viaWhatsApp: "Or send this booking on WhatsApp",
   done: {
@@ -205,7 +204,6 @@ const ar: Text = {
   terms: ["نؤكد موعدك عبر واتساب خلال ساعات العمل.","إلغاء مجاني حتى ٤٨ ساعة قبل الموعد."], termsLink: "شروط الحجز والضمان",
   problem: {
     price_changed: (p) => `تغيّر السعر. السعر الجديد: ${p}. اضغط زر الحجز مرة أخرى للتأكيد.`,
-    offer_ended: (p) => `انتهى عرض الإطلاق. السعر الجديد: ${p}. اضغط زر الحجز مرة أخرى للتأكيد.`,
     invalid_fields: () => "يرجى مراجعة الحقول المحددة.",
   }, viaWhatsApp: "أو أرسل هذا الحجز عبر واتساب",
   done: {

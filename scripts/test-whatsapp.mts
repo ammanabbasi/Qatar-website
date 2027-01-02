@@ -199,17 +199,18 @@ test("cart: an out-of-stock line is marked in words and left out of the totals",
   assert.doesNotMatch(none, /Delivery to|Total:/);
 });
 
-test("PPF booking on WhatsApp: the launch price comes with the regular one, and no offer is mentioned without it", () => {
-  const booking = { locale: "en" as const, ref: "PPF-AB2CD", vehicle: "2026 Toyota Camry", bodyType: "Sedan / Coupe", coverage: "Full Body", parts: [], film: "VORQN ARMOR", price: "QAR 3,199", name: "Fatima" };
-  const offer = "Launch price when you book by 28 February 2027. Regular price QAR 3,999.";
-  const during = buildPpfBookingWhatsAppMessage({ ...booking, offer });
-  assert.ok(during.includes("• Film: VORQN ARMOR\n• Price: QAR 3,199\n• Offer: " + offer), during);
-  assert.doesNotMatch(buildPpfBookingWhatsAppMessage(booking), /offer|undefined/i);
-  const ar = buildPpfBookingWhatsAppMessage({ ...booking, locale: "ar", offer: "سعر الإطلاق" });
-  assert.ok(ar.includes("• العرض: سعر الإطلاق"), ar);
-  for (const locale of ["en", "ar"] as const) for (const price of [{ fixedPrice: "QAR 3,199" }, { priceRange: "QAR 3,199–4,399" }]) {
-    const quote = { locale, vehicle: "Toyota Camry", coverage: "Full Body", film: "VORQN ARMOR", warrantyYears: 8, ...price };
-    assert.ok(buildPpfCustomOfferWhatsAppMessage({ ...quote, offer }).includes(offer), `${locale} ${JSON.stringify(price)}`);
-    assert.doesNotMatch(buildPpfCustomOfferWhatsAppMessage(quote), /Offer:|العرض:|undefined/, `${locale} ${JSON.stringify(price)}`);
+test("PPF booking on WhatsApp: the price stands alone, and nothing names an offer", () => {
+  const booking = { locale: "en" as const, ref: "PPF-AB2CD", vehicle: "2026 Toyota Camry", bodyType: "Sedan / Coupe", coverage: "Full Body", parts: [], film: "VORQN ARMOR", price: "QAR 3,600", name: "Fatima" };
+  const OFFER = /Offer:|العرض:|launch|regular price|الإطلاق|السعر المعتاد|February|فبراير|undefined/i;
+  const en = buildPpfBookingWhatsAppMessage(booking);
+  assert.ok(en.includes("• Film: VORQN ARMOR\n• Price: QAR 3,600\n• Name: Fatima"), en);
+  assert.doesNotMatch(en, /offer|undefined/i);
+  const ar = buildPpfBookingWhatsAppMessage({ ...booking, locale: "ar" });
+  assert.ok(ar.includes("• الفيلم: VORQN ARMOR") && ar.includes("• السعر: QAR 3,600"), ar);
+  assert.doesNotMatch(ar, OFFER);
+  for (const locale of ["en", "ar"] as const) for (const price of [{ fixedPrice: "QAR 3,600" }, { priceRange: "QAR 3,600–4,960" }]) {
+    const message = buildPpfCustomOfferWhatsAppMessage({ locale, vehicle: "Toyota Camry", coverage: "Full Body", film: "VORQN ARMOR", warrantyYears: 8, ...price });
+    assert.ok(message.includes(Object.values(price)[0]), `${locale} ${JSON.stringify(price)}`);
+    assert.doesNotMatch(message, OFFER, `${locale} ${JSON.stringify(price)}`);
   }
 });

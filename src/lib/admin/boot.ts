@@ -7,12 +7,10 @@
  * from the start either way.
  */
 
-import { LAUNCH_OFFER_ENDS_AT, launchOfferOn } from "@/data/ppfInstall";
 import { cataloguePages, remakePages } from "@/lib/catalogue/refresh";
 import { forgetCatalogue } from "@/lib/catalogue";
 import { setUpOwner } from "./auth";
 import { ready, tx } from "./db";
-import { websiteNeedsRefresh } from "./publish";
 import { keepPhotosReady, photosWork } from "./services/media";
 import { syncWebsiteOrders } from "./services/online";
 import { seedProducts } from "./services/products";
@@ -36,12 +34,6 @@ export function startAdmin(): void {
   void run(1);
 }
 
-/** Pages are made ahead of time, so the ones showing the launch offer are made again the moment it ends. A timer can't wait months: it looks once an hour. */
-function watchOfferEnd(): void {
-  if (!launchOfferOn()) return;
-  setTimeout(() => (launchOfferOn() ? watchOfferEnd() : websiteNeedsRefresh()), Math.min(LAUNCH_OFFER_ENDS_AT - Date.now() + 1_000, 60 * 60_000)).unref?.();
-}
-
 async function run(attempt: number): Promise<void> {
   try {
     await ready();
@@ -60,7 +52,6 @@ async function run(attempt: number): Promise<void> {
     const pages = await cataloguePages();
     const { failed, left } = await remakePages(pages, PAGES_MS);
     boot.done = true;
-    watchOfferEnd();
     console.info(`[admin] ready: ${pages.length} pages refreshed in ${Math.round((Date.now() - started) / 1000)} s${failed.length ? `, ${failed.length} failed` : ""}${left.length ? `, ${left.length} not new yet` : ""}`);
   } catch (err) {
     console.error(`[admin] start failed (try ${attempt}): ${err instanceof Error ? err.message : err}`);

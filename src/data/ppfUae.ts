@@ -4,7 +4,7 @@
  * Owner, 2027-01-01: VTEK film only and without PRO, fitted in Sharjah, for the
  * same figures as in Qatar with AED in place of QAR. There are no UAE prices of
  * their own: they come from the live Qatar list, so a change in the admin
- * changes both. VORQN and its launch offer stay in Qatar.
+ * changes both. VORQN stays in Qatar.
  */
 
 import { presetPriceList, type FilmKey, type PpfPrices, type PresetPrice } from "./ppfInstall";

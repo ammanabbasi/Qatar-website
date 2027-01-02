@@ -6,22 +6,22 @@ import { Shell } from "@/components/layout/Shell";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { isProductOut } from "@/components/product/stock";
 import { getProductBySlug, getRelatedProducts } from "@/data/products";
-import { LAUNCH_OFFER, fromPrice, type Film } from "@/data/ppfInstall";
+import { fromPrice, type Film } from "@/data/ppfInstall";
 import { getCatalogue } from "@/lib/catalogue";
 import { fillText } from "@/lib/catalogue/text";
 import { filmForSlug } from "@/lib/ppfOffer";
 import { fitTitle, metaDescription, pageMeta, productMetaTitle, productSocialImage } from "@/lib/seo";
 
-/** The films we recommend lead with their installed price; the launch wording ends with the offer. */
+/** The films we recommend lead with their installed price. */
 const installedMeta = ({ key, name, warrantyYears }: Film, locale: "en" | "ar") =>
   locale === "ar"
     ? {
         title: `فيلم VORQN ${name.en} في الدوحة: التركيب من {{ppf:${key}.front-end|latn}}`,
-        description: `تركيب فيلم VORQN ${name.en} في الدوحة شاملاً الفيلم: الهيكل الكامل من {{ppf:${key}.full-body|latn}}{{launch}} (سعر الإطلاق حتى ${LAUNCH_OFFER.lastDayPlain.ar}){{/launch}} والواجهة الجزئية من {{ppf:${key}.front-end|latn}}. ضمان الفيلم ${warrantyYears} سنوات.`,
+        description: `تركيب فيلم VORQN ${name.en} في الدوحة شاملاً الفيلم: الهيكل الكامل من {{ppf:${key}.full-body|latn}} والواجهة الجزئية من {{ppf:${key}.front-end|latn}}. ضمان الفيلم ${warrantyYears} سنوات.`,
       }
     : {
         title: `VORQN ${name.en} PPF in Doha: Installed From {{ppf:${key}.front-end}}`,
-        description: `VORQN ${name.en} PPF fitted in Doha, film included: full body from {{ppf:${key}.full-body}}{{launch}} (launch price until ${LAUNCH_OFFER.lastDayPlain.en}){{/launch}}, front from {{ppf:${key}.front-end}}. ${warrantyYears}-year film warranty.`,
+        description: `VORQN ${name.en} PPF fitted in Doha, film included: full body from {{ppf:${key}.full-body}}, front from {{ppf:${key}.front-end}}. ${warrantyYears}-year film warranty.`,
       };
 
 // Slugs not listed here are rendered on first visit, so a product added in the

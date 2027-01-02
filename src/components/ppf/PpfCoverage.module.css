@@ -91,16 +91,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.now { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-
-.price small {
-  display: block;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: normal;
-  color: color-mix(in srgb, var(--color-ink) 74%, transparent);
-}
-
 .price svg {
   width: 16px;
   height: 16px;

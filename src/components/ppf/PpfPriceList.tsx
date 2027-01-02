@@ -1,24 +1,18 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { BODY_TYPES, FILMS, PRESET_COVERAGES, isLaunchPrice, panelsFromQar, quotePpf, shortFilmName, type PpfPrices } from "@/data/ppfInstall";
-import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { BODY_TYPES, FILMS, PRESET_COVERAGES, isBrandOut, panelsFromQar, quotePpf, shortFilmName, type PpfPrices } from "@/data/ppfInstall";
+import { OUT_IN_QATAR } from "@/lib/ppfOffer";
 import { formatNumber, formatQar } from "@/lib/pricing";
-import { useTodaysPrices } from "./launchOffer";
 import { coveragePackages, coverageSizes } from "./PpfCoverage";
-import { LaunchBanner } from "./LaunchTag";
 import { Recommended } from "./Recommended";
 
 /** PRISM is left out: it is priced per car. */
-const TABLES = (["VORQN", "VTEK"] as const).map((brand) => ({ brand, films: FILMS.filter((f) => f.brand === brand && f.uplift !== null) }));
+const TABLES = (["VORQN", "VTEK"] as const).filter((brand) => !isBrandOut(brand)).map((brand) => ({ brand, films: FILMS.filter((f) => f.brand === brand && f.uplift !== null) }));
 
 export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | "ar"; ppfPrices: PpfPrices; updatedOn: string }) {
   const t = useTranslations("PpfInstall");
-  const prices = useTodaysPrices(ppfPrices);
   const ar = locale === "ar";
-  const offer = OFFER_TEXT[locale];
-  const minimum = panelsFromQar(prices);
+  const minimum = panelsFromQar(ppfPrices);
   const updated = new Date(updatedOn).toLocaleDateString(ar ? "ar-QA" : "en-QA", {
     year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
   });
@@ -37,12 +31,6 @@ export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | 
               <bdi>{brand}</bdi>
               {brand === "VORQN" && <Recommended locale={locale} />}
             </span>
-            {brand === "VORQN" && prices.launchOffer && (
-              <>
-                <LaunchBanner locale={locale} className="my-2.5" />
-                <span className="text-(--color-text-muted)">{ar ? "السعر المعتاد مذكور أسفل كل سعر." : "The regular price is under each launch price."}</span>
-              </>
-            )}
           </caption>
           <thead>
             <tr className="border-t border-(--color-border-soft) text-caption sm:text-footnote">
@@ -70,22 +58,20 @@ export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | 
                       <span className="hidden sm:inline">{name[locale]}</span>
                     </th>
                     {films.map((film) => {
-                      const price = quotePpf(prices, { body, coverage, film: film.key, parts: [] });
-                      const regular = isLaunchPrice(price) ? price.regularQar! : null;
+                      const { priceQar } = quotePpf(ppfPrices, { body, coverage, film: film.key, parts: [] });
                       return (
                         <td key={film.key} className="text-center">
-                          {price.priceQar !== null ? (
+                          {priceQar !== null ? (
                             <a
                               href="#quote"
                               aria-haspopup="dialog"
                               data-ppf-body={body}
                               data-ppf-coverage={coverage}
                               data-ppf-film={film.key}
-                              aria-label={[name[locale], label, `${brand} ${shortFilmName(film)}`, formatQar(price.priceQar, locale), ...(regular ? [offer.regular(formatQar(regular, locale))] : [])].join(" · ")}
+                              aria-label={[name[locale], label, `${brand} ${shortFilmName(film)}`, formatQar(priceQar, locale)].join(" · ")}
                               className="flex min-h-11 scroll-my-24 flex-col items-center justify-center rounded-lg py-1.5 leading-snug transition-colors hover:bg-(--color-brand)/15 hover:text-(--color-link) focus-visible:outline-offset-[-2px]"
                             >
-                              <span className={`font-semibold underline decoration-(--color-border) underline-offset-4 ${regular ? "text-(--color-offer)" : ""}`}>{formatNumber(price.priceQar, locale)}</span>
-                              {regular && <span className="mt-0.5 text-caption text-(--color-text-muted)">{ar ? "المعتاد" : "Regular"} {formatNumber(regular, locale)}</span>}
+                              <span className="font-semibold underline decoration-(--color-border) underline-offset-4">{formatNumber(priceQar, locale)}</span>
                             </a>
                           ) : "—"}
                         </td>
@@ -98,6 +84,7 @@ export function PpfPriceList({ locale, ppfPrices, updatedOn }: { locale: "en" | 
           })}
         </table>
       ))}
+      {isBrandOut("VTEK") && <p className="mt-4 font-semibold">{OUT_IN_QATAR.films[locale]}</p>}
       <p className="mt-4 text-(--color-text-muted)">
         {minimum !== null && t("pricesNotes", { minimum: formatQar(minimum, locale) })}
       </p>

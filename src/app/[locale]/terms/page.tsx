@@ -10,8 +10,7 @@ import { LegalSection } from "@/components/legal/LegalSection";
 import { clampDescription, fitTitle, pageMeta } from "@/lib/seo";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { SITE } from "@/lib/constants";
-import { FILMS, LAUNCH_OFFER, type FilmKey } from "@/data/ppfInstall";
-import { getCatalogue } from "@/lib/catalogue";
+import { FILMS, type FilmKey } from "@/data/ppfInstall";
 import { VTEK_MATTE_PRISM_YEARS } from "@/data/ppfEvidence";
 import {
   DELIVERY,
@@ -62,12 +61,7 @@ export default async function TermsPage({
   // Western digits, as in the rest of the PPF terms.
   const years = (n: number) => (l === "ar" ? `${n} ${n <= 10 ? "سنوات" : "سنة"}` : `${n} years`);
   const filmYears = (key: FilmKey) => years(FILMS.find((f) => f.key === key)!.warrantyYears);
-  const { ppfPrices } = await getCatalogue();
   const values = {
-    launchOffer: t(ppfPrices.launchOffer ? "launchOffer" : "launchOfferEnded", {
-      percent: `${LAUNCH_OFFER.percent}%`,
-      lastDay: LAUNCH_OFFER.lastDayPlain[l],
-    }),
     armor: filmYears("armor"),
     armorX: filmYears("armor-x"),
     pro: filmYears("pro"),

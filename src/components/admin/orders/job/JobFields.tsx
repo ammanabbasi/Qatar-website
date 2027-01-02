@@ -5,7 +5,7 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 import { call } from "@/components/admin/api";
 import { CustomerPicker } from "@/components/admin/CustomerPicker";
-import { formatDh, mobileLabel, parseAmount } from "@/components/admin/format";
+import { mobileLabel } from "@/components/admin/format";
 import { Button, CountField, MoneyField, Panel, SelectField, TextField, typedAmount } from "@/components/admin/ui";
 import { BODY_TYPES, COVERAGES, FILMS, PRESET_COVERAGES, filmName } from "@/data/ppfInstall";
 import { carDraft, carTyped, type Draft, type PpfPrice, type SavedCar } from "./draft";
@@ -44,8 +44,6 @@ export function JobFields({ draft, set, prices, fitters, showFitter, pickCustome
   }, [customerId]);
 
   const listedFor = (d: Draft) => prices.find((p) => p.film === d.film && p.coverage === d.coverage && p.body === d.body);
-  const today = listedFor(draft);
-  const atLaunchPrice = today !== undefined && today.price_dh < today.regular_dh && parseAmount(draft.price) === today.price_dh;
 
   /** A package fills in the words and the price; both can still be changed. */
   const pick = (change: Partial<Draft>) => {
@@ -87,7 +85,7 @@ export function JobFields({ draft, set, prices, fitters, showFitter, pickCustome
             <SelectField label="Car size" value={draft.body} onChange={(body) => pick({ body })} options={[{ value: "", label: "Choose" }, ...BODY_TYPES.map((b) => ({ value: b.key, label: b.name.en }))]} />
           </div>
           <TextField label="What is being done?" hint="The package fills this in, or type your own." value={draft.title} onChange={(title) => set({ title })} maxLength={200} />
-          <MoneyField label="Price" optional hint={atLaunchPrice ? `Launch price. Regular price ${formatDh(today.regular_dh)}.` : undefined} value={draft.price} onChange={(price) => set({ price })} />
+          <MoneyField label="Price" optional value={draft.price} onChange={(price) => set({ price })} />
           <TextField label="Day booked" optional type="date" value={draft.day} onChange={(day) => set({ day })} />
         </div>
       </Panel>

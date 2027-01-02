@@ -1,6 +1,6 @@
 /** Products, sizes, prices and photos: what the website shows and what the Sell screen finds. */
 
-import { launchOfferOn, presetPriceList } from "@/data/ppfInstall";
+import { presetPriceList } from "@/data/ppfInstall";
 import { PPF_PRICE_SEED, type PpfPriceRow } from "@/data/ppfPriceSeed";
 import { BRANDS, CATEGORIES, CATEGORY_USES, PRODUCTS, type CategoryKey, type Product } from "@/data/products";
 import type { ProductExtra } from "@/lib/catalogue/from-db";
@@ -366,11 +366,11 @@ export async function listPpfPrices(ctx: Ctx) {
   return rows;
 }
 
-/** What each package costs today in every film we fit, for the job form: VORQN shares VTEK's rows, less its launch offer. */
+/** What each package costs today in every film we fit, for the job form: VORQN's are worked out from VTEK's rows. */
 export async function listJobPrices(ctx: Ctx) {
   const rows = (await listPpfPrices(ctx)).map((r) => ({ ...r, priceQar: dhToQar(r.price_dh) }) as PpfPriceRow);
-  return presetPriceList({ rows, launchOffer: launchOfferOn(ctx.now.getTime()) })
-    .map(({ film, coverage, body, priceQar, regularQar }) => ({ film, coverage, body, price_dh: qarToDh(priceQar), regular_dh: qarToDh(regularQar) }));
+  return presetPriceList({ rows })
+    .map(({ film, coverage, body, priceQar }) => ({ film, coverage, body, price_dh: qarToDh(priceQar) }));
 }
 
 export async function savePpfPrices(ctx: Ctx, raw: unknown) {

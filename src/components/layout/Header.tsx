@@ -12,11 +12,7 @@ import { HEADER_CART_BUTTON_ID, useCartUi } from "@/components/cart/CartProvider
 import { buildPpfEnquiryWhatsAppUrl, buildUaePpfWhatsAppUrl, buildWhatsAppUrl, type Audience, type WALocale } from "@/lib/whatsapp";
 import { UAE_PPF_PATH } from "@/lib/constants";
 import { useCart } from "@/lib/cart";
-import { findProduct, formatNumber } from "@/lib/pricing";
-import { LaunchTag } from "@/components/ppf/LaunchTag";
-import { TodaysPrice, WhileOffer } from "@/components/ppf/launchOffer";
-import { isLaunchPrice } from "@/data/ppfInstall";
-import { OFFER_TEXT } from "@/lib/ppfOffer";
+import { findProduct, formatNumber, formatQar } from "@/lib/pricing";
 
 /** The one standout retail item: professionally installed PPF. */
 const PPF_HREF = "/b2c/ppf-installation";
@@ -28,7 +24,7 @@ export function Header({
 }: {
   audience: Audience;
   /** Installed PPF "from" price of the live list, for the menu; null when unlisted. */
-  ppfFrom: { priceQar: number; regularQar: number } | null;
+  ppfFrom: number | null;
   /** "dark" pairs the glass bar with the dark homepage hero. */
   tone?: "light" | "dark";
 }) {
@@ -310,13 +306,8 @@ export function Header({
                   <span className="mt-1 block text-title-sm font-bold">{t("ppfInstall")}</span>
                   {ppfFrom !== null && (
                     <span className="mt-0.5 block text-footnote text-white/65">
-                      {tp("menuSub")} <TodaysPrice price={ppfFrom} locale={locale} />.
+                      {tp("menuSub")} {formatQar(ppfFrom, locale)}.
                     </span>
-                  )}
-                  {ppfFrom !== null && isLaunchPrice(ppfFrom) && (
-                    <WhileOffer on>
-                      <span className="mt-2 flex items-center gap-2 text-footnote font-semibold"><LaunchTag locale={locale} /> {OFFER_TEXT[locale].name}</span>
-                    </WhileOffer>
                   )}
                 </span>
                 <ArrowRightIcon className="h-5 w-5 shrink-0 text-(--color-brand) transition-transform duration-200 ease-soft group-hover/ppf:translate-x-0.5 rtl:rotate-180 rtl:group-hover/ppf:-translate-x-0.5" />

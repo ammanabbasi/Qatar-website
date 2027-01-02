@@ -14,7 +14,7 @@ import { PpfDetails } from "@/components/ppf/PpfDetails";
 import { PpfVorqn } from "@/components/ppf/PpfVorqn";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PPF_BOOKING_FAQ, PPF_INSTALL_FAQ, PPF_MORE_FAQ, type FaqEntry } from "@/data/faq";
-import { LAUNCH_OFFER, fromPrice, presetPriceList, type PpfPrices } from "@/data/ppfInstall";
+import { BOOKABLE_FILMS, fromPrice, presetPriceList, type PpfPrices } from "@/data/ppfInstall";
 import { getCatalogue } from "@/lib/catalogue";
 import { fillText } from "@/lib/catalogue/text";
 import { formatNumber } from "@/lib/pricing";
@@ -44,11 +44,8 @@ async function pageText(locale: Locale, prices: PpfPrices) {
   // These two texts write their figures in Western digits in both languages.
   const n = (v: number) => formatNumber(v, "en");
   return {
-    title: meta("ppfInstallTitle", { fullBody: n(fullBody.priceQar) }),
-    // Search engines can go on showing a copy after the offer ends, so its prices carry their date.
-    description: meta(prices.launchOffer ? "ppfInstallDescriptionLaunch" : "ppfInstallDescription", {
-      front: n(front.priceQar), fullFront: n(fullFront.priceQar), fullBody: n(fullBody.priceQar), lastDay: LAUNCH_OFFER.lastDayPlain[locale],
-    }),
+    title: meta("ppfInstallTitle", { fullBody: n(fullBody) }),
+    description: meta("ppfInstallDescription", { front: n(front), fullFront: n(fullFront), fullBody: n(fullBody) }),
   };
 }
 
@@ -101,7 +98,8 @@ export default async function PpfInstallationPage({
   const allMessages = await getMessages();
   const ppfClientMessages = { PpfInstall: allMessages.PpfInstall };
 
-  const priceList = presetPriceList(ppfPrices);
+  // Only what the page's own price list shows: a film that is out of stock has no price there.
+  const priceList = presetPriceList(ppfPrices).filter((p) => BOOKABLE_FILMS.some((f) => f.key === p.film));
   const listed = priceList.map((p) => p.priceQar);
   const pageUrl = `${SITE.url}/${l}${PATH}`;
   const modified = [catalogue.ppfPricesUpdated, EVIDENCE_CHECKED_AT].sort().at(-1)!;
